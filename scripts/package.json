@@ -1,0 +1,25 @@
+{
+  "name": "@maluvya/scripts",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Sincronização das poses do vault do Obsidian para content/generated.",
+  "scripts": {
+    "sync": "node src/sync-poses.ts",
+    "auditar": "node src/auditar-vault.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@maluvya/content": "*"
+  },
+  "devDependencies": {
+    "@types/mdast": "^4.0.4",
+    "@types/node": "^22.20.8",
+    "mdast-util-to-string": "^4.0.0",
+    "remark-parse": "^11.0.0",
+    "sharp": "^0.35.6",
+    "typescript": "~6.0.3",
+    "unified": "^11.0.5",
+    "yaml": "^2.9.1"
+  }
+}
