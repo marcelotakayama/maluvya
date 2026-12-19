@@ -1,0 +1,20 @@
+{
+  "name": "maluvya",
+  "private": true,
+  "description": "Biblioteca aberta de posturas de yoga, alongamento e mobilidade (pt-BR).",
+  "workspaces": [
+    "app",
+    "content",
+    "scripts"
+  ],
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "sync": "npm run sync --workspace @maluvya/scripts --",
+    "auditar": "npm run auditar --workspace @maluvya/scripts --",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present"
+  }
+}

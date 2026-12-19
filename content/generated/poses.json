@@ -1,0 +1,279 @@
+{
+  "versao": 1,
+  "poses": [
+    {
+      "slug": "deitado-perna-para-cima",
+      "nome": "Deitado, perna para cima",
+      "sanscrito": "Supta Padangusthasana (variação)",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "isquiotibiais",
+        "panturrilha",
+        "gluteos"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Alonga a parte de trás da coxa e a panturrilha da perna que sobe.",
+        "Deixa alongar com a coluna e a cabeça apoiadas no chão.",
+        "Fácil de ajustar com toalha, faixa ou joelho dobrado."
+      ],
+      "contraindicacoes": [
+        "Lesão recente no posterior da coxa, só com orientação profissional.",
+        "Dor que desce pela perna (ciático) ao subir a perna, pare.",
+        "Gestação, converse com um profissional antes de ficar deitado de costas."
+      ],
+      "cuidados": "Não puxe a perna com força. Alternativa mais simples: segurar atrás da coxa ou usar faixa/toalha, com a perna de baixo dobrada e o pé no chão.",
+      "passos": [
+        "Deite de costas, uma perna esticada no chão.",
+        "Leve a outra perna para cima e segure o pé (ou atrás da coxa, ou com uma toalha na sola do pé).",
+        "Quadril e ombros no chão; o joelho de cima pode dobrar um pouco.",
+        "Respire 5 a 8 vezes e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos atrás da coxa em vez do pé."
+        },
+        {
+          "texto": "Toalha ou faixa na sola do pé, braços esticados."
+        },
+        {
+          "texto": "Perna de baixo dobrada, com o pé apoiado no chão."
+        }
+      ],
+      "relacionadas": [
+        "meio-espacato",
+        "flexao-em-pe-joelhos-dobrados"
+      ],
+      "descricaoImagem": "O personagem deitado de costas, uma perna esticada no chão e a outra erguida na vertical, segurando o pé com as duas mãos.",
+      "termosBusca": "deitado perna para cima supta padangusthasana variacao reclined hand to big toe pose alongamento deitado do posterior"
+    },
+    {
+      "slug": "flexao-em-pe-joelhos-dobrados",
+      "nome": "Flexão em pé com joelhos dobrados",
+      "sanscrito": "Uttanasana (variação)",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "isquiotibiais",
+        "panturrilha",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "coluna"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Alonga a parte de trás das pernas sem exigir as pernas esticadas.",
+        "Deixa a coluna pendurada, com o peso da cabeça ajudando a soltar.",
+        "Os joelhos dobrados tiram a tensão da lombar."
+      ],
+      "contraindicacoes": [
+        "Lesão na coluna, faça com as mãos numa cadeira e o tronco paralelo ao chão.",
+        "Pressão alta, glaucoma ou tontura, evite deixar a cabeça abaixo do coração.",
+        "Gestação, pés mais afastados e sem comprimir a barriga."
+      ],
+      "cuidados": "Lesão na coluna, pressão alta, glaucoma ou tontura: mãos apoiadas numa cadeira, tronco paralelo ao chão. Gestação: pés mais afastados e sem comprimir a barriga.",
+      "passos": [
+        "Em pé, pés na largura do quadril.",
+        "Solte o ar e incline o tronco à frente a partir do quadril, joelhos dobrados.",
+        "Cabeça e braços soltos, mãos em direção ao chão.",
+        "5 a 8 respirações. Para subir, dobre mais os joelhos e suba devagar, cabeça por último."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos numa cadeira, tronco paralelo ao chão."
+        },
+        {
+          "texto": "Mãos segurando os cotovelos opostos, balançando de leve."
+        },
+        {
+          "texto": "Mãos em blocos ou livros."
+        }
+      ],
+      "relacionadas": [
+        "deitado-perna-para-cima",
+        "meio-espacato",
+        "triangulo"
+      ],
+      "descricaoImagem": "O personagem em pé de perfil, joelhos dobrados, tronco dobrado à frente sobre as coxas e as mãos chegando perto do chão.",
+      "termosBusca": "flexao em pe com joelhos dobrados uttanasana variacao standing forward fold flexao em pe pinca em pe"
+    },
+    {
+      "slug": "guerreiro-i",
+      "nome": "Guerreiro I",
+      "sanscrito": "Virabhadrasana I",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "quadriceps",
+        "gluteos",
+        "flexores-do-quadril",
+        "panturrilha",
+        "deltoides"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "quadril",
+        "ombros",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "forca",
+        "alongamento"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Fortalece as pernas e os glúteos.",
+        "Alonga a frente do quadril e a panturrilha da perna de trás.",
+        "Trabalha os ombros com os braços elevados."
+      ],
+      "contraindicacoes": [
+        "Pressão alta ou dor nos ombros, mãos na cintura ou no peito em vez de para cima.",
+        "Lesão no joelho, dobre menos o joelho da frente e mantenha-o sobre o tornozelo.",
+        "Dor na lombar, encurte a base e não arqueie as costas."
+      ],
+      "cuidados": "O joelho da frente aponta na direção dos dedos do pé e não passa da linha do tornozelo. Se o quadril não consegue ficar de frente, afaste um pouco os pés para os lados.",
+      "passos": [
+        "Em pé, dê um passo largo para trás, mais ou menos o comprimento de uma perna.",
+        "Gire o pé de trás uns 45° para fora, com o calcanhar no chão; o pé da frente aponta para a frente.",
+        "Dobre o joelho da frente até ficar sobre o tornozelo; a perna de trás fica esticada.",
+        "Quadril voltado para a frente, tronco reto sobre o quadril.",
+        "Leve os braços para cima, paralelos, ombros longe das orelhas. Fique 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Base mais curta, com o joelho menos dobrado."
+        },
+        {
+          "texto": "Mãos na cintura ou unidas em frente ao peito."
+        },
+        {
+          "texto": "Calcanhar de trás elevado, como num afundo."
+        }
+      ],
+      "relacionadas": [
+        "triangulo"
+      ],
+      "descricaoImagem": "O personagem de perfil com uma perna dobrada à frente e a outra esticada atrás, tronco reto e os dois braços estendidos para o alto.",
+      "termosBusca": "guerreiro i virabhadrasana i warrior i guerreiro 1"
+    },
+    {
+      "slug": "meio-espacato",
+      "nome": "Meio espacato",
+      "sanscrito": "Ardha Hanumanasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "isquiotibiais",
+        "panturrilha"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "ajoelhado",
+      "beneficios": [
+        "Alonga a parte de trás da coxa da perna da frente.",
+        "Alonga a panturrilha quando os dedos do pé apontam para cima.",
+        "Prepara o corpo para flexões à frente com as pernas esticadas."
+      ],
+      "contraindicacoes": [
+        "Dor ou lesão no joelho de apoio, use uma manta dobrada embaixo ou evite.",
+        "Lesão recente no posterior da coxa, só com orientação profissional."
+      ],
+      "cuidados": "Versão mais leve: quadril em cima do joelho de trás. Dor ou lesão no joelho: toalha ou manta dobrada embaixo dele. Mãos em blocos se o chão estiver longe.",
+      "passos": [
+        "Ajoelhe e estique uma perna à frente, calcanhar no chão, dedos para cima.",
+        "Mãos no chão dos lados da perna, coluna longa.",
+        "Leve o quadril para trás só até sentir alongar atrás da coxa.",
+        "5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Quadril em cima do joelho de trás (versão mais leve)."
+        },
+        {
+          "texto": "Mãos em blocos ou livros."
+        },
+        {
+          "texto": "Joelho da frente levemente dobrado."
+        }
+      ],
+      "relacionadas": [
+        "deitado-perna-para-cima",
+        "flexao-em-pe-joelhos-dobrados"
+      ],
+      "descricaoImagem": "O personagem ajoelhado com uma perna esticada à frente e o calcanhar no chão, tronco inclinado e as mãos no chão dos dois lados da perna.",
+      "termosBusca": "meio espacato ardha hanumanasana half split meio split"
+    },
+    {
+      "slug": "triangulo",
+      "nome": "Triângulo",
+      "sanscrito": "Utthita Trikonasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "isquiotibiais",
+        "adutores",
+        "obliquos",
+        "intercostais"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "parte-interna-da-coxa",
+        "quadril"
+      ],
+      "tipo": [
+        "alongamento",
+        "forca"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Alonga a parte de trás e a parte interna da coxa da perna da frente.",
+        "Alonga a lateral do tronco.",
+        "Fortalece as pernas, que sustentam a postura.",
+        "Trabalha a estabilidade em pé com a base larga."
+      ],
+      "contraindicacoes": [
+        "Pressão baixa ou tontura, olhe para o chão e suba devagar.",
+        "Dor no pescoço, olhe para a frente ou para baixo em vez de para a mão de cima.",
+        "Lesão no joelho, não trave o joelho da perna da frente."
+      ],
+      "cuidados": "As pernas ficam esticadas sem travar os joelhos. O tronco vai só até onde a coluna continua longa; mais importante que descer é não curvar as costas.",
+      "passos": [
+        "Em pé, afaste os pés mais ou menos o comprimento de uma perna.",
+        "Gire o pé da frente para fora, apontando para o lado, e o pé de trás um pouco para dentro.",
+        "Abra os braços na altura dos ombros e leve o quadril para trás enquanto o tronco se alonga sobre a perna da frente.",
+        "Desça a mão da frente até a canela ou o tornozelo e estique o outro braço para o teto, os dois braços numa linha.",
+        "Peito aberto, tronco no mesmo plano das pernas, sem cair para a frente. Fique 5 respirações, suba devagar e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mão de baixo num bloco, num livro ou no assento de uma cadeira."
+        },
+        {
+          "texto": "Mão de cima na cintura."
+        },
+        {
+          "texto": "Olhar para o chão em vez de para a mão de cima."
+        }
+      ],
+      "relacionadas": [
+        "flexao-em-pe-joelhos-dobrados",
+        "guerreiro-i"
+      ],
+      "descricaoImagem": "O personagem de frente, pernas bem afastadas e esticadas, tronco inclinado para o lado com uma mão na canela e o outro braço esticado para o teto.",
+      "termosBusca": "triangulo utthita trikonasana triangle pose trikonasana"
+    }
+  ]
+}

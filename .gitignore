@@ -1,0 +1,6 @@
+node_modules/
+npm-debug.*
+*.tsbuildinfo
+.env*.local
+.DS_Store
+# content/generated é commitado de propósito (CI e EAS não têm acesso ao vault).

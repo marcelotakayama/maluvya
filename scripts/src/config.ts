@@ -1,0 +1,23 @@
+import path from 'node:path';
+
+/** Raiz do vault. Sobrescreva com MALUVYA_VAULT (ex.: em outra máquina). */
+export const VAULT = process.env.MALUVYA_VAULT ?? 'G:/Meu Drive/Obsidian/segundo-cerebro/segundo-cerebro';
+
+export const MALUVYA = path.join(VAULT, 'Maluvya');
+export const VAULT_POSES = path.join(MALUVYA, 'Poses');
+export const VAULT_ILUSTRACOES = path.join(MALUVYA, 'Ilustracoes');
+export const INDICE_ILUSTRACOES = path.join(VAULT_ILUSTRACOES, 'Ilustracoes.md');
+export const INDICE_POSES = path.join(VAULT_POSES, 'Poses.md');
+
+export const REPO = path.resolve(import.meta.dirname, '..', '..');
+export const GENERATED = path.join(REPO, 'content', 'generated');
+export const GENERATED_IMAGES = path.join(GENERATED, 'images');
+export const POSES_JSON = path.join(GENERATED, 'poses.json');
+export const IMAGES_TS = path.join(GENERATED, 'images.ts');
+export const MANIFEST = path.join(GENERATED, 'images', 'manifest.json');
+
+/** Tamanhos gerados (px, quadrado) e espessura da borda branca de adesivo. */
+export const TAMANHOS = {
+  card: { lado: 384, borda: 7 },
+  full: { lado: 1024, borda: 16 },
+} as const;

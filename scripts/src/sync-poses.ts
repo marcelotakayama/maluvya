@@ -1,0 +1,242 @@
+/**
+ * Vault (Maluvya/Poses) -> content/generated.
+ *
+ *   npm run sync                 valida e gera poses.json, images.ts e os WebP
+ *   npm run sync -- --verificar  só valida e mostra o relatório (não escreve nada)
+ *   npm run sync -- --previa DIR gera os adesivos de TODAS as notas com ilustração (rascunhos
+ *                                inclusive) em DIR, para revisão. Não toca em content/.
+ *
+ * Regra de ouro: só entra no app pose com `revisado: true` que passa no schema estrito.
+ * Rascunhos são listados com o que falta, nunca publicados. Qualquer erro numa pose
+ * revisada aborta o build sem tocar em content/generated.
+ */
+import { existsSync } from 'node:fs';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import path from 'node:path';
+import { z } from 'zod';
+import {
+  Catalogo,
+  normalizar,
+  PoseCorpo,
+  PoseFrontmatter,
+  type Pose,
+} from '@maluvya/content';
+import {
+  GENERATED,
+  GENERATED_IMAGES,
+  IMAGES_TS,
+  MANIFEST,
+  POSES_JSON,
+  TAMANHOS,
+  VAULT_ILUSTRACOES,
+  VAULT_POSES,
+} from './config.ts';
+import { gerarAdesivo, sha256Arquivo } from './imagens.ts';
+import { basenameWikilink, lerNotasPoses, textoSemWikilinks, type NotaPose } from './vault.ts';
+
+const verificar = process.argv.includes('--verificar');
+const iPrevia = process.argv.indexOf('--previa');
+const dirPrevia = iPrevia >= 0 ? process.argv[iPrevia + 1] : undefined;
+if (iPrevia >= 0 && !dirPrevia) {
+  console.error('Uso: npm run sync -- --previa <pasta>');
+  process.exit(2);
+}
+
+async function gerarPrevia(notas: NotaPose[], dir: string) {
+  await mkdir(dir, { recursive: true });
+  for (const n of notas) {
+    const imagem = typeof n.frontmatter.imagem === 'string' ? n.frontmatter.imagem : n.imagensEmbutidas[0];
+    const origem = imagem && path.join(VAULT_ILUSTRACOES, imagem);
+    if (!origem || !existsSync(origem)) continue;
+    const base = typeof n.frontmatter.slug === 'string' ? n.frontmatter.slug : path.basename(imagem, '.png');
+    for (const [variante, { lado, borda }] of Object.entries(TAMANHOS)) {
+      const destino = path.join(dir, `${base}-${variante}.webp`);
+      const buf = await gerarAdesivo(origem, lado, borda);
+      await writeFile(destino, buf);
+      console.log(`  prévia: ${destino}  (${(buf.length / 1024).toFixed(0)} KB)`);
+    }
+  }
+}
+
+interface Revisada {
+  nota: NotaPose;
+  fm: PoseFrontmatter;
+  corpo: PoseCorpo;
+}
+
+function camposFaltando(fm: Record<string, unknown>): string[] {
+  const r = PoseFrontmatter.safeParse({ ...fm, revisado: true });
+  if (r.success) return [];
+  return [...new Set(r.error.issues.map((i) => String(i.path[0] ?? '?')))];
+}
+
+const rel = (p: string) => path.relative(VAULT_POSES, p);
+
+async function main() {
+  if (!existsSync(VAULT_POSES)) {
+    console.error(`Vault não encontrado em ${VAULT_POSES}. Defina MALUVYA_VAULT.`);
+    process.exit(2);
+  }
+
+  const notas = await lerNotasPoses();
+  const erros: string[] = [];
+  const avisos: string[] = [];
+  const rascunhos: { nota: string; faltam: string[] }[] = [];
+  const revisadas: Revisada[] = [];
+
+  for (const nota of notas) {
+    if (nota.erroYaml) {
+      erros.push(`${rel(nota.arquivo)}: YAML inválido: ${nota.erroYaml}`);
+      continue;
+    }
+    if (nota.frontmatter.revisado !== true) {
+      const faltam = camposFaltando(nota.frontmatter);
+      const corpo = PoseCorpo.safeParse(nota.corpo);
+      if (!corpo.success) faltam.push('## Execução');
+      rascunhos.push({ nota: nota.nomeNota, faltam });
+      continue;
+    }
+
+    const fm = PoseFrontmatter.safeParse(nota.frontmatter);
+    const corpo = PoseCorpo.safeParse(nota.corpo);
+    if (!fm.success) erros.push(`${rel(nota.arquivo)}:\n${z.prettifyError(fm.error)}`);
+    if (!corpo.success) erros.push(`${rel(nota.arquivo)}:\n${z.prettifyError(corpo.error)}`);
+    if (fm.success && !existsSync(path.join(VAULT_ILUSTRACOES, fm.data.imagem))) {
+      erros.push(`${rel(nota.arquivo)}: imagem não encontrada em Ilustracoes/: ${fm.data.imagem}`);
+    }
+    if (fm.success && corpo.success) revisadas.push({ nota, fm: fm.data, corpo: corpo.data });
+  }
+
+  // Unicidade
+  for (const campo of ['slug', 'imagem'] as const) {
+    const vistos = new Map<string, string>();
+    for (const r of revisadas) {
+      const v = r.fm[campo];
+      const outro = vistos.get(v);
+      if (outro) erros.push(`${campo} repetido "${v}": ${outro} e ${r.nota.nomeNota}`);
+      vistos.set(v, r.nota.nomeNota);
+    }
+  }
+
+  // Resolução de wikilinks (só para poses publicadas)
+  const slugPorNota = new Map(revisadas.map((r) => [normalizar(r.nota.nomeNota), r.fm.slug]));
+  const resolver = (alvo: string | undefined) =>
+    alvo ? slugPorNota.get(normalizar(basenameWikilink(alvo))) : undefined;
+
+  const poses: Pose[] = revisadas.map(({ nota, fm, corpo }) => {
+    const relacionadas: string[] = [];
+    for (const link of fm.relacionadas) {
+      const alvo = link.slice(2, -2).split('|')[0] ?? '';
+      const slug = resolver(alvo);
+      if (!slug) avisos.push(`${nota.nomeNota}: relacionada ignorada (não publicada ou inexistente): ${link}`);
+      else if (slug !== fm.slug && !relacionadas.includes(slug)) relacionadas.push(slug);
+    }
+    const variacoes = corpo.variacoes.map((v) => {
+      const slug = resolver(v.alvo);
+      if (v.alvo && !slug) avisos.push(`${nota.nomeNota}: variação sem link no app (pose não publicada): ${v.alvo}`);
+      return { texto: textoSemWikilinks(v.texto), ...(slug && slug !== fm.slug ? { slug } : {}) };
+    });
+    return {
+      slug: fm.slug,
+      nome: fm.nome,
+      ...(fm.sanscrito ? { sanscrito: fm.sanscrito } : {}),
+      dificuldade: fm.dificuldade,
+      musculos: fm.musculos,
+      regiao: fm.regiao,
+      tipo: fm.tipo,
+      posicao: fm.posicao,
+      beneficios: fm.beneficios.map(textoSemWikilinks),
+      contraindicacoes: fm.contraindicacoes.map(textoSemWikilinks),
+      ...(corpo.cuidados ? { cuidados: textoSemWikilinks(corpo.cuidados) } : {}),
+      passos: corpo.passos.map(textoSemWikilinks),
+      variacoes,
+      relacionadas,
+      descricaoImagem: fm.descricao_imagem ?? `Ilustração do personagem Maluvya na postura ${fm.nome}.`,
+      termosBusca: normalizar([fm.nome, fm.sanscrito, fm.nome_ingles, ...(fm.apelidos ?? [])].filter(Boolean).join(' ')),
+    };
+  });
+  poses.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+
+  const catalogo = Catalogo.safeParse({ versao: 1, poses });
+  if (!catalogo.success) erros.push(`Catálogo inválido:\n${z.prettifyError(catalogo.error)}`);
+
+  // Relatório
+  console.log(`\nNotas lidas: ${notas.length}  |  revisadas válidas: ${revisadas.length}  |  rascunhos: ${rascunhos.length}`);
+  if (rascunhos.length) {
+    console.log('\nRascunhos (não publicados):');
+    for (const r of rascunhos) console.log(`  - ${r.nota}${r.faltam.length ? `  (faltam: ${r.faltam.join(', ')})` : '  (completo: marque revisado: true para publicar)'}`);
+  }
+  if (avisos.length) {
+    console.log('\nAvisos:');
+    for (const a of avisos) console.log(`  - ${a}`);
+  }
+  if (erros.length) {
+    console.error('\nErros (nada foi gerado):');
+    for (const e of erros) console.error(`  ✖ ${e.replace(/\n/g, '\n    ')}`);
+    process.exit(1);
+  }
+  if (dirPrevia) {
+    console.log('\nPrévia dos adesivos (fora do app):');
+    await gerarPrevia(notas, path.resolve(dirPrevia));
+    return;
+  }
+  if (verificar) {
+    console.log('\n--verificar: nada foi escrito.');
+    return;
+  }
+
+  // Imagens (com cache pelo hash do PNG de origem)
+  await mkdir(GENERATED_IMAGES, { recursive: true });
+  const manifestAntigo: Record<string, string> = existsSync(MANIFEST)
+    ? (JSON.parse(await readFile(MANIFEST, 'utf8')) as Record<string, string>)
+    : {};
+  const manifest: Record<string, string> = {};
+  const esperados = new Set<string>(['manifest.json']);
+  let geradas = 0;
+  for (const { fm } of revisadas) {
+    const origem = path.join(VAULT_ILUSTRACOES, fm.imagem);
+    const hash = await sha256Arquivo(origem);
+    manifest[fm.slug] = hash;
+    for (const [variante, { lado, borda }] of Object.entries(TAMANHOS)) {
+      const nome = `${fm.slug}-${variante}.webp`;
+      esperados.add(nome);
+      const destino = path.join(GENERATED_IMAGES, nome);
+      if (manifestAntigo[fm.slug] === hash && existsSync(destino)) continue;
+      await writeFile(destino, await gerarAdesivo(origem, lado, borda));
+      geradas++;
+    }
+  }
+  for (const arquivo of await readdir(GENERATED_IMAGES)) {
+    if (!esperados.has(arquivo)) await rm(path.join(GENERATED_IMAGES, arquivo));
+  }
+  await writeFile(MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`);
+
+  await mkdir(GENERATED, { recursive: true });
+  await writeFile(POSES_JSON, `${JSON.stringify({ versao: 1, poses }, null, 2)}\n`);
+  const linhas = poses.map(
+    (p) =>
+      `  '${p.slug}': { card: require('./images/${p.slug}-card.webp'), full: require('./images/${p.slug}-full.webp') },`,
+  );
+  await writeFile(
+    IMAGES_TS,
+    [
+      '// GERADO por scripts/src/sync-poses.ts. Não edite à mão: rode `npm run sync`.',
+      "import type { ImageRequireSource } from 'react-native';",
+      '',
+      'export interface ImagensPose {',
+      '  card: ImageRequireSource;',
+      '  full: ImageRequireSource;',
+      '}',
+      '',
+      '/* eslint-disable @typescript-eslint/no-require-imports */',
+      'export const imagens: Record<string, ImagensPose> = {',
+      ...linhas,
+      '};',
+      '',
+    ].join('\n'),
+  );
+
+  console.log(`\nPublicadas no app: ${poses.length}  |  WebP gerados agora: ${geradas}  |  saída: ${path.relative(process.cwd(), GENERATED) || GENERATED}`);
+}
+
+await main();

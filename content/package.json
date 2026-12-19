@@ -1,0 +1,23 @@
+{
+  "name": "@maluvya/content",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Schema, vocabulário e conteúdo gerado das poses (não editar generated/ à mão).",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts",
+    "./generated/poses.json": "./generated/poses.json",
+    "./generated/images": "./generated/images.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3"
+  }
+}
