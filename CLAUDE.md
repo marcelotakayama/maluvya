@@ -36,7 +36,7 @@ Offline-first: `poses.json` e os WebP vão dentro do bundle. `content/generated/
 
 ### Schema do frontmatter de uma pose
 
-Campos do vault (`tags`, `data`, `pasta`) e do fluxo de posts (`status`, `nivel`) convivem e são ignorados pelo app. **`status` é dos posts; `revisado` é do app.**
+Campos do vault (`tags`, `data`, `pasta`) e do fluxo de posts (`status`) convivem e são ignorados pelo app. **`status` é dos posts; `revisado` é do app.**
 
 | Campo | Obrigatório p/ publicar | Valores |
 |---|---|---|
@@ -45,7 +45,6 @@ Campos do vault (`tags`, `data`, `pasta`) e do fluxo de posts (`status`, `nivel`
 | `nome` | sim | pt-BR |
 | `sanscrito` | não | omitir quando não houver |
 | `nome_ingles`, `apelidos` | não | só busca e detecção de duplicata, não exibidos |
-| `dificuldade` | sim | `iniciante`, `intermediario`, `avancado` |
 | `musculos`, `regiao` | sim (1+) | chaves de `content/src/vocabulario.ts` |
 | `tipo` | sim (1+) | `alongamento`, `forca`, `mobilidade`, `equilibrio` |
 | `posicao` | sim | `em-pe`, `sentado`, `ajoelhado`, `deitado`, `apoio-nas-maos`, `na-cadeira` |
@@ -64,6 +63,7 @@ Corpo da nota: `## Execução` (lista numerada -> passos, obrigatória), `## Cui
 4. Wikilink para pose não publicada é descartado com aviso (rascunho não vaza para o app).
 5. Termo novo de músculo ou região: acrescente em `vocabulario.ts` (com rótulo pt-BR) antes de usar na nota.
 6. Conteúdo de saúde segue a marca: "sem promessas, só conhecimento". Benefício descreve o que a postura trabalha; contraindicação sempre presente.
+7. **Poses não têm nível de dificuldade**, nem no app nem no vault (sem `dificuldade`, `nivel` ou tag `iniciante`). Nenhuma postura é apresentada como mais fácil ou mais desafiadora; adaptações vão em `## Variações`.
 
 ## Comandos
 

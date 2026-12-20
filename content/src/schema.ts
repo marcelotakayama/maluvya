@@ -1,6 +1,5 @@
 import { z } from 'zod';
 import {
-  DIFICULDADE_KEYS,
   MUSCULO_KEYS,
   POSICAO_KEYS,
   REGIAO_KEYS,
@@ -23,7 +22,7 @@ export const wikilink = z.string().regex(WIKILINK_RE, 'Use um wikilink: "[[Nome 
 
 /**
  * Frontmatter completo de uma pose, exigido quando `revisado: true`.
- * Campos do vault (tags, data, pasta, status, nivel) são aceitos e ignorados pelo app.
+ * Campos do vault (tags, data, pasta, status) são aceitos e ignorados pelo app.
  * `status` pertence ao fluxo de posts; `revisado` é o portão do app.
  */
 export const PoseFrontmatter = z.object({
@@ -33,7 +32,6 @@ export const PoseFrontmatter = z.object({
   sanscrito: texto.optional(),
   nome_ingles: texto.optional(),
   apelidos: z.array(texto).optional(),
-  dificuldade: z.enum(DIFICULDADE_KEYS),
   musculos: unicos(z.enum(MUSCULO_KEYS)),
   regiao: unicos(z.enum(REGIAO_KEYS)),
   tipo: unicos(z.enum(TIPO_KEYS)),
@@ -66,7 +64,6 @@ export const Pose = z.object({
   slug: z.string().regex(SLUG_RE),
   nome: texto,
   sanscrito: texto.optional(),
-  dificuldade: z.enum(DIFICULDADE_KEYS),
   musculos: z.array(z.enum(MUSCULO_KEYS)).min(1),
   regiao: z.array(z.enum(REGIAO_KEYS)).min(1),
   tipo: z.array(z.enum(TIPO_KEYS)).min(1),

@@ -19,10 +19,10 @@ import { catalogo } from '@/lib/catalogo';
 
 /**
  * Estado da lista. Filtros fixados e o texto vivem nos search params da rota,
- * então a URL da web é compartilhável ("/?dificuldade=iniciante&regiao=quadril")
+ * então a URL da web é compartilhável ("/?posicao=sentado&regiao=quadril")
  * e o voltar do Android preserva a busca.
  *
- * O texto digitado é interpretado ao vivo: termos reconhecidos ("fáceis",
+ * O texto digitado é interpretado ao vivo: termos reconhecidos ("alongar",
  * "quadril") já filtram e aparecem como sugestões; ao confirmar, viram filtros.
  */
 export function useBusca() {
