@@ -13,9 +13,16 @@
   "scripts": {
     "sync": "npm run sync --workspace @maluvya/scripts --",
     "auditar": "npm run auditar --workspace @maluvya/scripts --",
+    "db:start": "supabase start",
+    "db:stop": "supabase stop",
+    "db:status": "supabase status",
+    "db:reset": "supabase db reset",
     "servir-imagens": "npm run servir-imagens --workspace @maluvya/scripts --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
+  },
+  "devDependencies": {
+    "supabase": "^3.7.0"
   }
 }

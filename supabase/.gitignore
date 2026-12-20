@@ -1,0 +1,12 @@
+# Supabase
+.branches
+.temp
+
+# dotenvx
+.env.keys
+.env.local
+.env.*.local
+
+# Maluvya: segredos locais nunca vão para o git
+.env
+functions/.env

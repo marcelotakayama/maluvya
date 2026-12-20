@@ -1,6 +1,6 @@
 # Maluvya — app
 
-Biblioteca aberta e gratuita de posturas de yoga, alongamento e mobilidade. Sem login, sem backend, só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
+Biblioteca aberta e gratuita de posturas de yoga, alongamento e mobilidade. Conta **opcional** (Supabase, em construção na branch `contas`): a biblioteca nunca exige login e continua offline; a conta só guarda perfil e, no futuro, favoritos e histórico. Só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
 
 ## Arquitetura
 
@@ -10,6 +10,7 @@ Monorepo com npm workspaces. Node ≥ 22.13 (exigência do Expo SDK 58).
 |---|---|---|
 | `app/` | `@maluvya/app` | Expo SDK 58 + Expo Router (rotas em `app/src/app/`), TypeScript strict. Leia `app/AGENTS.md` antes de mexer em API do Expo. |
 | `content/` | `@maluvya/content` | `src/schema.ts` (Zod, fonte única do schema), `src/vocabulario.ts` (termos aceitos e rótulos pt-BR), `src/filtros.ts` e `src/busca.ts` (filtros e busca em linguagem natural, puros e testáveis sem RN), `generated/` (saída do sync, **commitada**, nunca editar à mão). |
+| `supabase/` | (CLI do Supabase, `npx supabase`) | Backend das contas: `config.jsonc`, `migrations/` (SQL versionado), `functions/` (Edge Functions). Roda local; segredos só em `.env` ignorados. |
 | `scripts/` | `@maluvya/scripts` | `sync-poses.ts` (vault -> `content/generated`) e `auditar-vault.ts` (relatório para o `/sincronizar-poses`). |
 
 Web: `output: static` (uma página por pose via `generateStaticParams`). O `+html.tsx` precisa renderizar `headNodes`/`bodyNodes` de `useServerDocumentContext` (SDK 58). Para larguras dependentes da janela, use `useLargura()` em vez de `useWindowDimensions` (hidratação). Filtros e busca vivem nos search params da rota.
@@ -63,6 +64,7 @@ npm run sync -- --verificar          # valida o vault, não escreve
 npm run sync -- --previa <pasta>     # adesivos de todas as notas com ilustração (rascunhos inclusive), fora do app
 npm run sync                         # gera content/generated (só revisado: true)
 npm run servir-imagens               # serve content/generated/images por HTTP (teste do modo servidor)
+npm run db:start                     # Supabase local (precisa do Docker Desktop aberto); db:stop, db:status, db:reset
 npm run typecheck                    # todos os workspaces
 npm run start --workspace @maluvya/app   # Metro (Expo Go / web)
 ```
