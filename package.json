@@ -13,6 +13,7 @@
   "scripts": {
     "sync": "npm run sync --workspace @maluvya/scripts --",
     "auditar": "npm run auditar --workspace @maluvya/scripts --",
+    "servir-imagens": "npm run servir-imagens --workspace @maluvya/scripts --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"

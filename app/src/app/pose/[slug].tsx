@@ -1,6 +1,6 @@
 import { MUSCULOS, POSICOES, REGIOES, TIPOS, type Pose } from '@maluvya/content';
-import { imagens } from '@maluvya/content/generated/images';
-import { Image } from 'expo-image';
+import { reservaImagem } from '@/lib/imagens';
+import { ImagemPose } from '@/components/ImagemPose';
 import { router, useLocalSearchParams } from 'expo-router';
 import Head from 'expo-router/head';
 import type { ReactNode } from 'react';
@@ -41,7 +41,7 @@ export default function DetalhePose() {
 
   if (!pose) return <NaoEncontrada topo={insets.top} />;
 
-  const img = imagens[pose.slug];
+  const temImagem = !!reservaImagem(pose.slug, 'full');
   const tom = tomDoTipo[pose.tipo[0] ?? 'alongamento'];
   const relacionadas = pose.relacionadas.map(poseDoSlug).filter((p): p is Pose => !!p);
 
@@ -59,9 +59,11 @@ export default function DetalhePose() {
 
           <Adesivo raio={28} style={styles.arteWrap} face={{ backgroundColor: tom }}>
             <View style={styles.arte}>
-              {img && (
-                <Image
-                  source={img.full}
+              {temImagem && (
+                <ImagemPose
+                  key={pose.slug}
+                  slug={pose.slug}
+                  variante="full"
                   style={styles.img}
                   contentFit="contain"
                   accessibilityLabel={pose.descricaoImagem}
