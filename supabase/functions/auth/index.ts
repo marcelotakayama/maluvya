@@ -1,0 +1,330 @@
+// BFF de autenticação do Maluvya.
+//
+// Web: a sessão vive em cookies HttpOnly (o token nunca chega ao JS da página).
+// Android: só usa /cadastro e /reenviar; o resto vai direto pelo supabase-js,
+// com a sessão no Keystore.
+//
+// Rotas (todas sob /functions/v1/auth):
+//   POST /cadastro   { nome, email, senha, maiorDeIdade, aceite }   (web e Android)
+//   POST /reenviar   { email }                                      (web e Android)
+//   POST /verificar  { email, codigo }   -> cookies                 (web)
+//   POST /entrar     { email, senha }    -> cookies                 (web)
+//   POST /sair                           -> revoga e apaga cookies  (web)
+//   GET  /sessao                         -> { logado, email, perfil }(web)
+//
+// CSRF: rotas com cookie exigem Origin na lista permitida; POST exige JSON
+// (força preflight em chamada de outra origem). Cookies SameSite=Lax.
+// Logs nunca levam senha, token nem e-mail.
+
+import { createClient, type Session, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
+import { z } from 'npm:zod@4';
+
+const URL_SUPABASE = Deno.env.get('SUPABASE_URL')!;
+const CHAVE_PUBLICA = Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY')!;
+
+/** Origens da web que podem usar a sessão por cookie. Produção: https://app.<dominio>. */
+const ORIGENS = (Deno.env.get('MALUVYA_ORIGENS') ?? 'http://localhost:8081')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
+/** Caminho público da função, para limitar os cookies a ela. */
+const CAMINHO_COOKIE = Deno.env.get('MALUVYA_CAMINHO_COOKIE') ?? '/functions/v1/auth';
+
+/** Versão vigente dos Termos e da Política de Privacidade (AAAA-MM-DD). */
+const VERSAO_TERMOS = '2026-12-20';
+const VERSAO_PRIVACIDADE = '2026-12-20';
+
+const COOKIE_ACESSO = 'mlv_at';
+const COOKIE_RENOVACAO = 'mlv_rt';
+const VIDA_RENOVACAO = 60 * 60 * 24 * 30; // 30 dias
+
+// ---------------------------------------------------------------------------
+// Validação de entrada
+// ---------------------------------------------------------------------------
+const email = z.string().trim().toLowerCase().email().max(254);
+const senha = z.string().min(8).max(72); // 72: limite do bcrypt
+
+const esquemas = {
+  cadastro: z.object({
+    nome: z.string().trim().min(1).max(80),
+    email,
+    senha,
+    maiorDeIdade: z.literal(true),
+    aceite: z.literal(true),
+  }),
+  reenviar: z.object({ email }),
+  verificar: z.object({ email, codigo: z.string().regex(/^\d{6}$/) }),
+  entrar: z.object({ email, senha: z.string().min(1).max(72) }),
+};
+
+// ---------------------------------------------------------------------------
+// Utilidades HTTP
+// ---------------------------------------------------------------------------
+function cabecalhosCors(origem: string | null): Headers {
+  const h = new Headers({ 'Cache-Control': 'no-store', Vary: 'Origin' });
+  if (origem && ORIGENS.includes(origem)) {
+    h.set('Access-Control-Allow-Origin', origem);
+    h.set('Access-Control-Allow-Credentials', 'true');
+    h.set('Access-Control-Allow-Headers', 'content-type');
+    h.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    h.set('Access-Control-Max-Age', '600');
+  }
+  return h;
+}
+
+function json(origem: string | null, status: number, corpo: unknown, cookies: string[] = []): Response {
+  const h = cabecalhosCors(origem);
+  h.set('Content-Type', 'application/json; charset=utf-8');
+  for (const c of cookies) h.append('Set-Cookie', c);
+  return new Response(JSON.stringify(corpo), { status, headers: h });
+}
+
+const erro = (origem: string | null, status: number, codigo: string, cookies: string[] = []) =>
+  json(origem, status, { erro: codigo }, cookies);
+
+function cookie(nome: string, valor: string, maxAge: number): string {
+  // Secure vale também em http://localhost (origem confiável para os navegadores).
+  return `${nome}=${valor}; Path=${CAMINHO_COOKIE}; Max-Age=${maxAge}; HttpOnly; Secure; SameSite=Lax`;
+}
+
+const cookiesDaSessao = (s: Session) => [
+  cookie(COOKIE_ACESSO, s.access_token, s.expires_in ?? 900),
+  cookie(COOKIE_RENOVACAO, s.refresh_token, VIDA_RENOVACAO),
+];
+const cookiesApagados = () => [cookie(COOKIE_ACESSO, '', 0), cookie(COOKIE_RENOVACAO, '', 0)];
+
+function lerCookies(req: Request): Record<string, string> {
+  const saida: Record<string, string> = {};
+  for (const parte of (req.headers.get('cookie') ?? '').split(';')) {
+    const i = parte.indexOf('=');
+    if (i > 0) saida[parte.slice(0, i).trim()] = parte.slice(i + 1).trim();
+  }
+  return saida;
+}
+
+async function lerCorpo<T>(req: Request, esquema: z.ZodType<T>): Promise<T | null> {
+  if (!(req.headers.get('content-type') ?? '').startsWith('application/json')) return null;
+  try {
+    const r = esquema.safeParse(await req.json());
+    return r.success ? r.data : null;
+  } catch {
+    return null;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Supabase
+// ---------------------------------------------------------------------------
+const opcoesSemSessao = { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } };
+const clienteAnonimo = () => createClient(URL_SUPABASE, CHAVE_PUBLICA, opcoesSemSessao);
+const clienteDoUsuario = (tokenAcesso: string) =>
+  createClient(URL_SUPABASE, CHAVE_PUBLICA, {
+    ...opcoesSemSessao,
+    global: { headers: { Authorization: `Bearer ${tokenAcesso}` } },
+  });
+
+type Perfil = { nome: string; preferencias: Record<string, unknown> };
+
+async function lerPerfil(cliente: SupabaseClient): Promise<Perfil | null> {
+  const { data, error } = await cliente.from('perfis').select('nome, preferencias').maybeSingle();
+  if (error) console.error('perfil: falha ao ler', error.code);
+  return (data as Perfil | null) ?? null;
+}
+
+type SessaoAtual = { tokenAcesso: string; email: string; novos: Session | null };
+
+/** Sessão a partir dos cookies, renovando com o refresh token se o de acesso expirou. */
+async function sessaoDosCookies(req: Request): Promise<SessaoAtual | null> {
+  const c = lerCookies(req);
+  const auth = clienteAnonimo().auth;
+  if (c[COOKIE_ACESSO]) {
+    const { data, error } = await auth.getUser(c[COOKIE_ACESSO]);
+    if (!error && data.user) return { tokenAcesso: c[COOKIE_ACESSO], email: data.user.email ?? '', novos: null };
+  }
+  if (c[COOKIE_RENOVACAO]) {
+    const { data, error } = await auth.refreshSession({ refresh_token: c[COOKIE_RENOVACAO] });
+    if (!error && data.session) {
+      return { tokenAcesso: data.session.access_token, email: data.session.user.email ?? '', novos: data.session };
+    }
+  }
+  return null;
+}
+
+/** Revoga o refresh token desta sessão no servidor do Auth. */
+async function revogar(tokenAcesso: string): Promise<void> {
+  const r = await fetch(`${URL_SUPABASE}/auth/v1/logout?scope=local`, {
+    method: 'POST',
+    headers: { apikey: CHAVE_PUBLICA, Authorization: `Bearer ${tokenAcesso}` },
+  });
+  if (!r.ok && r.status !== 401 && r.status !== 403) console.error('sair: falha ao revogar', r.status);
+}
+
+/** Erros do Auth que viram código para o app; o resto é genérico. */
+function codigoDoAuth(e: { code?: string; status?: number }): { status: number; codigo: string } {
+  switch (e.code) {
+    case 'over_request_rate_limit':
+    case 'over_email_send_rate_limit':
+      return { status: 429, codigo: 'muitas_tentativas' };
+    case 'weak_password':
+      return { status: 400, codigo: 'senha_fraca' };
+    case 'invalid_credentials':
+      return { status: 401, codigo: 'credenciais' };
+    case 'email_not_confirmed':
+      return { status: 403, codigo: 'email_nao_confirmado' };
+    case 'otp_expired':
+      return { status: 400, codigo: 'codigo_invalido' };
+    default:
+      if (e.status === 429) return { status: 429, codigo: 'muitas_tentativas' };
+      return { status: 400, codigo: 'falha' };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Senha vazada: Have I Been Pwned por k-anonimato (só 5 caracteres do SHA-1 saem daqui).
+// Se o serviço não responder, o cadastro segue: a regra é de proteção, não de bloqueio.
+// ---------------------------------------------------------------------------
+async function senhaVazada(texto: string): Promise<boolean> {
+  try {
+    const bytes = new Uint8Array(await crypto.subtle.digest('SHA-1', new TextEncoder().encode(texto)));
+    const hash = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('').toUpperCase();
+    const r = await fetch(`https://api.pwnedpasswords.com/range/${hash.slice(0, 5)}`, {
+      headers: { 'Add-Padding': 'true' },
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!r.ok) return false;
+    const sufixo = hash.slice(5);
+    return (await r.text()).split('\n').some((linha) => {
+      const [s, n] = linha.trim().split(':');
+      return s === sufixo && Number(n) > 0;
+    });
+  } catch {
+    console.warn('cadastro: checagem de senha vazada indisponível');
+    return false;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Rotas
+// ---------------------------------------------------------------------------
+/** Erros que só acontecem com e-mail já cadastrado: respondidos como sucesso. */
+const NAO_REVELAR = new Set(['user_already_exists', 'email_exists', 'over_email_send_rate_limit']);
+
+async function cadastro(req: Request, origem: string | null): Promise<Response> {
+  const d = await lerCorpo(req, esquemas.cadastro);
+  if (!d) return erro(origem, 400, 'dados_invalidos');
+  if (await senhaVazada(d.senha)) return erro(origem, 400, 'senha_vazada');
+
+  const { error } = await clienteAnonimo().auth.signUp({
+    email: d.email,
+    password: d.senha,
+    options: {
+      data: {
+        nome: d.nome,
+        maior_de_idade: true,
+        termos_versao: VERSAO_TERMOS,
+        privacidade_versao: VERSAO_PRIVACIDADE,
+      },
+    },
+  });
+  if (error) {
+    const { status, codigo } = codigoDoAuth(error);
+    // E-mail já cadastrado não é revelado: a resposta é a mesma do sucesso. O limite de
+    // envio por endereço (max_frequency) também só acontece com e-mail existente.
+    if (NAO_REVELAR.has(error.code ?? '')) return json(origem, 200, { ok: true });
+    if (codigo === 'falha') console.error('cadastro: falha', error.code ?? error.status);
+    return erro(origem, status, codigo);
+  }
+  return json(origem, 200, { ok: true });
+}
+
+async function reenviar(req: Request, origem: string | null): Promise<Response> {
+  const d = await lerCorpo(req, esquemas.reenviar);
+  if (!d) return erro(origem, 400, 'dados_invalidos');
+  const { error } = await clienteAnonimo().auth.resend({ type: 'signup', email: d.email });
+  if (error && !NAO_REVELAR.has(error.code ?? '')) {
+    const { status, codigo } = codigoDoAuth(error);
+    if (status === 429) return erro(origem, status, codigo);
+  }
+  // Mesma resposta para e-mail existente ou não (a espera de 60 s fica na tela).
+  return json(origem, 200, { ok: true });
+}
+
+async function verificar(req: Request, origem: string | null): Promise<Response> {
+  const d = await lerCorpo(req, esquemas.verificar);
+  if (!d) return erro(origem, 400, 'dados_invalidos');
+  const { data, error } = await clienteAnonimo().auth.verifyOtp({ email: d.email, token: d.codigo, type: 'email' });
+  if (error || !data.session) {
+    const { status, codigo } = error ? codigoDoAuth(error) : { status: 400, codigo: 'falha' };
+    return erro(origem, status === 429 ? 429 : 400, status === 429 ? codigo : 'codigo_invalido');
+  }
+  const perfil = await lerPerfil(clienteDoUsuario(data.session.access_token));
+  return json(origem, 200, { logado: true, email: data.session.user.email, perfil }, cookiesDaSessao(data.session));
+}
+
+async function entrar(req: Request, origem: string | null): Promise<Response> {
+  const d = await lerCorpo(req, esquemas.entrar);
+  if (!d) return erro(origem, 400, 'dados_invalidos');
+  const { data, error } = await clienteAnonimo().auth.signInWithPassword({ email: d.email, password: d.senha });
+  if (error || !data.session) {
+    const { status, codigo } = error ? codigoDoAuth(error) : { status: 400, codigo: 'falha' };
+    return erro(origem, status, codigo);
+  }
+  const perfil = await lerPerfil(clienteDoUsuario(data.session.access_token));
+  return json(origem, 200, { logado: true, email: data.session.user.email, perfil }, cookiesDaSessao(data.session));
+}
+
+async function sair(req: Request, origem: string | null): Promise<Response> {
+  const s = await sessaoDosCookies(req);
+  if (s) await revogar(s.tokenAcesso);
+  return json(origem, 200, { ok: true }, cookiesApagados());
+}
+
+async function sessao(req: Request, origem: string | null): Promise<Response> {
+  const s = await sessaoDosCookies(req);
+  if (!s) {
+    const tinhaCookie = Object.keys(lerCookies(req)).some((k) => k === COOKIE_ACESSO || k === COOKIE_RENOVACAO);
+    return json(origem, 200, { logado: false }, tinhaCookie ? cookiesApagados() : []);
+  }
+  const perfil = await lerPerfil(clienteDoUsuario(s.tokenAcesso));
+  return json(origem, 200, { logado: true, email: s.email, perfil }, s.novos ? cookiesDaSessao(s.novos) : []);
+}
+
+type Rota = {
+  metodo: 'GET' | 'POST';
+  /** Usa cookie de sessão: exige Origin permitida (CSRF). */
+  comCookie: boolean;
+  fazer: (req: Request, origem: string | null) => Promise<Response>;
+};
+
+const ROTAS: Record<string, Rota> = {
+  '/cadastro': { metodo: 'POST', comCookie: false, fazer: cadastro },
+  '/reenviar': { metodo: 'POST', comCookie: false, fazer: reenviar },
+  '/verificar': { metodo: 'POST', comCookie: true, fazer: verificar },
+  '/entrar': { metodo: 'POST', comCookie: true, fazer: entrar },
+  '/sair': { metodo: 'POST', comCookie: true, fazer: sair },
+  '/sessao': { metodo: 'GET', comCookie: true, fazer: sessao },
+};
+
+Deno.serve(async (req) => {
+  const origem = req.headers.get('origin');
+  const caminho = new URL(req.url).pathname.replace(/^.*?\/auth(?=\/|$)/, '') || '/';
+  const rota = ROTAS[caminho];
+
+  if (req.method === 'OPTIONS') {
+    if (!origem || !ORIGENS.includes(origem)) return new Response(null, { status: 403 });
+    return new Response(null, { status: 204, headers: cabecalhosCors(origem) });
+  }
+  if (!rota) return erro(origem, 404, 'nao_encontrado');
+  if (req.method !== rota.metodo) return erro(origem, 405, 'metodo');
+
+  // Navegador de outra origem: recusado sempre. Sem Origin (app nativo): só rotas sem cookie.
+  if (origem && !ORIGENS.includes(origem)) return erro(null, 403, 'origem');
+  if (rota.comCookie && !origem) return erro(null, 403, 'origem');
+
+  try {
+    return await rota.fazer(req, origem);
+  } catch (e) {
+    console.error('auth: erro inesperado', e instanceof Error ? e.name : 'desconhecido');
+    return erro(origem, 500, 'falha');
+  }
+});

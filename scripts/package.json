@@ -8,6 +8,7 @@
     "sync": "node src/sync-poses.ts",
     "auditar": "node src/auditar-vault.ts",
     "servir-imagens": "node src/servir-imagens.ts",
+    "auth-web": "node src/proxy-auth.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

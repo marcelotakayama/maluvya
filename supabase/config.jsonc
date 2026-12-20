@@ -282,13 +282,13 @@
       //   "sender_name": "Admin"
       // },
 
-      // Uncomment to customize email template
-      // "template": {
-      //   "invite": {
-      //     "subject": "You have been invited",
-      //     "content_path": "./supabase/templates/invite.html"
-      //   }
-      // },
+      // Maluvya: e-mail com o código de 6 dígitos em vez de link
+      "template": {
+        "confirmation": {
+          "subject": "Seu código do Maluvya",
+          "content_path": "./supabase/templates/confirmacao.html"
+        }
+      },
 
       // Uncomment to customize notification email template
       // "notification": {
@@ -446,6 +446,13 @@
       "authorization_url_path": "/oauth/consent",
       // Allow dynamic client registration
       "allow_dynamic_registration": false
+    }
+  },
+
+  // Maluvya: o BFF de auth recebe chamadas sem JWT (cadastro, login) e cuida da própria autorização.
+  "functions": {
+    "auth": {
+      "verify_jwt": false
     }
   },
 
