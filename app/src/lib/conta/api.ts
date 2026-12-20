@@ -1,5 +1,6 @@
 import { urlApi } from './config';
 import { codigoValido } from './mensagens';
+import { fetchComPrazo } from './rede';
 import type { CodigoErro } from './tipos';
 
 export type RespostaApi<T> = { ok: true; dados: T } | { ok: false; erro: CodigoErro };
@@ -11,7 +12,7 @@ export type RespostaApi<T> = { ok: true; dados: T } | { ok: false; erro: CodigoE
 export async function chamarApi<T>(rota: string, corpo?: unknown): Promise<RespostaApi<T>> {
   if (!urlApi) return { ok: false, erro: 'sem_conexao' };
   try {
-    const r = await fetch(urlApi + rota, {
+    const r = await fetchComPrazo(urlApi + rota, {
       method: corpo === undefined ? 'GET' : 'POST',
       credentials: 'include',
       headers: corpo === undefined ? undefined : { 'Content-Type': 'application/json' },
