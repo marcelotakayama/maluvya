@@ -64,7 +64,7 @@ npm run sync -- --verificar          # valida o vault, não escreve
 npm run sync -- --previa <pasta>     # adesivos de todas as notas com ilustração (rascunhos inclusive), fora do app
 npm run sync                         # gera content/generated (só revisado: true)
 npm run servir-imagens               # serve content/generated/images por HTTP (teste do modo servidor)
-npm run db:start                     # Supabase local (precisa do Docker Desktop aberto); db:stop, db:status, db:reset
+npm run db:start                     # Supabase local (precisa do Docker Desktop aberto); db:stop, db:status, db:reset, db:test (pgTAP em supabase/tests)
 npm run typecheck                    # todos os workspaces
 npm run start --workspace @maluvya/app   # Metro (Expo Go / web)
 ```
