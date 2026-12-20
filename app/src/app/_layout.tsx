@@ -10,6 +10,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { ContaProvider } from '@/lib/conta/ContaProvider';
 import { cor } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
@@ -35,9 +36,9 @@ export default function RootLayout() {
   if (!carregadas && !erro) return null;
 
   return (
-    <>
+    <ContaProvider>
       <StatusBar style="dark" />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
-    </>
+    </ContaProvider>
   );
 }

@@ -17,6 +17,15 @@ Web: `output: static` (uma página por pose via `generateStaticParams`). O `+htm
 
 Offline-first: `poses.json` e os WebP vão dentro do bundle. `content/generated/images.ts` mapeia slug -> `require()` porque o Metro só aceita require estático.
 
+### Contas (opcionais)
+
+- Telas: `app/src/app/conta.tsx` e `app/src/app/conta/` (`entrar`, `cadastro`, `verificar`). Estado e ações: `useConta()` de `app/src/lib/conta/ContaProvider.tsx`; telas nunca falam com o Supabase direto.
+- **Web nunca guarda token**: tudo passa pelo BFF `supabase/functions/auth` (cookies `HttpOnly; Secure; SameSite=Lax`, checagem de `Origin`). **Android**: cadastro e reenvio pelo BFF (checagem de senha vazada no HIBP), o resto direto no supabase-js com a sessão no SecureStore, em pedaços (`armazenamento.ts`).
+- Sem `EXPO_PUBLIC_*` de conta no `app/.env.local`, a conta fica `indisponivel` e o botão some: a biblioteca não depende dela.
+- Banco: RLS por `auth.uid()` e grants por coluna; um trigger em `auth.users` cria o perfil e recusa cadastro sem nome, 18+ ou aceite. Mensagens de erro nunca revelam se um e-mail existe.
+- Dev web: o Kong local troca o CORS por `*`, que o navegador recusa com cookie. Rode `npm run auth-web` (proxy só para dev) e abra a web em `http://localhost:8081`. Se a Edge Function não recarregar depois de editar, `docker restart supabase_edge_runtime_maluvya`.
+- Códigos de verificação chegam no Mailpit (`http://127.0.0.1:54324`).
+
 ## Obsidian é a fonte da verdade
 
 - Vault: `G:\Meu Drive\Obsidian\segundo-cerebro\segundo-cerebro` (sobrescreva com a variável `MALUVYA_VAULT`).
@@ -65,6 +74,8 @@ npm run sync -- --previa <pasta>     # adesivos de todas as notas com ilustraç�
 npm run sync                         # gera content/generated (só revisado: true)
 npm run servir-imagens               # serve content/generated/images por HTTP (teste do modo servidor)
 npm run db:start                     # Supabase local (precisa do Docker Desktop aberto); db:stop, db:status, db:reset, db:test (pgTAP em supabase/tests)
+npm run db:test:auth                 # ponta a ponta do BFF de auth (Supabase local no ar)
+npm run auth-web                     # proxy de dev do BFF para a web (corrige o CORS do Kong local)
 npm run typecheck                    # todos os workspaces
 npm run start --workspace @maluvya/app   # Metro (Expo Go / web)
 ```
