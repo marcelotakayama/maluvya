@@ -1,12 +1,10 @@
 import { normalizar } from './normalizar.ts';
 import type { Pose } from './schema.ts';
 import {
-  DIFICULDADES,
   MUSCULOS,
   POSICOES,
   REGIOES,
   TIPOS,
-  type Dificuldade,
   type Musculo,
   type Posicao,
   type Regiao,
@@ -15,11 +13,10 @@ import {
 
 /**
  * Filtros da lista. Dentro de uma faceta os valores somam (OU); entre facetas,
- * restringem (E). "Iniciante + Quadril + Coluna" = iniciantes que trabalham
- * quadril ou coluna.
+ * restringem (E). "Em pé + Quadril + Coluna" = posturas em pé que
+ * trabalham quadril ou coluna.
  */
 export interface Filtros {
-  dificuldade: Dificuldade[];
   regiao: Regiao[];
   tipo: Tipo[];
   posicao: Posicao[];
@@ -28,10 +25,9 @@ export interface Filtros {
 
 export type Faceta = keyof Filtros;
 
-export const FACETAS = ['dificuldade', 'regiao', 'tipo', 'posicao', 'musculo'] as const satisfies readonly Faceta[];
+export const FACETAS = ['regiao', 'tipo', 'posicao', 'musculo'] as const satisfies readonly Faceta[];
 
 export const ROTULOS: { [F in Faceta]: Record<Filtros[F][number], string> } = {
-  dificuldade: DIFICULDADES,
   regiao: REGIOES,
   tipo: TIPOS,
   posicao: POSICOES,
@@ -39,7 +35,6 @@ export const ROTULOS: { [F in Faceta]: Record<Filtros[F][number], string> } = {
 };
 
 export const filtrosVazios = (): Filtros => ({
-  dificuldade: [],
   regiao: [],
   tipo: [],
   posicao: [],
@@ -48,11 +43,9 @@ export const filtrosVazios = (): Filtros => ({
 
 export const totalDeFiltros = (f: Filtros): number => FACETAS.reduce((n, k) => n + f[k].length, 0);
 
-/** Valores que a pose tem numa faceta (posição e dificuldade são únicos na pose). */
+/** Valores que a pose tem numa faceta (a posição é única na pose). */
 export function valoresDaPose<F extends Faceta>(pose: Pose, faceta: F): readonly string[] {
   switch (faceta) {
-    case 'dificuldade':
-      return [pose.dificuldade];
     case 'posicao':
       return [pose.posicao];
     case 'regiao':
@@ -130,7 +123,7 @@ export function juntar(a: Filtros, b: Filtros): Filtros {
 }
 
 // ---------------------------------------------------------------------------
-// Search params: ?dificuldade=iniciante&regiao=quadril,coluna&q=torcao
+// Search params: ?posicao=em-pe&regiao=quadril,coluna&q=torcao
 
 export type ParamsDeFiltro = Partial<Record<Faceta | 'q', string | string[] | undefined>>;
 

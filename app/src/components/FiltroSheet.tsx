@@ -5,7 +5,6 @@ import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
 import {
-  IconeDificuldade,
   IconeFechar,
   IconeMusculo,
   IconePosicao,
@@ -15,7 +14,6 @@ import {
 import { alvo, cor, fonte, larguraMax, tam, traco } from '@/theme/tokens';
 
 export const TITULO_FACETA: Record<Faceta, string> = {
-  dificuldade: 'Dificuldade',
   regiao: 'Região',
   tipo: 'Tipo',
   posicao: 'Posição',
@@ -23,7 +21,6 @@ export const TITULO_FACETA: Record<Faceta, string> = {
 };
 
 export const ICONE_FACETA: Record<Faceta, (corTraco?: string) => ReactNode> = {
-  dificuldade: (c) => <IconeDificuldade corTraco={c} />,
   regiao: (c) => <IconeRegiao corTraco={c} />,
   tipo: (c) => <IconeTipo corTraco={c} />,
   posicao: (c) => <IconePosicao corTraco={c} />,

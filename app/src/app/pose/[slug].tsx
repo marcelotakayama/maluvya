@@ -9,7 +9,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLargura } from '@/lib/useLargura';
 import { Adesivo } from '@/components/Adesivo';
 import { Chip } from '@/components/Chip';
-import { Dificuldade } from '@/components/Dificuldade';
 import { IconePosicao, IconeSeguir, IconeVoltar } from '@/components/Icones';
 import { TilePose } from '@/components/TilePose';
 import { catalogo, poseDoSlug } from '@/lib/catalogo';
@@ -80,7 +79,6 @@ export default function DetalhePose() {
           {pose.sanscrito && <Text style={styles.sanscrito}>{pose.sanscrito}</Text>}
 
           <View style={styles.meta}>
-            <Dificuldade valor={pose.dificuldade} />
             <View style={styles.metaItem} accessible accessibilityLabel={`Posição: ${POSICOES[pose.posicao]}`}>
               <IconePosicao />
               <Text style={styles.metaTxt}>{POSICOES[pose.posicao]}</Text>

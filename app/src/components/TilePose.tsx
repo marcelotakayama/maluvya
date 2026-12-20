@@ -1,10 +1,9 @@
-import { DIFICULDADES, TIPOS, type Pose } from '@maluvya/content';
+import { TIPOS, type Pose } from '@maluvya/content';
 import { fonteImagem } from '@/lib/imagens';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View, type DimensionValue } from 'react-native';
 import { Adesivo } from '@/components/Adesivo';
-import { Dificuldade } from '@/components/Dificuldade';
 import { cor, fonte, raio, tam, tomDoTipo, traco } from '@/theme/tokens';
 
 interface Props {
@@ -26,7 +25,7 @@ export function TilePose({ pose, largura, compacto }: Props) {
       style={{ width: largura }}
       onPress={() => router.push({ pathname: '/pose/[slug]', params: { slug: pose.slug } })}
       accessibilityRole="link"
-      accessibilityLabel={`${pose.nome}. ${DIFICULDADES[pose.dificuldade]}. ${tipos}.`}
+      accessibilityLabel={`${pose.nome}. ${tipos}.`}
       accessibilityHint="Abre o passo a passo"
     >
       <View style={[styles.arte, { backgroundColor: tom }]}>
@@ -42,11 +41,6 @@ export function TilePose({ pose, largura, compacto }: Props) {
             {pose.sanscrito ?? '\u00A0'}
           </Text>
         )}
-        {!compacto && (
-          <View style={styles.dif}>
-            <Dificuldade valor={pose.dificuldade} tamanho={tam.mini} />
-          </View>
-        )}
       </View>
     </Adesivo>
   );
@@ -61,5 +55,4 @@ const styles = StyleSheet.create({
   nome: { fontFamily: fonte.nome, fontSize: tam.corpo, lineHeight: 22, minHeight: 22 * 2, color: cor.contorno },
   nomeCompacto: { fontSize: tam.peq, lineHeight: 19, minHeight: 19 * 2 },
   sanscrito: { fontFamily: fonte.italico, fontSize: tam.mini, color: cor.tinta2 },
-  dif: { marginTop: 6 },
 });

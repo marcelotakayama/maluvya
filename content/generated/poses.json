@@ -5,7 +5,6 @@
       "slug": "arvore",
       "nome": "Árvore",
       "sanscrito": "Vrksasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "panturrilha",
         "gluteos",
@@ -61,7 +60,6 @@
       "slug": "cachorro-olhando-para-baixo",
       "nome": "Cachorro olhando para baixo",
       "sanscrito": "Adho Mukha Svanasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "isquiotibiais",
         "panturrilha",
@@ -121,7 +119,6 @@
       "slug": "cobra",
       "nome": "Cobra",
       "sanscrito": "Bhujangasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "paravertebrais",
         "gluteos",
@@ -175,7 +172,6 @@
       "slug": "crianca",
       "nome": "Criança",
       "sanscrito": "Balasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "paravertebrais",
         "gluteos",
@@ -231,7 +227,6 @@
       "slug": "deitado-perna-para-cima",
       "nome": "Deitado, perna para cima",
       "sanscrito": "Supta Padangusthasana (variação)",
-      "dificuldade": "iniciante",
       "musculos": [
         "isquiotibiais",
         "panturrilha",
@@ -284,7 +279,6 @@
       "slug": "flexao-em-pe-joelhos-dobrados",
       "nome": "Flexão em pé com joelhos dobrados",
       "sanscrito": "Uttanasana (variação)",
-      "dificuldade": "iniciante",
       "musculos": [
         "isquiotibiais",
         "panturrilha",
@@ -338,7 +332,6 @@
       "slug": "gato-vaca",
       "nome": "Gato-vaca",
       "sanscrito": "Marjaryasana-Bitilasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "paravertebrais",
         "abdominais",
@@ -391,7 +384,6 @@
       "slug": "guerreiro-i",
       "nome": "Guerreiro I",
       "sanscrito": "Virabhadrasana I",
-      "dificuldade": "iniciante",
       "musculos": [
         "quadriceps",
         "gluteos",
@@ -449,7 +441,6 @@
       "slug": "guerreiro-ii",
       "nome": "Guerreiro II",
       "sanscrito": "Virabhadrasana II",
-      "dificuldade": "iniciante",
       "musculos": [
         "quadriceps",
         "gluteos",
@@ -504,7 +495,6 @@
       "slug": "meio-espacato",
       "nome": "Meio espacato",
       "sanscrito": "Ardha Hanumanasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "isquiotibiais",
         "panturrilha"
@@ -555,7 +545,6 @@
       "slug": "montanha",
       "nome": "Montanha",
       "sanscrito": "Tadasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "abdominais",
         "gluteos",
@@ -613,7 +602,6 @@
       "slug": "ponte",
       "nome": "Ponte",
       "sanscrito": "Setu Bandha Sarvangasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "gluteos",
         "isquiotibiais",
@@ -668,7 +656,6 @@
       "slug": "prancha",
       "nome": "Prancha",
       "sanscrito": "Phalakasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "abdominais",
         "deltoides",
@@ -722,7 +709,6 @@
       "slug": "relaxamento-final",
       "nome": "Relaxamento final",
       "sanscrito": "Savasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "paravertebrais",
         "musculos-do-pescoco"
@@ -772,7 +758,6 @@
       "slug": "triangulo",
       "nome": "Triângulo",
       "sanscrito": "Utthita Trikonasana",
-      "dificuldade": "iniciante",
       "musculos": [
         "isquiotibiais",
         "adutores",

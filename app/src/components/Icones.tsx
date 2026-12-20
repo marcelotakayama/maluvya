@@ -67,15 +67,6 @@ export function IconeCheck({ tamanho = 16, corTraco = cor.contorno }: Props) {
   );
 }
 
-/** Três degraus: dificuldade. */
-export function IconeDificuldade({ tamanho = 18, corTraco = cor.contorno }: Props) {
-  return (
-    <Svg {...base(tamanho)}>
-      <Path d="M4 19v-4M12 19V10M20 19V5" {...trc(corTraco)} />
-    </Svg>
-  );
-}
-
 /** Alvo sobre o corpo: região. */
 export function IconeRegiao({ tamanho = 18, corTraco = cor.contorno }: Props) {
   return (
