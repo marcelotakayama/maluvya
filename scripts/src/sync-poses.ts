@@ -10,8 +10,9 @@
  * Rascunhos são listados com o que falta, nunca publicados. Qualquer erro numa pose
  * revisada aborta o build sem tocar em content/generated.
  */
+import { createHash } from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
 import {
@@ -29,6 +30,7 @@ import {
   POSES_JSON,
   TAMANHOS,
   VAULT_ILUSTRACOES,
+  VERSAO_ADESIVO,
   VAULT_POSES,
 } from './config.ts';
 import { gerarAdesivo, sha256Arquivo } from './imagens.ts';
@@ -185,26 +187,36 @@ async function main() {
     return;
   }
 
-  // Imagens (com cache pelo hash do PNG de origem)
+  // Imagens. Nome `<slug>-<variante>.<sha8>.webp`, onde sha8 cobre tudo o que define o
+  // conteúdo: o PNG de origem, o tamanho e a borda da variante e a VERSAO_ADESIVO. O conteúdo
+  // nunca muda sob o mesmo nome, então o arquivo aceita cache imutável num CDN, e um arquivo
+  // que já existe com esse nome está atualizado por definição (é o cache do sync).
   await mkdir(GENERATED_IMAGES, { recursive: true });
-  const manifestAntigo: Record<string, string> = existsSync(MANIFEST)
-    ? (JSON.parse(await readFile(MANIFEST, 'utf8')) as Record<string, string>)
-    : {};
   const manifest: Record<string, string> = {};
   const esperados = new Set<string>(['manifest.json']);
   let geradas = 0;
+  type Variante = keyof typeof TAMANHOS;
+  const arquivos: Record<string, Record<Variante, string>> = {};
   for (const { fm } of revisadas) {
     const origem = path.join(VAULT_ILUSTRACOES, fm.imagem);
     const hash = await sha256Arquivo(origem);
     manifest[fm.slug] = hash;
-    for (const [variante, { lado, borda }] of Object.entries(TAMANHOS)) {
-      const nome = `${fm.slug}-${variante}.webp`;
+    const nomes = {} as Record<Variante, string>;
+    for (const variante of Object.keys(TAMANHOS) as Variante[]) {
+      const { lado, borda } = TAMANHOS[variante];
+      const impressao = createHash('sha256')
+        .update(`${hash}|${lado}|${borda}|v${VERSAO_ADESIVO}`)
+        .digest('hex')
+        .slice(0, 8);
+      const nome = `${fm.slug}-${variante}.${impressao}.webp`;
+      nomes[variante] = nome;
       esperados.add(nome);
       const destino = path.join(GENERATED_IMAGES, nome);
-      if (manifestAntigo[fm.slug] === hash && existsSync(destino)) continue;
+      if (existsSync(destino)) continue;
       await writeFile(destino, await gerarAdesivo(origem, lado, borda));
       geradas++;
     }
+    arquivos[fm.slug] = nomes;
   }
   for (const arquivo of await readdir(GENERATED_IMAGES)) {
     if (!esperados.has(arquivo)) await rm(path.join(GENERATED_IMAGES, arquivo));
@@ -213,10 +225,16 @@ async function main() {
 
   await mkdir(GENERATED, { recursive: true });
   await writeFile(POSES_JSON, `${JSON.stringify({ versao: 1, poses }, null, 2)}\n`);
-  const linhas = poses.map(
-    (p) =>
-      `  '${p.slug}': { card: require('./images/${p.slug}-card.webp'), full: require('./images/${p.slug}-full.webp') },`,
-  );
+  const linhas = poses.map((p) => {
+    const a = arquivos[p.slug]!;
+    return [
+      `  '${p.slug}': {`,
+      `    card: require('./images/${a.card}'),`,
+      `    full: require('./images/${a.full}'),`,
+      `    arquivo: { card: '${a.card}', full: '${a.full}' },`,
+      '  },',
+    ].join('\n');
+  });
   await writeFile(
     IMAGES_TS,
     [
@@ -224,8 +242,11 @@ async function main() {
       "import type { ImageRequireSource } from 'react-native';",
       '',
       'export interface ImagensPose {',
+      '  /** Cópia dentro do bundle (offline). */',
       '  card: ImageRequireSource;',
       '  full: ImageRequireSource;',
+      '  /** Nome do arquivo com hash, para montar a URL quando as imagens vierem de um servidor. */',
+      '  arquivo: { card: string; full: string };',
       '}',
       '',
       '/* eslint-disable @typescript-eslint/no-require-imports */',

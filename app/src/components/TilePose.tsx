@@ -1,5 +1,5 @@
 import { DIFICULDADES, TIPOS, type Pose } from '@maluvya/content';
-import { imagens } from '@maluvya/content/generated/images';
+import { fonteImagem } from '@/lib/imagens';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, Text, View, type DimensionValue } from 'react-native';
@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function TilePose({ pose, largura, compacto }: Props) {
-  const img = imagens[pose.slug];
+  const img = fonteImagem(pose.slug, 'card');
   const tom = tomDoTipo[pose.tipo[0] ?? 'alongamento'];
   const tipos = pose.tipo.map((t) => TIPOS[t]).join(' e ');
 
@@ -30,15 +30,16 @@ export function TilePose({ pose, largura, compacto }: Props) {
       accessibilityHint="Abre o passo a passo"
     >
       <View style={[styles.arte, { backgroundColor: tom }]}>
-        {img && <Image source={img.card} style={styles.img} contentFit="contain" transition={120} accessible={false} />}
+        {img && <Image source={img} style={styles.img} contentFit="contain" transition={120} accessible={false} />}
       </View>
       <View style={[styles.legenda, compacto && styles.legendaCompacta]}>
         <Text style={[styles.nome, compacto && styles.nomeCompacto]} numberOfLines={2}>
           {pose.nome}
         </Text>
-        {pose.sanscrito && !compacto && (
-          <Text style={styles.sanscrito} numberOfLines={1}>
-            {pose.sanscrito}
+        {/* Linha do sânscrito sempre presente (vazia quando não há), para todos os cards terem a mesma altura. */}
+        {!compacto && (
+          <Text style={styles.sanscrito} numberOfLines={1} importantForAccessibility={pose.sanscrito ? 'auto' : 'no-hide-descendants'}>
+            {pose.sanscrito ?? '\u00A0'}
           </Text>
         )}
         {!compacto && (
@@ -56,8 +57,9 @@ const styles = StyleSheet.create({
   img: { flex: 1 },
   legenda: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 2 },
   legendaCompacta: { paddingVertical: 8 },
-  nome: { fontFamily: fonte.nome, fontSize: tam.corpo, lineHeight: 22, color: cor.contorno },
-  nomeCompacto: { fontSize: tam.peq, lineHeight: 19 },
+  // Nome reserva sempre duas linhas: nomes curtos e longos dão cards da mesma altura.
+  nome: { fontFamily: fonte.nome, fontSize: tam.corpo, lineHeight: 22, minHeight: 22 * 2, color: cor.contorno },
+  nomeCompacto: { fontSize: tam.peq, lineHeight: 19, minHeight: 19 * 2 },
   sanscrito: { fontFamily: fonte.italico, fontSize: tam.mini, color: cor.tinta2 },
   dif: { marginTop: 6 },
 });

@@ -16,6 +16,13 @@ export const POSES_JSON = path.join(GENERATED, 'poses.json');
 export const IMAGES_TS = path.join(GENERATED, 'images.ts');
 export const MANIFEST = path.join(GENERATED, 'images', 'manifest.json');
 
+/**
+ * Versão do algoritmo de `gerarAdesivo` (imagens.ts). Aumente sempre que mudar o resultado
+ * dele (qualidade, blur, limiar...): entra no hash do nome dos WebP e força gerar de novo.
+ * Mudanças em TAMANHOS já entram no hash sozinhas.
+ */
+export const VERSAO_ADESIVO = 1;
+
 /** Tamanhos gerados (px, quadrado) e espessura da borda branca de adesivo. */
 export const TAMANHOS = {
   card: { lado: 384, borda: 7 },

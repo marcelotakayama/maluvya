@@ -62,6 +62,7 @@ npm run auditar                      # relatório: ilustrações sem card, cards
 npm run sync -- --verificar          # valida o vault, não escreve
 npm run sync -- --previa <pasta>     # adesivos de todas as notas com ilustração (rascunhos inclusive), fora do app
 npm run sync                         # gera content/generated (só revisado: true)
+npm run servir-imagens               # serve content/generated/images por HTTP (teste do modo servidor)
 npm run typecheck                    # todos os workspaces
 npm run start --workspace @maluvya/app   # Metro (Expo Go / web)
 ```
@@ -77,4 +78,9 @@ Comando do Claude Code: `/sincronizar-poses` (`.claude/commands/sincronizar-pose
 
 ## Imagens
 
-`sync-poses` gera dois WebP por pose a partir do PNG do vault: `-card` (384 px) e `-full` (1024 px), com borda branca de adesivo (dilatação do alfa). Cache pelo SHA-256 do PNG em `generated/images/manifest.json`.
+`sync-poses` gera dois WebP por pose a partir do PNG do vault: `<slug>-card.<sha8>.webp` (384 px) e `<slug>-full.<sha8>.webp` (1024 px), com borda branca de adesivo (dilatação do alfa). O `sha8` cobre o SHA-256 do PNG, o tamanho e a borda da variante e `VERSAO_ADESIVO` (`scripts/src/config.ts`): o conteúdo nunca muda sob o mesmo nome, então o arquivo aceita cache imutável num CDN, e arquivo existente com esse nome é o cache do sync. **Mudou o algoritmo de `gerarAdesivo`? Aumente `VERSAO_ADESIVO`.** O `manifest.json` só registra o hash do PNG de cada pose.
+
+- Telas nunca usam `imagens[slug]` direto: sempre `fonteImagem(slug, 'card' | 'full')` de `app/src/lib/imagens.ts`, o único ponto que decide entre bundle e servidor. Imagem que pode vir do servidor usa `<ImagemPose>` (`app/src/components/ImagemPose.tsx`), que cai para a cópia do bundle se a remota falhar.
+- `EXPO_PUBLIC_IMAGENS_URL` (ver `app/.env.example`): vazio = tudo do bundle (padrão hoje). Preenchido = a imagem `full` vem de `<url>/<arquivo>`; o card continua no bundle para a lista funcionar offline.
+- Teste local do modo servidor: `npm run servir-imagens` (só `node:http`, porta 8787, mesmo `Cache-Control` do CDN) e `EXPO_PUBLIC_IMAGENS_URL=http://<ip-do-pc>:8787` em `app/.env.local`.
+- Estratégia para 500+ poses (full no CDN com domínio próprio, catálogo remoto): `Maluvya/App/decisoes.md`.

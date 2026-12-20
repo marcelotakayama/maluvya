@@ -2,6 +2,232 @@
   "versao": 1,
   "poses": [
     {
+      "slug": "arvore",
+      "nome": "Árvore",
+      "sanscrito": "Vrksasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "panturrilha",
+        "gluteos",
+        "abdominais",
+        "adutores"
+      ],
+      "regiao": [
+        "pernas-e-tornozelos",
+        "quadril",
+        "abdomen"
+      ],
+      "tipo": [
+        "equilibrio"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Treina o equilíbrio e a concentração.",
+        "Fortalece o tornozelo e o pé de apoio.",
+        "Abre o quadril da perna dobrada."
+      ],
+      "contraindicacoes": [
+        "Sem equilíbrio ainda, faça ao lado de uma parede.",
+        "Dor no joelho, apoie o pé na canela, nunca no joelho.",
+        "Tontura ou pressão baixa, mantenha a mão numa parede."
+      ],
+      "cuidados": "O pé nunca fica apoiado no joelho. Pressione o pé contra a perna e a perna contra o pé para ganhar estabilidade.",
+      "passos": [
+        "Em pé, passe o peso para a perna esquerda.",
+        "Dobre o joelho direito e apoie a sola do pé na parte interna da coxa ou da canela esquerda.",
+        "Joelho direito aberto para o lado; quadril nivelado.",
+        "Mãos em prece na frente do peito; olhar num ponto fixo.",
+        "Fique 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Pé na canela ou dedos no chão, como um pezinho de apoio."
+        },
+        {
+          "texto": "Braços para cima, como galhos."
+        },
+        {
+          "texto": "Mão numa parede."
+        }
+      ],
+      "relacionadas": [
+        "montanha",
+        "guerreiro-ii"
+      ],
+      "descricaoImagem": "O personagem de frente, em pé numa perna só, a sola do outro pé na parte interna da coxa e as mãos em prece no peito.",
+      "termosBusca": "arvore vrksasana tree pose vrksasana postura da arvore"
+    },
+    {
+      "slug": "cachorro-olhando-para-baixo",
+      "nome": "Cachorro olhando para baixo",
+      "sanscrito": "Adho Mukha Svanasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "isquiotibiais",
+        "panturrilha",
+        "deltoides",
+        "grande-dorsal",
+        "triceps"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "pernas-e-tornozelos",
+        "ombros",
+        "bracos-e-punhos"
+      ],
+      "tipo": [
+        "alongamento",
+        "forca"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Alonga a parte de trás das pernas e as panturrilhas.",
+        "Alonga as costas e os ombros.",
+        "Fortalece ombros e braços."
+      ],
+      "contraindicacoes": [
+        "Dor no punho ou no ombro, faça com as mãos numa cadeira ou fique menos tempo.",
+        "Pressão alta, glaucoma ou tontura, prefira a versão com as mãos na cadeira.",
+        "Fim da gestação, evite ou faça só com orientação."
+      ],
+      "cuidados": "Mais importante que esticar as pernas é manter a coluna longa. Se as costas arredondam, dobre os joelhos.",
+      "passos": [
+        "Comece em quatro apoios, mãos um pouco à frente dos ombros.",
+        "Apoie os dedos dos pés e solte o ar levando o quadril para cima e para trás.",
+        "Mãos na largura dos ombros, dedos abertos; braços e costas formam uma linha reta.",
+        "Calcanhares descem em direção ao chão, sem precisar encostar; joelhos podem dobrar.",
+        "Cabeça solta entre os braços. Fique 5 respirações e desça os joelhos."
+      ],
+      "variacoes": [
+        {
+          "texto": "Joelhos bem dobrados, calcanhares altos."
+        },
+        {
+          "texto": "Mãos apoiadas no assento de uma cadeira."
+        },
+        {
+          "texto": "Pedalar, dobrando um joelho de cada vez."
+        }
+      ],
+      "relacionadas": [
+        "crianca",
+        "prancha",
+        "flexao-em-pe-joelhos-dobrados"
+      ],
+      "descricaoImagem": "O personagem de perfil formando um V invertido, mãos e pés no chão, quadril no ponto mais alto e cabeça entre os braços.",
+      "termosBusca": "cachorro olhando para baixo adho mukha svanasana downward facing dog cachorro downward dog adho mukha"
+    },
+    {
+      "slug": "cobra",
+      "nome": "Cobra",
+      "sanscrito": "Bhujangasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "paravertebrais",
+        "gluteos",
+        "peitoral"
+      ],
+      "regiao": [
+        "lombar",
+        "coluna",
+        "peito"
+      ],
+      "tipo": [
+        "forca",
+        "alongamento"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Fortalece a musculatura das costas.",
+        "Abre o peito e a frente dos ombros.",
+        "Compensa o tempo sentado e a postura curvada."
+      ],
+      "contraindicacoes": [
+        "Dor lombar, suba pouco e fique na cobra baixa.",
+        "Gestação, evite deitar de barriga para baixo.",
+        "Lesão recente na coluna, só com orientação profissional."
+      ],
+      "cuidados": "Não empurre o chão com os braços para subir mais. O pescoço continua a linha da coluna, sem jogar a cabeça para trás.",
+      "passos": [
+        "Deite de barriga para baixo, pernas esticadas, peito dos pés no chão.",
+        "Mãos no chão embaixo dos ombros, cotovelos junto ao corpo.",
+        "Inspira e levante o peito, usando mais as costas que os braços.",
+        "Púbis e pernas ficam no chão; ombros longe das orelhas, pescoço longo.",
+        "Fique 3 a 5 respirações e desça soltando o ar."
+      ],
+      "variacoes": [
+        {
+          "texto": "Cobra baixa, com as mãos quase sem peso."
+        },
+        {
+          "texto": "Esfinge, com os antebraços no chão."
+        }
+      ],
+      "relacionadas": [
+        "crianca",
+        "ponte",
+        "gato-vaca"
+      ],
+      "descricaoImagem": "O personagem de perfil, deitado de barriga para baixo, pernas esticadas, mãos no chão perto dos ombros e o peito levantado.",
+      "termosBusca": "cobra bhujangasana cobra pose bhujangasana cobra baixa"
+    },
+    {
+      "slug": "crianca",
+      "nome": "Criança",
+      "sanscrito": "Balasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "paravertebrais",
+        "gluteos",
+        "grande-dorsal"
+      ],
+      "regiao": [
+        "lombar",
+        "quadril",
+        "coluna"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "ajoelhado",
+      "beneficios": [
+        "Serve de descanso entre posturas.",
+        "Alonga de leve a lombar, o quadril e as costas.",
+        "Ajuda a acalmar a respiração."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, coloque uma almofada entre a coxa e a panturrilha.",
+        "Gestação, afaste os joelhos para dar espaço à barriga.",
+        "Dor no tornozelo, uma toalha enrolada embaixo dos tornozelos."
+      ],
+      "cuidados": "É uma postura de descanso: nada deve doer. Se a testa não chega ao chão, apoie numa almofada ou nos punhos.",
+      "passos": [
+        "Ajoelhe com os dedões dos pés juntos.",
+        "Sente o quadril nos calcanhares; os joelhos podem afastar.",
+        "Solte o ar e dobre o tronco à frente até apoiar a barriga nas coxas.",
+        "Testa no chão e braços esticados à frente, palmas para baixo.",
+        "Respire devagar e fique o quanto quiser."
+      ],
+      "variacoes": [
+        {
+          "texto": "Joelhos afastados, tronco entre as coxas."
+        },
+        {
+          "texto": "Braços para trás, ao lado do corpo."
+        },
+        {
+          "texto": "Testa apoiada numa almofada ou num bloco."
+        }
+      ],
+      "relacionadas": [
+        "cachorro-olhando-para-baixo",
+        "gato-vaca",
+        "cobra"
+      ],
+      "descricaoImagem": "O personagem de perfil, ajoelhado e sentado nos calcanhares, tronco dobrado sobre as coxas, testa no chão e braços esticados à frente.",
+      "termosBusca": "crianca balasana child s pose balasana postura da crianca"
+    },
+    {
       "slug": "deitado-perna-para-cima",
       "nome": "Deitado, perna para cima",
       "sanscrito": "Supta Padangusthasana (variação)",
@@ -109,6 +335,59 @@
       "termosBusca": "flexao em pe com joelhos dobrados uttanasana variacao standing forward fold flexao em pe pinca em pe"
     },
     {
+      "slug": "gato-vaca",
+      "nome": "Gato-vaca",
+      "sanscrito": "Marjaryasana-Bitilasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "paravertebrais",
+        "abdominais",
+        "romboides"
+      ],
+      "regiao": [
+        "coluna",
+        "lombar",
+        "pescoco"
+      ],
+      "tipo": [
+        "mobilidade"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Aquece e solta a coluna inteira.",
+        "Coordena o movimento com a respiração.",
+        "Boa para começar a prática ou para uma pausa no dia."
+      ],
+      "contraindicacoes": [
+        "Joelho sensível, uma manta dobrada embaixo dos joelhos.",
+        "Dor no pescoço, movimento pequeno com a cabeça.",
+        "Dor no punho, apoie nos punhos fechados ou nos antebraços."
+      ],
+      "cuidados": "Movimento lento, sem forçar os extremos. Quem conduz é a respiração. A ilustração mostra a fase gato.",
+      "passos": [
+        "Fique em quatro apoios: mãos sob os ombros, joelhos sob o quadril.",
+        "Inspira: a barriga desce, o peito abre e o olhar vai à frente (vaca).",
+        "Solta o ar: arredonda as costas para cima, umbigo para dentro, queixo perto do peito (gato).",
+        "Alterne devagar, seguindo a respiração, por 5 a 8 ciclos.",
+        "Volte à coluna neutra."
+      ],
+      "variacoes": [
+        {
+          "texto": "Sentado na cadeira, com as mãos nos joelhos."
+        },
+        {
+          "texto": "Antebraços no chão para aliviar os punhos."
+        }
+      ],
+      "relacionadas": [
+        "crianca",
+        "cachorro-olhando-para-baixo",
+        "cobra"
+      ],
+      "descricaoImagem": "O personagem de perfil em quatro apoios, mãos sob os ombros e joelhos sob o quadril, costas arredondadas para cima e cabeça baixa (fase gato).",
+      "termosBusca": "gato vaca marjaryasana bitilasana cat cow gato e vaca cat cow marjaryasana bitilasana"
+    },
+    {
       "slug": "guerreiro-i",
       "nome": "Guerreiro I",
       "sanscrito": "Virabhadrasana I",
@@ -167,6 +446,61 @@
       "termosBusca": "guerreiro i virabhadrasana i warrior i guerreiro 1"
     },
     {
+      "slug": "guerreiro-ii",
+      "nome": "Guerreiro II",
+      "sanscrito": "Virabhadrasana II",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "quadriceps",
+        "gluteos",
+        "adutores",
+        "deltoides"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "quadril",
+        "parte-interna-da-coxa",
+        "ombros"
+      ],
+      "tipo": [
+        "forca"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Fortalece pernas e glúteos.",
+        "Abre o quadril e alonga a parte interna das coxas.",
+        "Trabalha a resistência dos ombros com os braços abertos."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, dobre menos e mantenha o joelho sobre o tornozelo.",
+        "Dor no ombro, mãos na cintura.",
+        "Dor no pescoço, olhe para a frente em vez de virar a cabeça."
+      ],
+      "cuidados": "O joelho da frente aponta para os dedos do pé, sem cair para dentro e sem passar do tornozelo.",
+      "passos": [
+        "Em pé, afaste bem os pés, mais ou menos uma perna e meia.",
+        "Pé da frente apontando para o lado, pé de trás um pouco para dentro.",
+        "Dobre o joelho da frente até ficar sobre o tornozelo; a perna de trás fica esticada.",
+        "Tronco no centro, sem inclinar; braços abertos na altura dos ombros, palmas para baixo.",
+        "Olhe por cima da mão da frente. Fique 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Base mais curta, joelho menos dobrado."
+        },
+        {
+          "texto": "Mãos na cintura."
+        }
+      ],
+      "relacionadas": [
+        "guerreiro-i",
+        "triangulo",
+        "montanha"
+      ],
+      "descricaoImagem": "O personagem de frente, pernas bem afastadas, joelho da frente dobrado e a outra perna esticada, braços abertos na altura dos ombros e olhar por cima da mão da frente.",
+      "termosBusca": "guerreiro ii virabhadrasana ii warrior ii guerreiro 2 virabhadrasana 2"
+    },
+    {
       "slug": "meio-espacato",
       "nome": "Meio espacato",
       "sanscrito": "Ardha Hanumanasana",
@@ -216,6 +550,223 @@
       ],
       "descricaoImagem": "O personagem ajoelhado com uma perna esticada à frente e o calcanhar no chão, tronco inclinado e as mãos no chão dos dois lados da perna.",
       "termosBusca": "meio espacato ardha hanumanasana half split meio split"
+    },
+    {
+      "slug": "montanha",
+      "nome": "Montanha",
+      "sanscrito": "Tadasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "abdominais",
+        "gluteos",
+        "quadriceps",
+        "panturrilha",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "coluna",
+        "abdomen",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "equilibrio",
+        "forca"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "É a base de todas as posturas em pé.",
+        "Melhora a consciência da postura e o alinhamento do corpo.",
+        "Ativa pernas e abdômen de leve para sustentar a coluna alta."
+      ],
+      "contraindicacoes": [
+        "Tontura ou pressão baixa, afaste mais os pés e fique perto de uma parede.",
+        "Dor no joelho, mantenha os joelhos levemente soltos, sem travar."
+      ],
+      "cuidados": "Parece só ficar em pé, mas o trabalho está em distribuir o peso e crescer a coluna sem tensionar os ombros.",
+      "passos": [
+        "Em pé, pés na largura do quadril e paralelos, peso igual nos dois pés.",
+        "Joelhos esticados sem travar, coxas ativas.",
+        "Quadril neutro, coluna alta, ombros relaxados longe das orelhas.",
+        "Braços soltos ao lado do corpo, palmas viradas para a frente.",
+        "Queixo paralelo ao chão, olhar à frente. Fique 5 a 8 respirações."
+      ],
+      "variacoes": [
+        {
+          "texto": "Pés juntos, dedões encostados."
+        },
+        {
+          "texto": "Braços para cima, palmas uma de frente para a outra."
+        },
+        {
+          "texto": "Costas apoiadas numa parede para sentir o alinhamento."
+        }
+      ],
+      "relacionadas": [
+        "arvore",
+        "flexao-em-pe-joelhos-dobrados",
+        "triangulo"
+      ],
+      "descricaoImagem": "O personagem de frente, em pé, pés na largura do quadril, braços soltos ao lado do corpo com as palmas para a frente.",
+      "termosBusca": "montanha tadasana mountain pose tadasana postura da montanha"
+    },
+    {
+      "slug": "ponte",
+      "nome": "Ponte",
+      "sanscrito": "Setu Bandha Sarvangasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "gluteos",
+        "isquiotibiais",
+        "paravertebrais",
+        "flexores-do-quadril"
+      ],
+      "regiao": [
+        "quadril",
+        "posterior-de-coxa",
+        "lombar",
+        "peito"
+      ],
+      "tipo": [
+        "forca",
+        "alongamento"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Fortalece glúteos e a parte de trás das coxas.",
+        "Abre o peito e a frente do quadril.",
+        "Compensa o tempo sentado."
+      ],
+      "contraindicacoes": [
+        "Lesão no pescoço, suba menos ou apoie o sacro num bloco.",
+        "Não vire a cabeça com o quadril no alto.",
+        "Dor no joelho, aproxime os pés e não deixe os joelhos abrirem."
+      ],
+      "cuidados": "A força vem dos glúteos e das pernas, não da lombar. O peso fica nos ombros, nunca no pescoço.",
+      "passos": [
+        "Deite de costas, joelhos dobrados, pés no chão na largura do quadril, perto do bumbum.",
+        "Braços no chão ao lado do corpo, palmas para baixo.",
+        "Solte o ar, firme os pés e suba o quadril.",
+        "Forme uma linha dos joelhos aos ombros; joelhos apontam para a frente.",
+        "Fique 5 respirações e desça devagar, vértebra por vértebra."
+      ],
+      "variacoes": [
+        {
+          "texto": "Ponte com um bloco embaixo do sacro."
+        },
+        {
+          "texto": "Subir e descer no ritmo da respiração."
+        }
+      ],
+      "relacionadas": [
+        "cobra",
+        "relaxamento-final"
+      ],
+      "descricaoImagem": "O personagem de perfil, deitado de costas, joelhos dobrados e pés no chão, quadril levantado e braços no chão ao lado do corpo.",
+      "termosBusca": "ponte setu bandha sarvangasana bridge pose setu bandha elevacao de quadril"
+    },
+    {
+      "slug": "prancha",
+      "nome": "Prancha",
+      "sanscrito": "Phalakasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "abdominais",
+        "deltoides",
+        "triceps",
+        "peitoral",
+        "gluteos"
+      ],
+      "regiao": [
+        "abdomen",
+        "ombros",
+        "bracos-e-punhos"
+      ],
+      "tipo": [
+        "forca"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Fortalece abdômen, ombros e braços.",
+        "Ensina a manter o corpo alinhado.",
+        "Prepara para posturas de força."
+      ],
+      "contraindicacoes": [
+        "Dor no punho ou na lombar, faça com os joelhos no chão.",
+        "Lesão no ombro, só com orientação profissional.",
+        "Pressão alta, não prenda a respiração."
+      ],
+      "cuidados": "Menos tempo e bem alinhado vale mais que muito tempo com a lombar caindo.",
+      "passos": [
+        "Comece em quatro apoios, mãos sob os ombros.",
+        "Estique uma perna de cada vez para trás, apoiando os dedos dos pés.",
+        "Corpo reto da cabeça aos calcanhares, sem deixar o quadril cair ou subir.",
+        "Abdômen firme, costas largas, pescoço longo.",
+        "Fique 3 a 5 respirações, respirando normalmente."
+      ],
+      "variacoes": [
+        {
+          "texto": "Joelhos no chão."
+        },
+        {
+          "texto": "Antebraços no chão."
+        }
+      ],
+      "relacionadas": [
+        "cachorro-olhando-para-baixo",
+        "cobra"
+      ],
+      "descricaoImagem": "O personagem de perfil, mãos no chão sob os ombros e braços esticados, corpo reto da cabeça aos calcanhares apoiado nos dedos dos pés.",
+      "termosBusca": "prancha phalakasana plank pose phalakasana prancha alta"
+    },
+    {
+      "slug": "relaxamento-final",
+      "nome": "Relaxamento final",
+      "sanscrito": "Savasana",
+      "dificuldade": "iniciante",
+      "musculos": [
+        "paravertebrais",
+        "musculos-do-pescoco"
+      ],
+      "regiao": [
+        "coluna",
+        "pescoco"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Fecha a prática e deixa o corpo assimilar o que foi feito.",
+        "Relaxa a musculatura e acalma a respiração.",
+        "Ajuda a reduzir a tensão do dia."
+      ],
+      "contraindicacoes": [
+        "Desconforto na lombar, coloque uma almofada embaixo dos joelhos.",
+        "Gestação, deite do lado esquerdo.",
+        "Se der frio, cubra-se com uma manta."
+      ],
+      "cuidados": "Não há o que fazer além de soltar. Se a mente agitar, volte a atenção para a respiração.",
+      "passos": [
+        "Deite de costas, pernas esticadas e um pouco afastadas.",
+        "Deixe os pés caírem para os lados.",
+        "Braços um pouco afastados do corpo, palmas para cima.",
+        "Feche os olhos e solte o peso do corpo no chão.",
+        "Respiração natural. Fique de 3 a 10 minutos e saia devagar, virando de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Almofada embaixo dos joelhos."
+        },
+        {
+          "texto": "Pernas apoiadas numa cadeira."
+        }
+      ],
+      "relacionadas": [
+        "ponte",
+        "crianca"
+      ],
+      "descricaoImagem": "O personagem de perfil, deitado de costas e relaxado, pernas um pouco afastadas, braços ao lado com as palmas para cima e olhos fechados.",
+      "termosBusca": "relaxamento final savasana corpse pose savasana postura do cadaver relaxamento"
     },
     {
       "slug": "triangulo",

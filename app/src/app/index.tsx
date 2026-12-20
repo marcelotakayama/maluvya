@@ -1,5 +1,5 @@
 import { FACETAS, ROTULOS, type Faceta } from '@maluvya/content';
-import { imagens } from '@maluvya/content/generated/images';
+import { fonteImagem } from '@/lib/imagens';
 import { Image } from 'expo-image';
 import Head from 'expo-router/head';
 import { useState } from 'react';
@@ -193,10 +193,10 @@ export default function Lista() {
 }
 
 function Vazio({ onLimpar }: { onLimpar: () => void }) {
-  const img = imagens['flexao-em-pe-joelhos-dobrados'];
+  const img = fonteImagem('flexao-em-pe-joelhos-dobrados', 'card');
   return (
     <Animated.View entering={FadeIn.duration(200)} style={styles.vazio} testID="vazio">
-      {img && <Image source={img.card} style={styles.vazioImg} contentFit="contain" accessible={false} />}
+      {img && <Image source={img} style={styles.vazioImg} contentFit="contain" accessible={false} />}
       <Text style={styles.vazioTitulo}>Nenhuma postura com essa combinação</Text>
       <Text style={styles.vazioTxt}>Tire um dos filtros ou busque por outro nome.</Text>
       <Pressable
