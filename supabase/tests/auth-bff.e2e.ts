@@ -67,6 +67,12 @@ confere(cad.status === 200, 'cadastro sem Origin (app nativo) funciona');
 const repetido = await chamar('/cadastro', { nome: 'Outra', email, senha: `X-${crypto.randomUUID()}`, maiorDeIdade: true, aceite: true });
 confere(repetido.status === 200 && repetido.corpo?.ok === true, 'e-mail repetido recebe a mesma resposta (sem enumeração)');
 
+// Conta não confirmada + senha errada: tem que ser igual a qualquer senha errada,
+// senão a resposta revela quais e-mails têm cadastro pendente.
+confere(
+  (await chamar('/entrar', { email, senha: 'errada-123' })).corpo?.erro === 'credenciais',
+  'conta não confirmada com senha errada: mesma mensagem genérica',
+);
 const antes = await chamar('/entrar', { email, senha });
 confere(antes.corpo?.erro === 'email_nao_confirmado', 'login antes de confirmar pede o código');
 
