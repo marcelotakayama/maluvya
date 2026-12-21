@@ -1,0 +1,3 @@
+# Scripts de shell precisam de LF (o hook roda no sh do Git e no Linux do CI).
+.githooks/* text eol=lf
+*.sh text eol=lf

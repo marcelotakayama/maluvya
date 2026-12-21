@@ -1,0 +1,27 @@
+{
+  "name": "@maluvya/backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Serviço da API do Maluvya (Node, node:http). Todas as regras de negócio moram aqui.",
+  "scripts": {
+    "dev": "node --env-file-if-exists=.env --watch src/principal/main.ts",
+    "start": "node src/principal/main.ts",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "test": "node --no-warnings --test --test-reporter=spec --test-concurrency=4 --experimental-test-coverage --test-coverage-include=src/**/*.ts --test-coverage-exclude=src/principal/main.ts --test-coverage-functions=100 --test-coverage-lines=100 --test-coverage-branches=95 \"test/**/*.test.ts\"",
+    "test:e2e": "node --no-warnings --test --test-reporter=spec \"e2e/**/*.test.ts\""
+  },
+  "dependencies": {
+    "postgres": "^4.3.0",
+    "@maluvya/contrato": "*",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@typescript-eslint/eslint-plugin": "^8.76.0",
+    "@typescript-eslint/parser": "^8.76.0",
+    "eslint": "^9.39.5",
+    "typescript": "~6.0.3"
+  }
+}

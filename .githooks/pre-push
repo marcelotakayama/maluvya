@@ -1,0 +1,11 @@
+#!/bin/sh
+# Portão antes do GitHub: nada sobe sem typecheck, lint e todos os testes passarem.
+# Ativado por `npm install` (script "prepare": git config core.hooksPath .githooks).
+# Precisa do Supabase local no ar: npm run db:start (com o Docker Desktop aberto).
+echo "pre-push: npm run precommit (typecheck, lint, testes com cobertura, banco e ponta a ponta)"
+if ! npm run precommit; then
+  echo ""
+  echo "pre-push: algo falhou, o push foi cancelado. Corrija e tente de novo."
+  echo "Se o erro for de conexão com o banco ou com a API: npm run db:start"
+  exit 1
+fi

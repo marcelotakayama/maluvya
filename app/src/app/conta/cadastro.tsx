@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import { Aviso, Botao, Caixa, Campo, Link, TelaConta, type CampoRef } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
-import { errosPorCampo, esquemaCadastro } from '@/lib/conta/validacao';
 
 export default function Cadastro() {
   const { cadastrar } = useConta();
@@ -21,14 +20,14 @@ export default function Cadastro() {
 
   async function enviar() {
     setAviso(null);
-    const v = esquemaCadastro.safeParse({ nome, email, senha, maiorDeIdade, aceite });
-    if (!v.success) return setErros(errosPorCampo(v.error));
     setErros({});
     setOcupado(true);
-    const r = await cadastrar(v.data);
+    // Quem valida é a API: as mensagens de cada campo vêm na resposta.
+    const r = await cadastrar({ nome, email, senha, maiorDeIdade, aceite });
     setOcupado(false);
     if (r.ok) return router.push('/conta/verificar');
-    if (r.erro === 'senha_vazada' || r.erro === 'senha_fraca') return setErros({ senha: MENSAGEM_ERRO[r.erro] });
+    if (r.campos && Object.keys(r.campos).length) return setErros(r.campos);
+    if (r.erro === 'senha_fraca') return setErros({ senha: MENSAGEM_ERRO[r.erro] });
     setAviso(MENSAGEM_ERRO[r.erro]);
   }
 

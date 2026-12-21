@@ -1,4 +1,6 @@
-export type Perfil = { nome: string; preferencias: Record<string, unknown> };
+import type { CodigoErro as CodigoErroApi, Perfil, PedidoCadastro, RespostaSessao, Tokens } from '@maluvya/contrato';
+
+export type { Perfil, RespostaSessao, Tokens };
 
 export type EstadoConta =
   /** Servidor de contas não configurado (.env): a biblioteca segue normal, sem botão de conta. */
@@ -7,24 +9,13 @@ export type EstadoConta =
   | { status: 'anonimo' }
   | { status: 'logado'; email: string; perfil: Perfil | null };
 
-/** Códigos que o BFF e o mapeamento de erros do supabase-js devolvem. */
-export type CodigoErro =
-  | 'dados_invalidos'
-  | 'senha_vazada'
-  | 'senha_fraca'
-  | 'muitas_tentativas'
-  | 'credenciais'
-  | 'email_nao_confirmado'
-  | 'codigo_invalido'
-  | 'sem_conexao'
-  | 'falha';
+/** Códigos do contrato da API, mais `sem_conexao`, do próprio app (a API nem respondeu). */
+export type CodigoErro = CodigoErroApi | 'sem_conexao';
 
-export type Resultado = { ok: true } | { ok: false; erro: CodigoErro };
+/** Falha da API: o código e, em dados inválidos, a mensagem de cada campo (já em pt-BR). */
+export type Falha = { ok: false; erro: CodigoErro; campos?: Record<string, string> };
 
-export type DadosCadastro = {
-  nome: string;
-  email: string;
-  senha: string;
-  maiorDeIdade: true;
-  aceite: true;
-};
+export type Resultado = { ok: true } | Falha;
+
+/** O que a tela manda; quem valida é a API. */
+export type DadosCadastro = PedidoCadastro;

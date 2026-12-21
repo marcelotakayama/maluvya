@@ -1,0 +1,4 @@
+# Segredos e configuração local nunca vão para o git.
+.env
+.env.*
+!.env.example

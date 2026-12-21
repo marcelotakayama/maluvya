@@ -1,0 +1,39 @@
+import type { ErroApi } from '@maluvya/contrato';
+import type { CodigoErro, FalhaConta } from '../../../dominio/contas/tipos.ts';
+
+/** CORS só para as origens permitidas, com credenciais (cookie). */
+export function cabecalhosCors(origem: string | null, origens: string[]): Headers {
+  const h = new Headers({ 'Cache-Control': 'no-store', Vary: 'Origin' });
+  if (origem && origens.includes(origem)) {
+    h.set('Access-Control-Allow-Origin', origem);
+    h.set('Access-Control-Allow-Credentials', 'true');
+    h.set('Access-Control-Allow-Headers', 'content-type, authorization');
+    h.set('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    h.set('Access-Control-Max-Age', '600');
+  }
+  return h;
+}
+
+export function json(status: number, corpo: unknown, cabecalhos: Headers, cookies: string[] = []): Response {
+  const h = new Headers(cabecalhos);
+  h.set('Content-Type', 'application/json; charset=utf-8');
+  for (const c of cookies) h.append('Set-Cookie', c);
+  return new Response(JSON.stringify(corpo), { status, headers: h });
+}
+
+const STATUS: Record<CodigoErro, number> = {
+  dados_invalidos: 400,
+  senha_vazada: 400,
+  senha_fraca: 400,
+  codigo_invalido: 400,
+  credenciais: 401,
+  nao_autenticado: 401,
+  email_nao_confirmado: 403,
+  muitas_tentativas: 429,
+  falha: 502,
+};
+
+export const statusDoErro = (codigo: CodigoErro): number => STATUS[codigo];
+
+/** Corpo de erro do contrato: `{ erro, campos? }`. Código do domínio fora do contrato não compila. */
+export const corpoDoErro = (f: FalhaConta): ErroApi => (f.campos ? { erro: f.codigo, campos: f.campos } : { erro: f.codigo });
