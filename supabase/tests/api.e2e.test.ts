@@ -1,0 +1,340 @@
+// Ponta a ponta da API (Edge Function `api`) contra o Supabase local no ar.
+// Rodar: npm run test:e2e  (precisa de `npm run db:start`)
+// Simula o navegador (Origin + cookies) e o app nativo (sem Origin, token no corpo).
+// Usuários com e-mail aleatório em example.com; os códigos são lidos no Mailpit.
+// Os testes de um arquivo rodam em ordem, e cada `describe` depende só do próprio estado.
+import assert from 'node:assert/strict';
+import { describe, it } from 'node:test';
+
+const API = process.env.MALUVYA_API ?? 'http://127.0.0.1:54321/functions/v1/api/contas';
+const MAILPIT = process.env.MALUVYA_MAILPIT ?? 'http://127.0.0.1:54324';
+const AUTH = process.env.MALUVYA_AUTH ?? 'http://127.0.0.1:54321/auth/v1';
+const CHAVE = process.env.MALUVYA_CHAVE_PUBLICA ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
+const ORIGEM = 'http://localhost:8081';
+
+// IP inventado por execução: a API limita pedidos por IP (cf-connecting-ip, que no local
+// o cliente pode mandar), e cada execução precisa da própria conta.
+const ipAleatorio = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join('.')}`;
+const IP_TESTE = ipAleatorio();
+const emailNovo = (prefixo: string) => `${prefixo}-${crypto.randomUUID().slice(0, 8)}@example.com`;
+const senha = `Ioga-${crypto.randomUUID()}`;
+
+type Corpo = Record<string, unknown> | null;
+type Opcoes = { origem?: string | null; ip?: string; bearer?: string; jarro?: Jarro | null };
+
+/** Cookies de um "navegador". */
+class Jarro {
+  mapa = new Map<string, string>();
+  guardar(r: Response) {
+    for (const c of r.headers.getSetCookie()) {
+      const [par = '', ...attrs] = c.split(';');
+      const nome = par.slice(0, par.indexOf('='));
+      const valor = par.slice(par.indexOf('=') + 1);
+      if (attrs.some((a) => /max-age=0\b/i.test(a.trim())) || valor === '') this.mapa.delete(nome);
+      else this.mapa.set(nome, valor);
+    }
+  }
+  cabecalho() {
+    return [...this.mapa].map(([k, v]) => `${k}=${v}`).join('; ');
+  }
+}
+
+async function chamar(rota: string, corpo?: unknown, o: Opcoes = {}) {
+  const origem = o.origem === undefined ? ORIGEM : o.origem;
+  const h: Record<string, string> = { 'cf-connecting-ip': o.ip ?? IP_TESTE };
+  if (origem) h.Origin = origem;
+  if (corpo !== undefined) h['Content-Type'] = 'application/json';
+  if (o.bearer) h.Authorization = `Bearer ${o.bearer}`;
+  if (o.jarro?.mapa.size) h.Cookie = o.jarro.cabecalho();
+  const r = await fetch(API + rota, {
+    method: corpo === undefined ? 'GET' : 'POST',
+    headers: h,
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+  o.jarro?.guardar(r);
+  return { status: r.status, corpo: (await r.json().catch(() => null)) as Corpo, r };
+}
+
+async function textoDoEmail(para: string, assunto?: string): Promise<string | null> {
+  const consulta = assunto ? `to:"${para}" subject:"${assunto}"` : `to:"${para}"`;
+  for (let i = 0; i < 30; i++) {
+    const r = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(consulta)}`);
+    const lista = (await r.json()) as { messages?: { ID: string }[] };
+    const id = lista.messages?.[0]?.ID;
+    if (id) {
+      const m = (await (await fetch(`${MAILPIT}/api/v1/message/${id}`)).json()) as { Text: string; HTML: string };
+      return `${m.Text}\n${m.HTML}`;
+    }
+    await new Promise((ok) => setTimeout(ok, 300));
+  }
+  return null;
+}
+
+const codigoDoEmail = async (para: string) => (await textoDoEmail(para))?.match(/\b(\d{6})\b/)?.[1] ?? '';
+const cadastro = (email: string, nome = 'Conta Teste', s = senha) => ({ nome, email, senha: s, maiorDeIdade: true, aceite: true });
+
+/** Conta confirmada, sem sessão aberta. */
+async function contaConfirmada(): Promise<string> {
+  const e = emailNovo('conf');
+  const jarro = new Jarro();
+  await chamar('/cadastro', cadastro(e), { jarro });
+  await chamar('/verificar', { email: e, codigo: await codigoDoEmail(e), senha }, { jarro });
+  await chamar('/sair', {}, { jarro });
+  return e;
+}
+
+describe('porta de entrada', () => {
+  it('recusa navegador de outra origem', async () => {
+    assert.equal((await chamar('/entrar', { email: 'a@example.com', senha }, { origem: 'https://malicioso.example' })).status, 403);
+  });
+
+  it('sem Origin é o modo nativo: cookies são ignorados', async () => {
+    const jarro = new Jarro();
+    jarro.mapa.set('mlv_at', 'qualquer');
+    const r = await chamar('/sessao', undefined, { origem: null, jarro });
+    assert.equal(r.status, 200);
+    assert.equal(r.corpo?.logado, false);
+  });
+
+  it('renovar por token só existe no nativo', async () => {
+    assert.equal((await chamar('/renovar', { renovacao: 'x' })).status, 403);
+  });
+
+  it('dados inválidos voltam com a mensagem de cada campo', async () => {
+    const r = await chamar('/cadastro', { nome: 'Ana', email: 'sem-arroba', senha: '123', maiorDeIdade: false, aceite: true });
+    assert.equal(r.status, 400);
+    assert.equal(r.corpo?.erro, 'dados_invalidos');
+    const campos = r.corpo?.campos as Record<string, string>;
+    assert.deepEqual(Object.keys(campos).sort(), ['email', 'maiorDeIdade', 'senha']);
+  });
+
+  it('corpo acima de 8 KB é recusado com 413, com ou sem Content-Length', async () => {
+    const enorme = JSON.stringify({ ...cadastro('a@example.com'), nome: 'x'.repeat(20_000) });
+    const comTamanho = await fetch(API + '/cadastro', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': IP_TESTE },
+      body: enorme,
+    });
+    assert.equal(comTamanho.status, 413);
+    const pedacos = new ReadableStream({
+      start(c) {
+        for (let i = 0; i < 20; i++) c.enqueue(new TextEncoder().encode(' '.repeat(1024)));
+        c.enqueue(new TextEncoder().encode('{}'));
+        c.close();
+      },
+    });
+    const semTamanho = await fetch(API + '/cadastro', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'cf-connecting-ip': IP_TESTE },
+      body: pedacos,
+      duplex: 'half',
+    } as RequestInit);
+    assert.equal(semTamanho.status, 413);
+  });
+});
+
+describe('cadastro e confirmação na web', () => {
+  const email = emailNovo('teste');
+  const jarro = new Jarro();
+
+  it('senha vazada é recusada', async () => {
+    const r = await chamar('/cadastro', cadastro(email, 'Ana', 'password123'));
+    assert.equal(r.corpo?.erro, 'senha_vazada');
+  });
+
+  it('cadastro sem Origin (app nativo) funciona', async () => {
+    assert.equal((await chamar('/cadastro', cadastro(email, 'Ana Teste'), { origem: null })).status, 200);
+  });
+
+  it('e-mail repetido recebe a mesma resposta (sem enumeração)', async () => {
+    const r = await chamar('/cadastro', cadastro(email, 'Outra', `X-${crypto.randomUUID()}`));
+    assert.equal(r.status, 200);
+    assert.equal(r.corpo?.ok, true);
+  });
+
+  it('conta não confirmada com senha errada: mesma mensagem genérica', async () => {
+    assert.equal((await chamar('/entrar', { email, senha: 'errada-123' })).corpo?.erro, 'credenciais');
+  });
+
+  it('login antes de confirmar pede o código', async () => {
+    assert.equal((await chamar('/entrar', { email, senha })).corpo?.erro, 'email_nao_confirmado');
+  });
+
+  it('código errado é recusado', async () => {
+    assert.equal((await chamar('/verificar', { email, codigo: '000000', senha })).corpo?.erro, 'codigo_invalido');
+  });
+
+  it('código certo entra, traz o perfil e grava cookies seguros sem token no corpo', async () => {
+    const codigo = await codigoDoEmail(email);
+    assert.match(codigo, /^\d{6}$/);
+    const r = await chamar('/verificar', { email, codigo, senha, nome: 'Ana Teste' }, { jarro });
+    assert.equal(r.status, 200);
+    assert.equal((r.corpo?.perfil as { nome?: string })?.nome, 'Ana Teste');
+    const sc = r.r.headers.getSetCookie().join(' | ');
+    assert.match(sc, /HttpOnly/i);
+    assert.match(sc, /Secure/i);
+    assert.match(sc, /SameSite=Lax/i);
+    assert.match(sc, /Path=\/functions\/v1\/api/);
+    assert.doesNotMatch(JSON.stringify(r.corpo), /token|acesso|renovacao/);
+  });
+
+  it('sessão lida pelo cookie; sem cookie não há sessão', async () => {
+    const s = await chamar('/sessao', undefined, { jarro });
+    assert.equal(s.corpo?.logado, true);
+    assert.equal(s.corpo?.email, email);
+    assert.equal((await chamar('/sessao')).corpo?.logado, false);
+  });
+
+  it('só com o cookie de renovação, a sessão renova e gira o token', async () => {
+    const rt = jarro.mapa.get('mlv_rt');
+    jarro.mapa.delete('mlv_at');
+    const r = await chamar('/sessao', undefined, { jarro });
+    assert.equal(r.corpo?.logado, true);
+    assert.ok(jarro.mapa.has('mlv_at'));
+    assert.notEqual(jarro.mapa.get('mlv_rt'), rt);
+  });
+
+  it('sair apaga os cookies e revoga o token de renovação', async () => {
+    const rt = jarro.mapa.get('mlv_rt')!;
+    const r = await chamar('/sair', {}, { jarro });
+    assert.equal(r.status, 200);
+    assert.equal(jarro.mapa.size, 0);
+    const velho = new Jarro();
+    velho.mapa.set('mlv_rt', rt);
+    assert.equal((await chamar('/sessao', undefined, { jarro: velho })).corpo?.logado, false);
+  });
+
+  it('login com senha: errada e e-mail inexistente dão a mesma mensagem; certa entra', async () => {
+    assert.equal((await chamar('/entrar', { email, senha: 'errada-123' })).corpo?.erro, 'credenciais');
+    assert.equal((await chamar('/entrar', { email: 'ninguem-' + email, senha: 'errada-123' })).corpo?.erro, 'credenciais');
+    const j = new Jarro();
+    const r = await chamar('/entrar', { email, senha }, { jarro: j });
+    assert.equal(r.status, 200);
+    assert.equal(r.corpo?.logado, true);
+    await chamar('/sair', {}, { jarro: j });
+  });
+});
+
+describe('app nativo (token no corpo)', () => {
+  let email = '';
+  let acesso = '';
+  let renovacao = '';
+
+  it('login devolve os tokens no corpo e nenhum cookie', async () => {
+    email = await contaConfirmada();
+    const r = await chamar('/entrar', { email, senha }, { origem: null });
+    assert.equal(r.status, 200);
+    assert.equal(r.r.headers.getSetCookie().length, 0);
+    const s = r.corpo?.sessao as { acesso: string; renovacao: string; expiraEm: number };
+    assert.ok(s.acesso && s.renovacao && s.expiraEm > 0);
+    ({ acesso, renovacao } = s);
+  });
+
+  it('sessão pelo cabeçalho Authorization', async () => {
+    const r = await chamar('/sessao', undefined, { origem: null, bearer: acesso });
+    assert.equal(r.corpo?.logado, true);
+    assert.equal(r.corpo?.email, email);
+  });
+
+  it('token de acesso inválido recebe 401, para o app renovar', async () => {
+    const r = await chamar('/sessao', undefined, { origem: null, bearer: 'invalido' });
+    assert.equal(r.status, 401);
+    assert.equal(r.corpo?.erro, 'nao_autenticado');
+  });
+
+  it('renovar troca o token de renovação por outro', async () => {
+    const r = await chamar('/renovar', { renovacao }, { origem: null });
+    assert.equal(r.status, 200);
+    const s = r.corpo?.sessao as { acesso: string; renovacao: string };
+    assert.notEqual(s.renovacao, renovacao);
+    ({ acesso, renovacao } = s);
+  });
+
+  it('sair revoga: o token de renovação não volta a valer', async () => {
+    assert.equal((await chamar('/sair', {}, { origem: null, bearer: acesso })).status, 200);
+    assert.equal((await chamar('/renovar', { renovacao }, { origem: null })).status, 401);
+  });
+});
+
+describe('cadastro antecipado por terceiro', () => {
+  it('quem confirma o código define a senha e o nome', async () => {
+    const alvo = emailNovo('vitima');
+    const senhaAtacante = `Ataque-${crypto.randomUUID()}`;
+    const senhaVitima = `Vitima-${crypto.randomUUID()}`;
+    await chamar('/cadastro', cadastro(alvo, 'Atacante', senhaAtacante), { origem: null });
+    await chamar('/cadastro', cadastro(alvo, 'Vítima', senhaVitima));
+    const jarro = new Jarro();
+    const r = await chamar('/verificar', { email: alvo, codigo: await codigoDoEmail(alvo), senha: senhaVitima, nome: 'Vítima' }, { jarro });
+    assert.equal(r.status, 200);
+    assert.equal((r.corpo?.perfil as { nome?: string })?.nome, 'Vítima');
+    assert.equal((await chamar('/sessao', undefined, { jarro })).corpo?.logado, true, 'a sessão de quem confirmou continua');
+    await chamar('/sair', {}, { jarro });
+    assert.equal((await chamar('/entrar', { email: alvo, senha: senhaAtacante })).corpo?.erro, 'credenciais');
+    const j = new Jarro();
+    assert.equal((await chamar('/entrar', { email: alvo, senha: senhaVitima }, { jarro: j })).status, 200);
+    await chamar('/sair', {}, { jarro: j });
+  });
+});
+
+describe('limite de tentativas', () => {
+  it('por e-mail: a sexta tentativa recebe 429, mesmo com a senha certa e de outro IP', async () => {
+    const presa = await contaConfirmada();
+    for (let i = 0; i < 5; i++) await chamar('/entrar', { email: presa, senha: `errada-${i}` });
+    const sexta = await chamar('/entrar', { email: presa, senha });
+    assert.equal(sexta.status, 429);
+    assert.equal(sexta.corpo?.erro, 'muitas_tentativas');
+    assert.equal((await chamar('/entrar', { email: presa, senha }, { ip: ipAleatorio() })).status, 429);
+  });
+
+  it('e-mail inexistente recebe o mesmo 429 (sem enumeração)', async () => {
+    const inexistente = emailNovo('ninguem');
+    for (let i = 0; i < 5; i++) await chamar('/entrar', { email: inexistente, senha: 'errada-123' });
+    assert.equal((await chamar('/entrar', { email: inexistente, senha: 'errada-123' })).status, 429);
+  });
+
+  it('depois de 5 códigos errados, nem o código certo passa', async () => {
+    const preso = emailNovo('codigo');
+    await chamar('/cadastro', cadastro(preso, 'Código'));
+    for (let i = 0; i < 5; i++) await chamar('/verificar', { email: preso, codigo: `00000${i}`, senha });
+    assert.equal((await chamar('/verificar', { email: preso, codigo: await codigoDoEmail(preso), senha })).status, 429);
+  });
+
+  it('login certo zera a contagem do e-mail', async () => {
+    const zerada = await contaConfirmada();
+    const j = new Jarro();
+    for (let i = 0; i < 4; i++) await chamar('/entrar', { email: zerada, senha: 'errada-123' });
+    await chamar('/entrar', { email: zerada, senha }, { jarro: j });
+    await chamar('/sair', {}, { jarro: j });
+    for (let i = 0; i < 4; i++) await chamar('/entrar', { email: zerada, senha: 'errada-123' });
+    assert.equal((await chamar('/entrar', { email: zerada, senha }, { jarro: j })).status, 200);
+    await chamar('/sair', {}, { jarro: j });
+  });
+
+  it('por IP: o 61º pedido recebe 429, e outro IP segue normal', async () => {
+    const cheio = ipAleatorio();
+    let ultimo = 0;
+    for (let i = 0; i < 61; i++) ultimo = (await chamar('/cadastro', { email: 'x' }, { ip: cheio, origem: null })).status;
+    assert.equal(ultimo, 429);
+    assert.equal((await chamar('/cadastro', { email: 'x' }, { origem: null })).status, 400);
+  });
+});
+
+describe('e-mails do Auth', () => {
+  // Pedidos direto ao Auth com a chave pública e um redirect de esquema próprio, como faria um atacante.
+  for (const [rota, assunto, nome] of [
+    ['/recover', 'redefinir a senha', 'recuperação'],
+    ['/otp', 'código de acesso', 'acesso por e-mail'],
+  ] as const) {
+    it(`e-mail de ${nome}: só código, sem link`, async () => {
+      const alvo = await contaConfirmada();
+      await fetch(`${AUTH}${rota}?redirect_to=${encodeURIComponent('maluvya://')}`, {
+        method: 'POST',
+        headers: { apikey: CHAVE, 'Content-Type': 'application/json' },
+        body: JSON.stringify(rota === '/otp' ? { email: alvo, create_user: false } : { email: alvo }),
+      });
+      const texto = (await textoDoEmail(alvo, assunto)) ?? '';
+      assert.match(texto, /\b\d{6}\b/);
+      assert.doesNotMatch(texto, /https?:|maluvya:|token=|href=/i);
+    });
+  }
+});

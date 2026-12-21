@@ -5,7 +5,8 @@
   "workspaces": [
     "app",
     "content",
-    "scripts"
+    "scripts",
+    "supabase/functions/_backend"
   ],
   "engines": {
     "node": ">=22.13"
@@ -18,12 +19,14 @@
     "db:status": "supabase status",
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
-    "db:test:auth": "node --no-warnings supabase/tests/auth-bff.e2e.ts",
     "servir-imagens": "npm run servir-imagens --workspace @maluvya/scripts --",
     "auth-web": "npm run auth-web --workspace @maluvya/scripts --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "test": "npm run test --workspaces --if-present"
+    "test": "npm run test --workspaces --if-present",
+    "test:e2e": "node --no-warnings --test --test-reporter=spec supabase/tests/api.e2e.test.ts",
+    "precommit": "npm run typecheck && npm run lint && npm test && npm run db:test && npm run test:e2e",
+    "prepare": "git config core.hooksPath .githooks"
   },
   "devDependencies": {
     "supabase": "^3.7.0"

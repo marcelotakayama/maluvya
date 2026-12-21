@@ -1,17 +1,17 @@
 /**
- * Proxy de desenvolvimento para o BFF de auth na web.
+ * Proxy de desenvolvimento para a API na web.
  *
  *   npm run auth-web            porta 54329 (só em 127.0.0.1)
  *
  * Por quê: o gateway (Kong) do Supabase local responde o preflight e troca o
  * Access-Control-Allow-Origin por "*", e o navegador recusa "*" em chamada com
- * cookie. Este proxy repassa /functions/v1/auth/* para o Supabase local e
+ * cookie. Este proxy repassa /functions/v1/api/* para o Supabase local e
  * devolve o CORS certo (origem exata + credentials). O caminho é o mesmo, então
  * o Path dos cookies continua valendo. A função continua checando o Origin.
  *
  * Só para dev. No Supabase hospedado a função controla o próprio CORS; na
  * produção o BFF fica em api.<dominio> (decisoes.md).
- * No app: EXPO_PUBLIC_CONTA_API_WEB=http://localhost:54329/functions/v1/auth
+ * No app: EXPO_PUBLIC_CONTA_API_WEB=http://localhost:54329/functions/v1/api
  * Usa só node:http (o Smart App Control bloqueia binários de servidores do npm).
  */
 import { createServer, request } from 'node:http';
@@ -19,7 +19,7 @@ import { createServer, request } from 'node:http';
 const PORTA = Number(process.env.PORTA ?? 54329);
 const DESTINO = new URL(process.env.SUPABASE_LOCAL ?? 'http://127.0.0.1:54321');
 const ORIGENS = (process.env.MALUVYA_ORIGENS ?? 'http://localhost:8081').split(',').map((o) => o.trim());
-const PREFIXO = '/functions/v1/auth';
+const PREFIXO = '/functions/v1/api';
 
 function cors(origem: string | undefined): Record<string, string> {
   if (!origem || !ORIGENS.includes(origem)) return { Vary: 'Origin' };

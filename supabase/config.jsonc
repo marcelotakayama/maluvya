@@ -461,9 +461,9 @@
     }
   },
 
-  // Maluvya: o BFF de auth recebe chamadas sem JWT (cadastro, login) e cuida da própria autorização.
+  // Maluvya: a API recebe chamadas sem JWT (cadastro, login) e cuida da própria autorização.
   "functions": {
-    "auth": {
+    "api": {
       "verify_jwt": false
     }
   },
