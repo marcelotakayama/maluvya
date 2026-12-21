@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { Aviso, Botao, Campo, Link, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
-import { esquemaCodigo } from '@/lib/conta/validacao';
 
 /** Mesmo intervalo do max_frequency do Auth (supabase/config.jsonc). */
 const ESPERA_REENVIO = 60;
@@ -35,13 +34,12 @@ export default function Verificar() {
 
   async function enviar() {
     setAviso(null);
-    const v = esquemaCodigo.safeParse(codigo.trim());
-    if (!v.success) return setErro(v.error.issues[0]?.message);
     setErro(undefined);
     setOcupado(true);
-    const r = await verificar(v.data);
+    const r = await verificar(codigo);
     setOcupado(false);
     if (r.ok) return router.dismissTo('/conta');
+    if (r.campos?.codigo) return setErro(r.campos.codigo);
     setAviso({ texto: MENSAGEM_ERRO[r.erro], tipo: 'erro' });
   }
 

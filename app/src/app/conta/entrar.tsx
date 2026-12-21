@@ -4,7 +4,6 @@ import { useRef, useState } from 'react';
 import { Aviso, Botao, Campo, Link, TelaConta, type CampoRef } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
-import { errosPorCampo, esquemaEntrar } from '@/lib/conta/validacao';
 
 export default function Entrar() {
   const { entrar } = useConta();
@@ -17,14 +16,13 @@ export default function Entrar() {
 
   async function enviar() {
     setAviso(null);
-    const v = esquemaEntrar.safeParse({ email, senha });
-    if (!v.success) return setErros(errosPorCampo(v.error));
     setErros({});
     setOcupado(true);
-    const r = await entrar(v.data.email, v.data.senha);
+    const r = await entrar(email, senha);
     setOcupado(false);
     if (r.ok) return router.dismissTo('/conta');
     if (r.erro === 'email_nao_confirmado') return router.push('/conta/verificar');
+    if (r.campos && Object.keys(r.campos).length) return setErros(r.campos);
     setAviso(MENSAGEM_ERRO[r.erro]);
   }
 

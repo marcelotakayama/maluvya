@@ -1,10 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
-import { chamarApi } from './api';
+import { chamarApi, type RespostaApi } from './api';
 import { contaDisponivel } from './config';
-import { codigoDoAuth } from './mensagens';
-import { supabaseNativo } from './supabase';
-import type { DadosCadastro, EstadoConta, Perfil, Resultado } from './tipos';
+import { apagarSessao, chamarAutenticado, gravarSessao, lerSessao } from './sessaoNativa';
+import type { DadosCadastro, EstadoConta, RespostaSessao, Resultado } from './tipos';
 
 type Conta = {
   estado: EstadoConta;
@@ -26,8 +25,6 @@ export function useConta(): Conta {
   return c;
 }
 
-type RespostaSessao = { logado: boolean; email?: string; perfil?: Perfil | null };
-
 const estadoDaResposta = (r: RespostaSessao): EstadoConta =>
   r.logado ? { status: 'logado', email: r.email ?? '', perfil: r.perfil ?? null } : { status: 'anonimo' };
 
@@ -37,10 +34,10 @@ type Pendente = { email: string; senha: string; nome?: string };
 const web = Platform.OS === 'web';
 
 /**
- * Conta opcional. Mesma interface nas duas plataformas:
- * - web: tudo pelo BFF (cookie HttpOnly);
- * - Android: cadastro e reenvio pelo BFF (checagem de senha vazada), o resto
- *   direto no supabase-js, com a sessão no SecureStore.
+ * Conta opcional. Toda regra mora na API (supabase/functions/_backend); aqui só
+ * há estado de tela e transporte:
+ * - web: cookie HttpOnly, o JS nunca vê token;
+ * - nativo: os tokens vêm no corpo e ficam no SecureStore (sessaoNativa.ts).
  * O primeiro render é sempre 'carregando' (ou 'indisponivel'), igual ao HTML
  * estático, para não quebrar a hidratação.
  */
@@ -52,41 +49,49 @@ export function ContaProvider({ children }: { children: ReactNode }) {
   const emailPendente = pendente?.email ?? null;
   const montado = useRef(true);
 
-  const carregarPerfilNativo = useCallback(async (email: string) => {
-    const sb = supabaseNativo();
-    if (!sb) return;
-    const { data } = await sb.from('perfis').select('nome, preferencias').maybeSingle();
-    if (montado.current) setEstado({ status: 'logado', email, perfil: (data as Perfil | null) ?? null });
-  }, []);
-
   useEffect(() => {
     montado.current = true;
     if (!contaDisponivel) return;
-
-    if (web) {
-      chamarApi<RespostaSessao>('/sessao').then((r) => {
+    (async () => {
+      if (web) {
+        const r = await chamarApi<RespostaSessao>('/sessao');
         if (montado.current) setEstado(r.ok ? estadoDaResposta(r.dados) : { status: 'anonimo' });
-      });
-      return () => {
-        montado.current = false;
-      };
-    }
-
-    const sb = supabaseNativo();
-    if (!sb) return;
-    // Chamadas ao Supabase dentro do callback podem travar o cliente: ficam para depois do evento.
-    const { data } = sb.auth.onAuthStateChange((_evento, sessao) => {
-      setTimeout(() => {
-        if (!montado.current) return;
-        if (sessao?.user) carregarPerfilNativo(sessao.user.email ?? '');
-        else setEstado({ status: 'anonimo' });
-      }, 0);
-    });
+        return;
+      }
+      const guardada = await lerSessao();
+      if (!guardada) {
+        if (montado.current) setEstado({ status: 'anonimo' });
+        return;
+      }
+      // Abre com o último perfil conhecido (funciona offline) e confirma com a API.
+      if (montado.current) setEstado({ status: 'logado', email: guardada.email, perfil: guardada.perfil });
+      const r = await chamarAutenticado<RespostaSessao>('/sessao');
+      if (!montado.current) return;
+      if (r.ok && r.dados.logado) {
+        const s = await lerSessao();
+        if (s) await gravarSessao({ ...s, email: r.dados.email ?? s.email, perfil: r.dados.perfil ?? null });
+        setEstado(estadoDaResposta(r.dados));
+      } else if (!r.ok && r.erro === 'sem_conexao') {
+        // Sem rede: continua com o perfil guardado.
+      } else {
+        await apagarSessao();
+        setEstado({ status: 'anonimo' });
+      }
+    })();
     return () => {
       montado.current = false;
-      data.subscription.unsubscribe();
     };
-  }, [carregarPerfilNativo]);
+  }, []);
+
+  /** Depois de /entrar ou /verificar: no nativo guarda os tokens; nas duas, atualiza a tela. */
+  const aplicarLogin = useCallback(async (r: RespostaApi<RespostaSessao>): Promise<Resultado> => {
+    if (!r.ok) return r;
+    if (!web && r.dados.sessao) {
+      await gravarSessao({ ...r.dados.sessao, email: r.dados.email ?? '', perfil: r.dados.perfil ?? null });
+    }
+    setEstado(estadoDaResposta(r.dados));
+    return OK;
+  }, []);
 
   const cadastrar = useCallback(async (d: DadosCadastro): Promise<Resultado> => {
     const r = await chamarApi<{ ok: true }>('/cadastro', d);
@@ -105,54 +110,26 @@ export function ContaProvider({ children }: { children: ReactNode }) {
     async (codigo: string): Promise<Resultado> => {
       if (!pendente) return { ok: false, erro: 'dados_invalidos' };
       const { email, senha, nome } = pendente;
-      if (web) {
-        const r = await chamarApi<RespostaSessao>('/verificar', { email, codigo, senha, nome });
-        if (!r.ok) return r;
-        setEstado(estadoDaResposta(r.dados));
-      } else {
-        const sb = supabaseNativo();
-        if (!sb) return { ok: false, erro: 'sem_conexao' };
-        const { data, error } = await sb.auth.verifyOtp({ email, token: codigo, type: 'email' });
-        if (error || !data.user) {
-          const c = error ? codigoDoAuth(error) : 'falha';
-          return { ok: false, erro: c === 'falha' ? 'codigo_invalido' : c };
-        }
-        // Mesma regra do BFF: senha de quem confirmou, outras sessões encerradas.
-        const { error: eSenha } = await sb.auth.updateUser({ password: senha });
-        if (eSenha && eSenha.code !== 'same_password') {
-          await sb.auth.signOut({ scope: 'global' });
-          return { ok: false, erro: 'falha' };
-        }
-        if (nome) await sb.from('perfis').update({ nome }).eq('id', data.user.id);
-        await sb.auth.signOut({ scope: 'others' });
-        await carregarPerfilNativo(email);
-      }
-      setPendente(null);
-      return OK;
+      const r = await aplicarLogin(await chamarApi<RespostaSessao>('/verificar', { email, codigo, senha, nome }));
+      if (r.ok) setPendente(null);
+      return r;
     },
-    [pendente, carregarPerfilNativo],
+    [pendente, aplicarLogin],
   );
 
-  const entrar = useCallback(async (emailBruto: string, senha: string): Promise<Resultado> => {
-    const email = emailBruto.trim().toLowerCase();
-    let r: Resultado;
-    if (web) {
-      const resp = await chamarApi<RespostaSessao>('/entrar', { email, senha });
-      if (resp.ok) setEstado(estadoDaResposta(resp.dados));
-      r = resp.ok ? OK : resp;
-    } else {
-      const sb = supabaseNativo();
-      if (!sb) return { ok: false, erro: 'sem_conexao' };
-      const { error } = await sb.auth.signInWithPassword({ email, password: senha });
-      r = error ? { ok: false, erro: codigoDoAuth(error) } : OK;
-    }
-    // Conta sem e-mail confirmado: manda um código novo e segue para a tela do código.
-    if (!r.ok && r.erro === 'email_nao_confirmado') {
-      setPendente({ email, senha });
-      await chamarApi('/reenviar', { email });
-    }
-    return r;
-  }, []);
+  const entrar = useCallback(
+    async (emailBruto: string, senha: string): Promise<Resultado> => {
+      const r = await aplicarLogin(await chamarApi<RespostaSessao>('/entrar', { email: emailBruto, senha }));
+      // Conta sem e-mail confirmado: manda um código novo e segue para a tela do código.
+      if (!r.ok && r.erro === 'email_nao_confirmado') {
+        const email = emailBruto.trim().toLowerCase();
+        setPendente({ email, senha });
+        await chamarApi('/reenviar', { email });
+      }
+      return r;
+    },
+    [aplicarLogin],
+  );
 
   const sair = useCallback(async (): Promise<Resultado> => {
     if (web) {
@@ -161,8 +138,10 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       const r = await chamarApi('/sair', {});
       if (!r.ok) return r;
     } else {
-      // O supabase-js apaga a sessão local antes de chamar o servidor: sai mesmo offline.
-      await supabaseNativo()?.auth.signOut({ scope: 'local' });
+      // Apaga a sessão local primeiro: sai mesmo offline. A revogação no servidor é melhor esforço.
+      const s = await lerSessao();
+      await apagarSessao();
+      if (s) await chamarApi('/sair', {}, s.acesso);
     }
     setEstado({ status: 'anonimo' });
     return OK;
