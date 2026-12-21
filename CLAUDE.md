@@ -25,6 +25,7 @@ Offline-first: `poses.json` e os WebP vão dentro do bundle. `content/generated/
 - Banco: RLS por `auth.uid()` e grants por coluna; um trigger em `auth.users` cria o perfil e recusa cadastro sem nome, 18+ ou aceite. Mensagens de erro nunca revelam se um e-mail existe.
 - Dev web: o Kong local troca o CORS por `*`, que o navegador recusa com cookie. Rode `npm run auth-web` (proxy só para dev) e abra a web em `http://localhost:8081`. Se a Edge Function não recarregar depois de editar, `docker restart supabase_edge_runtime_maluvya`.
 - Códigos de verificação chegam no Mailpit (`http://127.0.0.1:54324`).
+- **E-mails do Auth só levam código, nunca link** (confirmação, recuperação e acesso: `supabase/templates/`). O allow-list de redirect não tem esquema próprio (`maluvya://`): qualquer app Android pode registrá-lo e receber os tokens. Se um dia houver fluxo por link no Android, use App Link https verificado e PKCE, nunca esquema próprio.
 
 ## Obsidian é a fonte da verdade
 

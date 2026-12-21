@@ -116,5 +116,42 @@ const ent = await chamar('/entrar', { email, senha });
 confere(ent.status === 200 && ent.corpo?.logado === true, 'login com senha funciona');
 await chamar('/sair', {});
 
+// E-mails de recuperação e de acesso: só código, nunca link com token. Pedidos direto ao Auth
+// com a chave pública e um redirect de esquema próprio, como faria um atacante.
+const AUTH = process.env.MALUVYA_AUTH ?? 'http://127.0.0.1:54321/auth/v1';
+const CHAVE = process.env.MALUVYA_CHAVE_PUBLICA ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
+async function textoDoEmail(para: string, assunto: string): Promise<string | null> {
+  for (let i = 0; i < 20; i++) {
+    const r = await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${para}" subject:"${assunto}"`)}`);
+    const lista = (await r.json()) as { messages: { ID: string }[] };
+    if (lista.messages?.length) {
+      const m = (await (await fetch(`${MAILPIT}/api/v1/message/${lista.messages[0].ID}`)).json()) as { Text: string; HTML: string };
+      return `${m.Text}\n${m.HTML}`;
+    }
+    await new Promise((ok) => setTimeout(ok, 300));
+  }
+  return null;
+}
+// Recuperação e acesso usam o mesmo limite de 1 e-mail por minuto por conta: uma conta para cada.
+async function contaConfirmada(): Promise<string> {
+  const e = `conf-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  await chamar('/cadastro', { nome: 'Conta Teste', email: e, senha, maiorDeIdade: true, aceite: true });
+  await chamar('/verificar', { email: e, codigo: await codigoDoEmail(e) });
+  await chamar('/sair', {});
+  return e;
+}
+for (const [rota, assunto, nome, alvo] of [
+  ['/recover', 'redefinir a senha', 'recuperação', email],
+  ['/otp', 'código de acesso', 'acesso por e-mail', await contaConfirmada()],
+] as const) {
+  await fetch(`${AUTH}${rota}?redirect_to=${encodeURIComponent('maluvya://')}`, {
+    method: 'POST',
+    headers: { apikey: CHAVE, 'Content-Type': 'application/json' },
+    body: JSON.stringify(rota === '/otp' ? { email: alvo, create_user: false } : { email: alvo }),
+  });
+  const texto = await textoDoEmail(alvo, assunto);
+  confere(texto && /\b\d{6}\b/.test(texto) && !/https?:|maluvya:|token=|href=/i.test(texto), `e-mail de ${nome}: só código, sem link`);
+}
+
 console.log(falhas ? `\n${falhas} falha(s)` : '\nTudo certo');
 process.exit(falhas ? 1 : 0);

@@ -190,7 +190,9 @@
     // The public URL that Auth serves on. Defaults to the API external URL with `/auth/v1` appended.
     // "external_url": "",
     // A list of *exact* URLs that auth providers are permitted to redirect to post authentication.
-    "additional_redirect_urls": ["http://localhost:8081", "maluvya://"],
+    // Maluvya: sem esquema próprio (maluvya://): qualquer app Android pode registrá-lo e receber
+    // tokens de um link de e-mail. Fluxo por link no Android, se um dia houver: App Link https + PKCE.
+    "additional_redirect_urls": ["http://localhost:8081"],
     // How long tokens are valid for, in seconds. Defaults to 3600 (1 hour), maximum 604,800 (1 week).
     "jwt_expiry": 900, // Maluvya: access token curto (15 min); o refresh renova
     // JWT issuer URL. If not set, defaults to auth.external_url.
@@ -287,6 +289,16 @@
         "confirmation": {
           "subject": "Seu código do Maluvya",
           "content_path": "./supabase/templates/confirmacao.html"
+        },
+        // Recuperação e magic link também só com código: os padrões do Auth mandam um link
+        // com o token, que vai para o redirect pedido por quem chamou a API.
+        "recovery": {
+          "subject": "Seu código para redefinir a senha do Maluvya",
+          "content_path": "./supabase/templates/recuperacao.html"
+        },
+        "magic_link": {
+          "subject": "Seu código de acesso ao Maluvya",
+          "content_path": "./supabase/templates/codigo-acesso.html"
         }
       },
 
