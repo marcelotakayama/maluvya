@@ -1,6 +1,6 @@
-import type { CodigoErro as CodigoErroApi, Perfil, PedidoCadastro, RespostaSessao, Tokens } from '@maluvya/contrato';
+import type { CodigoErro as CodigoErroApi, Papel, Perfil, PedidoCadastro, RespostaSessao, Tokens } from '@maluvya/contrato';
 
-export type { Perfil, RespostaSessao, Tokens };
+export type { Papel, Perfil, RespostaSessao, Tokens };
 
 export type EstadoConta =
   /** Servidor de contas não configurado (.env): a biblioteca segue normal, sem botão de conta. */

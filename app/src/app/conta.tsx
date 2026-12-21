@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { Aviso, Botao, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
-import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
+import { MENSAGEM_ERRO, ROTULO_PAPEL } from '@/lib/conta/mensagens';
 import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
 
 export default function MinhaConta() {
@@ -26,6 +26,14 @@ export default function MinhaConta() {
             <Text style={styles.valor} testID="conta-email">
               {estado.email}
             </Text>
+            {estado.perfil?.papel ? (
+              <>
+                <Text style={[styles.rotulo, styles.separado]}>Tipo de conta</Text>
+                <Text style={styles.valor} testID="conta-papel">
+                  {ROTULO_PAPEL[estado.perfil.papel]}
+                </Text>
+              </>
+            ) : null}
           </View>
           <Text style={styles.texto}>
             Em breve sua conta vai guardar posturas favoritas e o histórico das práticas. A biblioteca continua aberta
@@ -69,5 +77,6 @@ const styles = StyleSheet.create({
   cartao: { padding: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, gap: 4 },
   rotulo: { fontFamily: fonte.semi, fontSize: tam.mini, color: cor.tinta2 },
   valor: { fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.contorno },
+  separado: { marginTop: 8 },
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
 });

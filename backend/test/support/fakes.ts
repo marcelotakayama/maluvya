@@ -2,7 +2,8 @@
 import type { Limites, TipoLimite } from '../../src/aplicacao/limites/index.ts';
 import type { DepsContas, PortaAuth, RepoPerfis, VerificadorSenha } from '../../src/aplicacao/contas/index.ts';
 import { ok } from '../../src/dominio/compartilhado/resultado.ts';
-import { perfil, sessao, usuario } from './fabrica.ts';
+import type { DepsPapeis, Papel, RepoPapeis } from '../../src/aplicacao/papeis/index.ts';
+import { perfil, sessao, usuario, usuarioListado } from './fabrica.ts';
 
 export type Chamada = [metodo: string, ...args: unknown[]];
 
@@ -39,6 +40,25 @@ export function perfisFalsos(sobre: Partial<RepoPerfis> = {}): RepoPerfis & { ch
   return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
+/** Papéis: por padrão todos são aluno, e `trocar` devolve o papel anterior do alvo. */
+export function papeisFalsos(
+  papeis: Record<string, Papel> = {},
+  sobre: Partial<RepoPapeis> = {},
+): RepoPapeis & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const padrao: RepoPapeis = {
+    papelDe: async (id) => papeis[id] ?? 'aluno',
+    listar: async () => [usuarioListado()],
+    porEmail: async (email) => usuarioListado({ email }),
+    trocar: async (_por, alvo) => papeis[alvo] ?? 'aluno',
+  };
+  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
+export const depsPapeisFalsas = (papeis: Record<string, Papel> = {}, sobre: Partial<RepoPapeis> = {}): DepsPapeis & { papeis: ReturnType<typeof papeisFalsos> } => ({
+  papeis: papeisFalsos(papeis, sobre),
+});
+
 /** Limites em memória: `limite` tentativas por chave, sem janela de tempo. */
 export function limitesFalsos(sobre: Partial<Limites> = {}): Limites & { chamadas: Chamada[]; contagem: Map<string, number> } {
   const chamadas: Chamada[] = [];
@@ -61,13 +81,15 @@ export function limitesFalsos(sobre: Partial<Limites> = {}): Limites & { chamada
 export const senhasFalsas = (vazadas: string[] = []): VerificadorSenha => ({ vazada: async (s) => vazadas.includes(s) });
 
 export type DepsFalsas = DepsContas & {
+  papeis: ReturnType<typeof papeisFalsos>;
   auth: ReturnType<typeof authFalso>;
   perfis: ReturnType<typeof perfisFalsos>;
   limites: ReturnType<typeof limitesFalsos>;
 };
 
-export function depsFalsas(sobre: Partial<DepsContas> = {}): DepsFalsas {
+export function depsFalsas(sobre: Partial<DepsContas & DepsPapeis> = {}): DepsFalsas {
   return {
+    papeis: papeisFalsos(),
     auth: authFalso(),
     perfis: perfisFalsos(),
     limites: limitesFalsos(),

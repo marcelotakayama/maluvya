@@ -1,8 +1,8 @@
 import { nomeDoErro } from '../../../aplicacao/log.ts';
-import type { DepsContas } from '../../../aplicacao/contas/index.ts';
-import type { RotaContas } from '@maluvya/contrato';
+import type { RotaAdmin, RotaContas } from '@maluvya/contrato';
+import * as admin from './admin.ts';
 import * as contas from './contas.ts';
-import type { Contexto, Modo } from './contas.ts';
+import type { Contexto, DepsApi, Modo } from './contas.ts';
 import { cabecalhosCors, json } from './resposta.ts';
 
 /** O que a porta HTTP precisa saber (vem da configuração, montada em principal/). */
@@ -28,7 +28,7 @@ type Rota = {
 
 const AMBOS: Modo[] = ['web', 'nativo'];
 
-export const ROTAS: Record<RotaContas, Rota> = {
+export const ROTAS: Record<RotaContas | RotaAdmin, Rota> = {
   '/contas/cadastro': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.cadastro },
   '/contas/reenviar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.reenviar },
   '/contas/verificar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.verificar },
@@ -36,10 +36,13 @@ export const ROTAS: Record<RotaContas, Rota> = {
   '/contas/renovar': { metodo: 'POST', modos: ['nativo'], fazer: contas.renovar },
   '/contas/sessao': { metodo: 'GET', modos: AMBOS, fazer: contas.sessao },
   '/contas/sair': { metodo: 'POST', modos: AMBOS, fazer: contas.sair },
+  // Só admin: o papel é conferido no caso de uso, lido do banco a cada pedido.
+  '/admin/usuarios': { metodo: 'GET', modos: AMBOS, fazer: admin.usuarios },
+  '/admin/usuarios/papel': { metodo: 'POST', modos: AMBOS, fazer: admin.trocarPapel },
 };
 
 const rotaDe = (caminho: string): Rota | undefined =>
-  Object.hasOwn(ROTAS, caminho) ? ROTAS[caminho as RotaContas] : undefined;
+  Object.hasOwn(ROTAS, caminho) ? ROTAS[caminho as keyof typeof ROTAS] : undefined;
 
 /**
  * IP do cliente, lido de um cabeçalho em que se pode confiar: por padrão o que o próprio
@@ -53,7 +56,7 @@ export const ipDoCliente = (req: Request, cabecalho: string): string =>
  * Porta de entrada HTTP. Só traduz: CORS e CSRF, método, limite por IP, modo
  * (web ou nativo) e a chamada à rota. Nenhuma regra de negócio mora aqui.
  */
-export function criarRoteador(deps: DepsContas, config: ConfigHttp): (req: Request) => Promise<Response> {
+export function criarRoteador(deps: DepsApi, config: ConfigHttp): (req: Request) => Promise<Response> {
   return async (req) => {
     const origem = req.headers.get('origin');
     const permitida = origem !== null && config.origens.includes(origem);

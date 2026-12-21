@@ -1,5 +1,5 @@
 import type { ErroApi } from '@maluvya/contrato';
-import type { CodigoErro, FalhaConta } from '../../../dominio/contas/tipos.ts';
+import type { CodigoErro, Falha } from '../../../dominio/compartilhado/erros.ts';
 
 /** CORS só para as origens permitidas, com credenciais (cookie). */
 export function cabecalhosCors(origem: string | null, origens: string[]): Headers {
@@ -29,6 +29,9 @@ const STATUS: Record<CodigoErro, number> = {
   credenciais: 401,
   nao_autenticado: 401,
   email_nao_confirmado: 403,
+  sem_permissao: 403,
+  proprio_papel: 400,
+  usuario_inexistente: 404,
   muitas_tentativas: 429,
   falha: 502,
 };
@@ -36,4 +39,4 @@ const STATUS: Record<CodigoErro, number> = {
 export const statusDoErro = (codigo: CodigoErro): number => STATUS[codigo];
 
 /** Corpo de erro do contrato: `{ erro, campos? }`. Código do domínio fora do contrato não compila. */
-export const corpoDoErro = (f: FalhaConta): ErroApi => (f.campos ? { erro: f.codigo, campos: f.campos } : { erro: f.codigo });
+export const corpoDoErro = (f: Falha): ErroApi => (f.campos ? { erro: f.codigo, campos: f.campos } : { erro: f.codigo });

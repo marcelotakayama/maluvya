@@ -44,7 +44,8 @@ export function lerConfig(env: Env): Config {
       .split(',')
       .map((o) => o.trim())
       .filter(Boolean),
-    caminhoCookie: env.MALUVYA_CAMINHO_COOKIE ?? '/contas',
+    // A API tem endereço próprio; `/` faz o cookie valer para todas as rotas (contas, admin...).
+    caminhoCookie: env.MALUVYA_CAMINHO_COOKIE ?? '/',
     cabecalhoIp: (env.MALUVYA_CABECALHO_IP ?? CABECALHO_IP_REMOTO).toLowerCase(),
     limiteIp: positivo(env.MALUVYA_LIMITE_IP, 60),
     limiteEmail: positivo(env.MALUVYA_LIMITE_EMAIL, 5),

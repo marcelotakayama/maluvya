@@ -31,19 +31,29 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - `principal/`: `config.ts` (ambiente), `app.ts` (raiz de composição: liga cada porta ao adaptador) e `main.ts` (sobe o servidor).
 - **Resultado, não exceção**: caso de uso devolve `{ ok: true, valor } | { ok: false, erro }` (`dominio/compartilhado/resultado.ts`). `throw` só para o inesperado (banco fora do ar, bug), que vira 500.
 - **Banco**: o serviço conecta direto no Postgres (`MALUVYA_DB_URL`) e cada consulta troca de papel com `comoPapel()` (`authenticated` com `auth.uid()` do usuário, ou `service_role`): a RLS continua valendo.
-- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `sessao` (GET), `sair` e `renovar` (só nativo). Formatos em `contrato/src/index.ts`.
+- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `sessao` (GET), `sair` e `renovar` (só nativo); `/admin/usuarios` (GET) e `/admin/usuarios/papel` (só admin). Formatos em `contrato/src/index.ts`.
 - Contexto novo: `dominio/<nome>/` + `aplicacao/<nome>/` (casos de uso e portas) + adaptadores de saída + rotas em `adaptadores/entrada/http/` + ligação em `principal/app.ts` + tipos no `contrato`. Cada arquivo com seu teste espelhado.
 - Hospedagem de produção ainda não escolhida (ex.: Cloud Run ou Fly.io). Atrás dela, configure `MALUVYA_CABECALHO_IP` com o cabeçalho de IP que ela garante (ex.: `fly-client-ip`); sem isso, o limite por IP usa o endereço da conexão.
 
 ### Contas (opcionais)
 
 - Telas: `app/src/app/conta.tsx` e `app/src/app/conta/` (`entrar`, `cadastro`, `verificar`). Estado e ações: `useConta()` de `app/src/lib/conta/ContaProvider.tsx`; telas nunca falam com a API direto.
-- **Web nunca guarda token**: sessão em cookies `HttpOnly; Secure; SameSite=Lax` limitados a `/contas`, com checagem de `Origin`. **Nativo** (pedido sem `Origin`): os tokens vêm no corpo, ficam no SecureStore em pedaços (`sessaoNativa.ts`, `armazenamento.ts`) e voltam em `Authorization: Bearer`; 401 em `/sessao` = renovar com `/renovar`. Sem `Origin`, cookies são ignorados. O app não usa supabase-js.
+- **Web nunca guarda token**: sessão em cookies `HttpOnly; Secure; SameSite=Lax` com `Path=/` (a API tem endereço próprio), com checagem de `Origin`. **Nativo** (pedido sem `Origin`): os tokens vêm no corpo, ficam no SecureStore em pedaços (`sessaoNativa.ts`, `armazenamento.ts`) e voltam em `Authorization: Bearer`; 401 em `/sessao` = renovar com `/renovar`. Sem `Origin`, cookies são ignorados. O app não usa supabase-js.
 - Sem `EXPO_PUBLIC_CONTA_API` (nativo) ou `EXPO_PUBLIC_CONTA_API_WEB` (web) no `app/.env.local`, a conta fica `indisponivel` e o botão some: a biblioteca não depende dela.
 - Banco: RLS por `auth.uid()` e grants por coluna; um trigger em `auth.users` cria o perfil e recusa cadastro sem nome, 18+ ou aceite (vale mesmo para quem chama o Auth direto com a chave pública). Mensagens de erro nunca revelam se um e-mail existe.
 - Dev: `npm run db:start`, `npm run backend` e o Metro. Web em `http://localhost:8081` com `EXPO_PUBLIC_CONTA_API_WEB=http://localhost:4000` (mesmo site, o cookie vale); Android com `EXPO_PUBLIC_CONTA_API=http://<ip-do-pc>:4000`. O próprio serviço responde o CORS, sem proxy.
 - **Limite de tentativas** (o Auth só limita por IP, e pela API todos chegam com o IP do serviço): 60 pedidos por IP a cada 15 min em `cadastro`, `reenviar`, `verificar` e `entrar` (IP do cabeçalho `MALUVYA_CABECALHO_IP` ou da conexão), e 5 tentativas erradas de senha ou código por e-mail (login ou código certos zeram). Tabela `limites_auth` com chave em SHA-256, só para a service role; se o limite não puder ser conferido, o pedido é recusado. Ajuste com `MALUVYA_LIMITE_IP`, `MALUVYA_LIMITE_EMAIL` e `MALUVYA_JANELA_LIMITE` em `backend/.env`.
 - **Quem confirma o código define a senha**: `verificar` recebe `{ email, codigo, senha, nome? }` e, depois do código, troca a senha e o nome pelos de quem confirmou e encerra as outras sessões. Assim, cadastrar antes o e-mail de outra pessoa não dá acesso à conta que ela confirmar.
+### Papéis de usuário
+
+- `aluno` (padrão de todo cadastro), `professor` e `admin`, em hierarquia: cada papel pode tudo o que os de baixo podem (`temPapel` em `dominio/papeis/regras.ts`). As funções de cada papel ainda não existem; rota nova que dependa de papel usa `exigirPapel(deps, usuarioId, minimo)` de `aplicacao/papeis/`.
+- O papel é lido do banco a cada pedido, nunca do token nem do cliente. Vai na sessão (`perfil.papel`) só para o app decidir o que mostrar.
+- Ninguém escolhe nem muda o próprio papel: o cadastro ignora `papel` nos metadados, o dono não tem grant de update na coluna e o admin não troca o próprio papel (o sistema nunca fica sem admin). Só a service role troca, por `public.trocar_papel()`, que grava `trocas_papel` (quem, de, para, quando) e encerra as sessões do alvo.
+- Primeiro admin (ou qualquer troca com acesso ao servidor): `npm run papel -- <email> <aluno|professor|admin>`.
+- Contas de teste locais (`supabase/seed.sql`, carregadas no `db:reset`): `aluno@example.com` / `aluno-maluvya-teste` e `professor@example.com` / `professor-maluvya-teste`. Nunca ponha e-mail real na seed.
+
+### Verificação e e-mails
+
 - Códigos de verificação chegam no Mailpit (`http://127.0.0.1:54324`).
 - **E-mails do Auth só levam código, nunca link** (confirmação, recuperação e acesso: `supabase/templates/`). O allow-list de redirect não tem esquema próprio (`maluvya://`): qualquer app Android pode registrá-lo e receber os tokens. Se um dia houver fluxo por link no Android, use App Link https verificado e PKCE, nunca esquema próprio.
 
@@ -112,6 +122,7 @@ npm run db:test                      # pgTAP: RLS, grants e triggers (supabase/t
 npm run test:e2e                     # ponta a ponta: sobe o serviço e usa o Supabase local
 npm run precommit                    # typecheck + lint + test + db:test + test:e2e (o pre-push e o CI rodam este)
 npm run backend                      # serviço da API em dev (porta 4000, recarrega ao salvar; backend/.env)
+npm run papel -- <email> <papel>     # define o papel de uma conta (aluno, professor, admin) direto no banco
 npm run typecheck                    # todos os workspaces
 npm run start --workspace @maluvya/app   # Metro (Expo Go / web)
 ```

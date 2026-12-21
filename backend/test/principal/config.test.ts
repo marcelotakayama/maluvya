@@ -13,7 +13,7 @@ describe('lerConfig/1', () => {
       supabaseUrl: 'http://127.0.0.1:54321',
       chavePublica: 'pub',
       origens: ['http://localhost:8081'],
-      caminhoCookie: '/contas',
+      caminhoCookie: '/',
       cabecalhoIp: CABECALHO_IP_REMOTO,
       limiteIp: 60,
       limiteEmail: 5,
