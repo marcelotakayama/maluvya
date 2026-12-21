@@ -12,6 +12,7 @@
  *   POST /contas/renovar    PedidoRenovar   -> RespostaRenovar   (só nativo)
  *
  * Administração (só admin; sessão como nas outras rotas, sem limite por IP):
+ *   GET  /admin/resumo                           -> RespostaResumo
  *   GET  /admin/usuarios?busca=&pagina=          -> RespostaUsuarios
  *   POST /admin/usuarios/papel  PedidoTrocarPapel -> RespostaPapelTrocado
  *
@@ -20,7 +21,7 @@
  * Erro: status HTTP + ErroApi.
  */
 
-export type RotaAdmin = '/admin/usuarios' | '/admin/usuarios/papel';
+export type RotaAdmin = '/admin/resumo' | '/admin/usuarios' | '/admin/usuarios/papel';
 
 export type RotaContas = '/contas/cadastro' | '/contas/reenviar' | '/contas/verificar' | '/contas/entrar' | '/contas/sessao' | '/contas/sair' | '/contas/renovar';
 
@@ -74,7 +75,11 @@ export type RespostaSessao =
 
 export type RespostaRenovar = { sessao: Tokens };
 
-export type UsuarioAdmin = { id: string; email: string; nome: string; papel: Papel; criadoEm: string };
+/** `confirmado`: a conta já confirmou o e-mail (sem isso, ainda não entra). */
+export type UsuarioAdmin = { id: string; email: string; nome: string; papel: Papel; criadoEm: string; confirmado: boolean };
+
+/** Contas confirmadas (total, por papel e novas nos últimos 7 dias) e as que esperam o código. */
+export type RespostaResumo = { total: number; aluno: number; professor: number; admin: number; novos7Dias: number; pendentes: number };
 
 /** Página de usuários (20 por página). `temMais`: há próxima página. */
 export type RespostaUsuarios = { usuarios: UsuarioAdmin[]; pagina: number; temMais: boolean };

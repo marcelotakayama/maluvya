@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { definirPapelPeloSistema, exigirPapel, listarUsuarios, trocarPapel } from '../../../src/aplicacao/papeis/index.ts';
+import { definirPapelPeloSistema, exigirPapel, listarUsuarios, resumo, trocarPapel } from '../../../src/aplicacao/papeis/index.ts';
 import { POR_PAGINA } from '../../../src/dominio/papeis/regras.ts';
 import { usuarioListado } from '../../support/fabrica.ts';
 import { depsPapeisFalsas } from '../../support/fakes.ts';
@@ -21,6 +21,18 @@ describe('exigirPapel/3', () => {
   it('recusa quem não tem perfil', async () => {
     const deps = depsPapeisFalsas({}, { papelDe: async () => null });
     assert.deepEqual(await exigirPapel(deps, ADM, 'aluno'), { ok: false, erro: { codigo: 'sem_permissao' } });
+  });
+});
+
+describe('resumo/2', () => {
+  it('o admin recebe a visão geral das contas', async () => {
+    const deps = depsPapeisFalsas({ [ADM]: 'admin' });
+    assert.deepEqual(await resumo(deps, ADM), { ok: true, valor: { total: 3, aluno: 1, professor: 1, admin: 1, novos7Dias: 2, pendentes: 4 } });
+  });
+  it('quem não é admin não vê, e o banco nem é consultado', async () => {
+    const deps = depsPapeisFalsas({ [ADM]: 'professor' });
+    assert.deepEqual(await resumo(deps, ADM), { ok: false, erro: { codigo: 'sem_permissao' } });
+    assert.equal(deps.papeis.chamadas.some(([m]) => m === 'resumo'), false);
   });
 });
 

@@ -37,13 +37,30 @@ describe('criarRepoPapeis/1 · trocar', () => {
   });
 });
 
+describe('criarRepoPapeis/1 · resumo', () => {
+  itComBanco('conta confirmadas por papel e na semana, e as pendentes à parte', async (tx) => {
+    const repo = criarRepoPapeis(tx);
+    const antes = await repo.resumo();
+    const bia = await criarUsuario(tx);
+    await criarUsuario(tx);
+    await tx`update auth.users set email_confirmed_at = now() where id = ${bia.id}`;
+    await repo.trocar(null, bia.id, 'professor');
+    const depois = await repo.resumo();
+    assert.deepEqual(
+      Object.fromEntries(Object.entries(depois).map(([k, v]) => [k, v - antes[k as keyof typeof antes]])),
+      { total: 1, aluno: 0, professor: 1, admin: 0, novos7Dias: 1, pendentes: 1 },
+    );
+    assert.equal(typeof depois.total, 'number');
+  });
+});
+
 describe('criarRepoPapeis/1 · listar e porEmail', () => {
   itComBanco('acha pelo trecho do e-mail, com nome, papel e data', async (tx) => {
     const email = emailNovo('busca-papel');
     const bia = await criarUsuario(tx, { nome: 'Bia', email });
     const lista = await criarRepoPapeis(tx).listar('BUSCA-PAPEL', 10, 0);
     assert.equal(lista.length, 1);
-    assert.deepEqual({ ...lista[0], criadoEm: typeof lista[0]?.criadoEm }, { id: bia.id, email, nome: 'Bia', papel: 'aluno', criadoEm: 'string' });
+    assert.deepEqual({ ...lista[0], criadoEm: typeof lista[0]?.criadoEm }, { id: bia.id, email, nome: 'Bia', papel: 'aluno', criadoEm: 'string', confirmado: false });
   });
   itComBanco('respeita limite e deslocamento', async (tx) => {
     const repo = criarRepoPapeis(tx);
@@ -55,7 +72,7 @@ describe('criarRepoPapeis/1 · listar e porEmail', () => {
     const email = emailNovo('exato');
     const bia = await criarUsuario(tx, { email });
     const repo = criarRepoPapeis(tx);
-    assert.equal((await repo.porEmail(email.toUpperCase()))?.id, bia.id);
+    assert.deepEqual(await repo.porEmail(email.toUpperCase()), { id: bia.id, email, nome: 'Ana Teste', papel: 'aluno', criadoEm: (await repo.porEmail(email))?.criadoEm, confirmado: false });
     assert.equal(await repo.porEmail('ninguem-aqui@example.com'), null);
   });
 });

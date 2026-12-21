@@ -18,6 +18,21 @@ const chamar = async (req: Request, deps: DepsFalsas) => lerResposta(await criar
 const semSessao = () =>
   authFalso({ usuarioDoToken: async () => falha({ status: 401 }), renovar: async () => falha({ status: 400 }) });
 
+describe('GET /admin/resumo', () => {
+  it('o admin recebe a visão geral', async () => {
+    const r = await chamar(pedido('/admin/resumo', { cookies: { mlv_at: 'at' } }), comPapel('admin'));
+    assert.deepEqual({ status: r.status, corpo: r.corpo }, { status: 200, corpo: { total: 3, aluno: 1, professor: 1, admin: 1, novos7Dias: 2, pendentes: 4 } });
+  });
+  it('professor recebe 403', async () => {
+    const r = await chamar(pedido('/admin/resumo', { cookies: { mlv_at: 'at' } }), comPapel('professor'));
+    assert.deepEqual({ status: r.status, corpo: r.corpo }, { status: 403, corpo: { erro: 'sem_permissao' } });
+  });
+  it('sem sessão: 401', async () => {
+    const r = await chamar(pedido('/admin/resumo'), comPapel('admin', { auth: semSessao() }));
+    assert.equal(r.status, 401);
+  });
+});
+
 describe('GET /admin/usuarios', () => {
   it('o admin na web recebe a página de usuários', async () => {
     const r = await chamar(pedido('/admin/usuarios', { cookies: { mlv_at: 'at' } }), comPapel('admin'));

@@ -1,8 +1,10 @@
-import type { RepoPapeis, UsuarioListado } from '../../../aplicacao/papeis/portas.ts';
+import type { RepoPapeis, ResumoUsuarios, UsuarioListado } from '../../../aplicacao/papeis/portas.ts';
 import type { Papel } from '../../../dominio/papeis/regras.ts';
 import { comoPapel, type Banco } from './banco.ts';
 
-type Linha = { id: string; email: string; nome: string; papel: Papel; criado_em: Date };
+type Linha = { id: string; email: string; nome: string; papel: Papel; criado_em: Date; confirmado: boolean };
+
+type LinhaResumo = { total: string; alunos: string; professores: string; admins: string; novos_7_dias: string; pendentes: string };
 
 const paraUsuario = (l: Linha): UsuarioListado => ({
   id: l.id,
@@ -10,6 +12,7 @@ const paraUsuario = (l: Linha): UsuarioListado => ({
   nome: l.nome,
   papel: l.papel,
   criadoEm: l.criado_em.toISOString(),
+  confirmado: l.confirmado,
 });
 
 /**
@@ -35,6 +38,12 @@ export function criarRepoPapeis(sql: Banco): RepoPapeis {
     async porEmail(email) {
       const [l] = await comoPapel(sql, 'service_role', null, (tx) => tx<Linha[]>`select * from public.usuario_por_email(${email})`);
       return l ? paraUsuario(l) : null;
+    },
+    async resumo(): Promise<ResumoUsuarios> {
+      const [l] = await comoPapel(sql, 'service_role', null, (tx) => tx<LinhaResumo[]>`select * from public.resumo_usuarios()`);
+      // count() vem como bigint (texto no driver); uma linha sempre volta.
+      const n = (v: string | undefined) => Number(v ?? 0);
+      return { total: n(l?.total), aluno: n(l?.alunos), professor: n(l?.professores), admin: n(l?.admins), novos7Dias: n(l?.novos_7_dias), pendentes: n(l?.pendentes) };
     },
     async trocar(por, alvoId, papel) {
       const [l] = await comoPapel(

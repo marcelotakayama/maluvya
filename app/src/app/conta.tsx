@@ -39,6 +39,9 @@ export default function MinhaConta() {
             Em breve sua conta vai guardar posturas favoritas e o histórico das práticas. A biblioteca continua aberta
             para todo mundo, com ou sem conta.
           </Text>
+          {estado.perfil?.papel === 'admin' ? (
+            <Botao testID="ir-painel" rotulo="Abrir o painel de administração" onPress={() => router.push('/admin')} />
+          ) : null}
           {erroSair ? <Aviso texto={erroSair} tipo="erro" /> : null}
           <Botao
             testID="sair"

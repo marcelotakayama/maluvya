@@ -55,5 +55,6 @@ export const usuarioListado = (attrs: Partial<UsuarioListado> = {}): UsuarioList
   nome: 'Bia',
   papel: 'aluno',
   criadoEm: '2026-12-21T00:00:00.000Z',
+  confirmado: true,
   ...attrs,
 });

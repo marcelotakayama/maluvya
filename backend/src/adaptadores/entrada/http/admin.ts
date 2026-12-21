@@ -1,4 +1,4 @@
-import type { RespostaPapelTrocado, RespostaUsuarios } from '@maluvya/contrato';
+import type { RespostaPapelTrocado, RespostaResumo, RespostaUsuarios } from '@maluvya/contrato';
 import * as contas from '../../../aplicacao/contas/index.ts';
 import * as papeis from '../../../aplicacao/papeis/index.ts';
 import { bearer, comCorpo, responderFalha, type Contexto } from './contas.ts';
@@ -21,6 +21,14 @@ async function quemPede(c: Contexto): Promise<Ator | null> {
 }
 
 const NAO_AUTENTICADO = { codigo: 'nao_autenticado' } as const;
+
+/** GET /admin/resumo */
+export async function resumo(c: Contexto): Promise<Response> {
+  const ator = await quemPede(c);
+  if (!ator) return responderFalha(c, NAO_AUTENTICADO);
+  const r = await papeis.resumo(c.deps, ator.id);
+  return r.ok ? c.responder(200, r.valor satisfies RespostaResumo, ator.cookies) : responderFalha(c, r.erro, ator.cookies);
+}
 
 /** GET /admin/usuarios?busca=&pagina= */
 export async function usuarios(c: Contexto): Promise<Response> {

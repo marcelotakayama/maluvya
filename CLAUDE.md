@@ -31,7 +31,7 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - `principal/`: `config.ts` (ambiente), `app.ts` (raiz de composição: liga cada porta ao adaptador) e `main.ts` (sobe o servidor).
 - **Resultado, não exceção**: caso de uso devolve `{ ok: true, valor } | { ok: false, erro }` (`dominio/compartilhado/resultado.ts`). `throw` só para o inesperado (banco fora do ar, bug), que vira 500.
 - **Banco**: o serviço conecta direto no Postgres (`MALUVYA_DB_URL`) e cada consulta troca de papel com `comoPapel()` (`authenticated` com `auth.uid()` do usuário, ou `service_role`): a RLS continua valendo.
-- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `sessao` (GET), `sair` e `renovar` (só nativo); `/admin/usuarios` (GET) e `/admin/usuarios/papel` (só admin). Formatos em `contrato/src/index.ts`.
+- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `sessao` (GET), `sair` e `renovar` (só nativo); `/admin/resumo` e `/admin/usuarios` (GET) e `/admin/usuarios/papel` (só admin). Formatos em `contrato/src/index.ts`.
 - Contexto novo: `dominio/<nome>/` + `aplicacao/<nome>/` (casos de uso e portas) + adaptadores de saída + rotas em `adaptadores/entrada/http/` + ligação em `principal/app.ts` + tipos no `contrato`. Cada arquivo com seu teste espelhado.
 - Hospedagem de produção ainda não escolhida (ex.: Cloud Run ou Fly.io). Atrás dela, configure `MALUVYA_CABECALHO_IP` com o cabeçalho de IP que ela garante (ex.: `fly-client-ip`); sem isso, o limite por IP usa o endereço da conexão.
 
@@ -49,6 +49,7 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - `aluno` (padrão de todo cadastro), `professor` e `admin`, em hierarquia: cada papel pode tudo o que os de baixo podem (`temPapel` em `dominio/papeis/regras.ts`). As funções de cada papel ainda não existem; rota nova que dependa de papel usa `exigirPapel(deps, usuarioId, minimo)` de `aplicacao/papeis/`.
 - O papel é lido do banco a cada pedido, nunca do token nem do cliente. Vai na sessão (`perfil.papel`) só para o app decidir o que mostrar.
 - Ninguém escolhe nem muda o próprio papel: o cadastro ignora `papel` nos metadados, o dono não tem grant de update na coluna e o admin não troca o próprio papel (o sistema nunca fica sem admin). Só a service role troca, por `public.trocar_papel()`, que grava `trocas_papel` (quem, de, para, quando) e encerra as sessões do alvo.
+- **Painel de administração**: `app/src/app/admin.tsx` (botão na tela da conta, só para admin), com o transporte em `app/src/lib/conta/admin.ts`. Mostra o resumo das contas, as funções do admin (as que ainda não existem aparecem como "Em breve") e a lista de usuários com busca, paginação e troca de papel com confirmação. O app chama a API com o caminho inteiro (`chamarApi('/contas/...')`, `chamarApi('/admin/...')`).
 - Primeiro admin (ou qualquer troca com acesso ao servidor): `npm run papel -- <email> <aluno|professor|admin>`.
 - Contas de teste locais (`supabase/seed.sql`, carregadas no `db:reset`): `aluno@example.com` / `aluno-maluvya-teste` e `professor@example.com` / `professor-maluvya-teste`. Nunca ponha e-mail real na seed.
 

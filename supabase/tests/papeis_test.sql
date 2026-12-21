@@ -2,7 +2,7 @@
 -- Tudo numa transação desfeita no fim: nenhum dado fica no banco.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(22);
+select plan(27);
 
 insert into auth.users (id, email, raw_user_meta_data)
 values
@@ -83,6 +83,30 @@ select results_eq(
 select results_eq(
   $$select count(*) from public.listar_usuarios('', 1, 0)$$,
   array[1::bigint], 'a listagem respeita o limite');
+select results_eq(
+  $q$select confirmado from public.listar_usuarios('adm@example.com', 10, 0)$q$,
+  array[false], 'a listagem diz se a conta confirmou o e-mail');
+reset role;
+
+-- Resumo: as duas contas do teste não confirmaram o e-mail; confirma uma e compara a diferença.
+create temp table antes as select * from public.resumo_usuarios();
+grant select on antes to service_role;
+update auth.users set email_confirmed_at = now() where id = 'a2222222-2222-2222-2222-222222222222';
+set local role service_role;
+select results_eq(
+  $q$select r.total - a.total, r.professores - a.professores, r.novos_7_dias - a.novos_7_dias, a.pendentes - r.pendentes
+     from public.resumo_usuarios() r, antes a$q$,
+  $q$values (1::bigint, 1::bigint, 1::bigint, 1::bigint)$q$,
+  'o resumo conta só confirmadas, por papel e na semana, e as pendentes à parte');
+reset role;
+
+set local role authenticated;
+set local request.jwt.claims = '{"sub": "a2222222-2222-2222-2222-222222222222", "role": "authenticated"}';
+select throws_ok($q$select * from public.resumo_usuarios()$q$, '42501', null, 'authenticated não vê o resumo');
+reset role;
+set local role anon;
+select throws_ok($q$select * from public.resumo_usuarios()$q$, '42501', null, 'anon não vê o resumo');
+select throws_ok($q$select * from public.listar_usuarios('', 1, 0)$q$, '42501', null, 'anon não lista usuários');
 reset role;
 
 select * from finish();

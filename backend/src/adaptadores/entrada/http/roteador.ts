@@ -37,6 +37,7 @@ export const ROTAS: Record<RotaContas | RotaAdmin, Rota> = {
   '/contas/sessao': { metodo: 'GET', modos: AMBOS, fazer: contas.sessao },
   '/contas/sair': { metodo: 'POST', modos: AMBOS, fazer: contas.sair },
   // Só admin: o papel é conferido no caso de uso, lido do banco a cada pedido.
+  '/admin/resumo': { metodo: 'GET', modos: AMBOS, fazer: admin.resumo },
   '/admin/usuarios': { metodo: 'GET', modos: AMBOS, fazer: admin.usuarios },
   '/admin/usuarios/papel': { metodo: 'POST', modos: AMBOS, fazer: admin.trocarPapel },
 };

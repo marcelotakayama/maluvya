@@ -50,6 +50,7 @@ export function papeisFalsos(
     papelDe: async (id) => papeis[id] ?? 'aluno',
     listar: async () => [usuarioListado()],
     porEmail: async (email) => usuarioListado({ email }),
+    resumo: async () => ({ total: 3, aluno: 1, professor: 1, admin: 1, novos7Dias: 2, pendentes: 4 }),
     trocar: async (_por, alvo) => papeis[alvo] ?? 'aluno',
   };
   return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });

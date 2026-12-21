@@ -440,11 +440,16 @@ describe('papéis', () => {
     const aluno = await contaConfirmada();
     const jarroAluno = await entrarNaWeb(aluno);
 
+    const resumo = await chamar('/admin/resumo', undefined, { jarro: jarroAdm });
+    assert.equal(resumo.status, 200);
+    assert.ok((resumo.corpo?.admin as number) >= 1 && (resumo.corpo?.total as number) >= 2, JSON.stringify(resumo.corpo));
+    assert.equal((await chamar('/admin/resumo', undefined, { jarro: jarroAluno })).status, 403);
+
     const lista = await chamar(`/admin/usuarios?busca=${encodeURIComponent(aluno)}`, undefined, { jarro: jarroAdm });
     assert.equal(lista.status, 200);
     const usuarios = lista.corpo?.usuarios as { id: string; email: string; papel: string }[];
     assert.equal(usuarios.length, 1);
-    assert.deepEqual({ email: usuarios[0]?.email, papel: usuarios[0]?.papel }, { email: aluno, papel: 'aluno' });
+    assert.deepEqual({ email: usuarios[0]?.email, papel: usuarios[0]?.papel, confirmado: (usuarios[0] as { confirmado?: boolean })?.confirmado }, { email: aluno, papel: 'aluno', confirmado: true });
 
     const troca = await chamar('/admin/usuarios/papel', { usuarioId: usuarios[0]?.id, papel: 'professor' }, { jarro: jarroAdm });
     assert.deepEqual(troca.corpo, { usuarioId: usuarios[0]?.id, papel: 'professor', anterior: 'aluno' });
