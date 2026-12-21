@@ -32,6 +32,8 @@ const estadoDaResposta = (r: RespostaSessao): EstadoConta =>
   r.logado ? { status: 'logado', email: r.email ?? '', perfil: r.perfil ?? null } : { status: 'anonimo' };
 
 const OK: Resultado = { ok: true };
+
+type Pendente = { email: string; senha: string; nome?: string };
 const web = Platform.OS === 'web';
 
 /**
@@ -44,7 +46,10 @@ const web = Platform.OS === 'web';
  */
 export function ContaProvider({ children }: { children: ReactNode }) {
   const [estado, setEstado] = useState<EstadoConta>(contaDisponivel ? { status: 'carregando' } : { status: 'indisponivel' });
-  const [emailPendente, setEmailPendente] = useState<string | null>(null);
+  // Cadastro esperando o código, só na memória. A senha (e o nome) vão junto na confirmação:
+  // quem digita o código define a senha da conta, e não quem cadastrou o e-mail antes.
+  const [pendente, setPendente] = useState<Pendente | null>(null);
+  const emailPendente = pendente?.email ?? null;
   const montado = useRef(true);
 
   const carregarPerfilNativo = useCallback(async (email: string) => {
@@ -86,7 +91,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
   const cadastrar = useCallback(async (d: DadosCadastro): Promise<Resultado> => {
     const r = await chamarApi<{ ok: true }>('/cadastro', d);
     if (!r.ok) return r;
-    setEmailPendente(d.email.trim().toLowerCase());
+    setPendente({ email: d.email.trim().toLowerCase(), senha: d.senha, nome: d.nome.trim() });
     return OK;
   }, []);
 
@@ -98,24 +103,34 @@ export function ContaProvider({ children }: { children: ReactNode }) {
 
   const verificar = useCallback(
     async (codigo: string): Promise<Resultado> => {
-      if (!emailPendente) return { ok: false, erro: 'dados_invalidos' };
+      if (!pendente) return { ok: false, erro: 'dados_invalidos' };
+      const { email, senha, nome } = pendente;
       if (web) {
-        const r = await chamarApi<RespostaSessao>('/verificar', { email: emailPendente, codigo });
+        const r = await chamarApi<RespostaSessao>('/verificar', { email, codigo, senha, nome });
         if (!r.ok) return r;
         setEstado(estadoDaResposta(r.dados));
       } else {
         const sb = supabaseNativo();
         if (!sb) return { ok: false, erro: 'sem_conexao' };
-        const { error } = await sb.auth.verifyOtp({ email: emailPendente, token: codigo, type: 'email' });
-        if (error) {
-          const c = codigoDoAuth(error);
+        const { data, error } = await sb.auth.verifyOtp({ email, token: codigo, type: 'email' });
+        if (error || !data.user) {
+          const c = error ? codigoDoAuth(error) : 'falha';
           return { ok: false, erro: c === 'falha' ? 'codigo_invalido' : c };
         }
+        // Mesma regra do BFF: senha de quem confirmou, outras sessões encerradas.
+        const { error: eSenha } = await sb.auth.updateUser({ password: senha });
+        if (eSenha && eSenha.code !== 'same_password') {
+          await sb.auth.signOut({ scope: 'global' });
+          return { ok: false, erro: 'falha' };
+        }
+        if (nome) await sb.from('perfis').update({ nome }).eq('id', data.user.id);
+        await sb.auth.signOut({ scope: 'others' });
+        await carregarPerfilNativo(email);
       }
-      setEmailPendente(null);
+      setPendente(null);
       return OK;
     },
-    [emailPendente],
+    [pendente, carregarPerfilNativo],
   );
 
   const entrar = useCallback(async (emailBruto: string, senha: string): Promise<Resultado> => {
@@ -133,7 +148,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
     }
     // Conta sem e-mail confirmado: manda um código novo e segue para a tela do código.
     if (!r.ok && r.erro === 'email_nao_confirmado') {
-      setEmailPendente(email);
+      setPendente({ email, senha });
       await chamarApi('/reenviar', { email });
     }
     return r;

@@ -95,10 +95,10 @@ confere(
 const antes = await chamar('/entrar', { email, senha });
 confere(antes.corpo?.erro === 'email_nao_confirmado', 'login antes de confirmar pede o código');
 
-confere((await chamar('/verificar', { email, codigo: '000000' })).corpo?.erro === 'codigo_invalido', 'código errado é recusado');
+confere((await chamar('/verificar', { email, codigo: '000000', senha })).corpo?.erro === 'codigo_invalido', 'código errado é recusado');
 const codigo = await codigoDoEmail(email);
 confere(codigo, 'e-mail com o código chegou ao Mailpit');
-const ver = await chamar('/verificar', { email, codigo });
+const ver = await chamar('/verificar', { email, codigo, senha, nome: 'Ana Teste' });
 confere(ver.status === 200 && (ver.corpo?.perfil as { nome?: string })?.nome === 'Ana Teste', 'código certo entra e traz o perfil');
 const sc = ver.r.headers.getSetCookie().join(' | ');
 confere(/HttpOnly/i.test(sc) && /SameSite=Lax/i.test(sc) && /Secure/i.test(sc), 'cookies HttpOnly, Secure e SameSite=Lax');
@@ -151,11 +151,26 @@ async function textoDoEmail(para: string, assunto: string): Promise<string | nul
   }
   return null;
 }
+// Cadastro antecipado por terceiro: quem confirma o código define a senha e o nome.
+const alvo = `vitima-${crypto.randomUUID().slice(0, 8)}@example.com`;
+const senhaAtacante = `Ataque-${crypto.randomUUID()}`;
+const senhaVitima = `Vitima-${crypto.randomUUID()}`;
+await chamar('/cadastro', { nome: 'Atacante', email: alvo, senha: senhaAtacante, maiorDeIdade: true, aceite: true }, { origem: null });
+await chamar('/cadastro', { nome: 'Vítima', email: alvo, senha: senhaVitima, maiorDeIdade: true, aceite: true });
+const confirmou = await chamar('/verificar', { email: alvo, codigo: await codigoDoEmail(alvo), senha: senhaVitima, nome: 'Vítima' });
+confere(confirmou.status === 200 && (confirmou.corpo?.perfil as { nome?: string })?.nome === 'Vítima', 'conta confirmada fica com o nome de quem confirmou');
+confere((await chamar('/sessao')).corpo?.logado === true, 'sessão de quem confirmou continua válida');
+await chamar('/sair', {});
+confere((await chamar('/entrar', { email: alvo, senha: senhaAtacante })).corpo?.erro === 'credenciais', 'senha do cadastro antecipado não entra mais');
+const vitimaEntra = await chamar('/entrar', { email: alvo, senha: senhaVitima });
+confere(vitimaEntra.status === 200, 'senha de quem confirmou entra');
+await chamar('/sair', {});
+
 // Recuperação e acesso usam o mesmo limite de 1 e-mail por minuto por conta: uma conta para cada.
 async function contaConfirmada(): Promise<string> {
   const e = `conf-${crypto.randomUUID().slice(0, 8)}@example.com`;
   await chamar('/cadastro', { nome: 'Conta Teste', email: e, senha, maiorDeIdade: true, aceite: true });
-  await chamar('/verificar', { email: e, codigo: await codigoDoEmail(e) });
+  await chamar('/verificar', { email: e, codigo: await codigoDoEmail(e), senha });
   await chamar('/sair', {});
   return e;
 }

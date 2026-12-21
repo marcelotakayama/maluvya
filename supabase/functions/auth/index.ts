@@ -7,7 +7,7 @@
 // Rotas (todas sob /functions/v1/auth):
 //   POST /cadastro   { nome, email, senha, maiorDeIdade, aceite }   (web e Android)
 //   POST /reenviar   { email }                                      (web e Android)
-//   POST /verificar  { email, codigo }   -> cookies                 (web)
+//   POST /verificar  { email, codigo, senha, nome? } -> cookies     (web)
 //   POST /entrar     { email, senha }    -> cookies                 (web)
 //   POST /sair                           -> revoga e apaga cookies  (web)
 //   GET  /sessao                         -> { logado, email, perfil }(web)
@@ -53,7 +53,14 @@ const esquemas = {
     aceite: z.literal(true),
   }),
   reenviar: z.object({ email }),
-  verificar: z.object({ email, codigo: z.string().regex(/^\d{6}$/) }),
+  // Quem confirma o código manda a senha (e o nome, vindo do cadastro): a conta confirmada
+  // fica com os dados de quem provou ter o e-mail, não de quem se cadastrou primeiro.
+  verificar: z.object({
+    email,
+    codigo: z.string().regex(/^\d{6}$/),
+    senha: z.string().min(1).max(72),
+    nome: z.string().trim().min(1).max(80).optional(),
+  }),
   entrar: z.object({ email, senha: z.string().min(1).max(72) }),
 };
 
@@ -194,6 +201,33 @@ async function revogar(tokenAcesso: string): Promise<void> {
   if (!r.ok && r.status !== 401 && r.status !== 403) console.error('sair: falha ao revogar', r.status);
 }
 
+async function chamarAuth(caminho: string, token: string, metodo: 'POST' | 'PUT', corpo?: unknown): Promise<Response> {
+  return await fetch(`${URL_SUPABASE}/auth/v1${caminho}`, {
+    method: metodo,
+    headers: { apikey: CHAVE_PUBLICA, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+    body: corpo === undefined ? undefined : JSON.stringify(corpo),
+  });
+}
+
+/**
+ * Depois do código: a senha passa a ser a de quem confirmou, e outras sessões caem.
+ * Sem isso, quem cadastrou o e-mail de outra pessoa antes dela ficaria com a senha
+ * da conta que a dona confirmou. "same_password" é o caso de quem veio pelo login.
+ */
+async function assumirConta(token: string, novaSenha: string): Promise<boolean> {
+  const r = await chamarAuth('/user', token, 'PUT', { password: novaSenha });
+  if (!r.ok) {
+    const corpo = (await r.json().catch(() => null)) as { error_code?: string; code?: string } | null;
+    if ((corpo?.error_code ?? corpo?.code) !== 'same_password') {
+      console.error('verificar: falha ao definir a senha', r.status, corpo?.error_code ?? '');
+      return false;
+    }
+  }
+  const s = await chamarAuth('/logout?scope=others', token, 'POST');
+  if (!s.ok) console.error('verificar: falha ao encerrar outras sessões', s.status);
+  return true;
+}
+
 /** Erros do Auth que viram código para o app; o resto é genérico. */
 function codigoDoAuth(e: { code?: string; status?: number }): { status: number; codigo: string } {
   switch (e.code) {
@@ -295,7 +329,17 @@ async function verificar(req: Request, origem: string | null): Promise<Response>
     const { status, codigo } = error ? codigoDoAuth(error) : { status: 400, codigo: 'falha' };
     return erro(origem, status === 429 ? 429 : 400, status === 429 ? codigo : 'codigo_invalido');
   }
-  const perfil = await lerPerfil(clienteDoUsuario(data.session.access_token));
+  const token = data.session.access_token;
+  if (!(await assumirConta(token, d.senha))) {
+    await chamarAuth('/logout?scope=global', token, 'POST');
+    return erro(origem, 400, 'falha');
+  }
+  const cliente = clienteDoUsuario(token);
+  if (d.nome) {
+    const { error: e } = await cliente.from('perfis').update({ nome: d.nome }).eq('id', data.session.user.id);
+    if (e) console.error('verificar: falha ao gravar o nome', e.code);
+  }
+  const perfil = await lerPerfil(cliente);
   return json(origem, 200, { logado: true, email: data.session.user.email, perfil }, cookiesDaSessao(data.session));
 }
 
