@@ -102,13 +102,48 @@ function lerCookies(req: Request): Record<string, string> {
   return saida;
 }
 
-async function lerCorpo<T>(req: Request, esquema: z.ZodType<T>): Promise<T | null> {
-  if (!(req.headers.get('content-type') ?? '').startsWith('application/json')) return null;
+/** Maior corpo aceito: os formulários têm poucos campos curtos. */
+const MAX_CORPO = 8 * 1024;
+
+type Lido<T> = { ok: true; dados: T } | { ok: false; resposta: (origem: string | null) => Response };
+const invalido = { ok: false as const, resposta: (o: string | null) => erro(o, 400, 'dados_invalidos') };
+const grande = { ok: false as const, resposta: (o: string | null) => erro(o, 413, 'dados_invalidos') };
+
+/** Lê o corpo até MAX_CORPO bytes; acima disso para de ler (Content-Length mentiroso ou ausente). */
+async function lerAteOLimite(req: Request): Promise<Uint8Array | null> {
+  if (!req.body) return new Uint8Array();
+  const leitor = req.body.getReader();
+  const partes: Uint8Array[] = [];
+  let total = 0;
+  for (;;) {
+    const { done, value } = await leitor.read();
+    if (done) break;
+    total += value.byteLength;
+    if (total > MAX_CORPO) {
+      await leitor.cancel().catch(() => {});
+      return null;
+    }
+    partes.push(value);
+  }
+  const saida = new Uint8Array(total);
+  let i = 0;
+  for (const p of partes) {
+    saida.set(p, i);
+    i += p.byteLength;
+  }
+  return saida;
+}
+
+async function lerCorpo<T>(req: Request, esquema: z.ZodType<T>): Promise<Lido<T>> {
+  if (!(req.headers.get('content-type') ?? '').startsWith('application/json')) return invalido;
+  if (Number(req.headers.get('content-length') ?? 0) > MAX_CORPO) return grande;
+  const bytes = await lerAteOLimite(req);
+  if (!bytes) return grande;
   try {
-    const r = esquema.safeParse(await req.json());
-    return r.success ? r.data : null;
+    const r = esquema.safeParse(JSON.parse(new TextDecoder().decode(bytes)));
+    return r.success ? { ok: true, dados: r.data } : invalido;
   } catch {
-    return null;
+    return invalido;
   }
 }
 
@@ -210,8 +245,9 @@ async function senhaVazada(texto: string): Promise<boolean> {
 const NAO_REVELAR = new Set(['user_already_exists', 'email_exists', 'over_email_send_rate_limit']);
 
 async function cadastro(req: Request, origem: string | null): Promise<Response> {
-  const d = await lerCorpo(req, esquemas.cadastro);
-  if (!d) return erro(origem, 400, 'dados_invalidos');
+  const lido = await lerCorpo(req, esquemas.cadastro);
+  if (!lido.ok) return lido.resposta(origem);
+  const d = lido.dados;
   if (await senhaVazada(d.senha)) return erro(origem, 400, 'senha_vazada');
 
   const { error } = await clienteAnonimo().auth.signUp({
@@ -238,8 +274,9 @@ async function cadastro(req: Request, origem: string | null): Promise<Response> 
 }
 
 async function reenviar(req: Request, origem: string | null): Promise<Response> {
-  const d = await lerCorpo(req, esquemas.reenviar);
-  if (!d) return erro(origem, 400, 'dados_invalidos');
+  const lido = await lerCorpo(req, esquemas.reenviar);
+  if (!lido.ok) return lido.resposta(origem);
+  const d = lido.dados;
   const { error } = await clienteAnonimo().auth.resend({ type: 'signup', email: d.email });
   if (error && !NAO_REVELAR.has(error.code ?? '')) {
     const { status, codigo } = codigoDoAuth(error);
@@ -250,8 +287,9 @@ async function reenviar(req: Request, origem: string | null): Promise<Response> 
 }
 
 async function verificar(req: Request, origem: string | null): Promise<Response> {
-  const d = await lerCorpo(req, esquemas.verificar);
-  if (!d) return erro(origem, 400, 'dados_invalidos');
+  const lido = await lerCorpo(req, esquemas.verificar);
+  if (!lido.ok) return lido.resposta(origem);
+  const d = lido.dados;
   const { data, error } = await clienteAnonimo().auth.verifyOtp({ email: d.email, token: d.codigo, type: 'email' });
   if (error || !data.session) {
     const { status, codigo } = error ? codigoDoAuth(error) : { status: 400, codigo: 'falha' };
@@ -262,8 +300,9 @@ async function verificar(req: Request, origem: string | null): Promise<Response>
 }
 
 async function entrar(req: Request, origem: string | null): Promise<Response> {
-  const d = await lerCorpo(req, esquemas.entrar);
-  if (!d) return erro(origem, 400, 'dados_invalidos');
+  const lido = await lerCorpo(req, esquemas.entrar);
+  if (!lido.ok) return lido.resposta(origem);
+  const d = lido.dados;
   const { data, error } = await clienteAnonimo().auth.signInWithPassword({ email: d.email, password: d.senha });
   if (error || !data.session) {
     const { status, codigo } = error ? codigoDoAuth(error) : { status: 400, codigo: 'falha' };

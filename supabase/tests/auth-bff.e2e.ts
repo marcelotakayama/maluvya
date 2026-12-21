@@ -58,6 +58,25 @@ confere(
   (await chamar('/cadastro', { nome: 'Ana', email, senha, maiorDeIdade: false, aceite: true })).status === 400,
   'cadastro sem 18+ é recusado',
 );
+// Corpo grande é recusado antes do parse: com Content-Length e em pedaços, sem ele.
+const enorme = JSON.stringify({ nome: 'x'.repeat(20_000), email, senha, maiorDeIdade: true, aceite: true });
+const grande = await fetch(API + '/cadastro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: enorme });
+confere(grande.status === 413, 'corpo acima de 8 KB é recusado (413)');
+const pedacos = new ReadableStream({
+  start(c) {
+    for (let i = 0; i < 20; i++) c.enqueue(new TextEncoder().encode(' '.repeat(1024)));
+    c.enqueue(new TextEncoder().encode('{}'));
+    c.close();
+  },
+});
+const semTamanho = await fetch(API + '/cadastro', {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: pedacos,
+  duplex: 'half',
+} as RequestInit);
+confere(semTamanho.status === 413, 'corpo grande sem Content-Length também é recusado (413)');
+
 const vazada = await chamar('/cadastro', { nome: 'Ana', email, senha: 'password123', maiorDeIdade: true, aceite: true });
 confere(vazada.corpo?.erro === 'senha_vazada', 'senha vazada é recusada');
 
