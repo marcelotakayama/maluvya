@@ -1,4 +1,4 @@
-import { FACETAS, ROTULOS, type Faceta } from '@maluvya/content';
+import { FACETAS, rotuloDe, type Faceta } from '@maluvya/content';
 import { fonteImagem } from '@/lib/imagens';
 import { Image } from 'expo-image';
 import Head from 'expo-router/head';
@@ -90,7 +90,7 @@ export default function Lista() {
                 <Chip
                   key={`${t.faceta}:${t.valor}`}
                   sugerido
-                  rotulo={(ROTULOS[t.faceta] as Record<string, string>)[t.valor] ?? t.valor}
+                  rotulo={rotuloDe(t.faceta, t.valor)}
                   onPress={() => busca.fixar(t)}
                 />
               ))}
@@ -139,7 +139,7 @@ export default function Lista() {
                   key={`${faceta}:${valor}`}
                   removivel
                   selecionado
-                  rotulo={(ROTULOS[faceta] as Record<string, string>)[valor] ?? valor}
+                  rotulo={rotuloDe(faceta, valor)}
                   onPress={() => busca.alternar(faceta, valor)}
                 />
               ))}

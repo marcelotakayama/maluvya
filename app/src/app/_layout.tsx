@@ -6,12 +6,13 @@ import {
   AtkinsonHyperlegibleNext_700Bold,
 } from '@expo-google-fonts/atkinson-hyperlegible-next';
 import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
+import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { ContaProvider } from '@/lib/conta/ContaProvider';
-import { cor } from '@/theme/tokens';
+import { cor, fonte, tam } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -42,3 +43,36 @@ export default function RootLayout() {
     </ContaProvider>
   );
 }
+
+/**
+ * Erro de render em qualquer tela (por exemplo, um link com parâmetro estranho):
+ * mostra uma saída em vez de derrubar o app inteiro. Detalhes do erro não aparecem.
+ */
+export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  return (
+    <View style={styles.erro}>
+      <StatusBar style="dark" />
+      <Text style={styles.erroTitulo}>Algo deu errado nesta tela</Text>
+      <Text style={styles.erroTexto}>Volte para o início: todas as posturas continuam lá.</Text>
+      <Pressable
+        testID="erro-inicio"
+        accessibilityRole="button"
+        style={styles.erroBotao}
+        onPress={() => {
+          router.replace('/');
+          retry();
+        }}
+      >
+        <Text style={styles.erroBotaoTxt}>Voltar ao início</Text>
+      </Pressable>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  erro: { flex: 1, backgroundColor: cor.papel, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
+  erroTitulo: { fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno, textAlign: 'center' },
+  erroTexto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 26, color: cor.tinta2, textAlign: 'center' },
+  erroBotao: { marginTop: 12, minHeight: 52, paddingHorizontal: 24, borderRadius: 999, backgroundColor: cor.calca, alignItems: 'center', justifyContent: 'center' },
+  erroBotaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
+});

@@ -69,7 +69,7 @@ function passaNaFaceta(pose: Pose, filtros: Filtros, faceta: Faceta): boolean {
 /** Texto onde a busca livre procura: nomes, sânscrito, apelidos e os rótulos dos termos da pose. */
 export function textoPesquisavel(pose: Pose): string {
   const rotulos = FACETAS.flatMap((f) =>
-    valoresDaPose(pose, f).map((v) => (ROTULOS[f] as Record<string, string>)[v] ?? v),
+    valoresDaPose(pose, f).map((v) => rotuloDe(f, v)),
   );
   return normalizar([pose.nome, pose.sanscrito ?? '', pose.termosBusca, ...rotulos].join(' '));
 }
@@ -122,6 +122,20 @@ export function juntar(a: Filtros, b: Filtros): Filtros {
   return r;
 }
 
+/**
+ * O valor é um termo do vocabulário da faceta? Só chaves próprias: `in` e a leitura
+ * direta também aceitam nomes herdados (`__proto__`, `constructor`, `toString`),
+ * que chegam pela URL.
+ */
+export function valorConhecido(faceta: Faceta, valor: string): boolean {
+  return Object.hasOwn(ROTULOS[faceta], valor);
+}
+
+/** Rótulo pt-BR do termo; um valor desconhecido aparece como veio. */
+export function rotuloDe(faceta: Faceta, valor: string): string {
+  return valorConhecido(faceta, valor) ? (ROTULOS[faceta] as Record<string, string>)[valor]! : valor;
+}
+
 // ---------------------------------------------------------------------------
 // Search params: ?posicao=em-pe&regiao=quadril,coluna&q=torcao
 
@@ -136,8 +150,7 @@ function lista(v: string | string[] | undefined): string[] {
 export function filtrosDosParams(params: ParamsDeFiltro): { filtros: Filtros; q: string } {
   const filtros = filtrosVazios();
   for (const f of FACETAS) {
-    const validos = ROTULOS[f] as Record<string, string>;
-    (filtros[f] as string[]) = [...new Set(lista(params[f]).filter((v) => v in validos))];
+    (filtros[f] as string[]) = [...new Set(lista(params[f]).filter((v) => valorConhecido(f, v)))];
   }
   const q = lista(params.q).join(' ');
   return { filtros, q };
