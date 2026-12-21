@@ -21,6 +21,8 @@ import { z } from 'npm:zod@4';
 
 const URL_SUPABASE = Deno.env.get('SUPABASE_URL')!;
 const CHAVE_PUBLICA = Deno.env.get('SUPABASE_ANON_KEY') ?? Deno.env.get('SUPABASE_PUBLISHABLE_KEY')!;
+/** Só para o limite de tentativas (tabela sem acesso para anon/authenticated). Nunca sai da função. */
+const CHAVE_SERVICO = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_SECRET_KEY') ?? '';
 
 /** Origens da web que podem usar a sessão por cookie. Produção: https://app.<dominio>. */
 const ORIGENS = (Deno.env.get('MALUVYA_ORIGENS') ?? 'http://localhost:8081')
@@ -33,6 +35,16 @@ const CAMINHO_COOKIE = Deno.env.get('MALUVYA_CAMINHO_COOKIE') ?? '/functions/v1/
 /** Versão vigente dos Termos e da Política de Privacidade (AAAA-MM-DD). */
 const VERSAO_TERMOS = '2026-12-20';
 const VERSAO_PRIVACIDADE = '2026-12-20';
+
+/**
+ * Limites próprios do BFF (o Auth só limita por IP, e aqui todos chegam com o IP da função).
+ * - por IP: pedidos de /cadastro, /reenviar, /verificar e /entrar;
+ * - por e-mail: tentativas de senha ou código; login ou código certos zeram a contagem.
+ */
+const numeroDoEnv = (nome: string, padrao: number) => Number(Deno.env.get(nome) ?? '') || padrao;
+const LIMITE_IP = numeroDoEnv('MALUVYA_LIMITE_IP', 60);
+const LIMITE_EMAIL = numeroDoEnv('MALUVYA_LIMITE_EMAIL', 5);
+const JANELA_LIMITE = 15 * 60; // segundos
 
 const COOKIE_ACESSO = 'mlv_at';
 const COOKIE_RENOVACAO = 'mlv_rt';
@@ -164,6 +176,41 @@ const clienteDoUsuario = (tokenAcesso: string) =>
     ...opcoesSemSessao,
     global: { headers: { Authorization: `Bearer ${tokenAcesso}` } },
   });
+
+const clienteServico = () => createClient(URL_SUPABASE, CHAVE_SERVICO, opcoesSemSessao);
+
+/**
+ * IP do cliente: na plataforma do Supabase, `cf-connecting-ip` é posto pela Cloudflare em
+ * todo pedido (o cliente não consegue forjá-lo). No Supabase local ninguém o põe: todos os
+ * pedidos sem ele dividem a mesma conta, e os testes o mandam para ter uma conta própria.
+ */
+const ipDoCliente = (req: Request) => req.headers.get('cf-connecting-ip')?.trim() || 'sem-ip';
+
+async function chaveDoLimite(tipo: 'ip' | 'email', valor: string): Promise<string> {
+  const bytes = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${tipo}:${valor}`)));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+/** true = pode seguir. Se o limite não puder ser conferido, recusa (falha fechada). */
+async function consumirLimite(tipo: 'ip' | 'email', valor: string, limite: number): Promise<boolean> {
+  const { data, error } = await clienteServico().rpc('consumir_limite', {
+    p_chave: await chaveDoLimite(tipo, valor),
+    p_limite: limite,
+    p_janela_segundos: JANELA_LIMITE,
+  });
+  if (error) {
+    console.error('limite: falha ao conferir', error.code);
+    return false;
+  }
+  return data === true;
+}
+
+async function limparLimite(tipo: 'ip' | 'email', valor: string): Promise<void> {
+  const { error } = await clienteServico().rpc('limpar_limite', { p_chave: await chaveDoLimite(tipo, valor) });
+  if (error) console.error('limite: falha ao limpar', error.code);
+}
+
+const muitasTentativas = (origem: string | null) => erro(origem, 429, 'muitas_tentativas');
 
 type Perfil = { nome: string; preferencias: Record<string, unknown> };
 
@@ -324,11 +371,13 @@ async function verificar(req: Request, origem: string | null): Promise<Response>
   const lido = await lerCorpo(req, esquemas.verificar);
   if (!lido.ok) return lido.resposta(origem);
   const d = lido.dados;
+  if (!(await consumirLimite('email', d.email, LIMITE_EMAIL))) return muitasTentativas(origem);
   const { data, error } = await clienteAnonimo().auth.verifyOtp({ email: d.email, token: d.codigo, type: 'email' });
   if (error || !data.session) {
     const { status, codigo } = error ? codigoDoAuth(error) : { status: 400, codigo: 'falha' };
     return erro(origem, status === 429 ? 429 : 400, status === 429 ? codigo : 'codigo_invalido');
   }
+  await limparLimite('email', d.email);
   const token = data.session.access_token;
   if (!(await assumirConta(token, d.senha))) {
     await chamarAuth('/logout?scope=global', token, 'POST');
@@ -347,11 +396,15 @@ async function entrar(req: Request, origem: string | null): Promise<Response> {
   const lido = await lerCorpo(req, esquemas.entrar);
   if (!lido.ok) return lido.resposta(origem);
   const d = lido.dados;
+  if (!(await consumirLimite('email', d.email, LIMITE_EMAIL))) return muitasTentativas(origem);
   const { data, error } = await clienteAnonimo().auth.signInWithPassword({ email: d.email, password: d.senha });
   if (error || !data.session) {
     const { status, codigo } = error ? codigoDoAuth(error) : { status: 400, codigo: 'falha' };
+    // Senha certa de conta ainda não confirmada não é tentativa errada.
+    if (codigo === 'email_nao_confirmado') await limparLimite('email', d.email);
     return erro(origem, status, codigo);
   }
+  await limparLimite('email', d.email);
   const perfil = await lerPerfil(clienteDoUsuario(data.session.access_token));
   return json(origem, 200, { logado: true, email: data.session.user.email, perfil }, cookiesDaSessao(data.session));
 }
@@ -376,14 +429,16 @@ type Rota = {
   metodo: 'GET' | 'POST';
   /** Usa cookie de sessão: exige Origin permitida (CSRF). */
   comCookie: boolean;
+  /** Conta no limite por IP (rotas que falam com o Auth em nome de alguém sem sessão). */
+  limitada?: true;
   fazer: (req: Request, origem: string | null) => Promise<Response>;
 };
 
 const ROTAS: Record<string, Rota> = {
-  '/cadastro': { metodo: 'POST', comCookie: false, fazer: cadastro },
-  '/reenviar': { metodo: 'POST', comCookie: false, fazer: reenviar },
-  '/verificar': { metodo: 'POST', comCookie: true, fazer: verificar },
-  '/entrar': { metodo: 'POST', comCookie: true, fazer: entrar },
+  '/cadastro': { metodo: 'POST', comCookie: false, limitada: true, fazer: cadastro },
+  '/reenviar': { metodo: 'POST', comCookie: false, limitada: true, fazer: reenviar },
+  '/verificar': { metodo: 'POST', comCookie: true, limitada: true, fazer: verificar },
+  '/entrar': { metodo: 'POST', comCookie: true, limitada: true, fazer: entrar },
   '/sair': { metodo: 'POST', comCookie: true, fazer: sair },
   '/sessao': { metodo: 'GET', comCookie: true, fazer: sessao },
 };
@@ -405,6 +460,7 @@ Deno.serve(async (req) => {
   if (rota.comCookie && !origem) return erro(null, 403, 'origem');
 
   try {
+    if (rota.limitada && !(await consumirLimite('ip', ipDoCliente(req), LIMITE_IP))) return muitasTentativas(origem);
     return await rota.fazer(req, origem);
   } catch (e) {
     console.error('auth: erro inesperado', e instanceof Error ? e.name : 'desconhecido');
