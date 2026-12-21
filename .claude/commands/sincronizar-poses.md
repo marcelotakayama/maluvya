@@ -14,8 +14,9 @@ Argumento opcional: $ARGUMENTS (se vier, trabalhe só nessa postura).
 
 1. **Nunca escreva `revisado: true`** e nunca altere uma nota que já tem `revisado: true`. Só o Marcelo marca uma pose como revisada.
 2. **Só entra pose com ilustração oficial** (PNG em `Maluvya/Ilustracoes/`). Nota sem ilustração é listada, não completada.
-3. Não mexa em `status` (fluxo de posts) nem apague campos existentes (`nivel`, `tags`, `data`, `pasta`, seções do corpo). Acrescente o que falta.
+3. Não mexa em `status` (fluxo de posts) nem apague campos existentes (`tags`, `data`, `pasta`, seções do corpo). Acrescente o que falta.
 4. Conteúdo de saúde: linguagem da marca ("sem promessas, só conhecimento"), sem prometer cura ou resultado. Benefícios descrevem o que a postura trabalha. Contraindicações e cuidados sempre presentes. Não invente fonte.
+6. **Poses não têm nível de dificuldade** (decisão de 2026-12-20): não escreva `dificuldade`, `nivel` nem tag `iniciante`/`intermediario`/`avancado`, e não use "fácil", "difícil" ou "para iniciantes" para rotular a postura. Adaptações (apoio, joelho dobrado) vão em `## Variações`.
 5. Possível duplicata: **não crie nota**. Liste e pergunte.
 
 ## Passos
@@ -47,7 +48,6 @@ Argumento opcional: $ARGUMENTS (se vier, trabalhe só nessa postura).
 tags:
   - maluvya
   - pose
-  - <dificuldade>
 data: <hoje, AAAA-MM-DD>
 pasta: "[[Maluvya/Poses/Poses|Poses]]"
 revisado: false
@@ -56,7 +56,6 @@ nome: <Nome em pt-BR>
 sanscrito: <Sânscrito, omita a linha se não houver>
 nome_ingles: <Inglês>
 apelidos: []
-dificuldade: iniciante | intermediario | avancado
 musculos: [...]
 regiao: [...]
 tipo: [...]

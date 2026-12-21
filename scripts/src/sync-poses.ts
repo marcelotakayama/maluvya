@@ -142,7 +142,6 @@ async function main() {
       slug: fm.slug,
       nome: fm.nome,
       ...(fm.sanscrito ? { sanscrito: fm.sanscrito } : {}),
-      dificuldade: fm.dificuldade,
       musculos: fm.musculos,
       regiao: fm.regiao,
       tipo: fm.tipo,

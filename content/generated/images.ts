@@ -17,9 +17,9 @@ export const imagens: Record<string, ImagensPose> = {
     arquivo: { card: 'arvore-card.8d8a65ea.webp', full: 'arvore-full.b4b5d026.webp' },
   },
   'cachorro-olhando-para-baixo': {
-    card: require('./images/cachorro-olhando-para-baixo-card.44d4cb0b.webp'),
-    full: require('./images/cachorro-olhando-para-baixo-full.3b0669eb.webp'),
-    arquivo: { card: 'cachorro-olhando-para-baixo-card.44d4cb0b.webp', full: 'cachorro-olhando-para-baixo-full.3b0669eb.webp' },
+    card: require('./images/cachorro-olhando-para-baixo-card.4345066b.webp'),
+    full: require('./images/cachorro-olhando-para-baixo-full.0c18521d.webp'),
+    arquivo: { card: 'cachorro-olhando-para-baixo-card.4345066b.webp', full: 'cachorro-olhando-para-baixo-full.0c18521d.webp' },
   },
   'cobra': {
     card: require('./images/cobra-card.0517cd90.webp'),

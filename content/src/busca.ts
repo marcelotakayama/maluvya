@@ -2,8 +2,8 @@ import { filtrosVazios, FACETAS, ROTULOS, type Faceta, type Filtros } from './fi
 import { normalizar } from './normalizar.ts';
 
 /**
- * Busca em linguagem natural: "fáceis para quadril" vira
- * { dificuldade: [iniciante], regiao: [quadril] } sem texto livre sobrando.
+ * Busca em linguagem natural: "alongar quadril de pé" vira
+ * { tipo: [alongamento], regiao: [quadril], posicao: [em-pe] } sem texto livre sobrando.
  * O que não for reconhecido continua como texto livre (nome, sânscrito, apelidos).
  *
  * O dicionário nasce dos rótulos do vocabulário (todo termo novo já é
@@ -16,10 +16,6 @@ const SINONIMOS: Record<string, Termo[]> = {};
 const sin = (faceta: Faceta, valor: string, ...frases: string[]) => {
   for (const f of frases) (SINONIMOS[f] ??= []).push({ faceta, valor });
 };
-
-sin('dificuldade', 'iniciante', 'facil', 'faceis', 'leve', 'simples', 'basica', 'basico', 'comecar', 'comecando', 'iniciantes');
-sin('dificuldade', 'intermediario', 'medio', 'media', 'moderada', 'moderado');
-sin('dificuldade', 'avancado', 'dificil', 'dificeis', 'avancada', 'intensa', 'intenso');
 
 sin('tipo', 'alongamento', 'alongar', 'alongue', 'esticar', 'flexibilidade');
 sin('tipo', 'forca', 'fortalecer', 'fortalecimento', 'firmar');
@@ -51,7 +47,12 @@ const PALAVRAS_VAZIAS = new Set(
   (
     'a o as os e de da do das dos em no na nos nas para pra pro com um uma que me meu minha ' +
     'pose poses postura posturas exercicio exercicios yoga quero algo alguma algum trabalhar trabalha ' +
-    'trabalham trabalhe so'
+    'trabalham trabalhe so ' +
+    // As posturas não têm nível (decisoes.md, 2026-12-20): palavras de dificuldade são
+    // ignoradas, então "fáceis para quadril" mostra todas as de quadril, em vez de nada.
+    'facil faceis leve leves simples basica basicas basico basicos iniciante iniciantes comecar comecando ' +
+    'intermediario intermediaria medio media moderada moderado avancado avancada avancados avancadas ' +
+    'dificil dificeis intensa intenso desafiadora desafiador'
   ).split(' '),
 );
 

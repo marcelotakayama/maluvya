@@ -60,11 +60,11 @@ export default function Lista() {
               value={busca.q}
               onChangeText={busca.mudarTexto}
               onSubmitEditing={busca.fixarTudo}
-              placeholder="Ex.: fáceis para quadril"
+              placeholder="Ex.: alongar quadril"
               placeholderTextColor={cor.tinta2}
               returnKeyType="search"
               autoCorrect={false}
-              accessibilityLabel="Buscar postura por nome, região, músculo ou dificuldade"
+              accessibilityLabel="Buscar postura por nome, região, músculo, tipo ou posição"
               style={styles.input}
             />
             {busca.q.length > 0 && (
