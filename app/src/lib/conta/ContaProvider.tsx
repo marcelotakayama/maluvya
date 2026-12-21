@@ -14,7 +14,8 @@ type Conta = {
   verificar: (codigo: string) => Promise<Resultado>;
   reenviar: () => Promise<Resultado>;
   entrar: (email: string, senha: string) => Promise<Resultado>;
-  sair: () => Promise<void>;
+  /** Na web só sai de verdade se o servidor apagou os cookies; senão devolve o erro. */
+  sair: () => Promise<Resultado>;
 };
 
 const ContaContexto = createContext<Conta | null>(null);
@@ -138,10 +139,18 @@ export function ContaProvider({ children }: { children: ReactNode }) {
     return r;
   }, []);
 
-  const sair = useCallback(async () => {
-    if (web) await chamarApi('/sair', {});
-    else await supabaseNativo()?.auth.signOut({ scope: 'local' });
+  const sair = useCallback(async (): Promise<Resultado> => {
+    if (web) {
+      // Os cookies são HttpOnly: só o servidor os apaga. Se /sair falhou, a sessão
+      // continua no navegador, então a tela não pode dizer que saiu.
+      const r = await chamarApi('/sair', {});
+      if (!r.ok) return r;
+    } else {
+      // O supabase-js apaga a sessão local antes de chamar o servidor: sai mesmo offline.
+      await supabaseNativo()?.auth.signOut({ scope: 'local' });
+    }
     setEstado({ status: 'anonimo' });
+    return OK;
   }, []);
 
   const valor = useMemo(

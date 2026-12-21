@@ -2,13 +2,15 @@ import { router } from 'expo-router';
 import Head from 'expo-router/head';
 import { useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { Botao, TelaConta } from '@/components/conta/Formulario';
+import { Aviso, Botao, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
+import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
 import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
 
 export default function MinhaConta() {
   const { estado, sair } = useConta();
   const [saindo, setSaindo] = useState(false);
+  const [erroSair, setErroSair] = useState<string | null>(null);
 
   return (
     <>
@@ -29,15 +31,18 @@ export default function MinhaConta() {
             Em breve sua conta vai guardar posturas favoritas e o histórico das práticas. A biblioteca continua aberta
             para todo mundo, com ou sem conta.
           </Text>
+          {erroSair ? <Aviso texto={erroSair} tipo="erro" /> : null}
           <Botao
             testID="sair"
             secundario
-            rotulo="Sair da conta"
+            rotulo={erroSair ? 'Tentar sair de novo' : 'Sair da conta'}
             ocupado={saindo}
             onPress={async () => {
               setSaindo(true);
-              await sair();
+              setErroSair(null);
+              const r = await sair();
               setSaindo(false);
+              if (!r.ok) setErroSair(`Não foi possível sair da conta. ${MENSAGEM_ERRO[r.erro]}`);
             }}
           />
         </TelaConta>
