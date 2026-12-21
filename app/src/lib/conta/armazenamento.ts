@@ -4,7 +4,7 @@ import * as SecureStore from 'expo-secure-store';
  * Armazenamento da sessão do Supabase no Android: SecureStore (cifrado com o
  * Keystore). A sessão passa de 2 KB, e alguns sistemas recusam valores grandes,
  * por isso ela é gravada em pedaços: `<chave>.n` guarda quantos são.
- * Só usado no nativo; a web nunca guarda token (cookie HttpOnly via BFF).
+ * Só usado no nativo; a web nunca guarda token (cookie HttpOnly da API).
  */
 const TAMANHO_PEDACO = 1800;
 

@@ -1,5 +1,5 @@
 # O mesmo portão do pre-push, no GitHub: todo PR (e todo push na main) roda o precommit
-# com um Supabase local de verdade (Postgres, Auth, Mailpit e a Edge Function `api`).
+# com um Supabase local de verdade (Postgres, Auth e Mailpit); o ponta a ponta sobe o serviço Node.
 name: CI
 
 on:

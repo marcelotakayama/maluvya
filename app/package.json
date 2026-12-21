@@ -14,6 +14,7 @@
     "@expo-google-fonts/atkinson-hyperlegible-next": "^0.4.1",
     "@expo-google-fonts/young-serif": "^0.4.0",
     "@maluvya/content": "*",
+    "@maluvya/contrato": "*",
     "expo": "~58.1.4",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",

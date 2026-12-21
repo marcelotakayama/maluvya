@@ -1,5 +1,6 @@
 import { chamarApi, type RespostaApi } from './api';
 import { armazenamentoSeguro } from './armazenamento';
+import type { RespostaRenovar } from '@maluvya/contrato';
 import type { Perfil, Tokens } from './tipos';
 
 /**
@@ -33,7 +34,7 @@ export async function chamarAutenticado<T>(rota: string, corpo?: unknown): Promi
   if (!s) return { ok: false, erro: 'nao_autenticado' };
   const r = await chamarApi<T>(rota, corpo, s.acesso);
   if (r.ok || r.erro !== 'nao_autenticado') return r;
-  const nova = await chamarApi<{ sessao: Tokens }>('/renovar', { renovacao: s.renovacao });
+  const nova = await chamarApi<RespostaRenovar>('/renovar', { renovacao: s.renovacao });
   if (!nova.ok) {
     if (nova.erro === 'nao_autenticado') await apagarSessao();
     return nova;

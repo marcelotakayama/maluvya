@@ -4,9 +4,10 @@
   "description": "Biblioteca aberta de posturas de yoga, alongamento e mobilidade (pt-BR).",
   "workspaces": [
     "app",
+    "backend",
     "content",
-    "scripts",
-    "supabase/functions/_backend"
+    "contrato",
+    "scripts"
   ],
   "engines": {
     "node": ">=22.13"
@@ -20,13 +21,13 @@
     "db:reset": "supabase db reset",
     "db:test": "supabase test db",
     "servir-imagens": "npm run servir-imagens --workspace @maluvya/scripts --",
-    "auth-web": "npm run auth-web --workspace @maluvya/scripts --",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
-    "test:e2e": "node --no-warnings --test --test-reporter=spec supabase/tests/api.e2e.test.ts",
+    "test:e2e": "npm run test:e2e --workspace @maluvya/backend",
     "precommit": "npm run typecheck && npm run lint && npm test && npm run db:test && npm run test:e2e",
-    "prepare": "git config core.hooksPath .githooks"
+    "prepare": "git config core.hooksPath .githooks",
+    "backend": "npm run dev --workspace @maluvya/backend"
   },
   "devDependencies": {
     "supabase": "^3.7.0"

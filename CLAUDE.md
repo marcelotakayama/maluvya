@@ -1,6 +1,6 @@
 # Maluvya — app
 
-Biblioteca aberta e gratuita de posturas de yoga, alongamento e mobilidade. Conta **opcional** (Supabase + backend próprio em `supabase/functions/_backend`): a biblioteca nunca exige login e continua offline; a conta só guarda perfil e, no futuro, favoritos e histórico. Só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
+Biblioteca aberta e gratuita de posturas de yoga, alongamento e mobilidade. Conta **opcional** (serviço Node próprio em `backend/`, com Postgres e Auth do Supabase): a biblioteca nunca exige login e continua offline; a conta só guarda perfil e, no futuro, favoritos e histórico. Só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
 
 ## Arquitetura
 
@@ -10,8 +10,9 @@ Monorepo com npm workspaces. Node ≥ 22.13 (exigência do Expo SDK 58).
 |---|---|---|
 | `app/` | `@maluvya/app` | Expo SDK 58 + Expo Router (rotas em `app/src/app/`), TypeScript strict. Leia `app/AGENTS.md` antes de mexer em API do Expo. |
 | `content/` | `@maluvya/content` | `src/schema.ts` (Zod, fonte única do schema), `src/vocabulario.ts` (termos aceitos e rótulos pt-BR), `src/filtros.ts` e `src/busca.ts` (filtros e busca em linguagem natural, puros e testáveis sem RN), `generated/` (saída do sync, **commitada**, nunca editar à mão). |
-| `supabase/` | (CLI do Supabase, `npx supabase`) | Infra do backend: `config.jsonc`, `migrations/` (SQL versionado), `tests/` (pgTAP e ponta a ponta), `functions/api/` (casca Deno da Edge Function). Roda local; segredos só em `.env` ignorados. |
-| `supabase/functions/_backend/` | `@maluvya/backend` | **Todas as regras de negócio.** Contextos em `src/<contexto>/` (`contas`, `limites`), HTTP em `src/http/`, adaptadores em `src/infra/`, composição em `src/app.ts`. Roda no Deno (Edge Function) e no Node (testes). Fica dentro de `functions/` porque o Supabase local só monta essa pasta no container. |
+| `backend/` | `@maluvya/backend` | **Serviço da API, dono de todas as regras de negócio.** Node com `node:http`, arquitetura limpa em camadas (ver "Backend"). Dev: `npm run backend` (porta 4000, lê `backend/.env`; copie de `.env.example`). |
+| `contrato/` | `@maluvya/contrato` | Contrato da API: só tipos de pedido, resposta e erro, sem código que rode. O backend implementa, o app consome (sempre `import type`). |
+| `supabase/` | (CLI do Supabase, `npx supabase`) | Só infraestrutura de dados: Postgres e Auth locais, `config.jsonc`, `migrations/` (SQL versionado), `templates/` (e-mails) e `tests/` (pgTAP). Sem Edge Functions. |
 | `scripts/` | `@maluvya/scripts` | `sync-poses.ts` (vault -> `content/generated`) e `auditar-vault.ts` (relatório para o `/sincronizar-poses`). |
 
 Web: `output: static` (uma página por pose via `generateStaticParams`). O `+html.tsx` precisa renderizar `headNodes`/`bodyNodes` de `useServerDocumentContext` (SDK 58). Para larguras dependentes da janela, use `useLargura()` em vez de `useWindowDimensions` (hidratação). Filtros e busca vivem nos search params da rota.
@@ -19,24 +20,29 @@ Web: `output: static` (uma página por pose via `generateStaticParams`). O `+htm
 Offline-first: `poses.json` e os WebP vão dentro do bundle. `content/generated/images.ts` mapeia slug -> `require()` porque o Metro só aceita require estático.
 
 ## Backend
-O backend é o único dono das regras de negócio. O app só mostra telas, chama a API e exibe os erros (inclusive a mensagem de cada campo) que ela devolve; não valida nem decide nada. O banco guarda os dados e se defende sozinho (RLS, constraints, trigger de cadastro), como segunda linha de defesa.
+O backend é um serviço próprio, separado do front, e o único dono das regras de negócio. O app só mostra telas, chama a API e exibe os erros (inclusive a mensagem de cada campo) que ela devolve; não valida nem decide nada. O app nunca importa o backend (o lint barra): os dois só compartilham `@maluvya/contrato`. O banco guarda os dados e se defende sozinho (RLS, constraints, trigger de cadastro), como segunda linha de defesa.
 
-- **Contexto** (`src/<contexto>/`, como os contexts do Phoenix): `index.ts` é a API pública (casos de uso, o único ponto que outros módulos importam), `regras.ts` são funções puras, `repo.ts` acessa o banco e `tipos.ts` define as portas. Dependências chegam por parâmetro (`deps`), nunca por import global.
-- **Resultado, não exceção**: caso de uso devolve `{ ok: true, valor } | { ok: false, erro }` (`src/resultado.ts`). `throw` só para o inesperado (banco fora do ar, bug), que o roteador transforma em 500.
-- **HTTP é fino** (`src/http/`): CORS/CSRF, corpo (até 8 KB, só JSON), modo web ou nativo, limite por IP e tradução de erro para status. Nenhuma regra mora lá.
-- **Banco**: a API conecta direto no Postgres (`postgres`, `SUPABASE_DB_URL`) e cada consulta troca de papel com `comoPapel()` (`authenticated` com `auth.uid()` do usuário, ou `service_role`): a RLS continua valendo.
-- **Auth**: o GoTrue cuida de senha e sessão, chamado por REST em `src/infra/auth-gotrue.ts` (sem SDK).
-- Rotas (`/functions/v1/api/contas/...`): `cadastro`, `reenviar`, `verificar`, `entrar`, `sessao` (GET), `sair` e `renovar` (só nativo).
-- Edge Function nova: `supabase/functions/<nome>/index.ts` + `deno.json` (import map de `postgres` e `zod`) e registro em `config.jsonc`; depois `npx supabase stop && npx supabase start`. Se a função não recarregar depois de editar, `docker restart supabase_edge_runtime_maluvya`.
+Camadas em `backend/src/`, com a regra de dependência de fora para dentro garantida pelo lint (`no-restricted-imports` em `backend/eslint.config.js`; import na direção errada quebra o `precommit`):
+
+- `dominio/<contexto>/`: tipos e regras puras (validação com mensagens, tradução de erros, versões dos Termos). Não importa nada de fora do domínio, nem `postgres`, `node:*` ou o contrato.
+- `aplicacao/<contexto>/`: casos de uso (`index.ts`, a API pública do contexto) e portas (`portas.ts`: Auth, repositórios, verificador de senha). Importa só o domínio. Dependências chegam por parâmetro (`deps`), nunca por import global.
+- `adaptadores/entrada/http/`: `servidor.ts` (node:http <-> Request/Response), roteador, rotas, cookies, corpo (até 8 KB, só JSON) e status. Chama casos de uso; nunca a saída direto. Nenhuma regra mora aqui.
+- `adaptadores/saida/`: Postgres (`postgres/`, com `comoPapel()`), GoTrue por REST (`gotrue.ts`, sem SDK) e HIBP (`hibp.ts`). Implementam as portas.
+- `principal/`: `config.ts` (ambiente), `app.ts` (raiz de composição: liga cada porta ao adaptador) e `main.ts` (sobe o servidor).
+- **Resultado, não exceção**: caso de uso devolve `{ ok: true, valor } | { ok: false, erro }` (`dominio/compartilhado/resultado.ts`). `throw` só para o inesperado (banco fora do ar, bug), que vira 500.
+- **Banco**: o serviço conecta direto no Postgres (`MALUVYA_DB_URL`) e cada consulta troca de papel com `comoPapel()` (`authenticated` com `auth.uid()` do usuário, ou `service_role`): a RLS continua valendo.
+- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `sessao` (GET), `sair` e `renovar` (só nativo). Formatos em `contrato/src/index.ts`.
+- Contexto novo: `dominio/<nome>/` + `aplicacao/<nome>/` (casos de uso e portas) + adaptadores de saída + rotas em `adaptadores/entrada/http/` + ligação em `principal/app.ts` + tipos no `contrato`. Cada arquivo com seu teste espelhado.
+- Hospedagem de produção ainda não escolhida (ex.: Cloud Run ou Fly.io). Atrás dela, configure `MALUVYA_CABECALHO_IP` com o cabeçalho de IP que ela garante (ex.: `fly-client-ip`); sem isso, o limite por IP usa o endereço da conexão.
 
 ### Contas (opcionais)
 
 - Telas: `app/src/app/conta.tsx` e `app/src/app/conta/` (`entrar`, `cadastro`, `verificar`). Estado e ações: `useConta()` de `app/src/lib/conta/ContaProvider.tsx`; telas nunca falam com a API direto.
-- **Web nunca guarda token**: sessão em cookies `HttpOnly; Secure; SameSite=Lax` limitados a `/functions/v1/api`, com checagem de `Origin`. **Nativo** (pedido sem `Origin`): os tokens vêm no corpo, ficam no SecureStore em pedaços (`sessaoNativa.ts`, `armazenamento.ts`) e voltam em `Authorization: Bearer`; 401 em `/sessao` = renovar com `/renovar`. Sem `Origin`, cookies são ignorados. O app não usa supabase-js.
+- **Web nunca guarda token**: sessão em cookies `HttpOnly; Secure; SameSite=Lax` limitados a `/contas`, com checagem de `Origin`. **Nativo** (pedido sem `Origin`): os tokens vêm no corpo, ficam no SecureStore em pedaços (`sessaoNativa.ts`, `armazenamento.ts`) e voltam em `Authorization: Bearer`; 401 em `/sessao` = renovar com `/renovar`. Sem `Origin`, cookies são ignorados. O app não usa supabase-js.
 - Sem `EXPO_PUBLIC_CONTA_API` (nativo) ou `EXPO_PUBLIC_CONTA_API_WEB` (web) no `app/.env.local`, a conta fica `indisponivel` e o botão some: a biblioteca não depende dela.
 - Banco: RLS por `auth.uid()` e grants por coluna; um trigger em `auth.users` cria o perfil e recusa cadastro sem nome, 18+ ou aceite (vale mesmo para quem chama o Auth direto com a chave pública). Mensagens de erro nunca revelam se um e-mail existe.
-- Dev web: o Kong local troca o CORS por `*`, que o navegador recusa com cookie. Rode `npm run auth-web` (proxy só para dev) e abra a web em `http://localhost:8081`.
-- **Limite de tentativas** (o Auth só limita por IP, e pela API todos chegam com o IP da função): 60 pedidos por IP a cada 15 min em `cadastro`, `reenviar`, `verificar` e `entrar` (IP de `cf-connecting-ip`, que a plataforma põe), e 5 tentativas erradas de senha ou código por e-mail (login ou código certos zeram). Tabela `limites_auth` com chave em SHA-256, só para a service role; se o limite não puder ser conferido, o pedido é recusado. Ajuste com `MALUVYA_LIMITE_IP`, `MALUVYA_LIMITE_EMAIL` e `MALUVYA_JANELA_LIMITE` em `supabase/functions/.env`.
+- Dev: `npm run db:start`, `npm run backend` e o Metro. Web em `http://localhost:8081` com `EXPO_PUBLIC_CONTA_API_WEB=http://localhost:4000` (mesmo site, o cookie vale); Android com `EXPO_PUBLIC_CONTA_API=http://<ip-do-pc>:4000`. O próprio serviço responde o CORS, sem proxy.
+- **Limite de tentativas** (o Auth só limita por IP, e pela API todos chegam com o IP do serviço): 60 pedidos por IP a cada 15 min em `cadastro`, `reenviar`, `verificar` e `entrar` (IP do cabeçalho `MALUVYA_CABECALHO_IP` ou da conexão), e 5 tentativas erradas de senha ou código por e-mail (login ou código certos zeram). Tabela `limites_auth` com chave em SHA-256, só para a service role; se o limite não puder ser conferido, o pedido é recusado. Ajuste com `MALUVYA_LIMITE_IP`, `MALUVYA_LIMITE_EMAIL` e `MALUVYA_JANELA_LIMITE` em `backend/.env`.
 - **Quem confirma o código define a senha**: `verificar` recebe `{ email, codigo, senha, nome? }` e, depois do código, troca a senha e o nome pelos de quem confirmou e encerra as outras sessões. Assim, cadastrar antes o e-mail de outra pessoa não dá acesso à conta que ela confirmar.
 - Códigos de verificação chegam no Mailpit (`http://127.0.0.1:54324`).
 - **E-mails do Auth só levam código, nunca link** (confirmação, recuperação e acesso: `supabase/templates/`). O allow-list de redirect não tem esquema próprio (`maluvya://`): qualquer app Android pode registrá-lo e receber os tokens. Se um dia houver fluxo por link no Android, use App Link https verificado e PKCE, nunca esquema próprio.
@@ -45,12 +51,12 @@ O backend é o único dono das regras de negócio. O app só mostra telas, chama
 
 **Todo código novo ou alterado vem com teste no mesmo commit.** Cada função, cada regra e cada ramo de erro tem pelo menos um teste. Nada sobe para o GitHub sem `npm run precommit` verde: o hook `pre-push` (`.githooks/`, ativado pelo `npm install`) roda o mesmo comando que o CI (`.github/workflows/ci.yml`).
 
-- Estilo ExUnit, com `node:test`: um `describe('funcao/aridade')` por função e um `it` por comportamento, com o nome dizendo a regra. Um arquivo `test/<caminho>.test.ts` espelha cada `src/<caminho>.ts`.
+- Estilo ExUnit, com `node:test`: um `describe('funcao/aridade')` por função e um `it` por comportamento, com o nome dizendo a regra. Um arquivo `backend/test/<caminho>.test.ts` espelha cada `backend/src/<caminho>.ts` (mesmas camadas).
 - **Regras puras e casos de uso**: dublês de `test/support/fakes.ts` (`depsFalsas`, `authFalso`, `fetchFalso`...), sem banco nem rede; arquivos rodam em paralelo.
 - **Repositórios**: Postgres local de verdade com `itComBanco` (`test/support/banco.ts`): cada teste roda numa transação desfeita no fim, como o `Ecto.Adapters.SQL.Sandbox`. Dados com a fábrica `test/support/fabrica.ts` (`criarUsuario(tx, { nome })`), como o ExMachina.
-- **HTTP**: `pedido()` de `test/support/conn.ts` monta um `Request` em memória para o roteador, como o `Phoenix.ConnTest`.
+- **HTTP**: `pedido()` de `test/support/conn.ts` monta um `Request` em memória para o roteador, como o `Phoenix.ConnTest`; o servidor node:http é testado numa porta livre.
 - **Cobertura no backend**: 100% de linhas e de funções e 95% de ramos, senão `npm test` falha. Callback que nunca roda (ex.: `.catch(() => {})`) conta como função sem teste: use `try/catch`.
-- **Banco**: RLS, grants e triggers em pgTAP (`supabase/tests/*.sql`, `npm run db:test`). **Ponta a ponta**: `supabase/tests/api.e2e.test.ts` contra a Edge Function no ar (`npm run test:e2e`).
+- **Banco**: RLS, grants e triggers em pgTAP (`supabase/tests/*.sql`, `npm run db:test`). **Ponta a ponta**: `backend/e2e/` sobe o serviço de verdade (`main.ts`) numa porta livre contra o Supabase local (`npm run test:e2e`).
 - `content/` também tem testes (`content/test/`). O app (React Native) não tem lógica própria além de tela e transporte; o que for regra vai para o backend ou para `content/`, onde é testado.
 
 ## Obsidian é a fonte da verdade
@@ -103,9 +109,9 @@ npm run servir-imagens               # serve content/generated/images por HTTP (
 npm run db:start                     # Supabase local (precisa do Docker Desktop aberto); db:stop, db:status, db:reset
 npm test                             # testes de content e do backend (backend com cobertura mínima; banco local no ar)
 npm run db:test                      # pgTAP: RLS, grants e triggers (supabase/tests/*.sql)
-npm run test:e2e                     # ponta a ponta da API (Edge Function no ar)
+npm run test:e2e                     # ponta a ponta: sobe o serviço e usa o Supabase local
 npm run precommit                    # typecheck + lint + test + db:test + test:e2e (o pre-push e o CI rodam este)
-npm run auth-web                     # proxy de dev da API para a web (corrige o CORS do Kong local)
+npm run backend                      # serviço da API em dev (porta 4000, recarrega ao salvar; backend/.env)
 npm run typecheck                    # todos os workspaces
 npm run start --workspace @maluvya/app   # Metro (Expo Go / web)
 ```

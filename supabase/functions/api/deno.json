@@ -1,6 +1,0 @@
-{
-  "imports": {
-    "postgres": "npm:postgres@^4.3.0",
-    "zod": "npm:zod@^4.6.7"
-  }
-}

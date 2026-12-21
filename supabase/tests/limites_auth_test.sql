@@ -1,10 +1,10 @@
--- Limite de tentativas do BFF de auth. Rodar: npm run db:test
+-- Limite de tentativas da API (backend/). Rodar: npm run db:test
 -- Tudo numa transação desfeita no fim: nenhum dado fica no banco.
 begin;
 create extension if not exists pgtap with schema extensions;
 select plan(14);
 
--- Chaves de teste (o BFF manda SHA-256 em hex).
+-- Chaves de teste (a API manda SHA-256 em hex).
 \set k1 '\'' 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa' '\''
 \set k2 '\'' 'bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb' '\''
 
@@ -38,7 +38,7 @@ select throws_ok(
 reset role;
 
 -- ---------------------------------------------------------------------------
--- service_role (a Edge Function): conta, barra no limite, zera
+-- service_role (a API): conta, barra no limite, zera
 -- ---------------------------------------------------------------------------
 set local role service_role;
 select is(

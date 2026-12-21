@@ -26,7 +26,7 @@ export function useConta(): Conta {
 }
 
 const estadoDaResposta = (r: RespostaSessao): EstadoConta =>
-  r.logado ? { status: 'logado', email: r.email ?? '', perfil: r.perfil ?? null } : { status: 'anonimo' };
+  r.logado ? { status: 'logado', email: r.email, perfil: r.perfil } : { status: 'anonimo' };
 
 const OK: Resultado = { ok: true };
 
@@ -34,7 +34,7 @@ type Pendente = { email: string; senha: string; nome?: string };
 const web = Platform.OS === 'web';
 
 /**
- * Conta opcional. Toda regra mora na API (supabase/functions/_backend); aqui só
+ * Conta opcional. Toda regra mora na API (serviço em backend/); aqui só
  * há estado de tela e transporte:
  * - web: cookie HttpOnly, o JS nunca vê token;
  * - nativo: os tokens vêm no corpo e ficam no SecureStore (sessaoNativa.ts).
@@ -69,7 +69,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       if (!montado.current) return;
       if (r.ok && r.dados.logado) {
         const s = await lerSessao();
-        if (s) await gravarSessao({ ...s, email: r.dados.email ?? s.email, perfil: r.dados.perfil ?? null });
+        if (s) await gravarSessao({ ...s, email: r.dados.email, perfil: r.dados.perfil });
         setEstado(estadoDaResposta(r.dados));
       } else if (!r.ok && r.erro === 'sem_conexao') {
         // Sem rede: continua com o perfil guardado.
@@ -86,8 +86,8 @@ export function ContaProvider({ children }: { children: ReactNode }) {
   /** Depois de /entrar ou /verificar: no nativo guarda os tokens; nas duas, atualiza a tela. */
   const aplicarLogin = useCallback(async (r: RespostaApi<RespostaSessao>): Promise<Resultado> => {
     if (!r.ok) return r;
-    if (!web && r.dados.sessao) {
-      await gravarSessao({ ...r.dados.sessao, email: r.dados.email ?? '', perfil: r.dados.perfil ?? null });
+    if (!web && r.dados.logado && r.dados.sessao) {
+      await gravarSessao({ ...r.dados.sessao, email: r.dados.email, perfil: r.dados.perfil });
     }
     setEstado(estadoDaResposta(r.dados));
     return OK;

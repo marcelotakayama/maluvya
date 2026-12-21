@@ -3,8 +3,8 @@ import { Platform } from 'react-native';
 /**
  * Endereço da API de contas (ver app/.env.example). Vazio = conta indisponível:
  * a biblioteca funciona igual, só some o botão de conta.
- * - web: endereço próprio, no mesmo site da página (por causa do cookie);
- * - nativo: a Edge Function `api` (no Android, com o IP do PC na rede em dev).
+ * - web: no mesmo site da página, por causa do cookie (dev: http://localhost:4000);
+ * - nativo: o serviço da API (no Android em dev, com o IP do PC na rede).
  */
 const API_WEB = (process.env.EXPO_PUBLIC_CONTA_API_WEB ?? '').replace(/\/$/, '');
 const API_NATIVO = (process.env.EXPO_PUBLIC_CONTA_API ?? '').replace(/\/$/, '');

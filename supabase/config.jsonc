@@ -461,15 +461,9 @@
     }
   },
 
-  // Maluvya: a API recebe chamadas sem JWT (cadastro, login) e cuida da própria autorização.
-  "functions": {
-    "api": {
-      "verify_jwt": false
-    }
-  },
-
+  // Maluvya: sem Edge Functions; a API é o serviço Node em backend/.
   "edge_runtime": {
-    "enabled": true,
+    "enabled": false,
     // Supported request policies: `oneshot`, `per_worker`.
     // `per_worker` (default) — enables hot reload during local development.
     // `oneshot` — fallback mode if hot reload causes issues (e.g. in large repos or with symlinks).
