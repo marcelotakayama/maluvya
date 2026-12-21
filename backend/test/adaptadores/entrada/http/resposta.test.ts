@@ -41,6 +41,9 @@ describe('statusDoErro/1', () => {
     credenciais: 401,
     nao_autenticado: 401,
     email_nao_confirmado: 403,
+    sem_permissao: 403,
+    proprio_papel: 400,
+    usuario_inexistente: 404,
     muitas_tentativas: 429,
     falha: 502,
   };

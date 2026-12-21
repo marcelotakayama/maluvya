@@ -17,6 +17,8 @@ const ORIGEM = 'http://localhost:8081';
 const CABECALHO_IP = 'x-ip-teste';
 
 let API = '';
+/** Raiz do serviço (rotas fora de /contas, como /admin). */
+let RAIZ = '';
 let servico: ChildProcess;
 
 before(async () => {
@@ -41,7 +43,8 @@ before(async () => {
     });
     servico.on('exit', (codigo) => erro(new Error(`o serviço saiu antes de subir (código ${codigo})`)));
   });
-  API = `http://127.0.0.1:${porta}/contas`;
+  RAIZ = `http://127.0.0.1:${porta}`;
+  API = `${RAIZ}/contas`;
 });
 
 after(() => {
@@ -81,7 +84,7 @@ async function chamar(rota: string, corpo?: unknown, o: Opcoes = {}) {
   if (corpo !== undefined) h['Content-Type'] = 'application/json';
   if (o.bearer) h.Authorization = `Bearer ${o.bearer}`;
   if (o.jarro?.mapa.size) h.Cookie = o.jarro.cabecalho();
-  const r = await fetch(API + rota, {
+  const r = await fetch((rota.startsWith('/admin') ? RAIZ : API) + rota, {
     method: corpo === undefined ? 'GET' : 'POST',
     headers: h,
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
@@ -108,13 +111,14 @@ async function textoDoEmail(para: string, assunto?: string): Promise<string | nu
 const codigoDoEmail = async (para: string) => (await textoDoEmail(para))?.match(/\b(\d{6})\b/)?.[1] ?? '';
 const cadastro = (email: string, nome = 'Conta Teste', s = senha) => ({ nome, email, senha: s, maiorDeIdade: true, aceite: true });
 
-/** Conta confirmada, sem sessão aberta. */
+/** Conta confirmada, sem sessão aberta. IP próprio, para não gastar o limite dos outros testes. */
 async function contaConfirmada(): Promise<string> {
   const e = emailNovo('conf');
   const jarro = new Jarro();
-  await chamar('/cadastro', cadastro(e), { jarro });
-  await chamar('/verificar', { email: e, codigo: await codigoDoEmail(e), senha }, { jarro });
-  await chamar('/sair', {}, { jarro });
+  const ip = ipAleatorio();
+  await chamar('/cadastro', cadastro(e), { jarro, ip });
+  await chamar('/verificar', { email: e, codigo: await codigoDoEmail(e), senha }, { jarro, ip });
+  await chamar('/sair', {}, { jarro, ip });
   return e;
 }
 
@@ -209,7 +213,7 @@ describe('cadastro e confirmação na web', () => {
     assert.match(sc, /HttpOnly/i);
     assert.match(sc, /Secure/i);
     assert.match(sc, /SameSite=Lax/i);
-    assert.match(sc, /Path=\/contas/);
+    assert.match(sc, /Path=\/;/);
     assert.doesNotMatch(JSON.stringify(r.corpo), /token|acesso|renovacao/);
   });
 
@@ -372,4 +376,92 @@ describe('e-mails do Auth', () => {
       assert.doesNotMatch(texto, /https?:|maluvya:|token=|href=/i);
     });
   }
+});
+
+/** Roda `npm run papel` (src/principal/papel.ts) como processo, contra o banco local. */
+function papelPorLinhaDeComando(...args: string[]): Promise<{ codigo: number | null; saida: string }> {
+  return new Promise((ok) => {
+    const p = spawn(process.execPath, ['src/principal/papel.ts', ...args], {
+      env: { ...process.env, MALUVYA_DB_URL: BANCO },
+      stdio: ['ignore', 'pipe', 'pipe'],
+    });
+    let saida = '';
+    p.stdout?.on('data', (b: Buffer) => (saida += b.toString()));
+    p.stderr?.on('data', (b: Buffer) => (saida += b.toString()));
+    p.on('exit', (codigo) => ok({ codigo, saida: saida.trim() }));
+  });
+}
+
+async function entrarNaWeb(email: string): Promise<Jarro> {
+  const jarro = new Jarro();
+  const r = await chamar('/entrar', { email, senha }, { jarro, ip: ipAleatorio() });
+  assert.equal(r.status, 200);
+  return jarro;
+}
+
+describe('papéis', () => {
+  it('conta nova é aluno e não entra na administração', async () => {
+    const jarro = await entrarNaWeb(await contaConfirmada());
+    const s = await chamar('/sessao', undefined, { jarro });
+    assert.equal((s.corpo?.perfil as { papel?: string } | undefined)?.papel, 'aluno');
+    assert.deepEqual((await chamar('/admin/usuarios', undefined, { jarro })).status, 403);
+  });
+
+  it('sem sessão, a administração responde 401', async () => {
+    assert.equal((await chamar('/admin/usuarios')).status, 401);
+    assert.equal((await chamar('/admin/usuarios/papel', { usuarioId: crypto.randomUUID(), papel: 'admin' })).status, 401);
+  });
+
+  it('a linha de comando cria o admin e derruba as sessões antigas dele', async () => {
+    const email = await contaConfirmada();
+    const antiga = await entrarNaWeb(email);
+
+    const r = await papelPorLinhaDeComando(email.toUpperCase(), 'admin');
+    assert.equal(r.codigo, 0, r.saida);
+    assert.equal(r.saida, `${email}: aluno -> admin (sessões encerradas; a pessoa entra de novo)`);
+    assert.equal((await chamar('/sessao', undefined, { jarro: antiga })).corpo?.logado, false);
+
+    const jarro = await entrarNaWeb(email);
+    const s = await chamar('/sessao', undefined, { jarro });
+    assert.equal((s.corpo?.perfil as { papel?: string } | undefined)?.papel, 'admin');
+  });
+
+  it('a linha de comando recusa e-mail sem conta e papel desconhecido', async () => {
+    const ninguem = emailNovo('ninguem');
+    assert.deepEqual(await papelPorLinhaDeComando(ninguem, 'admin'), { codigo: 1, saida: `nenhuma conta com o e-mail ${ninguem}` });
+    assert.equal((await papelPorLinhaDeComando(ninguem, 'root')).codigo, 1);
+  });
+
+  it('o admin acha um aluno, promove a professor e não mexe no próprio papel', async () => {
+    const adm = await contaConfirmada();
+    assert.equal((await papelPorLinhaDeComando(adm, 'admin')).codigo, 0);
+    const jarroAdm = await entrarNaWeb(adm);
+
+    const aluno = await contaConfirmada();
+    const jarroAluno = await entrarNaWeb(aluno);
+
+    const resumo = await chamar('/admin/resumo', undefined, { jarro: jarroAdm });
+    assert.equal(resumo.status, 200);
+    assert.ok((resumo.corpo?.admin as number) >= 1 && (resumo.corpo?.total as number) >= 2, JSON.stringify(resumo.corpo));
+    assert.equal((await chamar('/admin/resumo', undefined, { jarro: jarroAluno })).status, 403);
+
+    const lista = await chamar(`/admin/usuarios?busca=${encodeURIComponent(aluno)}`, undefined, { jarro: jarroAdm });
+    assert.equal(lista.status, 200);
+    const usuarios = lista.corpo?.usuarios as { id: string; email: string; papel: string }[];
+    assert.equal(usuarios.length, 1);
+    assert.deepEqual({ email: usuarios[0]?.email, papel: usuarios[0]?.papel, confirmado: (usuarios[0] as { confirmado?: boolean })?.confirmado }, { email: aluno, papel: 'aluno', confirmado: true });
+
+    const troca = await chamar('/admin/usuarios/papel', { usuarioId: usuarios[0]?.id, papel: 'professor' }, { jarro: jarroAdm });
+    assert.deepEqual(troca.corpo, { usuarioId: usuarios[0]?.id, papel: 'professor', anterior: 'aluno' });
+    assert.equal((await chamar('/sessao', undefined, { jarro: jarroAluno })).corpo?.logado, false, 'a sessão do promovido cai');
+
+    const professor = await entrarNaWeb(aluno);
+    assert.equal(((await chamar('/sessao', undefined, { jarro: professor })).corpo?.perfil as { papel?: string }).papel, 'professor');
+    assert.equal((await chamar('/admin/usuarios', undefined, { jarro: professor })).status, 403, 'professor não administra');
+
+    const minha = await chamar(`/admin/usuarios?busca=${encodeURIComponent(adm)}`, undefined, { jarro: jarroAdm });
+    const meuId = (minha.corpo?.usuarios as { id: string }[])[0]?.id;
+    const propria = await chamar('/admin/usuarios/papel', { usuarioId: meuId, papel: 'aluno' }, { jarro: jarroAdm });
+    assert.deepEqual({ status: propria.status, corpo: propria.corpo }, { status: 400, corpo: { erro: 'proprio_papel' } });
+  });
 });

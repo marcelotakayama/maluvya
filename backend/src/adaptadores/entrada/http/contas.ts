@@ -1,6 +1,7 @@
 import type { RespostaOk, RespostaRenovar, RespostaSessao, Tokens } from '@maluvya/contrato';
 import * as contas from '../../../aplicacao/contas/index.ts';
 import type { ContaLogada, DepsContas, FalhaConta, Sessao } from '../../../aplicacao/contas/index.ts';
+import type { DepsPapeis } from '../../../aplicacao/papeis/index.ts';
 import { COOKIE_ACESSO, COOKIE_RENOVACAO, cookiesApagados, cookiesDaSessao, lerCookies } from './cookies.ts';
 import { lerJson } from './corpo.ts';
 import { corpoDoErro, statusDoErro } from './resposta.ts';
@@ -12,10 +13,13 @@ import { corpoDoErro, statusDoErro } from './resposta.ts';
  */
 export type Modo = 'web' | 'nativo';
 
+/** Tudo o que as rotas usam: contas e papéis. */
+export type DepsApi = DepsContas & DepsPapeis;
+
 export type Contexto = {
   req: Request;
   modo: Modo;
-  deps: DepsContas;
+  deps: DepsApi;
   caminhoCookie: string;
   responder: (status: number, corpo: unknown, cookies?: string[]) => Response;
 };
@@ -23,10 +27,11 @@ export type Contexto = {
 const OK: RespostaOk = { ok: true };
 const DESLOGADO: RespostaSessao = { logado: false };
 
-const responderFalha = (c: Contexto, f: FalhaConta) => c.responder(statusDoErro(f.codigo), corpoDoErro(f));
+export const responderFalha = (c: Contexto, f: FalhaConta, cookies: string[] = []) =>
+  c.responder(statusDoErro(f.codigo), corpoDoErro(f), cookies);
 
 /** Lê o JSON e chama o caso de uso; corpo ruim vira `dados_invalidos` (400 ou 413). */
-async function comCorpo<T>(c: Contexto, fazer: (entrada: unknown) => Promise<T>): Promise<T | Response> {
+export async function comCorpo<T>(c: Contexto, fazer: (entrada: unknown) => Promise<T>): Promise<T | Response> {
   const corpo = await lerJson(c.req);
   if (!corpo.ok) return c.responder(corpo.erro === 'grande' ? 413 : 400, { erro: 'dados_invalidos' });
   return await fazer(corpo.valor);
@@ -34,7 +39,7 @@ async function comCorpo<T>(c: Contexto, fazer: (entrada: unknown) => Promise<T>)
 
 const tokensDaSessao = (s: Sessao): Tokens => ({ acesso: s.acesso, renovacao: s.renovacao, expiraEm: s.expiraEm });
 
-const bearer = (req: Request): string | null => req.headers.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
+export const bearer = (req: Request): string | null => req.headers.get('authorization')?.match(/^Bearer\s+(\S+)$/i)?.[1] ?? null;
 
 function responderLogado(c: Contexto, conta: ContaLogada): Response {
   const corpo = { logado: true, email: conta.sessao.usuario.email, perfil: conta.perfil } satisfies RespostaSessao;

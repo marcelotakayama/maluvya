@@ -6,7 +6,7 @@ import type { Falha } from './tipos';
 export type RespostaApi<T> = { ok: true; dados: T } | Falha;
 
 /**
- * Chamada à API de contas (`/contas/...`). Na web vai com `credentials: 'include'`
+ * Chamada à API (`rota` com o caminho inteiro: `/contas/...`, `/admin/...`). Na web vai com `credentials: 'include'`
  * para levar e receber os cookies HttpOnly; no nativo, o token vai em `bearer`.
  */
 export async function chamarApi<T>(rota: string, corpo?: unknown, bearer?: string): Promise<RespostaApi<T>> {
@@ -15,7 +15,7 @@ export async function chamarApi<T>(rota: string, corpo?: unknown, bearer?: strin
   if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json';
   if (bearer) cabecalhos.Authorization = `Bearer ${bearer}`;
   try {
-    const r = await fetchComPrazo(`${urlApi}/contas${rota}`, {
+    const r = await fetchComPrazo(`${urlApi}${rota}`, {
       method: corpo === undefined ? 'GET' : 'POST',
       credentials: 'include',
       headers: cabecalhos,

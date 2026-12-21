@@ -7,7 +7,7 @@ import { criarUsuario } from '../../../support/fabrica.ts';
 describe('criarRepoPerfis/1 · ler', () => {
   itComBanco('lê o nome e as preferências do próprio perfil', async (tx) => {
     const ana = await criarUsuario(tx, { nome: 'Ana' });
-    assert.deepEqual(await criarRepoPerfis(tx).ler(ana.id), { nome: 'Ana', preferencias: { versao: 1 } });
+    assert.deepEqual(await criarRepoPerfis(tx).ler(ana.id), { nome: 'Ana', preferencias: { versao: 1 }, papel: 'aluno' });
   });
 
   itComBanco('usuário sem perfil: null', async (tx) => {

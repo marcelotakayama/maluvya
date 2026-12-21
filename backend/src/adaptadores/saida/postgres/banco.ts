@@ -3,7 +3,8 @@ import type postgres from 'postgres';
 /** Conexão do pool ou uma transação já aberta (os testes rodam tudo dentro de uma). */
 export type Banco = postgres.Sql | postgres.TransactionSql;
 
-export type Papel = 'authenticated' | 'service_role';
+/** Papel do Postgres (não confundir com o papel do usuário no app). */
+export type PapelBanco = 'authenticated' | 'service_role';
 
 /**
  * Roda `fn` numa transação com o papel do Postgres trocado, como o PostgREST faz:
@@ -16,7 +17,7 @@ export type Papel = 'authenticated' | 'service_role';
  */
 export async function comoPapel<T>(
   sql: Banco,
-  papel: Papel,
+  papel: PapelBanco,
   usuarioId: string | null,
   fn: (tx: postgres.TransactionSql) => Promise<T>,
 ): Promise<T> {

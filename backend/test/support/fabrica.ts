@@ -1,6 +1,7 @@
 // Fábrica de dados de teste, como o ExMachina: `criarUsuario(tx, { nome: 'Bia' })`.
 import type postgres from 'postgres';
 import type { Perfil, Sessao, Usuario } from '../../src/aplicacao/contas/index.ts';
+import type { UsuarioListado } from '../../src/aplicacao/papeis/index.ts';
 import { VERSAO_PRIVACIDADE, VERSAO_TERMOS } from '../../src/dominio/contas/regras.ts';
 
 let n = 0;
@@ -37,7 +38,7 @@ export const sessao = (attrs: Partial<Sessao> = {}): Sessao => ({
   ...attrs,
 });
 
-export const perfil = (attrs: Partial<Perfil> = {}): Perfil => ({ nome: 'Ana Teste', preferencias: { versao: 1 }, ...attrs });
+export const perfil = (attrs: Partial<Perfil> = {}): Perfil => ({ nome: 'Ana Teste', preferencias: { versao: 1 }, papel: 'aluno', ...attrs });
 
 export const dadosCadastro = (attrs: Record<string, unknown> = {}) => ({
   nome: 'Ana Teste',
@@ -45,5 +46,15 @@ export const dadosCadastro = (attrs: Record<string, unknown> = {}) => ({
   senha: 'uma frase bem longa',
   maiorDeIdade: true,
   aceite: true,
+  ...attrs,
+});
+
+export const usuarioListado = (attrs: Partial<UsuarioListado> = {}): UsuarioListado => ({
+  id: '00000000-0000-4000-8000-000000000002',
+  email: 'bia@example.com',
+  nome: 'Bia',
+  papel: 'aluno',
+  criadoEm: '2026-12-21T00:00:00.000Z',
+  confirmado: true,
   ...attrs,
 });

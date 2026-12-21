@@ -10,7 +10,7 @@ export function criarRepoPerfis(sql: Banco): RepoPerfis {
         sql,
         'authenticated',
         usuarioId,
-        (tx) => tx<Perfil[]>`select nome, preferencias from public.perfis where id = ${usuarioId}`,
+        (tx) => tx<Perfil[]>`select nome, preferencias, papel from public.perfis where id = ${usuarioId}`,
       );
       return linhas[0] ?? null;
     },

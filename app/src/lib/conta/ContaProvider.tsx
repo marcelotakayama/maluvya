@@ -54,7 +54,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
     if (!contaDisponivel) return;
     (async () => {
       if (web) {
-        const r = await chamarApi<RespostaSessao>('/sessao');
+        const r = await chamarApi<RespostaSessao>('/contas/sessao');
         if (montado.current) setEstado(r.ok ? estadoDaResposta(r.dados) : { status: 'anonimo' });
         return;
       }
@@ -65,7 +65,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       }
       // Abre com o último perfil conhecido (funciona offline) e confirma com a API.
       if (montado.current) setEstado({ status: 'logado', email: guardada.email, perfil: guardada.perfil });
-      const r = await chamarAutenticado<RespostaSessao>('/sessao');
+      const r = await chamarAutenticado<RespostaSessao>('/contas/sessao');
       if (!montado.current) return;
       if (r.ok && r.dados.logado) {
         const s = await lerSessao();
@@ -94,7 +94,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const cadastrar = useCallback(async (d: DadosCadastro): Promise<Resultado> => {
-    const r = await chamarApi<{ ok: true }>('/cadastro', d);
+    const r = await chamarApi<{ ok: true }>('/contas/cadastro', d);
     if (!r.ok) return r;
     setPendente({ email: d.email.trim().toLowerCase(), senha: d.senha, nome: d.nome.trim() });
     return OK;
@@ -102,7 +102,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
 
   const reenviar = useCallback(async (): Promise<Resultado> => {
     if (!emailPendente) return { ok: false, erro: 'dados_invalidos' };
-    const r = await chamarApi<{ ok: true }>('/reenviar', { email: emailPendente });
+    const r = await chamarApi<{ ok: true }>('/contas/reenviar', { email: emailPendente });
     return r.ok ? OK : r;
   }, [emailPendente]);
 
@@ -110,7 +110,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
     async (codigo: string): Promise<Resultado> => {
       if (!pendente) return { ok: false, erro: 'dados_invalidos' };
       const { email, senha, nome } = pendente;
-      const r = await aplicarLogin(await chamarApi<RespostaSessao>('/verificar', { email, codigo, senha, nome }));
+      const r = await aplicarLogin(await chamarApi<RespostaSessao>('/contas/verificar', { email, codigo, senha, nome }));
       if (r.ok) setPendente(null);
       return r;
     },
@@ -119,12 +119,12 @@ export function ContaProvider({ children }: { children: ReactNode }) {
 
   const entrar = useCallback(
     async (emailBruto: string, senha: string): Promise<Resultado> => {
-      const r = await aplicarLogin(await chamarApi<RespostaSessao>('/entrar', { email: emailBruto, senha }));
+      const r = await aplicarLogin(await chamarApi<RespostaSessao>('/contas/entrar', { email: emailBruto, senha }));
       // Conta sem e-mail confirmado: manda um código novo e segue para a tela do código.
       if (!r.ok && r.erro === 'email_nao_confirmado') {
         const email = emailBruto.trim().toLowerCase();
         setPendente({ email, senha });
-        await chamarApi('/reenviar', { email });
+        await chamarApi('/contas/reenviar', { email });
       }
       return r;
     },
@@ -135,13 +135,13 @@ export function ContaProvider({ children }: { children: ReactNode }) {
     if (web) {
       // Os cookies são HttpOnly: só o servidor os apaga. Se /sair falhou, a sessão
       // continua no navegador, então a tela não pode dizer que saiu.
-      const r = await chamarApi('/sair', {});
+      const r = await chamarApi('/contas/sair', {});
       if (!r.ok) return r;
     } else {
       // Apaga a sessão local primeiro: sai mesmo offline. A revogação no servidor é melhor esforço.
       const s = await lerSessao();
       await apagarSessao();
-      if (s) await chamarApi('/sair', {}, s.acesso);
+      if (s) await chamarApi('/contas/sair', {}, s.acesso);
     }
     setEstado({ status: 'anonimo' });
     return OK;

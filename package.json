@@ -27,7 +27,8 @@
     "test:e2e": "npm run test:e2e --workspace @maluvya/backend",
     "precommit": "npm run typecheck && npm run lint && npm test && npm run db:test && npm run test:e2e",
     "prepare": "git config core.hooksPath .githooks",
-    "backend": "npm run dev --workspace @maluvya/backend"
+    "backend": "npm run dev --workspace @maluvya/backend",
+    "papel": "npm run papel --workspace @maluvya/backend --"
   },
   "devDependencies": {
     "supabase": "^3.7.0"
