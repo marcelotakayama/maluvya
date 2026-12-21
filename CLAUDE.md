@@ -1,6 +1,6 @@
 # Maluvya — app
 
-Biblioteca aberta e gratuita de posturas de yoga, alongamento e mobilidade. Sem login, sem backend, só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
+Biblioteca aberta e gratuita de posturas de yoga, alongamento e mobilidade. Conta **opcional** (Supabase, em construção na branch `contas`): a biblioteca nunca exige login e continua offline; a conta só guarda perfil e, no futuro, favoritos e histórico. Só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
 
 ## Arquitetura
 
@@ -10,11 +10,24 @@ Monorepo com npm workspaces. Node ≥ 22.13 (exigência do Expo SDK 58).
 |---|---|---|
 | `app/` | `@maluvya/app` | Expo SDK 58 + Expo Router (rotas em `app/src/app/`), TypeScript strict. Leia `app/AGENTS.md` antes de mexer em API do Expo. |
 | `content/` | `@maluvya/content` | `src/schema.ts` (Zod, fonte única do schema), `src/vocabulario.ts` (termos aceitos e rótulos pt-BR), `src/filtros.ts` e `src/busca.ts` (filtros e busca em linguagem natural, puros e testáveis sem RN), `generated/` (saída do sync, **commitada**, nunca editar à mão). |
+| `supabase/` | (CLI do Supabase, `npx supabase`) | Backend das contas: `config.jsonc`, `migrations/` (SQL versionado), `functions/` (Edge Functions). Roda local; segredos só em `.env` ignorados. |
 | `scripts/` | `@maluvya/scripts` | `sync-poses.ts` (vault -> `content/generated`) e `auditar-vault.ts` (relatório para o `/sincronizar-poses`). |
 
 Web: `output: static` (uma página por pose via `generateStaticParams`). O `+html.tsx` precisa renderizar `headNodes`/`bodyNodes` de `useServerDocumentContext` (SDK 58). Para larguras dependentes da janela, use `useLargura()` em vez de `useWindowDimensions` (hidratação). Filtros e busca vivem nos search params da rota.
 
 Offline-first: `poses.json` e os WebP vão dentro do bundle. `content/generated/images.ts` mapeia slug -> `require()` porque o Metro só aceita require estático.
+
+### Contas (opcionais)
+
+- Telas: `app/src/app/conta.tsx` e `app/src/app/conta/` (`entrar`, `cadastro`, `verificar`). Estado e ações: `useConta()` de `app/src/lib/conta/ContaProvider.tsx`; telas nunca falam com o Supabase direto.
+- **Web nunca guarda token**: tudo passa pelo BFF `supabase/functions/auth` (cookies `HttpOnly; Secure; SameSite=Lax`, checagem de `Origin`). **Android**: cadastro e reenvio pelo BFF (checagem de senha vazada no HIBP), o resto direto no supabase-js com a sessão no SecureStore, em pedaços (`armazenamento.ts`).
+- Sem `EXPO_PUBLIC_*` de conta no `app/.env.local`, a conta fica `indisponivel` e o botão some: a biblioteca não depende dela.
+- Banco: RLS por `auth.uid()` e grants por coluna; um trigger em `auth.users` cria o perfil e recusa cadastro sem nome, 18+ ou aceite. Mensagens de erro nunca revelam se um e-mail existe.
+- Dev web: o Kong local troca o CORS por `*`, que o navegador recusa com cookie. Rode `npm run auth-web` (proxy só para dev) e abra a web em `http://localhost:8081`. Se a Edge Function não recarregar depois de editar, `docker restart supabase_edge_runtime_maluvya`.
+- **Limite de tentativas no BFF** (o Auth só limita por IP, e pelo BFF todos chegam com o IP da função): 60 pedidos por IP a cada 15 min em `/cadastro`, `/reenviar`, `/verificar` e `/entrar` (IP de `cf-connecting-ip`, que a plataforma põe), e 5 tentativas erradas de senha ou código por e-mail (login ou código certos zeram). Tabela `limites_auth` com chave em SHA-256, só para a service role; se o limite não puder ser conferido, o pedido é recusado. Ajuste com `MALUVYA_LIMITE_IP` e `MALUVYA_LIMITE_EMAIL` em `supabase/functions/.env`. No local, pedidos sem `cf-connecting-ip` dividem a mesma conta de IP.
+- **Quem confirma o código define a senha**: `/verificar` recebe `{ email, codigo, senha, nome? }` e, depois do código, troca a senha e o nome pelos de quem confirmou e encerra as outras sessões (no Android, o mesmo no supabase-js). Assim, cadastrar antes o e-mail de outra pessoa não dá acesso à conta que ela confirmar.
+- Códigos de verificação chegam no Mailpit (`http://127.0.0.1:54324`).
+- **E-mails do Auth só levam código, nunca link** (confirmação, recuperação e acesso: `supabase/templates/`). O allow-list de redirect não tem esquema próprio (`maluvya://`): qualquer app Android pode registrá-lo e receber os tokens. Se um dia houver fluxo por link no Android, use App Link https verificado e PKCE, nunca esquema próprio.
 
 ## Obsidian é a fonte da verdade
 
@@ -63,6 +76,9 @@ npm run sync -- --verificar          # valida o vault, não escreve
 npm run sync -- --previa <pasta>     # adesivos de todas as notas com ilustração (rascunhos inclusive), fora do app
 npm run sync                         # gera content/generated (só revisado: true)
 npm run servir-imagens               # serve content/generated/images por HTTP (teste do modo servidor)
+npm run db:start                     # Supabase local (precisa do Docker Desktop aberto); db:stop, db:status, db:reset, db:test (pgTAP em supabase/tests)
+npm run db:test:auth                 # ponta a ponta do BFF de auth (Supabase local no ar)
+npm run auth-web                     # proxy de dev do BFF para a web (corrige o CORS do Kong local)
 npm run typecheck                    # todos os workspaces
 npm run start --workspace @maluvya/app   # Metro (Expo Go / web)
 ```

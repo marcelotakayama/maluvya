@@ -12,7 +12,8 @@
     "./generated/images": "./generated/images.ts"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node --no-warnings --test \"test/**/*.test.ts\""
   },
   "dependencies": {
     "zod": "^4.6.7"

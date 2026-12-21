@@ -1,4 +1,4 @@
-import { FACETAS, ROTULOS, type Faceta } from '@maluvya/content';
+import { FACETAS, rotuloDe, type Faceta } from '@maluvya/content';
 import { fonteImagem } from '@/lib/imagens';
 import { Image } from 'expo-image';
 import Head from 'expo-router/head';
@@ -11,6 +11,7 @@ import { Chip } from '@/components/Chip';
 import { FiltroSheet, ICONE_FACETA, TITULO_FACETA } from '@/components/FiltroSheet';
 import { IconeAbrir, IconeBusca, IconeFechar } from '@/components/Icones';
 import { TilePose } from '@/components/TilePose';
+import { BotaoConta } from '@/components/conta/BotaoConta';
 import { catalogo } from '@/lib/catalogo';
 import { toqueAcao, toqueSelecao } from '@/lib/haptics';
 import { useBusca } from '@/lib/useBusca';
@@ -48,9 +49,12 @@ export default function Lista() {
         contentContainerStyle={[styles.conteudo, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 40 }]}
       >
         <View style={styles.coluna}>
-          <Text style={styles.marca} accessibilityRole="header">
-            Maluvya
-          </Text>
+          <View style={styles.topo}>
+            <Text style={styles.marca} accessibilityRole="header">
+              Maluvya
+            </Text>
+            <BotaoConta />
+          </View>
           <Text style={styles.lema}>Posturas de yoga, alongamento e mobilidade, explicadas passo a passo.</Text>
 
           <View style={styles.campo}>
@@ -86,7 +90,7 @@ export default function Lista() {
                 <Chip
                   key={`${t.faceta}:${t.valor}`}
                   sugerido
-                  rotulo={(ROTULOS[t.faceta] as Record<string, string>)[t.valor] ?? t.valor}
+                  rotulo={rotuloDe(t.faceta, t.valor)}
                   onPress={() => busca.fixar(t)}
                 />
               ))}
@@ -135,7 +139,7 @@ export default function Lista() {
                   key={`${faceta}:${valor}`}
                   removivel
                   selecionado
-                  rotulo={(ROTULOS[faceta] as Record<string, string>)[valor] ?? valor}
+                  rotulo={rotuloDe(faceta, valor)}
                   onPress={() => busca.alternar(faceta, valor)}
                 />
               ))}
@@ -217,6 +221,7 @@ const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cor.papel },
   conteudo: { alignItems: 'stretch' },
   coluna: { width: '100%', maxWidth: larguraMax, alignSelf: 'center', paddingHorizontal: MARGEM },
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   marca: { fontFamily: fonte.nome, fontSize: 40, lineHeight: 48, color: cor.contorno },
   lema: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2, marginTop: 4, maxWidth: 520 },
   campo: {
