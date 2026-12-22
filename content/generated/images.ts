@@ -11,15 +11,40 @@ export interface ImagensPose {
 
 /* eslint-disable @typescript-eslint/no-require-imports */
 export const imagens: Record<string, ImagensPose> = {
+  'angulo-aberto-sentado': {
+    card: require('./images/angulo-aberto-sentado-card.e3c7b685.webp'),
+    full: require('./images/angulo-aberto-sentado-full.9de9ddd4.webp'),
+    arquivo: { card: 'angulo-aberto-sentado-card.e3c7b685.webp', full: 'angulo-aberto-sentado-full.9de9ddd4.webp' },
+  },
+  'arco': {
+    card: require('./images/arco-card.51d013e1.webp'),
+    full: require('./images/arco-full.8bb05c41.webp'),
+    arquivo: { card: 'arco-card.51d013e1.webp', full: 'arco-full.8bb05c41.webp' },
+  },
   'arvore': {
     card: require('./images/arvore-card.8d8a65ea.webp'),
     full: require('./images/arvore-full.b4b5d026.webp'),
     arquivo: { card: 'arvore-card.8d8a65ea.webp', full: 'arvore-full.b4b5d026.webp' },
   },
+  'avanco-alto': {
+    card: require('./images/avanco-alto-card.266e49e5.webp'),
+    full: require('./images/avanco-alto-full.a82bfb92.webp'),
+    arquivo: { card: 'avanco-alto-card.266e49e5.webp', full: 'avanco-alto-full.a82bfb92.webp' },
+  },
   'avanco-baixo': {
     card: require('./images/avanco-baixo-card.190a912a.webp'),
     full: require('./images/avanco-baixo-full.a2ce9fb2.webp'),
     arquivo: { card: 'avanco-baixo-card.190a912a.webp', full: 'avanco-baixo-full.a2ce9fb2.webp' },
+  },
+  'barco': {
+    card: require('./images/barco-card.17cebdb7.webp'),
+    full: require('./images/barco-full.c9e0b3e8.webp'),
+    arquivo: { card: 'barco-card.17cebdb7.webp', full: 'barco-full.c9e0b3e8.webp' },
+  },
+  'bastao': {
+    card: require('./images/bastao-card.0a04ec82.webp'),
+    full: require('./images/bastao-full.eaf4f226.webp'),
+    arquivo: { card: 'bastao-card.0a04ec82.webp', full: 'bastao-full.eaf4f226.webp' },
   },
   'bebe-feliz': {
     card: require('./images/bebe-feliz-card.dd3cfd64.webp'),
@@ -31,15 +56,35 @@ export const imagens: Record<string, ImagensPose> = {
     full: require('./images/borboleta-full.56fe3db0.webp'),
     arquivo: { card: 'borboleta-card.656edcaa.webp', full: 'borboleta-full.56fe3db0.webp' },
   },
+  'cabeca-no-joelho': {
+    card: require('./images/cabeca-no-joelho-card.7fcce776.webp'),
+    full: require('./images/cabeca-no-joelho-full.b390d525.webp'),
+    arquivo: { card: 'cabeca-no-joelho-card.7fcce776.webp', full: 'cabeca-no-joelho-full.b390d525.webp' },
+  },
+  'cachorrinho': {
+    card: require('./images/cachorrinho-card.6d994c03.webp'),
+    full: require('./images/cachorrinho-full.62c88ccd.webp'),
+    arquivo: { card: 'cachorrinho-card.6d994c03.webp', full: 'cachorrinho-full.62c88ccd.webp' },
+  },
   'cachorro-olhando-para-baixo': {
     card: require('./images/cachorro-olhando-para-baixo-card.4345066b.webp'),
     full: require('./images/cachorro-olhando-para-baixo-full.0c18521d.webp'),
     arquivo: { card: 'cachorro-olhando-para-baixo-card.4345066b.webp', full: 'cachorro-olhando-para-baixo-full.0c18521d.webp' },
   },
+  'cachorro-olhando-para-cima': {
+    card: require('./images/cachorro-olhando-para-cima-card.f2cfa4af.webp'),
+    full: require('./images/cachorro-olhando-para-cima-full.66629695.webp'),
+    arquivo: { card: 'cachorro-olhando-para-cima-card.f2cfa4af.webp', full: 'cachorro-olhando-para-cima-full.66629695.webp' },
+  },
   'cadeira': {
     card: require('./images/cadeira-card.248d556f.webp'),
     full: require('./images/cadeira-full.79a267eb.webp'),
     arquivo: { card: 'cadeira-card.248d556f.webp', full: 'cadeira-full.79a267eb.webp' },
+  },
+  'camelo': {
+    card: require('./images/camelo-card.e9f4e883.webp'),
+    full: require('./images/camelo-full.e1d8ea1f.webp'),
+    arquivo: { card: 'camelo-card.e9f4e883.webp', full: 'camelo-full.e1d8ea1f.webp' },
   },
   'cobra': {
     card: require('./images/cobra-card.0517cd90.webp'),
@@ -51,6 +96,11 @@ export const imagens: Record<string, ImagensPose> = {
     full: require('./images/crianca-full.94a7ff8b.webp'),
     arquivo: { card: 'crianca-card.d1744dee.webp', full: 'crianca-full.94a7ff8b.webp' },
   },
+  'dancarino': {
+    card: require('./images/dancarino-card.a5459365.webp'),
+    full: require('./images/dancarino-full.35e8eff8.webp'),
+    arquivo: { card: 'dancarino-card.a5459365.webp', full: 'dancarino-full.35e8eff8.webp' },
+  },
   'deitado-perna-para-cima': {
     card: require('./images/deitado-perna-para-cima-card.6d33b510.webp'),
     full: require('./images/deitado-perna-para-cima-full.bb3ac9aa.webp'),
@@ -61,10 +111,25 @@ export const imagens: Record<string, ImagensPose> = {
     full: require('./images/esfinge-full.8ee1b8a1.webp'),
     arquivo: { card: 'esfinge-card.1bef81bd.webp', full: 'esfinge-full.8ee1b8a1.webp' },
   },
+  'figura-4-na-cadeira': {
+    card: require('./images/figura-4-na-cadeira-card.4f815d26.webp'),
+    full: require('./images/figura-4-na-cadeira-full.86b32e05.webp'),
+    arquivo: { card: 'figura-4-na-cadeira-card.4f815d26.webp', full: 'figura-4-na-cadeira-full.86b32e05.webp' },
+  },
+  'fio-da-agulha': {
+    card: require('./images/fio-da-agulha-card.e5017597.webp'),
+    full: require('./images/fio-da-agulha-full.514bcad3.webp'),
+    arquivo: { card: 'fio-da-agulha-card.e5017597.webp', full: 'fio-da-agulha-full.514bcad3.webp' },
+  },
   'flexao-em-pe-joelhos-dobrados': {
     card: require('./images/flexao-em-pe-joelhos-dobrados-card.5e61705f.webp'),
     full: require('./images/flexao-em-pe-joelhos-dobrados-full.c4ca54c8.webp'),
     arquivo: { card: 'flexao-em-pe-joelhos-dobrados-card.5e61705f.webp', full: 'flexao-em-pe-joelhos-dobrados-full.c4ca54c8.webp' },
+  },
+  'gafanhoto': {
+    card: require('./images/gafanhoto-card.f67a533e.webp'),
+    full: require('./images/gafanhoto-full.bb41227b.webp'),
+    arquivo: { card: 'gafanhoto-card.f67a533e.webp', full: 'gafanhoto-full.bb41227b.webp' },
   },
   'gato': {
     card: require('./images/gato-card.71bcc67d.webp'),
@@ -80,6 +145,21 @@ export const imagens: Record<string, ImagensPose> = {
     card: require('./images/guerreiro-ii-card.1280b7b3.webp'),
     full: require('./images/guerreiro-ii-full.28474e23.webp'),
     arquivo: { card: 'guerreiro-ii-card.1280b7b3.webp', full: 'guerreiro-ii-full.28474e23.webp' },
+  },
+  'guerreiro-iii': {
+    card: require('./images/guerreiro-iii-card.239639e7.webp'),
+    full: require('./images/guerreiro-iii-full.258c82f7.webp'),
+    arquivo: { card: 'guerreiro-iii-card.239639e7.webp', full: 'guerreiro-iii-full.258c82f7.webp' },
+  },
+  'guirlanda': {
+    card: require('./images/guirlanda-card.3ed3a7c3.webp'),
+    full: require('./images/guirlanda-full.90dee4b7.webp'),
+    arquivo: { card: 'guirlanda-card.3ed3a7c3.webp', full: 'guirlanda-full.90dee4b7.webp' },
+  },
+  'heroi': {
+    card: require('./images/heroi-card.934a1d55.webp'),
+    full: require('./images/heroi-full.69e869fb.webp'),
+    arquivo: { card: 'heroi-card.934a1d55.webp', full: 'heroi-full.69e869fb.webp' },
   },
   'lagarto': {
     card: require('./images/lagarto-card.5b493849.webp'),
@@ -116,10 +196,25 @@ export const imagens: Record<string, ImagensPose> = {
     full: require('./images/prancha-full.b2b93684.webp'),
     arquivo: { card: 'prancha-card.18ae56ab.webp', full: 'prancha-full.b2b93684.webp' },
   },
+  'prancha-lateral': {
+    card: require('./images/prancha-lateral-card.7fe415da.webp'),
+    full: require('./images/prancha-lateral-full.13f7e033.webp'),
+    arquivo: { card: 'prancha-lateral-card.7fe415da.webp', full: 'prancha-lateral-full.13f7e033.webp' },
+  },
   'relaxamento-final': {
     card: require('./images/relaxamento-final-card.e2eb73f0.webp'),
     full: require('./images/relaxamento-final-full.a84f659b.webp'),
     arquivo: { card: 'relaxamento-final-card.e2eb73f0.webp', full: 'relaxamento-final-full.a84f659b.webp' },
+  },
+  'rosto-de-vaca': {
+    card: require('./images/rosto-de-vaca-card.a1ff7770.webp'),
+    full: require('./images/rosto-de-vaca-full.38b45474.webp'),
+    arquivo: { card: 'rosto-de-vaca-card.a1ff7770.webp', full: 'rosto-de-vaca-full.38b45474.webp' },
+  },
+  'sapo': {
+    card: require('./images/sapo-card.cac863dd.webp'),
+    full: require('./images/sapo-full.6e264eb6.webp'),
+    arquivo: { card: 'sapo-card.cac863dd.webp', full: 'sapo-full.6e264eb6.webp' },
   },
   'torcao-deitada': {
     card: require('./images/torcao-deitada-card.cf9c28fa.webp'),
