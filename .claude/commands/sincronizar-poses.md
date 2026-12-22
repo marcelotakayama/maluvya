@@ -36,10 +36,11 @@ Argumento opcional: $ARGUMENTS (se vier, trabalhe só nessa postura).
    - `Maluvya/Poses/Poses.md`: uma linha por pose, no formato já usado, acrescentando ` · rascunho do app` ou ` · no app` conforme `revisado`.
    - `Maluvya/Ilustracoes/Ilustracoes.md`: só se houver PNG fora do índice (acrescente a linha no formato do comentário do arquivo).
    - Atualize a contagem em `Maluvya/Maluvya.md` se ela mudou.
+   - `Maluvya/Poses a revisar/`: não escreva nada lá à mão. Rode `npm run revisar`: ele cria um atalho para cada pose com ilustração e `revisado` diferente de true, e apaga os das já revisadas.
 6. Rode `npm run sync -- --verificar` e mostre a saída. Se houver erro em pose revisada, explique o erro e pare.
 7. Rode `npm run sync -- --previa "<scratchpad>/previa-adesivos"` para gerar a prévia dos adesivos (inclusive dos rascunhos, fora do app) e mostre 1 ou 2 imagens.
-8. Rode `npm run sync` (só publica `revisado: true`). Mostre quantas poses estão no app e o `git diff --stat content/`.
-9. Termine com a lista do que o Marcelo precisa revisar e a frase: "Para publicar, revise a nota e troque `revisado: false` por `revisado: true`; depois rode `npm run sync`."
+8. Rode `npm run sync` (só publica `revisado: true`; no fim, ele mesmo limpa a pasta `Poses a revisar`, apagando os atalhos das poses revisadas). Mostre quantas poses estão no app, o relatório da pasta e o `git diff --stat content/`.
+9. Termine com a lista do que o Marcelo precisa revisar (são os atalhos em `Maluvya/Poses a revisar/`) e a frase: "Para publicar, revise a nota em `Maluvya/Poses/` (o atalho em `Poses a revisar` abre ela) e troque `revisado: false` por `revisado: true`; depois rode `npm run sync`."
 
 ## Modelo de nota nova
 

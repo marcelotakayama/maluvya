@@ -73,7 +73,8 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 ## Obsidian é a fonte da verdade
 
 - Vault: `G:\Meu Drive\Obsidian\segundo-cerebro\segundo-cerebro` (sobrescreva com a variável `MALUVYA_VAULT`).
-- Poses: `Maluvya/Poses/*.md` (uma nota por pose; `Poses.md` é o índice).
+- Poses: `Maluvya/Poses/*.md` (uma nota por pose; `Poses.md` é o índice). É a única cópia da nota: o sync lê só essa pasta.
+- `Maluvya/Poses a revisar/`: um atalho (`Revisar - <Nome>.md`, embute a nota e a ilustração) para cada pose com ilustração e sem `revisado: true`. Mantida só por `npm run revisar` (o `npm run sync` roda no fim); o script só apaga arquivos com `pose_a_revisar` no frontmatter.
 - Ilustrações oficiais: `Maluvya/Ilustracoes/*.png` (2048², transparente), índice em `Ilustracoes.md`. Regras do personagem em `Ilustracoes/_skill/identidade-visual.md`.
 - Decisões e roadmap do app: `Maluvya/App/decisoes.md` e `Maluvya/App/roadmap.md`. Toda decisão importante vira entrada em `decisoes.md`.
 - Antes de escrever no vault, leia o `CLAUDE.md` da raiz dele (frontmatter com `tags`, `data`, `pasta`; wikilinks; nunca dados pessoais).
@@ -115,7 +116,8 @@ Corpo da nota: `## Execução` (lista numerada -> passos, obrigatória), `## Cui
 npm run auditar                      # relatório: ilustrações sem card, cards sem ilustração, duplicatas
 npm run sync -- --verificar          # valida o vault, não escreve
 npm run sync -- --previa <pasta>     # adesivos de todas as notas com ilustração (rascunhos inclusive), fora do app
-npm run sync                         # gera content/generated (só revisado: true)
+npm run sync                         # gera content/generated (só revisado: true) e limpa "Poses a revisar"
+npm run revisar                      # atualiza Maluvya/Poses a revisar (atalho de cada pose com ilustração não revisada)
 npm run servir-imagens               # serve content/generated/images por HTTP (teste do modo servidor)
 npm run db:start                     # Supabase local (precisa do Docker Desktop aberto); db:stop, db:status, db:reset
 npm test                             # testes de content e do backend (backend com cobertura mínima; banco local no ar)

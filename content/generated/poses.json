@@ -2,6 +2,284 @@
   "versao": 1,
   "poses": [
     {
+      "slug": "abertura-de-pernas-em-pe",
+      "nome": "Abertura de pernas em pé",
+      "sanscrito": "Prasarita Padottanasana",
+      "musculos": [
+        "isquiotibiais",
+        "adutores",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "parte-interna-da-coxa",
+        "coluna"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Alonga a parte de trás e a parte interna das coxas.",
+        "Alonga a coluna com o tronco pendendo.",
+        "Distribui o peso entre os dois pés, com base larga."
+      ],
+      "contraindicacoes": [
+        "Pressão alta não controlada, glaucoma ou tontura, desça só até a metade.",
+        "Lesão no posterior da coxa, dobre os joelhos.",
+        "Dor lombar, apoie as mãos em blocos."
+      ],
+      "cuidados": "Suba devagar, com a coluna longa, para não sentir tontura. Distribua o peso entre calcanhares e dedos.",
+      "passos": [
+        "Afaste bem os pés, paralelos, mãos no quadril.",
+        "Com a coluna longa, incline o tronco à frente a partir do quadril.",
+        "Apoie as mãos no chão, entre os pés, na largura dos ombros.",
+        "Deixe a cabeça pender e solte o pescoço.",
+        "Fique de 5 a 8 respirações e suba com as mãos no quadril."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos em blocos ou numa cadeira."
+        },
+        {
+          "texto": "Joelhos levemente dobrados."
+        },
+        {
+          "texto": "Mãos unidas atrás das costas."
+        }
+      ],
+      "relacionadas": [
+        "flexao-em-pe-joelhos-dobrados"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Abertura de pernas em pé.",
+      "termosBusca": "abertura de pernas em pe prasarita padottanasana wide legged forward fold prasarita padottanasana wide legged forward bend flexao com pernas afastadas"
+    },
+    {
+      "slug": "aguia",
+      "nome": "Águia",
+      "sanscrito": "Garudasana",
+      "musculos": [
+        "deltoides",
+        "romboides",
+        "trapezio",
+        "gluteos",
+        "quadriceps"
+      ],
+      "regiao": [
+        "ombros",
+        "quadril",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "equilibrio",
+        "alongamento"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Alonga a parte de trás dos ombros e o meio das costas.",
+        "Trabalha o equilíbrio numa perna, com os joelhos dobrados.",
+        "Fortalece a perna de apoio."
+      ],
+      "contraindicacoes": [
+        "Lesão no ombro, cruze só os antebraços ou abrace os ombros.",
+        "Dor no joelho, não enrole o pé atrás da canela.",
+        "Tontura ou problema de equilíbrio, faça perto de uma parede."
+      ],
+      "cuidados": "Desça o quadril como na Cadeira, sem jogar o peso para trás. Ombros longe das orelhas.",
+      "passos": [
+        "Em pé, dobre levemente os joelhos.",
+        "Cruze a coxa esquerda sobre a direita e, se der, enrole o pé esquerdo atrás da canela direita.",
+        "Cruze o braço direito sobre o esquerdo na frente do peito e junte as palmas, ou as costas das mãos.",
+        "Levante os cotovelos até a altura dos ombros e afaste as mãos do rosto.",
+        "Fique de 3 a 5 respirações e troque os lados."
+      ],
+      "variacoes": [
+        {
+          "texto": "Ponta do pé de cima apoiada no chão, ao lado do pé de apoio."
+        },
+        {
+          "texto": "Mãos nos ombros opostos, num abraço."
+        },
+        {
+          "texto": "Sentado numa cadeira, só com os braços."
+        }
+      ],
+      "relacionadas": [
+        "arvore",
+        "cadeira"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Águia.",
+      "termosBusca": "aguia garudasana eagle pose garudasana eagle"
+    },
+    {
+      "slug": "angulo-aberto-sentado",
+      "nome": "Ângulo aberto sentado",
+      "sanscrito": "Upavistha Konasana",
+      "musculos": [
+        "adutores",
+        "isquiotibiais",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "parte-interna-da-coxa",
+        "posterior-de-coxa",
+        "quadril"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Alonga a parte interna e a parte de trás das coxas.",
+        "Trabalha a abertura do quadril.",
+        "Alonga a coluna na inclinação à frente."
+      ],
+      "contraindicacoes": [
+        "Lesão na virilha ou no posterior da coxa, afaste menos as pernas.",
+        "Dor lombar, fique com o tronco ereto e as mãos atrás.",
+        "Joelhos sensíveis, dobre-os levemente."
+      ],
+      "cuidados": "Se os joelhos girarem para dentro, aproxime as pernas. A coluna fica longa: pare quando ela começar a arredondar.",
+      "passos": [
+        "Sente e afaste as pernas esticadas para os lados, o quanto der com conforto.",
+        "Joelhos e dedos dos pés apontando para o teto.",
+        "Apoie as mãos no chão à frente e cresça a coluna.",
+        "Incline o tronco à frente a partir do quadril, andando com as mãos.",
+        "Fique de 5 a 10 respirações e volte devagar."
+      ],
+      "variacoes": [
+        {
+          "texto": "Sentado numa manta dobrada."
+        },
+        {
+          "texto": "Tronco apoiado numa almofada ou cadeira à frente."
+        },
+        {
+          "texto": "Inclinação para cada perna, uma de cada vez."
+        }
+      ],
+      "relacionadas": [
+        "borboleta",
+        "pinca-sentada"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Ângulo aberto sentado.",
+      "termosBusca": "angulo aberto sentado upavistha konasana wide angle seated forward bend upavistha konasana wide angle seated forward bend abertura sentada"
+    },
+    {
+      "slug": "angulo-lateral-estendido",
+      "nome": "Ângulo lateral estendido",
+      "sanscrito": "Utthita Parsvakonasana",
+      "musculos": [
+        "quadriceps",
+        "adutores",
+        "obliquos",
+        "intercostais"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "parte-interna-da-coxa",
+        "coluna"
+      ],
+      "tipo": [
+        "alongamento",
+        "forca"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Fortalece a coxa da perna dobrada.",
+        "Alonga a lateral do tronco, do quadril até a mão de cima.",
+        "Alonga a parte interna da coxa da perna esticada."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, dobre menos a perna da frente.",
+        "Dor no pescoço, olhe para a frente em vez de para cima.",
+        "Lesão no quadril ou no ombro, só com orientação profissional."
+      ],
+      "cuidados": "O joelho da frente aponta na direção dos dedos do pé, sem cair para dentro. Abra o peito para cima em vez de deixá-lo virar para o chão.",
+      "passos": [
+        "Afaste bem os pés, pé direito apontando para a direita e esquerdo levemente para dentro.",
+        "Dobre o joelho direito até ficar sobre o tornozelo.",
+        "Apoie o antebraço direito na coxa direita ou a mão no chão, por dentro do pé.",
+        "Leve o braço esquerdo por cima da orelha, formando uma linha do pé de trás até a mão.",
+        "Fique de 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Antebraço apoiado na coxa."
+        },
+        {
+          "texto": "Mão num bloco."
+        },
+        {
+          "texto": "Braço de cima apontando para o teto."
+        }
+      ],
+      "relacionadas": [
+        "guerreiro-ii",
+        "triangulo"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Ângulo lateral estendido.",
+      "termosBusca": "angulo lateral estendido utthita parsvakonasana extended side angle utthita parsvakonasana side angle angulo lateral"
+    },
+    {
+      "slug": "arco",
+      "nome": "Arco",
+      "sanscrito": "Dhanurasana",
+      "musculos": [
+        "quadriceps",
+        "flexores-do-quadril",
+        "peitoral",
+        "paravertebrais",
+        "deltoides"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "peito",
+        "coluna"
+      ],
+      "tipo": [
+        "alongamento",
+        "forca"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Alonga a frente das coxas, do quadril e do peito.",
+        "Abre a frente dos ombros.",
+        "Fortalece os músculos das costas."
+      ],
+      "contraindicacoes": [
+        "Dor lombar ou hérnia de disco, só com orientação profissional.",
+        "Gravidez, evite ficar de bruços.",
+        "Lesão no ombro ou no joelho, faça com um lado de cada vez ou use uma faixa."
+      ],
+      "cuidados": "É o empurrão dos pés que levanta o peito: os braços ficam esticados, sem puxar. Os joelhos não abrem muito.",
+      "passos": [
+        "Deite de bruços.",
+        "Dobre os joelhos e segure os tornozelos por fora, com as mãos.",
+        "Ao inspirar, empurre os pés contra as mãos e levante o peito e as coxas.",
+        "Mantenha os joelhos na largura do quadril.",
+        "Fique de 3 a 5 respirações e desça devagar."
+      ],
+      "variacoes": [
+        {
+          "texto": "Meio arco: uma perna e um braço de cada vez."
+        },
+        {
+          "texto": "Faixa nos tornozelos, se as mãos não alcançam."
+        },
+        {
+          "texto": "Manta embaixo do quadril."
+        }
+      ],
+      "relacionadas": [
+        "gafanhoto",
+        "camelo",
+        "cobra"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Arco.",
+      "termosBusca": "arco dhanurasana bow pose dhanurasana bow"
+    },
+    {
       "slug": "arvore",
       "nome": "Árvore",
       "sanscrito": "Vrksasana",
@@ -55,6 +333,449 @@
       ],
       "descricaoImagem": "O personagem de frente, em pé numa perna só, a sola do outro pé na parte interna da coxa e as mãos em prece no peito.",
       "termosBusca": "arvore vrksasana tree pose vrksasana postura da arvore"
+    },
+    {
+      "slug": "avanco-alto",
+      "nome": "Avanço alto",
+      "sanscrito": "Ashta Chandrasana",
+      "musculos": [
+        "quadriceps",
+        "gluteos",
+        "flexores-do-quadril",
+        "panturrilha"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "quadril",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "forca",
+        "alongamento",
+        "equilibrio"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Fortalece as coxas e os glúteos.",
+        "Alonga a frente do quadril da perna de trás.",
+        "Trabalha o equilíbrio com os pés desencontrados."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, dobre menos a perna da frente.",
+        "Problema de equilíbrio, apoie as mãos numa cadeira.",
+        "Lesão no quadril, só com orientação profissional."
+      ],
+      "cuidados": "O quadril fica de frente. Para não arquear a lombar, puxe levemente o umbigo para dentro.",
+      "passos": [
+        "Em pé, dê um passo largo com o pé esquerdo para trás e fique na ponta dele.",
+        "Dobre o joelho direito até ficar sobre o tornozelo.",
+        "Mantenha a perna de trás esticada e firme, com o calcanhar para cima.",
+        "Leve os braços para cima, na largura dos ombros.",
+        "Fique de 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos no quadril."
+        },
+        {
+          "texto": "Joelho de trás no chão: vira o Avanço baixo."
+        },
+        {
+          "texto": "Mãos numa cadeira à frente."
+        }
+      ],
+      "relacionadas": [
+        "avanco-baixo",
+        "guerreiro-i"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Avanço alto.",
+      "termosBusca": "avanco alto ashta chandrasana high lunge ashta chandrasana crescent lunge high lunge avanco em crescente"
+    },
+    {
+      "slug": "avanco-baixo",
+      "nome": "Avanço baixo",
+      "sanscrito": "Anjaneyasana",
+      "musculos": [
+        "flexores-do-quadril",
+        "quadriceps",
+        "gluteos"
+      ],
+      "regiao": [
+        "quadril",
+        "frente-da-coxa"
+      ],
+      "tipo": [
+        "alongamento",
+        "equilibrio"
+      ],
+      "posicao": "ajoelhado",
+      "beneficios": [
+        "Alonga a frente do quadril e da coxa da perna de trás.",
+        "Fortalece a perna da frente.",
+        "Abre o peito com os braços para cima."
+      ],
+      "contraindicacoes": [
+        "Joelho de trás sensível, uma manta dobrada embaixo dele.",
+        "Dor no ombro, mãos no joelho da frente ou na cintura.",
+        "Pouco equilíbrio, mãos em blocos ao lado do pé."
+      ],
+      "cuidados": "Barriga levemente ativa para a lombar não afundar. O alongamento é na frente do quadril de trás, não no joelho.",
+      "passos": [
+        "Ajoelhe e leve o pé direito à frente, joelho sobre o tornozelo.",
+        "Deixe o joelho esquerdo e o peito do pé esquerdo no chão, atrás.",
+        "Leve o quadril à frente e para baixo, sem passar o joelho da frente do pé.",
+        "Suba o tronco e os braços, ao lado das orelhas.",
+        "Fique de 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos no joelho da frente."
+        },
+        {
+          "texto": "Mãos em blocos ao lado do pé."
+        },
+        {
+          "texto": "Manta embaixo do joelho de trás."
+        }
+      ],
+      "relacionadas": [
+        "lagarto",
+        "guerreiro-i",
+        "meio-espacato"
+      ],
+      "descricaoImagem": "O personagem de perfil, pé direito à frente com o joelho dobrado, joelho esquerdo no chão atrás, tronco ereto e braços esticados para cima.",
+      "termosBusca": "avanco baixo anjaneyasana low lunge anjaneyasana low lunge lua crescente"
+    },
+    {
+      "slug": "barco",
+      "nome": "Barco",
+      "sanscrito": "Navasana",
+      "musculos": [
+        "abdominais",
+        "flexores-do-quadril",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "abdomen",
+        "quadril",
+        "coluna"
+      ],
+      "tipo": [
+        "forca",
+        "equilibrio"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Fortalece o abdômen e os flexores do quadril.",
+        "Trabalha o equilíbrio sobre os ísquios.",
+        "Fortalece as costas para manter a coluna longa."
+      ],
+      "contraindicacoes": [
+        "Dor lombar, mantenha os pés no chão e segure atrás das coxas.",
+        "Gravidez, evite.",
+        "Pressão alta não controlada, não prenda a respiração."
+      ],
+      "cuidados": "O peito fica aberto: arredondar as costas joga a carga na lombar. Respire o tempo todo.",
+      "passos": [
+        "Sente com os joelhos dobrados e os pés no chão.",
+        "Segure atrás das coxas e incline o tronco um pouco para trás, coluna longa.",
+        "Tire os pés do chão, com as canelas paralelas ao chão.",
+        "Solte as mãos e estique os braços à frente.",
+        "Fique de 3 a 5 respirações, mantendo a respiração solta."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos atrás das coxas."
+        },
+        {
+          "texto": "Pontas dos pés no chão."
+        },
+        {
+          "texto": "Pernas esticadas, formando um V."
+        }
+      ],
+      "relacionadas": [
+        "prancha",
+        "bastao"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Barco.",
+      "termosBusca": "barco navasana boat pose navasana paripurna navasana boat"
+    },
+    {
+      "slug": "bastao",
+      "nome": "Bastão",
+      "sanscrito": "Dandasana",
+      "musculos": [
+        "paravertebrais",
+        "quadriceps",
+        "isquiotibiais",
+        "abdominais"
+      ],
+      "regiao": [
+        "coluna",
+        "posterior-de-coxa",
+        "lombar"
+      ],
+      "tipo": [
+        "forca",
+        "alongamento"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Trabalha a postura sentada com a coluna ereta.",
+        "Ativa as coxas com as pernas esticadas.",
+        "Alonga de leve a parte de trás das pernas."
+      ],
+      "contraindicacoes": [
+        "Lombar arredondada ou posterior encurtado, sente numa manta dobrada.",
+        "Dor lombar, dobre levemente os joelhos.",
+        "Lesão no punho, apoie as mãos nas coxas."
+      ],
+      "cuidados": "Sente sobre os ísquios, sem cair para trás. Se a lombar arredondar, uma manta dobrada embaixo do quadril ajuda.",
+      "passos": [
+        "Sente no chão com as pernas esticadas à frente e juntas.",
+        "Apoie as mãos no chão, ao lado do quadril, dedos para a frente.",
+        "Puxe as pontas dos pés para você e firme as coxas.",
+        "Cresça pelo alto da cabeça, ombros longe das orelhas.",
+        "Fique de 5 a 8 respirações."
+      ],
+      "variacoes": [
+        {
+          "texto": "Sentado numa manta dobrada."
+        },
+        {
+          "texto": "Joelhos levemente dobrados."
+        },
+        {
+          "texto": "Costas apoiadas na parede."
+        }
+      ],
+      "relacionadas": [
+        "pinca-sentada",
+        "cabeca-no-joelho"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Bastão.",
+      "termosBusca": "bastao dandasana staff pose dandasana staff sentado com pernas esticadas"
+    },
+    {
+      "slug": "bebe-feliz",
+      "nome": "Bebê feliz",
+      "sanscrito": "Ananda Balasana",
+      "musculos": [
+        "adutores",
+        "gluteos",
+        "isquiotibiais"
+      ],
+      "regiao": [
+        "quadril",
+        "parte-interna-da-coxa",
+        "lombar"
+      ],
+      "tipo": [
+        "alongamento",
+        "mobilidade"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Alonga a parte interna das coxas e os glúteos.",
+        "Trabalha a abertura do quadril.",
+        "Relaxa a lombar com as costas no chão."
+      ],
+      "contraindicacoes": [
+        "Gestação a partir do segundo trimestre, evite deitar de costas por muito tempo.",
+        "Lesão no joelho ou no quadril, segure atrás das coxas.",
+        "Dor no pescoço, apoie a cabeça numa manta."
+      ],
+      "cuidados": "Cabeça e costas no chão. Puxe os joelhos para baixo com suavidade, sem tirar o quadril do chão.",
+      "passos": [
+        "Deite de costas e traga os joelhos em direção ao peito.",
+        "Abra os joelhos, mais largos que o tronco, em direção às axilas.",
+        "Deixe as canelas na vertical, solas dos pés para o teto.",
+        "Segure a parte de fora dos pés, os tornozelos ou atrás das coxas.",
+        "Fique de 5 a 10 respirações, balançando de leve se quiser."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos atrás das coxas."
+        },
+        {
+          "texto": "Uma perna de cada vez."
+        },
+        {
+          "texto": "Faixa nas solas dos pés."
+        }
+      ],
+      "relacionadas": [
+        "borboleta",
+        "torcao-deitada",
+        "relaxamento-final"
+      ],
+      "descricaoImagem": "O personagem deitado de costas, joelhos dobrados e abertos em direção às axilas, solas dos pés para cima e as mãos segurando os pés.",
+      "termosBusca": "bebe feliz ananda balasana happy baby pose ananda balasana happy baby"
+    },
+    {
+      "slug": "borboleta",
+      "nome": "Borboleta",
+      "sanscrito": "Baddha Konasana",
+      "musculos": [
+        "adutores",
+        "gluteos"
+      ],
+      "regiao": [
+        "parte-interna-da-coxa",
+        "quadril"
+      ],
+      "tipo": [
+        "alongamento",
+        "mobilidade"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Alonga a parte interna das coxas.",
+        "Trabalha a abertura do quadril.",
+        "Convida a sentar com a coluna alta."
+      ],
+      "contraindicacoes": [
+        "Lesão no joelho ou na virilha, afaste os pés do corpo e apoie os joelhos em almofadas.",
+        "Lombar arredondando, sente sobre uma manta dobrada.",
+        "Nunca empurre os joelhos para baixo com as mãos."
+      ],
+      "cuidados": "Os joelhos descem pelo peso das pernas, não pela força das mãos. Se a lombar arredondar, sente sobre uma manta.",
+      "passos": [
+        "Sente no chão com a coluna alta.",
+        "Junte as solas dos pés e traga os calcanhares para perto do corpo, até onde for confortável.",
+        "Deixe os joelhos caírem para os lados, sem forçar.",
+        "Segure os pés com as mãos e relaxe os ombros.",
+        "Fique de 5 a 10 respirações."
+      ],
+      "variacoes": [
+        {
+          "texto": "Almofadas ou blocos embaixo dos joelhos."
+        },
+        {
+          "texto": "Pés mais longe do corpo."
+        },
+        {
+          "texto": "Inclinar o tronco à frente com a coluna longa."
+        }
+      ],
+      "relacionadas": [
+        "bebe-feliz",
+        "pombo",
+        "pinca-sentada"
+      ],
+      "descricaoImagem": "O personagem sentado de frente, solas dos pés juntas, joelhos abertos para os lados e as mãos segurando os pés.",
+      "termosBusca": "borboleta baddha konasana bound angle pose baddha konasana butterfly angulo preso sapateiro"
+    },
+    {
+      "slug": "cabeca-no-joelho",
+      "nome": "Cabeça no joelho",
+      "sanscrito": "Janu Sirsasana",
+      "musculos": [
+        "isquiotibiais",
+        "paravertebrais",
+        "adutores",
+        "panturrilha"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "coluna",
+        "parte-interna-da-coxa"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Alonga a parte de trás da perna esticada.",
+        "Alonga a coluna e a lateral das costas.",
+        "Alonga a parte interna da coxa da perna dobrada."
+      ],
+      "contraindicacoes": [
+        "Lesão no joelho da perna dobrada, apoie-o num bloco ou almofada.",
+        "Hérnia de disco ou dor lombar, mantenha a coluna longa e incline pouco.",
+        "Lesão no posterior da coxa, dobre o joelho da perna esticada."
+      ],
+      "cuidados": "Leve o peito em direção ao pé, não a cabeça ao joelho. Arredondar as costas para chegar mais longe tira o alongamento das pernas.",
+      "passos": [
+        "Sente com as pernas esticadas.",
+        "Dobre o joelho esquerdo e apoie a sola do pé na parte interna da coxa direita.",
+        "Vire o tronco para a perna direita e cresça a coluna.",
+        "Incline à frente a partir do quadril e segure a canela, o tornozelo ou o pé.",
+        "Fique de 5 a 8 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Faixa no pé da perna esticada."
+        },
+        {
+          "texto": "Manta dobrada embaixo do quadril."
+        },
+        {
+          "texto": "Bloco embaixo do joelho dobrado."
+        }
+      ],
+      "relacionadas": [
+        "pinca-sentada",
+        "borboleta"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Cabeça no joelho.",
+      "termosBusca": "cabeca no joelho janu sirsasana head to knee forward bend janu sirsasana head to knee pinca com uma perna"
+    },
+    {
+      "slug": "cachorrinho",
+      "nome": "Cachorrinho",
+      "sanscrito": "Uttana Shishosana",
+      "musculos": [
+        "grande-dorsal",
+        "deltoides",
+        "peitoral",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "ombros",
+        "coluna",
+        "peito"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "ajoelhado",
+      "beneficios": [
+        "Alonga os ombros e as laterais do tronco.",
+        "Alonga a coluna, do quadril até as mãos.",
+        "Abre a região do peito em direção ao chão."
+      ],
+      "contraindicacoes": [
+        "Lesão no ombro, afaste as mãos ou dobre os cotovelos.",
+        "Joelhos sensíveis, uma manta dobrada embaixo deles.",
+        "Dor no pescoço, apoie a testa num bloco."
+      ],
+      "cuidados": "O quadril fica alto, sobre os joelhos. Se a lombar apertar, desça o quadril um pouco em direção aos calcanhares.",
+      "passos": [
+        "Comece em quatro apoios.",
+        "Ande com as mãos à frente, mantendo o quadril sobre os joelhos.",
+        "Desça o peito em direção ao chão e apoie a testa.",
+        "Braços esticados e ativos, cotovelos fora do chão.",
+        "Fique de 5 a 8 respirações e volte andando com as mãos."
+      ],
+      "variacoes": [
+        {
+          "texto": "Testa num bloco."
+        },
+        {
+          "texto": "Mãos mais afastadas."
+        },
+        {
+          "texto": "Quadril mais para trás, perto da Criança."
+        }
+      ],
+      "relacionadas": [
+        "crianca",
+        "cachorro-olhando-para-baixo"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Cachorrinho.",
+      "termosBusca": "cachorrinho uttana shishosana extended puppy pose uttana shishosana puppy pose crianca estendida"
     },
     {
       "slug": "cachorro-olhando-para-baixo",
@@ -116,6 +837,230 @@
       "termosBusca": "cachorro olhando para baixo adho mukha svanasana downward facing dog cachorro downward dog adho mukha"
     },
     {
+      "slug": "cachorro-olhando-para-cima",
+      "nome": "Cachorro olhando para cima",
+      "sanscrito": "Urdhva Mukha Svanasana",
+      "musculos": [
+        "peitoral",
+        "abdominais",
+        "flexores-do-quadril",
+        "triceps",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "peito",
+        "abdomen",
+        "bracos-e-punhos"
+      ],
+      "tipo": [
+        "alongamento",
+        "forca"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Abre o peito e alonga o abdômen.",
+        "Fortalece braços e punhos.",
+        "Trabalha a extensão da coluna."
+      ],
+      "contraindicacoes": [
+        "Dor lombar, faça a Cobra ou a Esfinge no lugar.",
+        "Dor no punho, apoie as mãos em blocos ou faça a Esfinge.",
+        "Gravidez, evite."
+      ],
+      "cuidados": "Só as mãos e os peitos dos pés tocam o chão. As pernas ficam firmes para proteger a lombar.",
+      "passos": [
+        "Deite de bruços, mãos no chão ao lado das costelas.",
+        "Peitos dos pés no chão, pernas na largura do quadril.",
+        "Estique os braços e levante o peito, as coxas e os joelhos do chão.",
+        "Ombros longe das orelhas, olhar à frente.",
+        "Fique de 1 a 3 respirações e desça."
+      ],
+      "variacoes": [
+        {
+          "texto": "Coxas no chão: vira a Cobra."
+        },
+        {
+          "texto": "Mãos em blocos."
+        },
+        {
+          "texto": "Antebraços no chão: vira a Esfinge."
+        }
+      ],
+      "relacionadas": [
+        "cobra",
+        "cachorro-olhando-para-baixo",
+        "esfinge"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Cachorro olhando para cima.",
+      "termosBusca": "cachorro olhando para cima urdhva mukha svanasana upward facing dog urdhva mukha svanasana upward dog cachorro para cima"
+    },
+    {
+      "slug": "cachorro-passaro",
+      "nome": "Cachorro-pássaro",
+      "musculos": [
+        "abdominais",
+        "paravertebrais",
+        "gluteos",
+        "deltoides"
+      ],
+      "regiao": [
+        "abdomen",
+        "lombar",
+        "quadril"
+      ],
+      "tipo": [
+        "forca",
+        "equilibrio"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Fortalece os músculos que estabilizam a coluna.",
+        "Trabalha o equilíbrio em apoios cruzados.",
+        "Fortalece glúteos e ombros."
+      ],
+      "contraindicacoes": [
+        "Dor no punho, apoie os punhos fechados ou os antebraços.",
+        "Joelhos sensíveis, uma manta dobrada embaixo deles.",
+        "Dor lombar, levante só a perna, sem o braço."
+      ],
+      "cuidados": "Levantar menos, com o quadril nivelado, vale mais que levantar alto. O olhar fica no chão, pescoço longo.",
+      "passos": [
+        "Comece em quatro apoios, mãos sob os ombros e joelhos sob o quadril.",
+        "Estique a perna esquerda para trás, na altura do quadril.",
+        "Estique o braço direito à frente, na altura do ombro.",
+        "Mantenha as costas retas, como uma mesa, sem girar o quadril.",
+        "Fique de 3 a 5 respirações e troque os lados."
+      ],
+      "variacoes": [
+        {
+          "texto": "Só a perna ou só o braço."
+        },
+        {
+          "texto": "Pontas dos dedos do pé de trás no chão."
+        },
+        {
+          "texto": "Levar cotovelo e joelho a se tocarem embaixo do corpo, com a respiração."
+        }
+      ],
+      "relacionadas": [
+        "gato",
+        "vaca",
+        "prancha"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Cachorro-pássaro.",
+      "termosBusca": "cachorro passaro bird dog bird dog dandayamana bharmanasana quatro apoios com braco e perna"
+    },
+    {
+      "slug": "cadeira",
+      "nome": "Cadeira",
+      "sanscrito": "Utkatasana",
+      "musculos": [
+        "quadriceps",
+        "gluteos",
+        "panturrilha"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "quadril",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "forca"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Fortalece coxas e glúteos.",
+        "Trabalha a resistência das pernas.",
+        "Ativa as costas para manter o tronco longo."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, dobre pouco.",
+        "Dor no ombro, mãos na cintura ou no peito.",
+        "Pressão baixa ou tontura, fique pouco tempo e suba devagar."
+      ],
+      "cuidados": "O peso fica nos calcanhares e os joelhos não passam muito da ponta dos pés. Ombros longe das orelhas.",
+      "passos": [
+        "Fique em pé com os pés juntos ou na largura do quadril.",
+        "Dobre os joelhos e leve o quadril para trás, como se fosse sentar numa cadeira.",
+        "Incline o tronco um pouco à frente, coluna longa.",
+        "Leve os braços para cima, ao lado das orelhas.",
+        "Fique de 3 a 5 respirações e volte para a Montanha."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos em prece no peito."
+        },
+        {
+          "texto": "Costas apoiadas numa parede."
+        },
+        {
+          "texto": "Joelhos menos dobrados."
+        }
+      ],
+      "relacionadas": [
+        "montanha",
+        "flexao-em-pe-joelhos-dobrados",
+        "guerreiro-i"
+      ],
+      "descricaoImagem": "O personagem de perfil, pés juntos, joelhos dobrados como se fosse sentar, tronco levemente à frente e braços esticados para cima.",
+      "termosBusca": "cadeira utkatasana chair pose utkatasana chair pose postura poderosa"
+    },
+    {
+      "slug": "camelo",
+      "nome": "Camelo",
+      "sanscrito": "Ustrasana",
+      "musculos": [
+        "quadriceps",
+        "flexores-do-quadril",
+        "peitoral",
+        "abdominais"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "peito",
+        "abdomen"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "ajoelhado",
+      "beneficios": [
+        "Alonga a frente das coxas e do quadril.",
+        "Abre o peito e a frente dos ombros.",
+        "Alonga o abdômen na extensão da coluna."
+      ],
+      "contraindicacoes": [
+        "Dor lombar ou no pescoço, mantenha as mãos na lombar e a cabeça alinhada.",
+        "Joelhos sensíveis, uma manta dobrada embaixo deles.",
+        "Pressão alta não controlada ou tontura, só com orientação profissional."
+      ],
+      "cuidados": "O quadril fica sobre os joelhos, sem sentar para trás. A curva vem do peito, não da lombar. Volte devagar e descanse na Criança.",
+      "passos": [
+        "Ajoelhe com os joelhos na largura do quadril e os peitos dos pés no chão.",
+        "Apoie as mãos na lombar, dedos para baixo.",
+        "Leve o quadril à frente e abra o peito para cima.",
+        "Se der, leve as mãos aos calcanhares, uma de cada vez.",
+        "Fique de 3 a 5 respirações e volte com as mãos na lombar."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos na lombar o tempo todo."
+        },
+        {
+          "texto": "Dedos dos pés dobrados, calcanhares mais altos."
+        },
+        {
+          "texto": "Mãos em blocos ao lado dos pés."
+        }
+      ],
+      "relacionadas": [
+        "arco",
+        "crianca"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Camelo.",
+      "termosBusca": "camelo ustrasana camel pose ustrasana camel"
+    },
+    {
       "slug": "cobra",
       "nome": "Cobra",
       "sanscrito": "Bhujangasana",
@@ -163,7 +1108,7 @@
       "relacionadas": [
         "crianca",
         "ponte",
-        "gato-vaca"
+        "gato"
       ],
       "descricaoImagem": "O personagem de perfil, deitado de barriga para baixo, pernas esticadas, mãos no chão perto dos ombros e o peito levantado.",
       "termosBusca": "cobra bhujangasana cobra pose bhujangasana cobra baixa"
@@ -217,11 +1162,67 @@
       ],
       "relacionadas": [
         "cachorro-olhando-para-baixo",
-        "gato-vaca",
+        "gato",
         "cobra"
       ],
       "descricaoImagem": "O personagem de perfil, ajoelhado e sentado nos calcanhares, tronco dobrado sobre as coxas, testa no chão e braços esticados à frente.",
       "termosBusca": "crianca balasana child s pose balasana postura da crianca"
+    },
+    {
+      "slug": "dancarino",
+      "nome": "Dançarino",
+      "sanscrito": "Natarajasana",
+      "musculos": [
+        "quadriceps",
+        "flexores-do-quadril",
+        "peitoral",
+        "gluteos"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "peito",
+        "quadril"
+      ],
+      "tipo": [
+        "equilibrio",
+        "alongamento"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Alonga a frente da coxa e do quadril da perna levantada.",
+        "Abre o peito e a frente do ombro.",
+        "Trabalha o equilíbrio numa perna, com o tronco à frente."
+      ],
+      "contraindicacoes": [
+        "Dor lombar, mantenha o tronco mais ereto e a perna mais baixa.",
+        "Lesão no ombro ou no joelho, só com orientação profissional.",
+        "Tontura ou problema de equilíbrio, segure numa parede."
+      ],
+      "cuidados": "Os joelhos ficam alinhados: o da perna levantada não abre para o lado. Suba a perna pelo empurrão do pé na mão, não arqueando a lombar.",
+      "passos": [
+        "Em pé, com o peso na perna direita.",
+        "Dobre o joelho esquerdo e segure o pé ou o tornozelo esquerdo com a mão esquerda.",
+        "Leve o braço direito à frente e para cima.",
+        "Empurre o pé contra a mão e incline o tronco à frente aos poucos, levantando a perna de trás.",
+        "Fique de 3 a 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mão livre apoiada na parede."
+        },
+        {
+          "texto": "Faixa no pé, se a mão não alcança."
+        },
+        {
+          "texto": "Tronco ereto, só alongando a coxa."
+        }
+      ],
+      "relacionadas": [
+        "arvore",
+        "guerreiro-iii"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Dançarino.",
+      "termosBusca": "dancarino natarajasana dancer s pose natarajasana dancer rei dos dancarinos"
     },
     {
       "slug": "deitado-perna-para-cima",
@@ -274,6 +1275,171 @@
       ],
       "descricaoImagem": "O personagem deitado de costas, uma perna esticada no chão e a outra erguida na vertical, segurando o pé com as duas mãos.",
       "termosBusca": "deitado perna para cima supta padangusthasana variacao reclined hand to big toe pose alongamento deitado do posterior"
+    },
+    {
+      "slug": "esfinge",
+      "nome": "Esfinge",
+      "sanscrito": "Salamba Bhujangasana",
+      "musculos": [
+        "paravertebrais",
+        "peitoral",
+        "abdominais"
+      ],
+      "regiao": [
+        "lombar",
+        "coluna",
+        "peito"
+      ],
+      "tipo": [
+        "alongamento",
+        "forca"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Leva a coluna na direção oposta à postura curvada.",
+        "Abre o peito.",
+        "Ativa a musculatura das costas com pouca carga nos braços."
+      ],
+      "contraindicacoes": [
+        "Dor lombar, afaste os cotovelos à frente para subir menos.",
+        "Gestação, evite deitar de barriga para baixo.",
+        "Lesão recente na coluna, só com orientação profissional."
+      ],
+      "cuidados": "Empurre o chão com os antebraços para o peito abrir sem afundar os ombros. Pescoço longo, olhar à frente.",
+      "passos": [
+        "Deite de barriga para baixo, pernas esticadas, peito dos pés no chão.",
+        "Apoie os antebraços no chão, paralelos, cotovelos embaixo dos ombros.",
+        "Levante o peito, levando os ombros para longe das orelhas.",
+        "Pernas e quadril relaxados no chão.",
+        "Fique de 5 a 10 respirações e desça devagar."
+      ],
+      "variacoes": [
+        {
+          "texto": "Cotovelos mais à frente, para subir menos."
+        },
+        {
+          "texto": "Testa nas mãos, para descansar."
+        },
+        {
+          "texto": "Cobra, com as mãos no chão.",
+          "slug": "cobra"
+        }
+      ],
+      "relacionadas": [
+        "cobra",
+        "vaca",
+        "crianca"
+      ],
+      "descricaoImagem": "O personagem de perfil, deitado de barriga para baixo, antebraços no chão com os cotovelos sob os ombros e o peito levantado.",
+      "termosBusca": "esfinge salamba bhujangasana sphinx pose salamba bhujangasana sphinx cobra com antebracos"
+    },
+    {
+      "slug": "figura-4-na-cadeira",
+      "nome": "Figura 4 na cadeira",
+      "musculos": [
+        "gluteos",
+        "piriforme",
+        "abdutores"
+      ],
+      "regiao": [
+        "quadril",
+        "lombar"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "na-cadeira",
+      "beneficios": [
+        "Alonga os glúteos e a lateral do quadril.",
+        "Pode ser feita no trabalho, sem sair da cadeira.",
+        "Trabalha a rotação do quadril."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho da perna cruzada, deixe o pé mais perto do chão.",
+        "Lesão no quadril, só com orientação profissional.",
+        "Cadeira com rodinhas, trave ou use uma cadeira fixa."
+      ],
+      "cuidados": "Flexione o pé da perna cruzada para proteger o joelho. Incline com as costas retas, sem arredondar.",
+      "passos": [
+        "Sente na beirada de uma cadeira firme, pés no chão.",
+        "Apoie o tornozelo direito sobre a coxa esquerda, perto do joelho.",
+        "Deixe o joelho direito cair para o lado.",
+        "Com a coluna longa, incline o tronco à frente a partir do quadril.",
+        "Fique de 5 a 8 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Tronco ereto, sem inclinar."
+        },
+        {
+          "texto": "Mão empurrando de leve o joelho de cima."
+        },
+        {
+          "texto": "Deitado de costas, com o pé na parede."
+        }
+      ],
+      "relacionadas": [
+        "pombo",
+        "rosto-de-vaca"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Figura 4 na cadeira.",
+      "termosBusca": "figura 4 na cadeira seated figure four figure four pombo na cadeira tornozelo no joelho chair pigeon"
+    },
+    {
+      "slug": "fio-da-agulha",
+      "nome": "Fio da agulha",
+      "sanscrito": "Parsva Balasana",
+      "musculos": [
+        "romboides",
+        "deltoides",
+        "trapezio",
+        "obliquos"
+      ],
+      "regiao": [
+        "ombros",
+        "coluna",
+        "pescoco"
+      ],
+      "tipo": [
+        "alongamento",
+        "mobilidade"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Alonga a parte de trás do ombro e o meio das costas.",
+        "Trabalha a rotação do tronco.",
+        "Alivia a região entre as escápulas, tensa no trabalho sentado."
+      ],
+      "contraindicacoes": [
+        "Dor no pescoço, apoie a cabeça numa almofada.",
+        "Lesão no ombro, não passe tanto o braço.",
+        "Joelhos sensíveis, uma manta dobrada embaixo deles."
+      ],
+      "cuidados": "O peso da cabeça não pode ficar no pescoço: apoie bem o ombro. O quadril não cai para o lado.",
+      "passos": [
+        "Comece em quatro apoios.",
+        "Passe o braço direito por baixo do corpo, para a esquerda, palma para cima.",
+        "Desça o ombro direito e a lateral da cabeça até o chão.",
+        "Mantenha o quadril sobre os joelhos.",
+        "Fique de 5 a 8 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Braço de cima esticado para a frente."
+        },
+        {
+          "texto": "Mão de cima nas costas."
+        },
+        {
+          "texto": "Cabeça numa almofada."
+        }
+      ],
+      "relacionadas": [
+        "gato",
+        "crianca"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Fio da agulha.",
+      "termosBusca": "fio da agulha parsva balasana thread the needle parsva balasana thread the needle passar a linha"
     },
     {
       "slug": "flexao-em-pe-joelhos-dobrados",
@@ -329,13 +1495,69 @@
       "termosBusca": "flexao em pe com joelhos dobrados uttanasana variacao standing forward fold flexao em pe pinca em pe"
     },
     {
-      "slug": "gato-vaca",
-      "nome": "Gato-vaca",
-      "sanscrito": "Marjaryasana-Bitilasana",
+      "slug": "gafanhoto",
+      "nome": "Gafanhoto",
+      "sanscrito": "Salabhasana",
       "musculos": [
         "paravertebrais",
-        "abdominais",
+        "gluteos",
+        "isquiotibiais",
         "romboides"
+      ],
+      "regiao": [
+        "coluna",
+        "lombar",
+        "quadril"
+      ],
+      "tipo": [
+        "forca"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Fortalece os músculos ao longo da coluna.",
+        "Fortalece glúteos e a parte de trás das pernas.",
+        "Trabalha a extensão da coluna deitado de bruços."
+      ],
+      "contraindicacoes": [
+        "Dor lombar, levante só o peito ou só as pernas.",
+        "Gravidez, evite ficar de bruços.",
+        "Lesão no pescoço, mantenha o olhar no chão."
+      ],
+      "cuidados": "Suba pouco e com a coluna longa, sem dobrar o pescoço para trás. As pernas ficam esticadas e firmes.",
+      "passos": [
+        "Deite de bruços, braços ao lado do corpo, palmas para baixo.",
+        "Testa no chão e pernas na largura do quadril.",
+        "Ao inspirar, levante o peito, os braços e as pernas do chão.",
+        "Olhe para o chão à frente, com o pescoço longo.",
+        "Fique de 3 a 5 respirações e desça devagar."
+      ],
+      "variacoes": [
+        {
+          "texto": "Só o peito sobe, pernas no chão."
+        },
+        {
+          "texto": "Só as pernas sobem, uma de cada vez."
+        },
+        {
+          "texto": "Braços esticados à frente."
+        }
+      ],
+      "relacionadas": [
+        "cobra",
+        "esfinge",
+        "arco"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Gafanhoto.",
+      "termosBusca": "gafanhoto salabhasana locust pose salabhasana locust"
+    },
+    {
+      "slug": "gato",
+      "nome": "Gato",
+      "sanscrito": "Marjaryasana",
+      "musculos": [
+        "paravertebrais",
+        "romboides",
+        "abdominais"
       ],
       "regiao": [
         "coluna",
@@ -343,28 +1565,32 @@
         "pescoco"
       ],
       "tipo": [
-        "mobilidade"
+        "mobilidade",
+        "alongamento"
       ],
       "posicao": "apoio-nas-maos",
       "beneficios": [
-        "Aquece e solta a coluna inteira.",
-        "Coordena o movimento com a respiração.",
-        "Boa para começar a prática ou para uma pausa no dia."
+        "Alonga as costas, do pescoço à lombar.",
+        "Ativa o abdômen enquanto a coluna arredonda.",
+        "Junto com a Vaca, aquece e solta a coluna no começo da prática."
       ],
       "contraindicacoes": [
         "Joelho sensível, uma manta dobrada embaixo dos joelhos.",
         "Dor no pescoço, movimento pequeno com a cabeça.",
         "Dor no punho, apoie nos punhos fechados ou nos antebraços."
       ],
-      "cuidados": "Movimento lento, sem forçar os extremos. Quem conduz é a respiração. A ilustração mostra a fase gato.",
+      "cuidados": "Costuma ser feita alternando com a Vaca, no ritmo da respiração: solta o ar no Gato, inspira na Vaca, por 5 a 8 ciclos. Movimento lento, sem forçar o extremo.",
       "passos": [
-        "Fique em quatro apoios: mãos sob os ombros, joelhos sob o quadril.",
-        "Inspira: a barriga desce, o peito abre e o olhar vai à frente (vaca).",
-        "Solta o ar: arredonda as costas para cima, umbigo para dentro, queixo perto do peito (gato).",
-        "Alterne devagar, seguindo a respiração, por 5 a 8 ciclos.",
-        "Volte à coluna neutra."
+        "Fique em quatro apoios: mãos sob os ombros, joelhos sob o quadril, peito dos pés no chão.",
+        "Solte o ar e arredonde as costas para cima, levando o umbigo para dentro.",
+        "Deixe a cabeça descer, queixo perto do peito, e empurre o chão com as mãos.",
+        "Inspire e volte para a coluna neutra ou siga para a Vaca."
       ],
       "variacoes": [
+        {
+          "texto": "Vaca, o movimento oposto, para alternar com a respiração.",
+          "slug": "vaca"
+        },
         {
           "texto": "Sentado na cadeira, com as mãos nos joelhos."
         },
@@ -373,12 +1599,12 @@
         }
       ],
       "relacionadas": [
+        "vaca",
         "crianca",
-        "cachorro-olhando-para-baixo",
-        "cobra"
+        "cachorro-olhando-para-baixo"
       ],
-      "descricaoImagem": "O personagem de perfil em quatro apoios, mãos sob os ombros e joelhos sob o quadril, costas arredondadas para cima e cabeça baixa (fase gato).",
-      "termosBusca": "gato vaca marjaryasana bitilasana cat cow gato e vaca cat cow marjaryasana bitilasana"
+      "descricaoImagem": "O personagem de perfil em quatro apoios, mãos sob os ombros e joelhos sob o quadril, costas arredondadas para cima e cabeça baixa.",
+      "termosBusca": "gato marjaryasana cat pose marjaryasana cat pose gato vaca gato e vaca cat cow"
     },
     {
       "slug": "guerreiro-i",
@@ -492,6 +1718,447 @@
       "termosBusca": "guerreiro ii virabhadrasana ii warrior ii guerreiro 2 virabhadrasana 2"
     },
     {
+      "slug": "guerreiro-iii",
+      "nome": "Guerreiro III",
+      "sanscrito": "Virabhadrasana III",
+      "musculos": [
+        "gluteos",
+        "isquiotibiais",
+        "paravertebrais",
+        "abdominais"
+      ],
+      "regiao": [
+        "quadril",
+        "posterior-de-coxa",
+        "coluna"
+      ],
+      "tipo": [
+        "equilibrio",
+        "forca"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Fortalece os glúteos e a parte de trás da perna de apoio.",
+        "Trabalha o equilíbrio numa perna só.",
+        "Ativa os músculos que sustentam a coluna."
+      ],
+      "contraindicacoes": [
+        "Tontura ou problema de equilíbrio, faça perto de uma parede.",
+        "Lesão no tornozelo ou no joelho da perna de apoio, só com orientação profissional.",
+        "Pressão alta não controlada, evite ficar muito tempo com o tronco baixo."
+      ],
+      "cuidados": "Mantenha o joelho de apoio levemente destravado. O quadril da perna levantada tende a abrir para o lado: aponte os dedos do pé de trás para o chão.",
+      "passos": [
+        "Comece em pé, com o peso na perna direita.",
+        "Incline o tronco à frente e, ao mesmo tempo, levante a perna esquerda esticada para trás.",
+        "Busque uma linha reta da cabeça ao calcanhar de trás, com o quadril nivelado.",
+        "Braços à frente, ao lado do corpo ou com as mãos no quadril.",
+        "Fique de 3 a 5 respirações, volte devagar e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos numa cadeira ou na parede à frente."
+        },
+        {
+          "texto": "Perna de trás mais baixa, só até onde o quadril fica nivelado."
+        },
+        {
+          "texto": "Braços para trás, ao lado do corpo."
+        }
+      ],
+      "relacionadas": [
+        "guerreiro-i",
+        "guerreiro-ii",
+        "arvore"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Guerreiro III.",
+      "termosBusca": "guerreiro iii virabhadrasana iii warrior iii virabhadrasana iii warrior 3 guerreiro 3"
+    },
+    {
+      "slug": "guerreiro-reverso",
+      "nome": "Guerreiro reverso",
+      "sanscrito": "Viparita Virabhadrasana",
+      "musculos": [
+        "quadriceps",
+        "obliquos",
+        "intercostais",
+        "adutores"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "coluna",
+        "parte-interna-da-coxa"
+      ],
+      "tipo": [
+        "alongamento",
+        "forca"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Alonga a lateral do tronco do lado do braço de cima.",
+        "Fortalece a coxa da perna dobrada.",
+        "Alonga a parte interna da coxa da perna de trás."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, dobre menos a perna da frente.",
+        "Dor no pescoço, olhe para a frente.",
+        "Dor lombar, não jogue o tronco muito para trás."
+      ],
+      "cuidados": "O joelho da frente continua dobrado sobre o tornozelo. A inclinação é da lateral do tronco, sem apertar a lombar.",
+      "passos": [
+        "Comece no Guerreiro II para a direita.",
+        "Vire a palma direita para cima.",
+        "Leve o braço direito para cima e para trás, inclinando o tronco para trás.",
+        "Deixe a mão esquerda descansar na perna esquerda.",
+        "Fique de 3 a 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mão de baixo no quadril."
+        },
+        {
+          "texto": "Joelho da frente menos dobrado."
+        },
+        {
+          "texto": "Braço de cima mais vertical."
+        }
+      ],
+      "relacionadas": [
+        "guerreiro-ii",
+        "angulo-lateral-estendido"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Guerreiro reverso.",
+      "termosBusca": "guerreiro reverso viparita virabhadrasana reverse warrior viparita virabhadrasana reverse warrior guerreiro pacifico"
+    },
+    {
+      "slug": "guirlanda",
+      "nome": "Guirlanda",
+      "sanscrito": "Malasana",
+      "musculos": [
+        "adutores",
+        "gluteos",
+        "panturrilha",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "quadril",
+        "parte-interna-da-coxa",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "mobilidade",
+        "alongamento"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Trabalha a mobilidade do quadril e dos tornozelos.",
+        "Alonga a parte interna das coxas.",
+        "Alonga a lombar com o tronco ereto entre as pernas."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, sente num bloco ou num livro grosso.",
+        "Calcanhares que não chegam ao chão, apoie-os numa manta enrolada.",
+        "Lesão no joelho ou no quadril, só com orientação profissional."
+      ],
+      "cuidados": "Os joelhos apontam na direção dos dedos dos pés. Se as costas arredondarem muito, sente num apoio.",
+      "passos": [
+        "Em pé, afaste os pés um pouco mais que o quadril, pontas levemente para fora.",
+        "Dobre os joelhos e desça o quadril em direção ao chão.",
+        "Leve o tronco entre as coxas e junte as palmas na frente do peito.",
+        "Use os cotovelos para abrir os joelhos de leve e alongue a coluna.",
+        "Fique de 5 a 8 respirações e suba devagar."
+      ],
+      "variacoes": [
+        {
+          "texto": "Sentado num bloco."
+        },
+        {
+          "texto": "Manta enrolada embaixo dos calcanhares."
+        },
+        {
+          "texto": "Mãos no chão à frente."
+        }
+      ],
+      "relacionadas": [
+        "borboleta",
+        "cadeira"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Guirlanda.",
+      "termosBusca": "guirlanda malasana garland pose malasana agachamento yogi squat cocoras"
+    },
+    {
+      "slug": "heroi",
+      "nome": "Herói",
+      "sanscrito": "Virasana",
+      "musculos": [
+        "quadriceps",
+        "tibial-anterior"
+      ],
+      "regiao": [
+        "frente-da-coxa",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "ajoelhado",
+      "beneficios": [
+        "Alonga a frente das coxas.",
+        "Alonga a frente das canelas e dos tornozelos.",
+        "Trabalha a postura sentada com a coluna ereta."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, sente num bloco alto ou evite.",
+        "Lesão no tornozelo, uma manta enrolada embaixo dele.",
+        "Lesão no menisco, só com orientação profissional."
+      ],
+      "cuidados": "Nenhuma dor no joelho é aceitável aqui: aumente o apoio embaixo do quadril até ela sumir.",
+      "passos": [
+        "Ajoelhe com os joelhos juntos e os pés um pouco mais afastados que o quadril.",
+        "Peitos dos pés no chão, dedos apontando para trás.",
+        "Sente entre os calcanhares, num bloco se precisar.",
+        "Mãos nas coxas e coluna ereta.",
+        "Fique de 5 a 10 respirações e saia inclinando à frente."
+      ],
+      "variacoes": [
+        {
+          "texto": "Sentado num bloco ou em almofadas."
+        },
+        {
+          "texto": "Manta embaixo dos tornozelos."
+        },
+        {
+          "texto": "Sentado sobre os calcanhares, joelhos juntos."
+        }
+      ],
+      "relacionadas": [
+        "crianca",
+        "camelo"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Herói.",
+      "termosBusca": "heroi virasana hero pose virasana hero sentado entre os calcanhares"
+    },
+    {
+      "slug": "inclinacao-lateral-em-pe",
+      "nome": "Inclinação lateral em pé",
+      "sanscrito": "Parsva Urdhva Hastasana",
+      "musculos": [
+        "obliquos",
+        "intercostais",
+        "grande-dorsal",
+        "quadrado-lombar"
+      ],
+      "regiao": [
+        "coluna",
+        "ombros",
+        "abdomen"
+      ],
+      "tipo": [
+        "alongamento",
+        "mobilidade"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Alonga a lateral do tronco, da cintura até o braço.",
+        "Trabalha a mobilidade da coluna para os lados.",
+        "Abre espaço entre as costelas."
+      ],
+      "contraindicacoes": [
+        "Dor no ombro, mantenha a mão no quadril.",
+        "Lesão na coluna, faça uma inclinação pequena.",
+        "Tontura, faça sentado."
+      ],
+      "cuidados": "Incline para o lado, não para a frente nem para trás. Pense em crescer antes de inclinar.",
+      "passos": [
+        "Em pé, pés na largura do quadril.",
+        "Leve os dois braços para cima e entrelace os dedos, ou segure o punho esquerdo com a mão direita.",
+        "Cresça para cima e incline o tronco para a direita.",
+        "Mantenha o quadril no lugar e o peito de frente.",
+        "Fique de 3 a 5 respirações, volte ao centro e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Uma mão no quadril e um braço só por cima."
+        },
+        {
+          "texto": "Sentado numa cadeira."
+        },
+        {
+          "texto": "Pés juntos para mais firmeza."
+        }
+      ],
+      "relacionadas": [
+        "montanha"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Inclinação lateral em pé.",
+      "termosBusca": "inclinacao lateral em pe parsva urdhva hastasana standing side bend parsva urdhva hastasana indudalasana side bend meia lua em pe"
+    },
+    {
+      "slug": "joelhos-ao-peito",
+      "nome": "Joelhos ao peito",
+      "sanscrito": "Apanasana",
+      "musculos": [
+        "paravertebrais",
+        "gluteos",
+        "quadrado-lombar"
+      ],
+      "regiao": [
+        "lombar",
+        "quadril"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Alonga de leve a lombar.",
+        "Alonga os glúteos.",
+        "Postura de pausa entre outras posturas deitadas."
+      ],
+      "contraindicacoes": [
+        "Lesão no joelho, segure atrás das coxas em vez das canelas.",
+        "Gravidez avançada, afaste os joelhos.",
+        "Dor no pescoço, apoie a cabeça numa manta."
+      ],
+      "cuidados": "Puxe os joelhos sem tirar o quadril e a cabeça do chão. Ombros relaxados.",
+      "passos": [
+        "Deite de costas.",
+        "Dobre os joelhos e traga-os em direção ao peito.",
+        "Abrace as canelas ou segure atrás das coxas.",
+        "Deixe a lombar e os ombros pesados no chão.",
+        "Fique de 5 a 10 respirações, balançando de leve se quiser."
+      ],
+      "variacoes": [
+        {
+          "texto": "Um joelho de cada vez, a outra perna esticada."
+        },
+        {
+          "texto": "Joelhos afastados."
+        },
+        {
+          "texto": "Balançar de um lado para o outro."
+        }
+      ],
+      "relacionadas": [
+        "bebe-feliz",
+        "torcao-deitada"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Joelhos ao peito.",
+      "termosBusca": "joelhos ao peito apanasana knees to chest pose apanasana knees to chest abraco nos joelhos"
+    },
+    {
+      "slug": "lagarto",
+      "nome": "Lagarto",
+      "sanscrito": "Utthan Pristhasana",
+      "musculos": [
+        "flexores-do-quadril",
+        "adutores",
+        "gluteos"
+      ],
+      "regiao": [
+        "quadril",
+        "parte-interna-da-coxa",
+        "frente-da-coxa"
+      ],
+      "tipo": [
+        "alongamento",
+        "mobilidade"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Alonga a frente do quadril da perna de trás.",
+        "Alonga a parte interna da coxa da perna da frente.",
+        "Trabalha a mobilidade do quadril."
+      ],
+      "contraindicacoes": [
+        "Joelho de trás sensível, uma manta dobrada embaixo dele.",
+        "Dor no punho, apoie os antebraços num bloco.",
+        "Lesão no quadril ou na virilha, só com orientação profissional."
+      ],
+      "cuidados": "O joelho da frente fica alinhado com o pé, sem cair para dentro. Desça o quadril aos poucos.",
+      "passos": [
+        "Comece em quatro apoios.",
+        "Leve o pé direito à frente, por fora da mão direita, com o joelho sobre o tornozelo.",
+        "Apoie o joelho esquerdo no chão, atrás.",
+        "Deixe o quadril descer e mantenha o peito à frente, coluna longa.",
+        "Fique de 5 a 8 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos num bloco."
+        },
+        {
+          "texto": "Antebraços no chão para ir mais fundo."
+        },
+        {
+          "texto": "Joelho de trás levantado, apoiado nos dedos do pé."
+        }
+      ],
+      "relacionadas": [
+        "avanco-baixo",
+        "pombo",
+        "meio-espacato"
+      ],
+      "descricaoImagem": "O personagem de perfil num avanço baixo, pé direito à frente ao lado das mãos, joelho esquerdo no chão atrás e quadril baixo.",
+      "termosBusca": "lagarto utthan pristhasana lizard pose utthan pristhasana lizard"
+    },
+    {
+      "slug": "meia-lua",
+      "nome": "Meia-lua",
+      "sanscrito": "Ardha Chandrasana",
+      "musculos": [
+        "gluteos",
+        "abdutores",
+        "obliquos",
+        "isquiotibiais"
+      ],
+      "regiao": [
+        "quadril",
+        "coluna",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "equilibrio",
+        "forca"
+      ],
+      "posicao": "em-pe",
+      "beneficios": [
+        "Fortalece a lateral do quadril da perna de apoio.",
+        "Trabalha o equilíbrio com o corpo de lado.",
+        "Abre o peito e alonga a parte interna da coxa de apoio."
+      ],
+      "contraindicacoes": [
+        "Tontura ou problema de equilíbrio, faça de costas para a parede.",
+        "Lesão no tornozelo ou no joelho da perna de apoio, só com orientação profissional.",
+        "Dor no pescoço, olhe para o chão."
+      ],
+      "cuidados": "Joelho de apoio destravado. A perna levantada fica firme, com o pé flexionado, na linha do tronco.",
+      "passos": [
+        "Comece no Triângulo para a direita e dobre o joelho direito.",
+        "Apoie a mão direita no chão ou num bloco, uns 30 cm à frente do pé.",
+        "Estique a perna direita e levante a perna esquerda até a altura do quadril.",
+        "Abra o quadril e o peito para a esquerda e leve o braço esquerdo para o teto.",
+        "Fique de 3 a 5 respirações, desça devagar e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mão num bloco alto."
+        },
+        {
+          "texto": "Costas apoiadas na parede."
+        },
+        {
+          "texto": "Mão de cima no quadril."
+        }
+      ],
+      "relacionadas": [
+        "triangulo",
+        "guerreiro-iii"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Meia-lua.",
+      "termosBusca": "meia lua ardha chandrasana half moon pose ardha chandrasana half moon meia lua"
+    },
+    {
       "slug": "meio-espacato",
       "nome": "Meio espacato",
       "sanscrito": "Ardha Hanumanasana",
@@ -540,6 +2207,63 @@
       ],
       "descricaoImagem": "O personagem ajoelhado com uma perna esticada à frente e o calcanhar no chão, tronco inclinado e as mãos no chão dos dois lados da perna.",
       "termosBusca": "meio espacato ardha hanumanasana half split meio split"
+    },
+    {
+      "slug": "mesa-reversa",
+      "nome": "Mesa reversa",
+      "sanscrito": "Ardha Purvottanasana",
+      "musculos": [
+        "gluteos",
+        "isquiotibiais",
+        "triceps",
+        "deltoides",
+        "peitoral"
+      ],
+      "regiao": [
+        "peito",
+        "ombros",
+        "quadril"
+      ],
+      "tipo": [
+        "forca",
+        "alongamento"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Fortalece glúteos, braços e a parte de trás das pernas.",
+        "Abre o peito e a frente dos ombros.",
+        "Equilibra posturas de inclinação à frente."
+      ],
+      "contraindicacoes": [
+        "Dor no punho, faça com os punhos fechados ou desça os antebraços.",
+        "Lesão no ombro, só com orientação profissional.",
+        "Dor no pescoço, mantenha o queixo perto do peito."
+      ],
+      "cuidados": "O tronco e as coxas formam uma mesa, sem o quadril cair. Só leve a cabeça para trás se o pescoço estiver confortável.",
+      "passos": [
+        "Sente com os joelhos dobrados e os pés no chão, na largura do quadril.",
+        "Apoie as mãos no chão atrás do quadril, dedos apontando para os pés.",
+        "Empurre mãos e pés e levante o quadril até a altura dos joelhos.",
+        "Joelhos sobre os tornozelos, ombros sobre os punhos.",
+        "Fique de 3 a 5 respirações e desça devagar."
+      ],
+      "variacoes": [
+        {
+          "texto": "Quadril mais baixo."
+        },
+        {
+          "texto": "Pernas esticadas: vira a prancha invertida."
+        },
+        {
+          "texto": "Dedos das mãos apontando para os lados."
+        }
+      ],
+      "relacionadas": [
+        "ponte",
+        "prancha"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Mesa reversa.",
+      "termosBusca": "mesa reversa ardha purvottanasana reverse tabletop ardha purvottanasana reverse table mesa invertida"
     },
     {
       "slug": "montanha",
@@ -597,6 +2321,169 @@
       ],
       "descricaoImagem": "O personagem de frente, em pé, pés na largura do quadril, braços soltos ao lado do corpo com as palmas para a frente.",
       "termosBusca": "montanha tadasana mountain pose tadasana postura da montanha"
+    },
+    {
+      "slug": "pernas-na-parede",
+      "nome": "Pernas na parede",
+      "sanscrito": "Viparita Karani",
+      "musculos": [
+        "isquiotibiais",
+        "panturrilha",
+        "paravertebrais"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "pernas-e-tornozelos",
+        "lombar"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Alonga de leve a parte de trás das pernas.",
+        "Descansa as pernas, com elas mais altas que o coração.",
+        "Postura de pausa, com o corpo todo apoiado."
+      ],
+      "contraindicacoes": [
+        "Glaucoma ou pressão alta não controlada, só com orientação profissional.",
+        "Formigamento nos pés, dobre os joelhos ou saia devagar.",
+        "Refluxo, coloque uma almofada embaixo das costas."
+      ],
+      "cuidados": "Não precisa encostar o quadril na parede: afaste se o posterior puxar. Saia devagar, de lado, para não sentir tontura.",
+      "passos": [
+        "Sente de lado bem perto de uma parede.",
+        "Deite de costas e gire o corpo, subindo as pernas pela parede.",
+        "Aproxime o quadril da parede o quanto for confortável.",
+        "Braços soltos ao lado do corpo, palmas para cima.",
+        "Fique de 3 a 10 minutos e saia rolando de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Manta dobrada embaixo do quadril."
+        },
+        {
+          "texto": "Pernas abertas em V na parede."
+        },
+        {
+          "texto": "Panturrilhas apoiadas no assento de uma cadeira."
+        }
+      ],
+      "relacionadas": [
+        "relaxamento-final",
+        "deitado-perna-para-cima"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Pernas na parede.",
+      "termosBusca": "pernas na parede viparita karani legs up the wall viparita karani legs up the wall pernas para cima na parede"
+    },
+    {
+      "slug": "pinca-sentada",
+      "nome": "Pinça sentada",
+      "sanscrito": "Paschimottanasana",
+      "musculos": [
+        "isquiotibiais",
+        "paravertebrais",
+        "panturrilha"
+      ],
+      "regiao": [
+        "posterior-de-coxa",
+        "lombar",
+        "pernas-e-tornozelos"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Alonga a parte de trás das pernas.",
+        "Alonga as costas.",
+        "Convida a uma respiração mais lenta."
+      ],
+      "contraindicacoes": [
+        "Dor lombar ou hérnia de disco, dobre os joelhos e não arredonde as costas, ou evite.",
+        "Posterior da coxa encurtado, sente numa manta e dobre os joelhos.",
+        "Gestação, afaste as pernas para dar espaço à barriga."
+      ],
+      "cuidados": "O movimento vem do quadril, não de curvar as costas. Joelhos dobrados valem mais que costas arredondadas.",
+      "passos": [
+        "Sente com as pernas esticadas à frente, pés flexionados.",
+        "Inspire e alongue a coluna para cima.",
+        "Solte o ar e incline o tronco à frente a partir do quadril.",
+        "Segure as canelas, os tornozelos ou os pés, onde chegar sem arredondar as costas.",
+        "Fique de 5 a 10 respirações."
+      ],
+      "variacoes": [
+        {
+          "texto": "Joelhos dobrados."
+        },
+        {
+          "texto": "Faixa ou toalha na sola dos pés."
+        },
+        {
+          "texto": "Sentado sobre uma manta dobrada."
+        }
+      ],
+      "relacionadas": [
+        "flexao-em-pe-joelhos-dobrados",
+        "borboleta",
+        "deitado-perna-para-cima"
+      ],
+      "descricaoImagem": "O personagem de perfil, sentado com as pernas esticadas à frente, tronco dobrado sobre elas e as mãos segurando os pés.",
+      "termosBusca": "pinca sentada paschimottanasana seated forward bend paschimottanasana pinca flexao sentada seated forward fold"
+    },
+    {
+      "slug": "pombo",
+      "nome": "Pombo",
+      "sanscrito": "Eka Pada Rajakapotasana",
+      "musculos": [
+        "gluteos",
+        "piriforme",
+        "flexores-do-quadril"
+      ],
+      "regiao": [
+        "quadril",
+        "frente-da-coxa"
+      ],
+      "tipo": [
+        "alongamento"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Alonga os glúteos e a lateral do quadril da perna da frente.",
+        "Alonga a frente do quadril da perna de trás.",
+        "Trabalha a rotação do quadril."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho da frente, traga o pé para perto do quadril ou faça a versão deitada.",
+        "Lesão no quadril ou na lombar, só com orientação profissional.",
+        "Quadril longe do chão, apoie uma almofada embaixo dele."
+      ],
+      "cuidados": "O joelho da frente não pode doer. Quanto mais perto do quadril o pé da frente, mais suave. Uma almofada embaixo do quadril ajuda a nivelar.",
+      "passos": [
+        "Comece em quatro apoios.",
+        "Leve o joelho direito à frente, perto do punho direito, com a canela no chão.",
+        "Estique a perna esquerda para trás, com a frente da coxa no chão.",
+        "Ajeite o quadril para ficar nivelado e suba o tronco com as mãos no chão.",
+        "Fique de 5 a 10 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Almofada embaixo do quadril da perna da frente."
+        },
+        {
+          "texto": "Tronco inclinado à frente sobre os antebraços."
+        },
+        {
+          "texto": "Versão deitada: de costas, tornozelo sobre o joelho oposto."
+        }
+      ],
+      "relacionadas": [
+        "lagarto",
+        "borboleta",
+        "avanco-baixo"
+      ],
+      "descricaoImagem": "O personagem de perfil, sentado com a perna direita dobrada à frente no chão e a perna esquerda esticada para trás, tronco ereto e mãos no chão.",
+      "termosBusca": "pombo eka pada rajakapotasana pigeon pose eka pada rajakapotasana pigeon pombo preparatorio"
     },
     {
       "slug": "ponte",
@@ -706,6 +2593,61 @@
       "termosBusca": "prancha phalakasana plank pose phalakasana prancha alta"
     },
     {
+      "slug": "prancha-lateral",
+      "nome": "Prancha lateral",
+      "sanscrito": "Vasisthasana",
+      "musculos": [
+        "obliquos",
+        "abdominais",
+        "deltoides",
+        "abdutores"
+      ],
+      "regiao": [
+        "abdomen",
+        "ombros",
+        "bracos-e-punhos"
+      ],
+      "tipo": [
+        "forca",
+        "equilibrio"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Fortalece a lateral do abdômen.",
+        "Fortalece o ombro e o braço de apoio.",
+        "Trabalha o equilíbrio com o corpo de lado."
+      ],
+      "contraindicacoes": [
+        "Dor no punho, apoie o antebraço no chão.",
+        "Lesão no ombro, só com orientação profissional.",
+        "Gravidez, só com orientação profissional."
+      ],
+      "cuidados": "A mão de apoio fica um pouco à frente do ombro. Não deixe o quadril cair em direção ao chão.",
+      "passos": [
+        "Comece na Prancha.",
+        "Gire o corpo para a direita, com o peso na mão esquerda e na lateral do pé esquerdo.",
+        "Empilhe os pés, um sobre o outro.",
+        "Levante o quadril, formando uma linha da cabeça aos pés.",
+        "Leve o braço direito para o teto, fique de 3 a 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Joelho de baixo no chão."
+        },
+        {
+          "texto": "Antebraço no chão."
+        },
+        {
+          "texto": "Pés um na frente do outro, em vez de empilhados."
+        }
+      ],
+      "relacionadas": [
+        "prancha"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Prancha lateral.",
+      "termosBusca": "prancha lateral vasisthasana side plank vasisthasana side plank"
+    },
+    {
       "slug": "relaxamento-final",
       "nome": "Relaxamento final",
       "sanscrito": "Savasana",
@@ -753,6 +2695,227 @@
       ],
       "descricaoImagem": "O personagem de perfil, deitado de costas e relaxado, pernas um pouco afastadas, braços ao lado com as palmas para cima e olhos fechados.",
       "termosBusca": "relaxamento final savasana corpse pose savasana postura do cadaver relaxamento"
+    },
+    {
+      "slug": "rosto-de-vaca",
+      "nome": "Rosto de vaca",
+      "sanscrito": "Gomukhasana",
+      "musculos": [
+        "gluteos",
+        "piriforme",
+        "triceps",
+        "deltoides",
+        "peitoral"
+      ],
+      "regiao": [
+        "quadril",
+        "ombros",
+        "bracos-e-punhos"
+      ],
+      "tipo": [
+        "alongamento",
+        "mobilidade"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Alonga os glúteos e a lateral do quadril.",
+        "Alonga o tríceps e a frente do ombro.",
+        "Trabalha a mobilidade dos ombros."
+      ],
+      "contraindicacoes": [
+        "Dor no joelho, deixe a perna de baixo esticada.",
+        "Lesão no ombro, use uma faixa entre as mãos.",
+        "Lesão no quadril, só com orientação profissional."
+      ],
+      "cuidados": "Sente sobre os dois ísquios: se um deles sair do chão, sente numa manta. Não force as mãos a se tocarem.",
+      "passos": [
+        "Sente e cruze a perna direita sobre a esquerda, empilhando os joelhos.",
+        "Aproxime os pés do quadril, um de cada lado.",
+        "Leve o braço esquerdo para cima e dobre o cotovelo, mão nas costas.",
+        "Leve o braço direito por baixo e para trás e tente juntar as mãos.",
+        "Fique de 5 respirações e troque os lados."
+      ],
+      "variacoes": [
+        {
+          "texto": "Faixa entre as mãos."
+        },
+        {
+          "texto": "Só as pernas ou só os braços."
+        },
+        {
+          "texto": "Sentado numa manta ou num bloco."
+        }
+      ],
+      "relacionadas": [
+        "pombo",
+        "figura-4-na-cadeira"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Rosto de vaca.",
+      "termosBusca": "rosto de vaca gomukhasana cow face pose gomukhasana cow face"
+    },
+    {
+      "slug": "sapo",
+      "nome": "Sapo",
+      "sanscrito": "Mandukasana",
+      "musculos": [
+        "adutores",
+        "flexores-do-quadril"
+      ],
+      "regiao": [
+        "parte-interna-da-coxa",
+        "quadril"
+      ],
+      "tipo": [
+        "alongamento",
+        "mobilidade"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Alonga a parte interna das coxas.",
+        "Trabalha a abertura do quadril.",
+        "Alonga a virilha com o peso apoiado nos antebraços."
+      ],
+      "contraindicacoes": [
+        "Joelhos sensíveis, coloque uma manta dobrada embaixo deles.",
+        "Lesão na virilha ou no quadril, afaste menos os joelhos.",
+        "Dor lombar, apoie o peito numa almofada."
+      ],
+      "cuidados": "Abra os joelhos devagar e pare no primeiro sinal de dor na virilha ou no joelho. Saia com calma.",
+      "passos": [
+        "Comece em quatro apoios, com uma manta embaixo dos joelhos.",
+        "Afaste os joelhos para os lados, aos poucos.",
+        "Deixe as canelas paralelas, tornozelos alinhados com os joelhos e pés virados para fora.",
+        "Desça para os antebraços e leve o quadril de leve para trás.",
+        "Fique de 5 a 10 respirações e volte aproximando os joelhos."
+      ],
+      "variacoes": [
+        {
+          "texto": "Mãos no chão, em vez dos antebraços."
+        },
+        {
+          "texto": "Meio sapo: uma perna aberta e a outra dobrada."
+        },
+        {
+          "texto": "Peito numa almofada."
+        }
+      ],
+      "relacionadas": [
+        "borboleta",
+        "crianca"
+      ],
+      "descricaoImagem": "Ilustração do personagem Maluvya na postura Sapo.",
+      "termosBusca": "sapo mandukasana frog pose mandukasana frog sapo aberto"
+    },
+    {
+      "slug": "torcao-deitada",
+      "nome": "Torção deitada",
+      "sanscrito": "Supta Matsyendrasana",
+      "musculos": [
+        "obliquos",
+        "gluteos",
+        "quadrado-lombar"
+      ],
+      "regiao": [
+        "coluna",
+        "lombar",
+        "quadril"
+      ],
+      "tipo": [
+        "alongamento",
+        "mobilidade"
+      ],
+      "posicao": "deitado",
+      "beneficios": [
+        "Trabalha a rotação da coluna sem carga.",
+        "Alonga glúteos e lateral do tronco.",
+        "Boa para o fim da prática."
+      ],
+      "contraindicacoes": [
+        "Hérnia de disco ou lesão na coluna, só com orientação profissional.",
+        "Joelho longe do chão, apoie uma almofada embaixo dele.",
+        "Ombro saindo do chão, leve menos o joelho."
+      ],
+      "cuidados": "Os dois ombros ficam no chão; se um subir, leve menos o joelho. Solte o peso, sem empurrar a perna para baixo.",
+      "passos": [
+        "Deite de costas com os braços abertos no chão, em T.",
+        "Dobre o joelho direito e leve-o para o lado esquerdo, cruzando o corpo.",
+        "Deixe o joelho descansar no chão ou numa almofada.",
+        "Vire a cabeça para a direita, se o pescoço permitir.",
+        "Fique de 5 a 10 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Os dois joelhos dobrados caindo juntos para o lado."
+        },
+        {
+          "texto": "Almofada embaixo do joelho."
+        },
+        {
+          "texto": "Mão segurando o joelho para apoiar."
+        }
+      ],
+      "relacionadas": [
+        "torcao-sentada",
+        "relaxamento-final",
+        "bebe-feliz"
+      ],
+      "descricaoImagem": "O personagem deitado de costas, braços abertos no chão, joelho direito cruzado para o lado esquerdo e a cabeça virada para o outro lado.",
+      "termosBusca": "torcao deitada supta matsyendrasana supine spinal twist supta matsyendrasana supine twist torcao supina"
+    },
+    {
+      "slug": "torcao-sentada",
+      "nome": "Torção sentada",
+      "sanscrito": "Ardha Matsyendrasana",
+      "musculos": [
+        "obliquos",
+        "paravertebrais",
+        "gluteos"
+      ],
+      "regiao": [
+        "coluna",
+        "lombar",
+        "quadril"
+      ],
+      "tipo": [
+        "mobilidade",
+        "alongamento"
+      ],
+      "posicao": "sentado",
+      "beneficios": [
+        "Trabalha a rotação da coluna.",
+        "Alonga os glúteos e a lateral do quadril.",
+        "Convida a sentar com a coluna alta."
+      ],
+      "contraindicacoes": [
+        "Hérnia de disco ou lesão na coluna, só com orientação profissional.",
+        "Gestação, gire para o lado oposto à perna dobrada ou evite.",
+        "Joelho sensível, deixe a perna de baixo esticada."
+      ],
+      "cuidados": "Primeiro cresce, depois gira: a torção vem da coluna alta, não de puxar com o braço. O pescoço gira por último.",
+      "passos": [
+        "Sente com a coluna alta. Dobre a perna esquerda no chão, com o pé perto do quadril direito.",
+        "Dobre a perna direita e apoie o pé no chão, por fora do joelho esquerdo.",
+        "Apoie a mão direita no chão atrás do quadril.",
+        "Abrace o joelho direito com o braço esquerdo.",
+        "Inspire crescendo a coluna, solte o ar girando para a direita. Fique de 5 respirações e troque de lado."
+      ],
+      "variacoes": [
+        {
+          "texto": "Perna de baixo esticada."
+        },
+        {
+          "texto": "Sentado numa manta dobrada."
+        },
+        {
+          "texto": "Na cadeira: Torção na cadeira."
+        }
+      ],
+      "relacionadas": [
+        "torcao-deitada",
+        "pombo"
+      ],
+      "descricaoImagem": "O personagem sentado, joelho direito dobrado para cima com o pé por fora da perna esquerda, braço esquerdo abraçando o joelho, mão direita no chão atrás e tronco girado para a direita.",
+      "termosBusca": "torcao sentada ardha matsyendrasana half lord of the fishes pose ardha matsyendrasana meia torcao sentada seated twist"
     },
     {
       "slug": "triangulo",
@@ -810,6 +2973,61 @@
       ],
       "descricaoImagem": "O personagem de frente, pernas bem afastadas e esticadas, tronco inclinado para o lado com uma mão na canela e o outro braço esticado para o teto.",
       "termosBusca": "triangulo utthita trikonasana triangle pose trikonasana"
+    },
+    {
+      "slug": "vaca",
+      "nome": "Vaca",
+      "sanscrito": "Bitilasana",
+      "musculos": [
+        "paravertebrais",
+        "abdominais",
+        "peitoral"
+      ],
+      "regiao": [
+        "coluna",
+        "lombar",
+        "peito"
+      ],
+      "tipo": [
+        "mobilidade"
+      ],
+      "posicao": "apoio-nas-maos",
+      "beneficios": [
+        "Leva a coluna na direção oposta à postura curvada.",
+        "Abre o peito e a frente dos ombros.",
+        "Junto com o Gato, aquece e solta a coluna no começo da prática."
+      ],
+      "contraindicacoes": [
+        "Dor lombar, desça a barriga só um pouco.",
+        "Dor no pescoço, mantenha o olhar baixo, sem jogar a cabeça para trás.",
+        "Dor no punho, apoie nos punhos fechados ou nos antebraços."
+      ],
+      "cuidados": "Costuma ser feita alternando com o Gato, no ritmo da respiração: inspira na Vaca, solta o ar no Gato. A curva vem do meio das costas; o pescoço continua a linha da coluna.",
+      "passos": [
+        "Fique em quatro apoios: mãos sob os ombros, joelhos sob o quadril, peito dos pés no chão.",
+        "Inspire e deixe a barriga descer em direção ao chão.",
+        "Abra o peito, leve os ombros para longe das orelhas e o olhar à frente.",
+        "Solte o ar e volte para a coluna neutra ou siga para o Gato."
+      ],
+      "variacoes": [
+        {
+          "texto": "Gato, o movimento oposto, para alternar com a respiração.",
+          "slug": "gato"
+        },
+        {
+          "texto": "Sentado na cadeira, levando o peito à frente com as mãos nos joelhos."
+        },
+        {
+          "texto": "Antebraços no chão para aliviar os punhos."
+        }
+      ],
+      "relacionadas": [
+        "gato",
+        "cobra",
+        "esfinge"
+      ],
+      "descricaoImagem": "O personagem de perfil em quatro apoios, barriga descendo, costas curvadas para baixo, peito aberto e olhar à frente.",
+      "termosBusca": "vaca bitilasana cow pose bitilasana cow pose gato vaca gato e vaca cat cow"
     }
   ]
 }

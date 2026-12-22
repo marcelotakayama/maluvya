@@ -6,6 +6,8 @@ export const VAULT = process.env.MALUVYA_VAULT ?? 'G:/Meu Drive/Obsidian/segundo
 export const MALUVYA = path.join(VAULT, 'Maluvya');
 export const VAULT_POSES = path.join(MALUVYA, 'Poses');
 export const VAULT_ILUSTRACOES = path.join(MALUVYA, 'Ilustracoes');
+/** Atalhos das poses com ilustração ainda não revisadas (mantida por poses-a-revisar.ts). */
+export const VAULT_REVISAR = path.join(MALUVYA, 'Poses a revisar');
 export const INDICE_ILUSTRACOES = path.join(VAULT_ILUSTRACOES, 'Ilustracoes.md');
 export const INDICE_POSES = path.join(VAULT_POSES, 'Poses.md');
 

@@ -1,7 +1,8 @@
 /**
  * Vault (Maluvya/Poses) -> content/generated.
  *
- *   npm run sync                 valida e gera poses.json, images.ts e os WebP
+ *   npm run sync                 valida e gera poses.json, images.ts e os WebP, e atualiza
+ *                                a pasta "Poses a revisar" do vault (poses-a-revisar.ts)
  *   npm run sync -- --verificar  só valida e mostra o relatório (não escreve nada)
  *   npm run sync -- --previa DIR gera os adesivos de TODAS as notas com ilustração (rascunhos
  *                                inclusive) em DIR, para revisão. Não toca em content/.
@@ -34,6 +35,7 @@ import {
   VAULT_POSES,
 } from './config.ts';
 import { gerarAdesivo, sha256Arquivo } from './imagens.ts';
+import { atualizarPosesARevisar, relatorio } from './poses-a-revisar.ts';
 import { basenameWikilink, lerNotasPoses, textoSemWikilinks, type NotaPose } from './vault.ts';
 
 const verificar = process.argv.includes('--verificar');
@@ -257,6 +259,9 @@ async function main() {
   );
 
   console.log(`\nPublicadas no app: ${poses.length}  |  WebP gerados agora: ${geradas}  |  saída: ${path.relative(process.cwd(), GENERATED) || GENERATED}`);
+
+  // Depois de publicar: a pasta "Poses a revisar" fica só com o que falta revisar.
+  console.log(relatorio(await atualizarPosesARevisar()));
 }
 
 await main();

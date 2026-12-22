@@ -15,6 +15,7 @@
   "scripts": {
     "sync": "npm run sync --workspace @maluvya/scripts --",
     "auditar": "npm run auditar --workspace @maluvya/scripts --",
+    "revisar": "npm run revisar --workspace @maluvya/scripts --",
     "db:start": "supabase start",
     "db:stop": "supabase stop",
     "db:status": "supabase status",
