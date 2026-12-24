@@ -22,7 +22,7 @@ begin
       '00000000-0000-0000-0000-000000000000', conta.id, 'authenticated', 'authenticated', conta.email,
       extensions.crypt(conta.senha, extensions.gen_salt('bf')), now(),
       '{"provider": "email", "providers": ["email"]}',
-      jsonb_build_object('nome', conta.nome, 'maior_de_idade', true, 'termos_versao', '2026-12-20', 'privacidade_versao', '2026-12-20'),
+      jsonb_build_object('nome', conta.nome, 'maior_de_idade', true, 'termos_versao', '2026-12-24', 'privacidade_versao', '2026-12-24'),
       now(), now(), '', '', '', ''
     ) on conflict (id) do nothing;
 
