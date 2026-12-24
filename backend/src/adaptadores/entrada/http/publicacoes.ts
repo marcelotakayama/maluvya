@@ -1,7 +1,7 @@
 import type { RespostaOk, RespostaProntas, RespostaPublicacao, RespostaPublicacoes } from '@maluvya/contrato';
 import * as publicacoes from '../../../aplicacao/publicacoes/index.ts';
 import type { Publicacao } from '../../../aplicacao/publicacoes/index.ts';
-import { comConsulta, comEnvio } from './contas.ts';
+import { comConsulta, comEnvio } from './rota.ts';
 
 /** Uma sequência com 200 posturas passa dos 8 KB dos formulários. */
 const MAX_CORPO = 64 * 1024;

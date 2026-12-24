@@ -12,11 +12,13 @@ export type PapelTrocado = { usuarioId: string; papel: Papel; anterior: Papel };
 
 /**
  * Guarda das rotas: o papel de quem pede, lido do banco a cada pedido (nunca do token
- * nem do cliente), precisa alcançar `minimo`. Uma troca de papel vale na hora.
+ * nem do cliente), precisa alcançar `minimo`. Uma troca de papel vale na hora. Admin sem a
+ * verificação em duas etapas nesta sessão não passa: a senha sozinha não abre os dados de todos.
  */
 export async function exigirPapel(deps: DepsPapeis, usuarioId: string, minimo: Papel): Promise<ResultadoRegra<Papel>> {
   const papel = await deps.papeis.papelDe(usuarioId);
-  return papel && temPapel(papel, minimo) ? ok(papel) : falha({ codigo: 'sem_permissao' });
+  if (!papel || !temPapel(papel, minimo)) return falha({ codigo: 'sem_permissao' });
+  return papel === 'admin' && !deps.segundoFator ? falha({ codigo: 'segundo_fator' }) : ok(papel);
 }
 
 /** Visão geral das contas para o painel. Só admin. */
@@ -56,7 +58,7 @@ export async function trocarPapel(deps: DepsPapeis, atorId: string, entrada: unk
  * primeiro admin. Não passa pela API.
  */
 export async function definirPapelPeloSistema(
-  deps: DepsPapeis,
+  deps: Pick<DepsPapeis, 'papeis'>,
   email: string,
   papel: Papel,
 ): Promise<ResultadoRegra<PapelTrocado & { email: string }>> {
@@ -64,4 +66,12 @@ export async function definirPapelPeloSistema(
   if (!u) return falha({ codigo: 'usuario_inexistente' });
   const anterior = await deps.papeis.trocar(null, u.id, papel);
   return anterior ? ok({ usuarioId: u.id, email: u.email, papel, anterior }) : falha({ codigo: 'usuario_inexistente' });
+}
+
+/**
+ * Saída de emergência para quem perdeu o aplicativo autenticador, por quem tem acesso ao servidor
+ * e já confirmou quem pediu. Não passa pela API.
+ */
+export async function removerDuasEtapasPeloSistema(deps: Pick<DepsPapeis, 'papeis'>, email: string): Promise<ResultadoRegra<null>> {
+  return (await deps.papeis.removerDuasEtapas(email)) ? ok(null) : falha({ codigo: 'usuario_inexistente' });
 }

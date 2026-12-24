@@ -1,7 +1,7 @@
 import type { RespostaAnexo, RespostaAtendimento, RespostaChamado, RespostaChamadoAdmin, RespostaChamados, RespostaFiltros, RespostaOk } from '@maluvya/contrato';
 import * as suporte from '../../../aplicacao/suporte/index.ts';
 import type { ChamadoDaPessoa, ChamadoNoAtendimento } from '../../../aplicacao/suporte/index.ts';
-import { comConsulta, comEnvio } from './contas.ts';
+import { comConsulta, comEnvio } from './rota.ts';
 
 /** 4000 caracteres com acento e emoji passam dos 8 KB dos formulários. */
 const MAX_CORPO = 32 * 1024;

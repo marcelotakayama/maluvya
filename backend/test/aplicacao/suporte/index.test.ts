@@ -3,13 +3,15 @@ import { describe, it } from 'node:test';
 import * as s from '../../../src/aplicacao/suporte/index.ts';
 import type { ChamadoAberto } from '../../../src/aplicacao/suporte/index.ts';
 import { anexo, chamado, chamadoAdmin, pedidoChamado, situacao } from '../../support/fabrica.ts';
-import { armazemFalso, capturarLog, papeisFalsos, suporteFalso } from '../../support/fakes.ts';
+import { armazemFalso, auditoriaFalsa, capturarLog, papeisFalsos, suporteFalso } from '../../support/fakes.ts';
 
 const EU = 'eu';
 const deps = (repo: Parameters<typeof suporteFalso>[0] = {}, arq: Parameters<typeof armazemFalso>[0] = {}) => ({
   suporte: suporteFalso(repo),
   armazem: armazemFalso(arq),
   papeis: papeisFalsos({ adm: 'admin' }),
+  segundoFator: true,
+  auditoria: auditoriaFalsa(),
 });
 type Deps = ReturnType<typeof deps>;
 const codigo = (r: { ok: boolean; erro?: { codigo: string } }) => (r.ok ? 'ok' : r.erro?.codigo);
@@ -288,5 +290,35 @@ describe('limparArquivos/1', () => {
     await s.limparArquivos(d);
     assert.deepEqual(d.armazem.chamadas, []);
     await s.limparArquivos({ ...d, armazem: null });
+  });
+});
+
+describe('registro do que o admin faz', () => {
+  const acoes = (d: Deps) => d.auditoria.chamadas.map(([, quem, acao, alvo, detalhe]) => [quem, acao, alvo, detalhe]);
+  it('abrir, anotar, responder, alterar, suspender e liberar ficam registrados', async () => {
+    const d = deps({ lerComoAdmin: async () => chamadoAdmin({ id, mensagens: [{ ...msg({ anexos: [anexo()] }), interna: false, autor: null }] }) });
+    await s.lerNoAtendimento(d, 'adm', { id });
+    await s.atenderChamado(d, 'adm', resposta({ interna: true }));
+    await s.atenderChamado(d, 'adm', resposta({ interna: false }));
+    await s.alterarChamado(d, 'adm', { id, status: 'resolvido', responsavel: 'eu' });
+    await s.bloquearPessoa(d, 'adm', { usuarioId: id, bloquear: true });
+    await s.bloquearPessoa(d, 'adm', { usuarioId: id, bloquear: false });
+    assert.deepEqual(acoes(d), [
+      ['adm', 'chamado_aberto', id, { anexos: 1 }],
+      ['adm', 'chamado_anotado', id, undefined],
+      ['adm', 'chamado_respondido', id, undefined],
+      ['adm', 'chamado_alterado', id, { status: 'resolvido', responsavel: 'eu' }],
+      ['adm', 'pessoa_suspensa', id, undefined],
+      ['adm', 'pessoa_liberada', id, undefined],
+    ]);
+  });
+  it('sem conseguir registrar, o admin não vê o chamado', async () => {
+    const d = { ...deps(), auditoria: { registrar: () => Promise.reject(new Error('banco')) } };
+    await assert.rejects(s.lerNoAtendimento(d, 'adm', { id }));
+  });
+  it('chamado que não existe não deixa registro', async () => {
+    const d = deps({ lerComoAdmin: async () => null });
+    assert.equal(codigo(await s.lerNoAtendimento(d, 'adm', { id })), 'inexistente');
+    assert.deepEqual(acoes(d), []);
   });
 });

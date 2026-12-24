@@ -11,7 +11,7 @@ const corpoSessao = {
   expires_in: 900,
   user: { id: 'u1', email: 'ana@example.com' },
 };
-const sessaoEsperada = { acesso: 'at', renovacao: 'rt', expiraEm: 900, usuario: { id: 'u1', email: 'ana@example.com' } };
+const sessaoEsperada = { acesso: 'at', renovacao: 'rt', expiraEm: 900, usuario: { id: 'u1', email: 'ana@example.com', fatorId: null, forte: false } };
 
 function montar(responder: (url: string, init: RequestInit) => Response | Promise<Response>) {
   const f = fetchFalso(responder);
@@ -62,7 +62,7 @@ describe('criarAuthGotrue/1 · pedidos', () => {
 
   it('usuarioDoToken: GET /user com o token do usuário, sem corpo', async () => {
     const { auth, f } = montar(() => respostaJson(200, { id: 'u1', email: 'ana@example.com' }));
-    assert.deepEqual(await auth.usuarioDoToken('at'), ok({ id: 'u1', email: 'ana@example.com' }));
+    assert.deepEqual(await auth.usuarioDoToken('at'), ok({ id: 'u1', email: 'ana@example.com', fatorId: null, forte: false }));
     const p = f.pedidos[0]!;
     assert.equal(p.init.method, 'GET');
     assert.equal(cabecalhos(p.init).Authorization, 'Bearer at');
@@ -122,7 +122,7 @@ describe('criarAuthGotrue/1 · erros', () => {
 
   it('sem expires_in, assume uma hora; usuário sem e-mail fica com e-mail vazio', async () => {
     const { auth } = montar(() => respostaJson(200, { access_token: 'at', refresh_token: 'rt', user: { id: 'u1' } }));
-    assert.deepEqual(await auth.entrarComSenha('a', 'b'), ok({ acesso: 'at', renovacao: 'rt', expiraEm: 3600, usuario: { id: 'u1', email: '' } }));
+    assert.deepEqual(await auth.entrarComSenha('a', 'b'), ok({ acesso: 'at', renovacao: 'rt', expiraEm: 3600, usuario: { id: 'u1', email: '', fatorId: null, forte: false } }));
   });
 });
 
@@ -181,5 +181,49 @@ describe('criarAuthGotrue/1 · recuperação, senha e troca de e-mail', () => {
     await criarAuthGotrue({ url: URL_AUTH, chave: 'c', fetch: f, ip: '10.0.0.1' }).recuperarSenha('a');
     await criarAuthGotrue({ url: URL_AUTH, chave: 'c', fetch: f }).recuperarSenha('a');
     assert.deepEqual(f.pedidos.map((p) => cabecalhos(p.init)['Sb-Forwarded-For']), ['10.0.0.1', undefined]);
+  });
+});
+
+describe('criarAuthGotrue/1 · duas etapas', () => {
+  const jwt = (dados: unknown) => `x.${Buffer.from(JSON.stringify(dados)).toString('base64url')}.y`;
+  it('lê do Auth o autenticador confirmado e, do token, se a sessão passou pela segunda etapa', async () => {
+    const factors = [{ id: 'novo', status: 'unverified', factor_type: 'totp' }, { id: 'sms', status: 'verified', factor_type: 'phone' }, { id: 'f1', status: 'verified', factor_type: 'totp' }];
+    const { auth } = montar(() => respostaJson(200, { id: 'u1', email: 'a', factors }));
+    const lido = async (token: string) => {
+      const r = await auth.usuarioDoToken(token);
+      return r.ok && [r.valor.fatorId, r.valor.forte];
+    };
+    assert.deepEqual(await lido(jwt({ aal: 'aal2' })), ['f1', true]);
+    assert.deepEqual(await lido(jwt({ aal: 'aal1' })), ['f1', false]);
+    assert.deepEqual(await lido('sem-pontos'), ['f1', false]);
+  });
+  it('iniciarFator: POST /factors e devolve o segredo', async () => {
+    const { auth, f } = montar(() => respostaJson(200, { id: 'f1', totp: { secret: 'S', uri: 'otpauth://x', qr_code: '<svg/>' } }));
+    assert.deepEqual(await auth.iniciarFator('at'), ok({ fatorId: 'f1', segredo: 'S', uri: 'otpauth://x', qr: '<svg/>' }));
+    const p = f.pedidos[0]!;
+    assert.deepEqual([p.url, cabecalhos(p.init).Authorization], [`${URL_AUTH}/auth/v1/factors`, 'Bearer at']);
+    const { friendly_name, ...resto } = corpo(p.init) as Record<string, string>;
+    assert.deepEqual(resto, { factor_type: 'totp', issuer: 'Maluvya' });
+    assert.match(friendly_name!, /^Maluvya [0-9a-f]{8}$/);
+  });
+  it('iniciarFator: erro e resposta vazia são falha', async () => {
+    assert.deepEqual(await montar(() => respostaJson(422, { error_code: 'x' })).auth.iniciarFator('at'), falha({ status: 422, codigo: 'x' }));
+    assert.deepEqual(await montar(() => new Response('', { status: 200 })).auth.iniciarFator('at'), falha({ status: 200, codigo: 'sem_fator' }));
+  });
+  it('verificarFator: pede o desafio e manda o código com o token da pessoa', async () => {
+    const { auth, f } = montar((url) => respostaJson(200, url.endsWith('/challenge') ? { id: 'd1' } : corpoSessao));
+    assert.deepEqual(await auth.verificarFator('at', 'f1', '123456'), ok(sessaoEsperada));
+    assert.deepEqual(f.pedidos.map((p) => p.url.replace(`${URL_AUTH}/auth/v1`, '')), ['/factors/f1/challenge', '/factors/f1/verify']);
+    assert.deepEqual([corpo(f.pedidos[1]?.init), cabecalhos(f.pedidos[1]?.init).Authorization], [{ challenge_id: 'd1', code: '123456' }, 'Bearer at']);
+  });
+  it('verificarFator: desafio recusado para ali', async () => {
+    const { auth, f } = montar(() => respostaJson(429, {}));
+    assert.deepEqual(await auth.verificarFator('at', 'f1', '1'), falha({ status: 429, codigo: undefined }));
+    assert.equal(f.pedidos.length, 1);
+  });
+  it('removerFator: DELETE /factors/:id', async () => {
+    const { auth, f } = montar(() => respostaJson(200, { id: 'f1' }));
+    assert.deepEqual(await auth.removerFator('at', 'f1'), ok(null));
+    assert.deepEqual([f.pedidos[0]?.init.method, f.pedidos[0]?.url], ['DELETE', `${URL_AUTH}/auth/v1/factors/f1`]);
   });
 });

@@ -2,12 +2,14 @@ import type { ResultadoRegra } from '../../dominio/compartilhado/erros.ts';
 import { falha, ok } from '../../dominio/compartilhado/resultado.ts';
 import { validar } from '../../dominio/contas/regras.ts';
 import { esquemasPublicacoes, MAX_PUBLICACOES } from '../../dominio/publicacoes/regras.ts';
+import type { DepsAuditoria } from '../auditoria/portas.ts';
 import { exigirPapel, type DepsPapeis } from '../papeis/index.ts';
 import type { DepsPublicacoes, Pronta, Publicacao } from './portas.ts';
 
 export type * from './portas.ts';
 
 type Deps = DepsPublicacoes & DepsPapeis;
+type DepsRevisao = Deps & DepsAuditoria;
 
 /** As que estão no ar, para qualquer pessoa logada. */
 export const listarProntas = async (deps: DepsPublicacoes): Promise<ResultadoRegra<Pronta[]>> => ok(await deps.publicacoes.prontas());
@@ -47,8 +49,10 @@ export async function excluirPublicacao(deps: Deps, usuarioId: string, entrada: 
   if (!v.ok) return v;
   const dono = await deps.publicacoes.donoDe(v.valor.id);
   if (dono === undefined) return ok(null);
-  const admin = (await exigirPapel(deps, usuarioId, 'admin')).ok;
-  if (!podeMexer(dono, usuarioId, admin)) return falha({ codigo: 'inexistente' });
+  const g = await exigirPapel(deps, usuarioId, 'admin');
+  // As próprias, qualquer um apaga; para as oficiais, o admin precisa das duas etapas.
+  if (dono === null && !g.ok && g.erro.codigo === 'segundo_fator') return g;
+  if (!podeMexer(dono, usuarioId, g.ok)) return falha({ codigo: 'inexistente' });
   await deps.publicacoes.excluir(v.valor.id);
   return ok(null);
 }
@@ -61,20 +65,24 @@ export async function listarParaRevisao(deps: Deps, usuarioId: string, entrada: 
 }
 
 /** Aprova ou rejeita a versão que o admin leu. Se o professor já mandou outra, nada muda. */
-export async function decidirPublicacao(deps: Deps, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<Publicacao>> {
+export async function decidirPublicacao(deps: DepsRevisao, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<Publicacao>> {
   const g = await exigirPapel(deps, usuarioId, 'admin');
   if (!g.ok) return g;
   const v = validar(esquemasPublicacoes.decidir, entrada);
   if (!v.ok) return v;
   const r = await deps.publicacoes.decidir({ ...v.valor, mensagem: v.valor.mensagem || null, porId: usuarioId });
-  return r ? ok(r) : falha({ codigo: 'desatualizado' });
+  if (!r) return falha({ codigo: 'desatualizado' });
+  await deps.auditoria.registrar(usuarioId, v.valor.aprovar ? 'publicacao_aprovada' : 'publicacao_rejeitada', r.id, { versao: v.valor.versao });
+  return ok(r);
 }
 
-export async function retirarPublicacao(deps: Deps, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<Publicacao>> {
+export async function retirarPublicacao(deps: DepsRevisao, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<Publicacao>> {
   const g = await exigirPapel(deps, usuarioId, 'admin');
   if (!g.ok) return g;
   const v = validar(esquemasPublicacoes.retirar, entrada);
   if (!v.ok) return v;
   const r = await deps.publicacoes.retirar(v.valor.id, v.valor.mensagem, usuarioId);
-  return r ? ok(r) : falha({ codigo: 'desatualizado' });
+  if (!r) return falha({ codigo: 'desatualizado' });
+  await deps.auditoria.registrar(usuarioId, 'publicacao_retirada', r.id);
+  return ok(r);
 }

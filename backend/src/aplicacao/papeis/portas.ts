@@ -13,6 +13,8 @@ export type RepoPapeis = {
   listar(busca: string, limite: number, deslocamento: number): Promise<UsuarioListado[]>;
   porEmail(email: string): Promise<UsuarioListado | null>;
   resumo(): Promise<ResumoUsuarios>;
+  /** Tira a verificação em duas etapas e encerra as sessões. false = não há conta com o e-mail. */
+  removerDuasEtapas(email: string): Promise<boolean>;
   /**
    * Troca o papel, registra quem trocou (null = sistema) e encerra as sessões do alvo.
    * Devolve o papel anterior, ou null se o usuário não existe.
@@ -20,4 +22,5 @@ export type RepoPapeis = {
   trocar(por: string | null, alvoId: string, papel: Papel): Promise<Papel | null>;
 };
 
-export type DepsPapeis = { papeis: RepoPapeis };
+/** `segundoFator`: a sessão de quem pede passou pelas duas etapas. Os poderes de admin dependem dela. */
+export type DepsPapeis = { papeis: RepoPapeis; segundoFator: boolean };

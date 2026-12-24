@@ -9,6 +9,7 @@ import {
   esquemas,
   faltaAceite,
   metadadosDoCadastro,
+  situacaoDoFator,
   sufixoNaLista,
   traduzirErroAuth,
   validar,
@@ -211,5 +212,15 @@ describe('faltaAceite/1', () => {
   });
   it('as versões vigentes são as dos textos publicados no app', () => {
     assert.deepEqual([VERSAO_TERMOS, VERSAO_PRIVACIDADE], [TERMOS.versao, PRIVACIDADE.versao]);
+  });
+});
+
+describe('situacaoDoFator/1', () => {
+  it('só está confirmado com autenticador na conta e segunda etapa na sessão', () => {
+    const u = { id: 'u', email: 'a@example.com' };
+    assert.equal(situacaoDoFator({ ...u, fatorId: null, forte: false }), 'nenhum');
+    assert.equal(situacaoDoFator({ ...u, fatorId: null, forte: true }), 'nenhum', 'autenticador removido, token antigo');
+    assert.equal(situacaoDoFator({ ...u, fatorId: 'f', forte: false }), 'pendente');
+    assert.equal(situacaoDoFator({ ...u, fatorId: 'f', forte: true }), 'confirmado');
   });
 });

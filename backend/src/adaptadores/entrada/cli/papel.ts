@@ -11,7 +11,7 @@ export type SaidaCli = { codigo: 0 | 1; mensagem: string };
  * `npm run papel -- <email> <papel>`: troca de papel feita por quem tem acesso ao servidor
  * (é como nasce o primeiro admin). Só traduz argumentos e resultado; a regra é do caso de uso.
  */
-export async function executarPapel(args: string[], deps: DepsPapeis): Promise<SaidaCli> {
+export async function executarPapel(args: string[], deps: Pick<DepsPapeis, 'papeis'>): Promise<SaidaCli> {
   const [emailBruto, papel, ...resto] = args;
   if (resto.length > 0 || !emailBruto || !papel) return { codigo: 1, mensagem: USO };
   if (!ehPapel(papel)) return { codigo: 1, mensagem: `papel desconhecido: ${papel}\n${USO}` };

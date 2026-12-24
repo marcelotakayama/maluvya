@@ -11,6 +11,7 @@ export type CodigoErro =
   | 'codigo_invalido'
   | 'nao_autenticado'
   | 'sem_permissao'
+  | 'segundo_fator'
   | 'proprio_papel'
   | 'usuario_inexistente'
   | 'ultimo_admin'
