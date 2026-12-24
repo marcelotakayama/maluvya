@@ -20,7 +20,11 @@ export default function MinhasPublicacoes() {
   return (
     <TelaConta
       titulo={admin ? 'Publicações do Maluvya' : 'Minhas publicações'}
-      apoio={admin ? 'O que você publicar aqui entra no ar na hora, em nome do Maluvya.' : 'Cada sequência passa pela aprovação do Maluvya antes de aparecer para todos, com o seu nome.'}
+      apoio={
+        admin
+          ? 'O que você publicar aqui entra no ar na hora, em nome do Maluvya.'
+          : 'Cada sequência passa pela aprovação do Maluvya antes de aparecer para todos, com o seu nome.'
+      }
     >
       <ComDuasEtapas>{() => <Publicacoes />}</ComDuasEtapas>
     </TelaConta>
@@ -45,13 +49,25 @@ function Publicacoes() {
         {({ publicacoes }) => (
           <>
             <Botao testID="nova-publicacao" rotulo="Criar publicação" onPress={() => editar()} />
-            {publicacoes.length === 0 && <Text style={styles.texto}>Você ainda não publicou nada. Também dá para publicar uma sequência sua, pela tela dela.</Text>}
+            {publicacoes.length === 0 && (
+              <Text style={styles.texto}>Você ainda não publicou nada. Também dá para publicar uma sequência sua, pela tela dela.</Text>
+            )}
             {publicacoes.map((p) => (
               <View key={p.id} style={styles.item}>
-                <CartaoSequencia testID="cartao-publicacao" sequencia={p} detalhe={p.autor ? undefined : 'Por Maluvya'} topo={<SelosPublicacao publicacao={p} />} abrir={() => editar(p.id)} />
+                <CartaoSequencia
+                  testID="cartao-publicacao"
+                  sequencia={p}
+                  detalhe={p.autor ? undefined : 'Por Maluvya'}
+                  topo={<SelosPublicacao publicacao={p} />}
+                  abrir={() => editar(p.id)}
+                />
                 {p.mensagem ? <Aviso tipo="info" texto={`Mensagem do Maluvya: ${p.mensagem}`} /> : null}
                 <View style={styles.acoes}>
-                  <Link testID="editar-publicacao" rotulo={p.status === 'rejeitada' || p.status === 'retirada' ? 'Ajustar e enviar de novo' : 'Editar'} onPress={() => editar(p.id)} />
+                  <Link
+                    testID="editar-publicacao"
+                    rotulo={p.status === 'rejeitada' || p.status === 'retirada' ? 'Ajustar e enviar de novo' : 'Editar'}
+                    onPress={() => editar(p.id)}
+                  />
                   <Link testID="excluir-publicacao" rotulo="Excluir" onPress={() => setExcluindo(p)} />
                 </View>
               </View>

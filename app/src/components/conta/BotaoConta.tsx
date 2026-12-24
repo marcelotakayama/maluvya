@@ -45,6 +45,16 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ponto: { position: 'absolute', top: -2, right: 6, width: 16, height: 16, borderRadius: 8, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.bochecha },
+  ponto: {
+    position: 'absolute',
+    top: -2,
+    right: 6,
+    width: 16,
+    height: 16,
+    borderRadius: 8,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.bochecha,
+  },
   txt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
 });

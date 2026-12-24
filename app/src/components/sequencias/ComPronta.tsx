@@ -15,8 +15,13 @@ export function ComPronta({ id, children }: { id: string | undefined; children: 
   const s = achada ?? vista;
   if (s) return children(s);
   return (
-    <TelaConta titulo={prontas.dados ? 'Sequência não encontrada' : 'Sequência'} apoio={prontas.dados ? 'Ela pode ter saído do ar.' : undefined}>
-      <ComRecurso recurso={prontas}>{() => <Botao rotulo="Ver as sequências prontas" onPress={() => router.dismissTo('/prontas')} />}</ComRecurso>
+    <TelaConta
+      titulo={prontas.dados ? 'Sequência não encontrada' : 'Sequência'}
+      apoio={prontas.dados ? 'Ela pode ter saído do ar.' : undefined}
+    >
+      <ComRecurso recurso={prontas}>
+        {() => <Botao rotulo="Ver as sequências prontas" onPress={() => router.dismissTo('/prontas')} />}
+      </ComRecurso>
     </TelaConta>
   );
 }

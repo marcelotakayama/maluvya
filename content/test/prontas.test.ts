@@ -5,7 +5,11 @@ import type { Pose } from '../src/schema.ts';
 import type { Regiao } from '../src/vocabulario.ts';
 
 const pose = (nome: string, ...regiao: Regiao[]) => ({ nome, regiao }) as Pose;
-const poses: Record<string, Pose> = { gato: pose('Gato', 'coluna'), arco: pose('Arco', 'coluna', 'quadril'), prancha: pose('Prancha', 'core') };
+const poses: Record<string, Pose> = {
+  gato: pose('Gato', 'coluna'),
+  arco: pose('Arco', 'coluna', 'quadril'),
+  prancha: pose('Prancha', 'core'),
+};
 const poseDe = (s: string) => poses[s];
 const itens = (...slugs: string[]) => slugs.map((p) => ({ pose: p }));
 const lista = [
@@ -25,7 +29,10 @@ describe('regioesEmDestaque/2', () => {
 describe('filtrarProntas/3', () => {
   it('sem filtro, todas na mesma ordem', () => assert.deepEqual(nomes(''), ['Pausa na cadeira', 'Força']));
   it('acha por nome, descrição, autor e postura, sem acento', () => {
-    assert.deepEqual([nomes('CADEIRA'), nomes('abdomen'), nomes('joao'), nomes('arco'), nomes('maluvya')], [['Pausa na cadeira'], ['Força'], ['Força'], ['Pausa na cadeira'], ['Pausa na cadeira']]);
+    assert.deepEqual(
+      [nomes('CADEIRA'), nomes('abdomen'), nomes('joao'), nomes('arco'), nomes('maluvya')],
+      [['Pausa na cadeira'], ['Força'], ['Força'], ['Pausa na cadeira'], ['Pausa na cadeira']],
+    );
   });
   it('todas as palavras precisam bater', () => assert.deepEqual(nomes('cadeira joao'), []));
   it('filtra pela região em destaque', () => assert.deepEqual([nomes('', 'coluna'), nomes('cadeira', 'core')], [['Pausa na cadeira'], []]));

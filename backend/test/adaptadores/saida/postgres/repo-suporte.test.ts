@@ -8,13 +8,41 @@ import { anexo, criarUsuario } from '../../../support/fabrica.ts';
 
 type Tx = postgres.TransactionSql;
 const novo = (usuarioId: string, a: Record<string, unknown> = {}) => ({
-  id: crypto.randomUUID(), usuarioId, categoria: 'erro' as const, assunto: 'O app travou', contexto: 'web', impressao: crypto.randomUUID(), sinais: [], suspeito: false, ...a,
+  id: crypto.randomUUID(),
+  usuarioId,
+  categoria: 'erro' as const,
+  assunto: 'O app travou',
+  contexto: 'web',
+  impressao: crypto.randomUUID(),
+  sinais: [],
+  suspeito: false,
+  ...a,
 });
 const mensagem = (chamadoId: string, autorId: string, a: Record<string, unknown> = {}) => ({
-  id: crypto.randomUUID(), chamadoId, autorId, texto: 'oi', anexos: [] as string[], doAtendimento: false, interna: false, ...a,
+  id: crypto.randomUUID(),
+  chamadoId,
+  autorId,
+  texto: 'oi',
+  anexos: [] as string[],
+  doAtendimento: false,
+  interna: false,
+  ...a,
 });
-const filtros = (a: Partial<Filtros> = {}): Filtros => ({ status: [], categoria: [], prioridade: [], responsavel: 'todos', suspeitos: false, busca: '', ordem: 'recentes', ...a });
-const preparar = async (tx: Tx) => ({ repo: criarRepoSuporte(tx), ana: await criarUsuario(tx, { nome: 'Ana' }), adm: await criarUsuario(tx, { nome: 'Ada' }) });
+const filtros = (a: Partial<Filtros> = {}): Filtros => ({
+  status: [],
+  categoria: [],
+  prioridade: [],
+  responsavel: 'todos',
+  suspeitos: false,
+  busca: '',
+  ordem: 'recentes',
+  ...a,
+});
+const preparar = async (tx: Tx) => ({
+  repo: criarRepoSuporte(tx),
+  ana: await criarUsuario(tx, { nome: 'Ana' }),
+  adm: await criarUsuario(tx, { nome: 'Ada' }),
+});
 
 describe('criarRepoSuporte/1', () => {
   itComBanco('a pessoa lê a conversa sem as notas internas; o admin lê tudo', async (tx) => {
@@ -27,12 +55,25 @@ describe('criarRepoSuporte/1', () => {
     await repo.acrescentar(mensagem(c.id, adm.id, { texto: 'nota', doAtendimento: true, interna: true }));
     await repo.acrescentar(mensagem(c.id, adm.id, { texto: 'vamos ver', doAtendimento: true }));
     const meu = (await repo.ler(ana.id, c.id))!;
-    assert.deepEqual(meu.mensagens.map((m) => [m.texto, m.doAtendimento]), [['travou', false], ['vamos ver', true]]);
+    assert.deepEqual(
+      meu.mensagens.map((m) => [m.texto, m.doAtendimento]),
+      [
+        ['travou', false],
+        ['vamos ver', true],
+      ],
+    );
     assert.deepEqual(meu.mensagens[0]?.anexos, [a]);
     assert.ok(Number.isInteger(meu.numero));
     assert.equal(await repo.ler(adm.id, c.id), null);
     const admin = (await repo.lerComoAdmin(c.id))!;
-    assert.deepEqual(admin.mensagens.map((m) => [m.texto, m.interna, m.autor]), [['travou', false, 'Ana'], ['nota', true, 'Ada'], ['vamos ver', false, 'Ada']]);
+    assert.deepEqual(
+      admin.mensagens.map((m) => [m.texto, m.interna, m.autor]),
+      [
+        ['travou', false, 'Ana'],
+        ['nota', true, 'Ada'],
+        ['vamos ver', false, 'Ada'],
+      ],
+    );
     assert.deepEqual([admin.nome, admin.email, admin.pessoa.chamados, admin.pessoa.bloqueadaAte], ['Ana', ana.email, 1, null]);
     assert.equal(await repo.lerComoAdmin(crypto.randomUUID()), null);
     assert.deepEqual([await repo.donoDe(c.id), await repo.donoDe(crypto.randomUUID())], [ana.id, null]);
@@ -70,7 +111,10 @@ describe('criarRepoSuporte/1', () => {
     await repo.criar(novo(adm.id, { impressao: c.impressao }));
     const s = await repo.situacao(ana.id, c.impressao);
     assert.ok(s.horasDeConta >= 0 && s.horasDeConta < 1);
-    assert.deepEqual({ ...s, horasDeConta: 0 }, { bloqueado: false, emAndamento: 1, ultimas24h: 1, repetido: true, iguaisDeOutros: 1, spam: 0, horasDeConta: 0 });
+    assert.deepEqual(
+      { ...s, horasDeConta: 0 },
+      { bloqueado: false, emAndamento: 1, ultimas24h: 1, repetido: true, iguaisDeOutros: 1, spam: 0, horasDeConta: 0 },
+    );
     await repo.alterar(c.id, { status: 'spam' });
     await repo.bloquear(ana.id, 30, null);
     const depois = await repo.situacao(ana.id, c.impressao);
@@ -88,7 +132,8 @@ describe('criarRepoSuporte/1', () => {
     await repo.criar(a);
     await repo.criar(b);
     await repo.alterar(b.id, { prioridade: 'urgente', responsavelId: adm.id, mexeu: true });
-    const achar = async (f: Partial<Filtros>) => (await repo.atendimento(adm.id, filtros({ busca: marca, ...f }), 50, 0)).map((c) => (c.id === a.id ? 'a' : 'b')).join('');
+    const achar = async (f: Partial<Filtros>) =>
+      (await repo.atendimento(adm.id, filtros({ busca: marca, ...f }), 50, 0)).map((c) => (c.id === a.id ? 'a' : 'b')).join('');
     assert.equal(await achar({}), 'ba');
     assert.equal(await achar({ ordem: 'antigos' }), 'ab');
     assert.equal(await achar({ ordem: 'prioridade' }), 'ba');
@@ -143,7 +188,13 @@ describe('criarRepoSuporte/1', () => {
   itComBanco('emFila desfaz tudo se algo falha no meio', async (tx) => {
     const { repo, ana } = await preparar(tx);
     const c = novo(ana.id);
-    await assert.rejects(repo.emFila(ana.id, async (r) => { await r.criar(c); throw new Error('no meio'); }), /no meio/);
+    await assert.rejects(
+      repo.emFila(ana.id, async (r) => {
+        await r.criar(c);
+        throw new Error('no meio');
+      }),
+      /no meio/,
+    );
     assert.equal(await repo.donoDe(c.id), null);
     assert.equal(await repo.emFila(ana.id, (r) => r.anexosNoDia(ana.id)), 0);
   });

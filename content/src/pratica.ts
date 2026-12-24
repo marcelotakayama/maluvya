@@ -55,11 +55,17 @@ export function formatarDuracao(segundos: number): string {
     [Math.floor((s % 3600) / 60), 'min'],
     [s % 60, 's'],
   ] as const;
-  return partes.filter(([n]) => n > 0).map(([n, u]) => `${n} ${u}`).join(' ') || '0 s';
+  return (
+    partes
+      .filter(([n]) => n > 0)
+      .map(([n, u]) => `${n} ${u}`)
+      .join(' ') || '0 s'
+  );
 }
 
 /** 65 -> "1:05". */
-export const formatarRelogio = (segundos: number): string => `${Math.floor(segundos / 60)}:${String(Math.floor(segundos % 60)).padStart(2, '0')}`;
+export const formatarRelogio = (segundos: number): string =>
+  `${Math.floor(segundos / 60)}:${String(Math.floor(segundos % 60)).padStart(2, '0')}`;
 
 /** "6 posturas · 4 min 30 s", ou "· no seu ritmo" se alguma não tem tempo. */
 export function resumoDaSequencia(itens: readonly ItemPratica[], descanso: number | null): string {
@@ -102,7 +108,15 @@ export function montarEtapas(itens: readonly ItemPratica[], descanso: number | n
   return etapas;
 }
 
-export const iniciarPratica = (agora: number): Pratica => ({ etapa: 0, gasto: 0, desde: agora, feitas: [], posturasMs: 0, descansoMs: 0, fim: false });
+export const iniciarPratica = (agora: number): Pratica => ({
+  etapa: 0,
+  gasto: 0,
+  desde: agora,
+  feitas: [],
+  posturasMs: 0,
+  descansoMs: 0,
+  fim: false,
+});
 
 /** Tempo na etapa atual (ms), sem contar as pausas. */
 export const tempoNaEtapa = (p: Pratica, agora: number): number => p.gasto + (p.desde === null ? 0 : Math.max(0, agora - p.desde));

@@ -39,15 +39,21 @@ export function criarObservador({ escrever, rotas, aoFalhar, agora = Date.now }:
         const r = await fazer();
         r.headers.set(CABECALHO_PEDIDO, pedido);
         // A hospedagem pergunta /saude o tempo todo: só interessa quando falha.
-        if (rota !== '/saude' || r.status >= 500) linha(r.status >= 500 ? 'erro' : 'info', { rota, metodo, status: r.status, ms: agora() - inicio });
+        if (rota !== '/saude' || r.status >= 500)
+          linha(r.status >= 500 ? 'erro' : 'info', { rota, metodo, status: r.status, ms: agora() - inicio });
         if (r.status >= 500) aoFalhar?.(rota, pedido);
         return r;
       });
     },
     assumirConsole(alvo) {
       const antes = { error: alvo.error, warn: alvo.warn };
-      const como = (nivel: 'aviso' | 'erro') => (mensagem: unknown, ...detalhes: unknown[]) =>
-        linha(nivel, { mensagem: String(mensagem), ...(detalhes.length && { detalhe: detalhes.map((d) => (d instanceof Error ? nomeDoErro(d) : d)) }) });
+      const como =
+        (nivel: 'aviso' | 'erro') =>
+        (mensagem: unknown, ...detalhes: unknown[]) =>
+          linha(nivel, {
+            mensagem: String(mensagem),
+            ...(detalhes.length && { detalhe: detalhes.map((d) => (d instanceof Error ? nomeDoErro(d) : d)) }),
+          });
       alvo.error = como('erro');
       alvo.warn = como('aviso');
       return () => Object.assign(alvo, antes);

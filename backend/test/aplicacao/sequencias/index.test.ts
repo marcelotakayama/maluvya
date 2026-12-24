@@ -32,7 +32,10 @@ describe('salvarSequencia/3', () => {
   });
   it('no limite, não cria', async () => {
     const repo = sequenciasFalsas([], { quantas: async () => MAX_SEQUENCIAS });
-    assert.deepEqual(await salvarSequencia({ sequencias: repo }, EU, dadosSequencia()), { ok: false, erro: { codigo: 'limite_sequencias' } });
+    assert.deepEqual(await salvarSequencia({ sequencias: repo }, EU, dadosSequencia()), {
+      ok: false,
+      erro: { codigo: 'limite_sequencias' },
+    });
   });
   it('id de outra pessoa: recusa sem dizer por quê', async () => {
     const repo = sequenciasFalsas([], { criar: async () => null });

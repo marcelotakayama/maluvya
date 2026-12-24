@@ -8,7 +8,9 @@ export default function ComoExcluirConta() {
   return (
     <>
       <TelaConta titulo="Excluir a conta do Maluvya">
-        <Text style={styles.texto}>Entre na sua conta, abra Sua conta, toque em Excluir minha conta e confirme com a senha. Funciona no app e aqui no site.</Text>
+        <Text style={styles.texto}>
+          Entre na sua conta, abra Sua conta, toque em Excluir minha conta e confirme com a senha. Funciona no app e aqui no site.
+        </Text>
         <Text style={styles.texto}>
           Seu nome, e-mail, senha, aceites e sessões são apagados na hora. As cópias de segurança são apagadas conforme vencem.
         </Text>

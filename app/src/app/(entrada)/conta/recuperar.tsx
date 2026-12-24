@@ -28,7 +28,10 @@ export default function Recuperar() {
         <meta name="robots" content="noindex" />
       </Head>
       {enviado ? (
-        <TelaConta titulo="Nova senha" apoio={`Se houver uma conta com ${email.trim()}, um código de 6 números chegou nesse e-mail. Ele vale por 15 minutos.`}>
+        <TelaConta
+          titulo="Nova senha"
+          apoio={`Se houver uma conta com ${email.trim()}, um código de 6 números chegou nesse e-mail. Ele vale por 15 minutos.`}
+        >
           {aviso ? <Aviso texto={aviso} /> : null}
           <CampoCodigo testID="codigo" rotulo="Código" value={codigo} onChangeText={setCodigo} erro={erros.codigo} />
           <Campo

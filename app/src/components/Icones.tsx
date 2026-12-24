@@ -179,7 +179,10 @@ export function IconePronta({ tamanho = 22, corTraco = cor.contorno }: Props) {
 export function IconeAnexo({ tamanho = 20, corTraco = cor.contorno }: Props) {
   return (
     <Svg {...base(tamanho)}>
-      <Path d="m19.5 11.5-7.4 7.4a4.6 4.6 0 0 1-6.5-6.5l7.7-7.7a3 3 0 0 1 4.3 4.3l-7.6 7.6a1.5 1.5 0 0 1-2.1-2.1l6.8-6.8" {...trc(corTraco)} />
+      <Path
+        d="m19.5 11.5-7.4 7.4a4.6 4.6 0 0 1-6.5-6.5l7.7-7.7a3 3 0 0 1 4.3 4.3l-7.6 7.6a1.5 1.5 0 0 1-2.1-2.1l6.8-6.8"
+        {...trc(corTraco)}
+      />
     </Svg>
   );
 }

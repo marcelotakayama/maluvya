@@ -1,4 +1,17 @@
-import { andar, anterior, continuar, encerrar, iniciarPratica, montarEtapas, pausar, proxima, segundosRestantes, tempoNaEtapa, type ItemPratica, type Pratica } from '@maluvya/content';
+import {
+  andar,
+  anterior,
+  continuar,
+  encerrar,
+  iniciarPratica,
+  montarEtapas,
+  pausar,
+  proxima,
+  segundosRestantes,
+  tempoNaEtapa,
+  type ItemPratica,
+  type Pratica,
+} from '@maluvya/content';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { AppState } from 'react-native';
 

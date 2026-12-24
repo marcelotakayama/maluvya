@@ -12,9 +12,12 @@ describe('criarRepoAuditoria/1 · registrar', () => {
     await repo.registrar(adm.id, 'chamado_aberto', alvo, { anexos: 2 });
     await repo.registrar(adm.id, 'pessoa_suspensa', alvo);
     const linhas = await tx`select acao, alvo_id, detalhe from public.acoes_admin where admin_id = ${adm.id} order by id`;
-    assert.deepEqual(linhas.map((l) => ({ ...l })), [
-      { acao: 'chamado_aberto', alvo_id: alvo, detalhe: { anexos: 2 } },
-      { acao: 'pessoa_suspensa', alvo_id: alvo, detalhe: {} },
-    ]);
+    assert.deepEqual(
+      linhas.map((l) => ({ ...l })),
+      [
+        { acao: 'chamado_aberto', alvo_id: alvo, detalhe: { anexos: 2 } },
+        { acao: 'pessoa_suspensa', alvo_id: alvo, detalhe: {} },
+      ],
+    );
   });
 });

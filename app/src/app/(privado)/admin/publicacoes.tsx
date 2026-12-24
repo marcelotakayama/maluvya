@@ -32,7 +32,9 @@ function Lista() {
       <ComRecurso recurso={recurso}>
         {({ publicacoes }) => (
           <View style={[styles.lista, recurso.desatualizado && { opacity: 0.5 }]}>
-            {publicacoes.length === 0 && <Text style={styles.texto}>{status === 'em_analise' ? 'Nada esperando aprovação.' : 'Nenhuma sequência aqui.'}</Text>}
+            {publicacoes.length === 0 && (
+              <Text style={styles.texto}>{status === 'em_analise' ? 'Nada esperando aprovação.' : 'Nenhuma sequência aqui.'}</Text>
+            )}
             {publicacoes.map((p) => (
               <CartaoSequencia
                 key={p.id}

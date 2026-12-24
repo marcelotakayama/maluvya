@@ -17,8 +17,21 @@ type Deps = ReturnType<typeof deps>;
 const codigo = (r: { ok: boolean; erro?: { codigo: string } }) => (r.ok ? 'ok' : r.erro?.codigo);
 const chamou = (d: Deps, metodo: string) => d.suporte.chamadas.filter(([m]) => m === metodo);
 const id = crypto.randomUUID();
-const resposta = (a: Record<string, unknown> = {}) => ({ id: crypto.randomUUID(), chamadoId: id, texto: 'Segue o detalhe', anexos: [], ...a });
-const msg = (a: Partial<ChamadoAberto['mensagens'][number]> = {}) => ({ id: crypto.randomUUID(), doAtendimento: false, texto: 'oi', anexos: [], em: '2026-12-25T00:00:00.000Z', ...a });
+const resposta = (a: Record<string, unknown> = {}) => ({
+  id: crypto.randomUUID(),
+  chamadoId: id,
+  texto: 'Segue o detalhe',
+  anexos: [],
+  ...a,
+});
+const msg = (a: Partial<ChamadoAberto['mensagens'][number]> = {}) => ({
+  id: crypto.randomUUID(),
+  doAtendimento: false,
+  texto: 'oi',
+  anexos: [],
+  em: '2026-12-25T00:00:00.000Z',
+  ...a,
+});
 
 describe('listarChamados/2', () => {
   it('mostra spam como encerrado', async () => {
@@ -32,14 +45,19 @@ describe('lerChamado/3', () => {
     const a = anexo();
     const d = deps({ ler: async () => chamado({ id, novidade: true, mensagens: [msg({ anexos: [a] })] }) });
     const r = await s.lerChamado(d, EU, { id });
-    assert.deepEqual(r.ok && r.valor.mensagens[0]?.anexos, [{ id: a.id, nome: a.nome, tipo: a.tipo, tamanho: a.tamanho, url: `http://arquivos.teste/${a.caminho}` }]);
+    assert.deepEqual(r.ok && r.valor.mensagens[0]?.anexos, [
+      { id: a.id, nome: a.nome, tipo: a.tipo, tamanho: a.tamanho, url: `http://arquivos.teste/${a.caminho}` },
+    ]);
     assert.deepEqual(chamou(d, 'marcarVisto'), [['marcarVisto', id]]);
   });
   it('sem novidade não grava nada; anexos desligados: link null', async () => {
     const d = { ...deps({ ler: async () => chamado({ mensagens: [msg({ anexos: [anexo()] })] }) }), armazem: null };
     const r = await s.lerChamado(d, EU, { id });
     assert.equal(r.ok && r.valor.mensagens[0]?.anexos[0]?.url, null);
-    assert.equal(d.suporte.chamadas.some(([m]) => m === 'marcarVisto'), false);
+    assert.equal(
+      d.suporte.chamadas.some(([m]) => m === 'marcarVisto'),
+      false,
+    );
   });
   it('de outra pessoa: inexistente; id inválido: recusa', async () => {
     assert.equal(codigo(await s.lerChamado(deps({ ler: async () => null }), EU, { id })), 'inexistente');
@@ -72,7 +90,15 @@ describe('abrirChamado/3', () => {
     assert.equal(codigo(await s.abrirChamado(d, EU, p)), 'ok');
     const criado = chamou(d, 'criar')[0]?.[1] as { suspeito: boolean; sinais: string[]; impressao: string };
     assert.deepEqual([criado.suspeito, criado.sinais, criado.impressao.length], [false, [], 64]);
-    assert.deepEqual(chamou(d, 'acrescentar')[0]?.[1], { id: p.id, chamadoId: p.id, autorId: EU, texto: p.descricao, anexos: [], doAtendimento: false, interna: false });
+    assert.deepEqual(chamou(d, 'acrescentar')[0]?.[1], {
+      id: p.id,
+      chamadoId: p.id,
+      autorId: EU,
+      texto: p.descricao,
+      anexos: [],
+      doAtendimento: false,
+      interna: false,
+    });
   });
   it('repetir o pedido devolve o mesmo chamado, sem abrir outro', async () => {
     const d = deps({ donoDe: async () => EU });
@@ -99,7 +125,8 @@ describe('abrirChamado/3', () => {
 
   describe('anexos', () => {
     const a = anexo();
-    const abrir = (d: Omit<Deps, 'armazem'> & { armazem: Deps['armazem'] | null }) => s.abrirChamado(d, EU, pedidoChamado({ anexos: [a.id] }));
+    const abrir = (d: Omit<Deps, 'armazem'> & { armazem: Deps['armazem'] | null }) =>
+      s.abrirChamado(d, EU, pedidoChamado({ anexos: [a.id] }));
     const campo = async (d: Deps) => {
       const r = await abrir(d);
       return r.ok ? null : r.erro.campos?.anexos;
@@ -107,10 +134,17 @@ describe('abrirChamado/3', () => {
     const livre = { anexosLivres: async () => [a] };
     it('conferido, entra na mensagem', async () => assert.equal(codigo(await abrir(deps(livre))), 'ok'));
     it('de outra pessoa ou já usado: recusa', async () => assert.match((await campo(deps()))!, /não está mais disponível/));
-    it('que não chegou: pede de novo', async () => assert.match((await campo(deps(livre, { conferir: async () => null })))!, /não terminou/));
+    it('que não chegou: pede de novo', async () =>
+      assert.match((await campo(deps(livre, { conferir: async () => null })))!, /não terminou/));
     it('que não é o que diz, ou maior que o permitido: recusa', async () => {
-      assert.match((await campo(deps(livre, { conferir: async () => ({ tamanho: 9, comeco: new TextEncoder().encode('<html>') }) })))!, /não é um arquivo válido/);
-      assert.match((await campo(deps({ anexosLivres: async () => [a] }, { conferir: async () => ({ tamanho: 2e7, comeco: new Uint8Array(16) }) })))!, /não é um arquivo válido/);
+      assert.match(
+        (await campo(deps(livre, { conferir: async () => ({ tamanho: 9, comeco: new TextEncoder().encode('<html>') }) })))!,
+        /não é um arquivo válido/,
+      );
+      assert.match(
+        (await campo(deps({ anexosLivres: async () => [a] }, { conferir: async () => ({ tamanho: 2e7, comeco: new Uint8Array(16) }) })))!,
+        /não é um arquivo válido/,
+      );
     });
     it('desligados: recusa', async () => assert.equal(codigo(await abrir({ ...deps(livre), armazem: null })), 'anexos_indisponiveis'));
   });
@@ -142,7 +176,10 @@ describe('responderChamado/3', () => {
   });
   it('chamado que some enquanto a pessoa escreve: encerrado', async () => {
     let n = 0;
-    assert.equal(codigo(await s.responderChamado(deps({ ler: async () => (n++ === 0 ? chamado() : null) }), EU, resposta())), 'chamado_encerrado');
+    assert.equal(
+      codigo(await s.responderChamado(deps({ ler: async () => (n++ === 0 ? chamado() : null) }), EU, resposta())),
+      'chamado_encerrado',
+    );
   });
 });
 
@@ -153,7 +190,10 @@ describe('resolverChamado/3', () => {
     assert.deepEqual(chamou(d, 'alterar'), [['alterar', id, { status: 'resolvido', mexeu: true }]]);
   });
   it('encerrado, de outra pessoa ou inválido: recusa', async () => {
-    assert.equal(codigo(await s.resolverChamado(deps({ ler: async () => chamado({ status: 'encerrado' }) }), EU, { id })), 'chamado_encerrado');
+    assert.equal(
+      codigo(await s.resolverChamado(deps({ ler: async () => chamado({ status: 'encerrado' }) }), EU, { id })),
+      'chamado_encerrado',
+    );
     assert.equal(codigo(await s.resolverChamado(deps({ ler: async () => null }), EU, { id })), 'inexistente');
     assert.equal(codigo(await s.resolverChamado(deps(), EU, {})), 'dados_invalidos');
   });
@@ -162,7 +202,15 @@ describe('resolverChamado/3', () => {
 describe('atendimento: só admin', () => {
   it('quem não é admin não faz nada', async () => {
     const d = deps();
-    for (const f of [s.listarAtendimento, s.lerNoAtendimento, s.atenderChamado, s.alterarChamado, s.bloquearPessoa, s.salvarFiltro, s.excluirFiltro]) {
+    for (const f of [
+      s.listarAtendimento,
+      s.lerNoAtendimento,
+      s.atenderChamado,
+      s.alterarChamado,
+      s.bloquearPessoa,
+      s.salvarFiltro,
+      s.excluirFiltro,
+    ]) {
       assert.equal(codigo(await f(d, EU, { id })), 'sem_permissao');
     }
     assert.equal(codigo(await s.listarFiltros(d, EU)), 'sem_permissao');
@@ -170,7 +218,8 @@ describe('atendimento: só admin', () => {
   });
   it('entrada inválida é recusada em todas', async () => {
     const d = deps();
-    for (const f of [s.lerNoAtendimento, s.atenderChamado, s.alterarChamado, s.bloquearPessoa, s.salvarFiltro, s.excluirFiltro]) assert.equal(codigo(await f(d, 'adm', {})), 'dados_invalidos');
+    for (const f of [s.lerNoAtendimento, s.atenderChamado, s.alterarChamado, s.bloquearPessoa, s.salvarFiltro, s.excluirFiltro])
+      assert.equal(codigo(await f(d, 'adm', {})), 'dados_invalidos');
     assert.equal(codigo(await s.listarAtendimento(d, 'adm', { pagina: '0' })), 'dados_invalidos');
   });
   it('chamado que não existe', async () => {
@@ -238,7 +287,9 @@ describe('alterarChamado/3', () => {
     const um = await mudar({ status: 'spam' });
     assert.deepEqual([um.m, chamou(um.d, 'bloquear')], [{ status: 'spam', mexeu: true, novidade: false }, []]);
     const pessoa = { ...chamadoAdmin().pessoa, spam: 2 };
-    assert.deepEqual(chamou((await mudar({ status: 'spam' }, chamadoAdmin({ pessoa }))).d, 'bloquear'), [['bloquear', pessoa.id, 30, null]]);
+    assert.deepEqual(chamou((await mudar({ status: 'spam' }, chamadoAdmin({ pessoa }))).d, 'bloquear'), [
+      ['bloquear', pessoa.id, 30, null],
+    ]);
   });
 });
 
@@ -248,7 +299,10 @@ describe('bloquearPessoa/3', () => {
     const d = deps();
     assert.equal(codigo(await s.bloquearPessoa(d, 'adm', { usuarioId, bloquear: true })), 'ok');
     assert.equal(codigo(await s.bloquearPessoa(d, 'adm', { usuarioId, bloquear: false })), 'ok');
-    assert.deepEqual(chamou(d, 'bloquear'), [['bloquear', usuarioId, 30, 'adm'], ['bloquear', usuarioId, 0, 'adm']]);
+    assert.deepEqual(chamou(d, 'bloquear'), [
+      ['bloquear', usuarioId, 30, 'adm'],
+      ['bloquear', usuarioId, 0, 'adm'],
+    ]);
   });
   it('conta que não existe', async () => {
     const d = { ...deps(), papeis: papeisFalsos({}, { papelDe: async (u) => (u === 'adm' ? 'admin' : null) }) };
@@ -296,7 +350,9 @@ describe('limparArquivos/1', () => {
 describe('registro do que o admin faz', () => {
   const acoes = (d: Deps) => d.auditoria.chamadas.map(([, quem, acao, alvo, detalhe]) => [quem, acao, alvo, detalhe]);
   it('abrir, anotar, responder, alterar, suspender e liberar ficam registrados', async () => {
-    const d = deps({ lerComoAdmin: async () => chamadoAdmin({ id, mensagens: [{ ...msg({ anexos: [anexo()] }), interna: false, autor: null }] }) });
+    const d = deps({
+      lerComoAdmin: async () => chamadoAdmin({ id, mensagens: [{ ...msg({ anexos: [anexo()] }), interna: false, autor: null }] }),
+    });
     await s.lerNoAtendimento(d, 'adm', { id });
     await s.atenderChamado(d, 'adm', resposta({ interna: true }));
     await s.atenderChamado(d, 'adm', resposta({ interna: false }));

@@ -9,6 +9,7 @@ A API e o build do app **se recusam a subir** com configuração de desenvolvime
 - [ ] Projeto no Supabase, de preferência no Brasil (São Paulo), num plano com backup.
 - [ ] Serviço de envio de e-mail (SMTP), com SPF, DKIM e DMARC no domínio.
 - [ ] E-mail público de contato.
+- [ ] Pendências legais: `docs/pendencias-legais.md`.
 - [ ] Revisão jurídica de `content/src/legal.ts` (Termos e Privacidade são rascunhos), inclusive quem é o responsável legal e a regra de 18+.
 
 ## 2. Supabase

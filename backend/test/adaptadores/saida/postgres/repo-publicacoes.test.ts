@@ -11,7 +11,15 @@ describe('criarRepoPublicacoes/1', () => {
     const d = dadosPublicacao();
     const antes = await repo.emAnalise();
     const enviada = await repo.enviar(d, { autorId: prof.id, porId: prof.id, noAr: false });
-    assert.deepEqual(enviada, { ...d, autor: 'Paula', status: 'em_analise', versao: 1, mensagem: null, noAr: false, enviadaEm: enviada.enviadaEm });
+    assert.deepEqual(enviada, {
+      ...d,
+      autor: 'Paula',
+      status: 'em_analise',
+      versao: 1,
+      mensagem: null,
+      noAr: false,
+      enviadaEm: enviada.enviadaEm,
+    });
     assert.equal(await repo.emAnalise(), antes + 1);
     const noAr = async () => (await repo.prontas()).find((p) => p.id === d.id);
     assert.equal(await noAr(), undefined);
@@ -56,7 +64,10 @@ describe('criarRepoPublicacoes/1', () => {
     await repo.enviar(a, { autorId: ana.id, porId: ana.id, noAr: false });
     await repo.enviar(b, { autorId: bia.id, porId: bia.id, noAr: false });
     await repo.enviar(o, { autorId: null, porId: bia.id, noAr: true });
-    assert.deepEqual((await repo.minhas(ana.id, false)).map((p) => p.id), [a.id]);
+    assert.deepEqual(
+      (await repo.minhas(ana.id, false)).map((p) => p.id),
+      [a.id],
+    );
     assert.ok((await repo.minhas(ana.id, true)).some((p) => p.id === o.id));
     assert.equal(await repo.quantas(ana.id), 1);
     assert.ok((await repo.paraRevisao('em_analise')).every((p) => p.status === 'em_analise'));

@@ -87,12 +87,7 @@ export default function Lista() {
             <Animated.View entering={FadeIn.duration(150)} style={styles.sugestoes}>
               <Text style={styles.sugestoesRotulo}>Filtrando por</Text>
               {busca.sugestoes.map((t) => (
-                <Chip
-                  key={`${t.faceta}:${t.valor}`}
-                  sugerido
-                  rotulo={rotuloDe(t.faceta, t.valor)}
-                  onPress={() => busca.fixar(t)}
-                />
+                <Chip key={`${t.faceta}:${t.valor}`} sugerido rotulo={rotuloDe(t.faceta, t.valor)} onPress={() => busca.fixar(t)} />
               ))}
             </Animated.View>
           )}
@@ -256,7 +251,15 @@ const styles = StyleSheet.create({
   },
   facetaAtiva: { backgroundColor: cor.regata },
   facetaTxt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
-  badge: { minWidth: 22, height: 22, borderRadius: 11, backgroundColor: cor.contorno, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 5 },
+  badge: {
+    minWidth: 22,
+    height: 22,
+    borderRadius: 11,
+    backgroundColor: cor.contorno,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 5,
+  },
   badgeTxt: { fontFamily: fonte.negrito, fontSize: tam.mini, color: cor.branco },
   ativos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
   contagemLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 14, gap: 12 },
@@ -268,6 +271,14 @@ const styles = StyleSheet.create({
   vazioImg: { width: 180, height: 180 },
   vazioTitulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno, textAlign: 'center' },
   vazioTxt: { fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.tinta2, textAlign: 'center' },
-  botao: { marginTop: 12, minHeight: 52, paddingHorizontal: 24, borderRadius: 999, backgroundColor: cor.calca, alignItems: 'center', justifyContent: 'center' },
+  botao: {
+    marginTop: 12,
+    minHeight: 52,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+    backgroundColor: cor.calca,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   botaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
 });

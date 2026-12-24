@@ -36,13 +36,10 @@ export function useBusca() {
 
   const aplicar = useCallback((f: Filtros, texto: string) => router.setParams(paramsDosFiltros(f, texto)), []);
 
-  const mudarTexto = useCallback(
-    (texto: string) => {
-      setQ(texto);
-      router.setParams({ q: texto.trim() ? texto : undefined });
-    },
-    [],
-  );
+  const mudarTexto = useCallback((texto: string) => {
+    setQ(texto);
+    router.setParams({ q: texto.trim() ? texto : undefined });
+  }, []);
 
   const alternar = useCallback(
     (faceta: Faceta, valor: string) => aplicar(alternarValor(filtros, faceta, valor as never), q),
@@ -74,10 +71,7 @@ export function useBusca() {
     aplicar(filtrosVazios(), '');
   }, [aplicar]);
 
-  const contagem = useCallback(
-    (faceta: Faceta) => contarOpcoes(catalogo.poses, efetivos, faceta, resto),
-    [efetivos, resto],
-  );
+  const contagem = useCallback((faceta: Faceta) => contarOpcoes(catalogo.poses, efetivos, faceta, resto), [efetivos, resto]);
 
   return {
     q,

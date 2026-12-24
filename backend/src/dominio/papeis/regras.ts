@@ -38,6 +38,11 @@ export const esquemasPapeis = {
   }),
   listar: z.object({
     busca: z.string({ error: 'Busca inválida.' }).trim().max(254, 'Busca longa demais.').default(''),
-    pagina: z.coerce.number({ error: 'Página inválida.' }).int('Página inválida.').min(1, 'Página inválida.').max(10_000, 'Página inválida.').default(1),
+    pagina: z.coerce
+      .number({ error: 'Página inválida.' })
+      .int('Página inválida.')
+      .min(1, 'Página inválida.')
+      .max(10_000, 'Página inválida.')
+      .default(1),
   }),
 };

@@ -52,15 +52,30 @@ export default function MinhaConta() {
               </>
             ) : null}
           </View>
-          <Botao testID="ir-suporte" rotulo={respostas ? `Ajuda e suporte · ${respostas === 1 ? '1 resposta nova' : `${respostas} respostas novas`}` : 'Ajuda e suporte'} onPress={() => router.push('/suporte')} />
+          <Botao
+            testID="ir-suporte"
+            rotulo={
+              respostas ? `Ajuda e suporte · ${respostas === 1 ? '1 resposta nova' : `${respostas} respostas novas`}` : 'Ajuda e suporte'
+            }
+            onPress={() => router.push('/suporte')}
+          />
           {estado.perfil?.papel === 'admin' ? (
-            <Botao testID="ir-painel" rotulo={painel ? `Painel de administração · ${painel} para ver` : 'Painel de administração'} onPress={() => router.push('/admin')} />
+            <Botao
+              testID="ir-painel"
+              rotulo={painel ? `Painel de administração · ${painel} para ver` : 'Painel de administração'}
+              onPress={() => router.push('/admin')}
+            />
           ) : null}
           <Botao testID="ir-nome" secundario rotulo="Mudar o nome" onPress={() => router.push('/conta/nome')} />
           <Botao testID="ir-email" secundario rotulo="Trocar o e-mail" onPress={() => router.push('/conta/email')} />
           <Botao testID="ir-senha" secundario rotulo="Trocar a senha" onPress={() => router.push('/conta/senha')} />
           {estado.perfil?.papel === 'admin' || estado.duasEtapas !== 'nenhum' ? (
-            <Botao testID="ir-duas-etapas" secundario rotulo={estado.duasEtapas === 'nenhum' ? 'Ativar a verificação em duas etapas' : 'Verificação em duas etapas'} onPress={() => router.push('/conta/duas-etapas')} />
+            <Botao
+              testID="ir-duas-etapas"
+              secundario
+              rotulo={estado.duasEtapas === 'nenhum' ? 'Ativar a verificação em duas etapas' : 'Verificação em duas etapas'}
+              onPress={() => router.push('/conta/duas-etapas')}
+            />
           ) : null}
           <Botao testID="baixar-dados" secundario rotulo="Baixar meus dados" ocupado={baixando} onPress={baixar} />
           {erro ? <Aviso texto={erro} tipo="erro" /> : null}

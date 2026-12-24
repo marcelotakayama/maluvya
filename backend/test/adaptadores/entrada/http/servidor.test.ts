@@ -102,7 +102,9 @@ describe('criarServidor/1 · resposta', () => {
         { status: 200 },
       );
     const log = await capturarLog(async () => {
-      await fetch(`${base}/`).then((r) => r.text()).catch(() => null);
+      await fetch(`${base}/`)
+        .then((r) => r.text())
+        .catch(() => null);
     });
     assert.deepEqual(log, [['servidor: erro inesperado', 'TypeError']]);
   });
@@ -143,7 +145,8 @@ describe('criarServidor/1 · corpo grande', () => {
         c.close();
       },
     });
-    status = (await fetch(`${base}/`, { method: 'POST', body: pedacos, duplex: 'half', headers: { 'x-nao-ler': '1' } } as RequestInit)).status;
+    status = (await fetch(`${base}/`, { method: 'POST', body: pedacos, duplex: 'half', headers: { 'x-nao-ler': '1' } } as RequestInit))
+      .status;
     assert.equal(status, 413, 'a resposta da API ainda chega');
     responder = async () => new Response(null, { status: 204 });
     assert.equal((await fetch(`${base}/`)).status, 204, 'o servidor continua de pé');

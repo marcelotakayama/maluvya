@@ -6,7 +6,14 @@ import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
 import { novoId } from '@/lib/novoId';
 import { enviarArquivo } from './enviarArquivo';
 
-export type AnexoEscolhido = { chave: string; nome: string; tamanho: number; status: 'enviando' | 'pronto' | 'erro'; id?: string; erro?: string };
+export type AnexoEscolhido = {
+  chave: string;
+  nome: string;
+  tamanho: number;
+  status: 'enviando' | 'pronto' | 'erro';
+  id?: string;
+  erro?: string;
+};
 
 /** Arquivos de uma mensagem ainda não enviada. Cada um sobe assim que é escolhido. */
 export function useAnexos() {
@@ -26,7 +33,10 @@ export function useAnexos() {
     const r = await getDocumentAsync({ type: ['image/*', 'video/*', 'application/pdf'], multiple: true });
     if (r.canceled) return;
     const novos = r.assets.map((arquivo) => ({ arquivo, chave: novoId() }));
-    setLista((l) => [...l, ...novos.map(({ arquivo, chave }) => ({ chave, nome: arquivo.name, tamanho: arquivo.size ?? 0, status: 'enviando' as const }))]);
+    setLista((l) => [
+      ...l,
+      ...novos.map(({ arquivo, chave }) => ({ chave, nome: arquivo.name, tamanho: arquivo.size ?? 0, status: 'enviando' as const })),
+    ]);
     await Promise.all(novos.map(({ arquivo, chave }) => subir(chave, arquivo)));
   }
 

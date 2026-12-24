@@ -22,7 +22,16 @@ import {
 import { nomeDoErro } from '../log.ts';
 import type { DepsAuditoria } from '../auditoria/portas.ts';
 import { exigirPapel, type DepsPapeis } from '../papeis/index.ts';
-import type { AnexoGuardado, Chamado, ChamadoAberto, ChamadoAdmin, ChamadoAdminAberto, DepsSuporte, FiltroSalvo, Mensagem } from './portas.ts';
+import type {
+  AnexoGuardado,
+  Chamado,
+  ChamadoAberto,
+  ChamadoAdmin,
+  ChamadoAdminAberto,
+  DepsSuporte,
+  FiltroSalvo,
+  Mensagem,
+} from './portas.ts';
 
 export type * from './portas.ts';
 
@@ -30,7 +39,9 @@ type DepsAdmin = DepsSuporte & DepsPapeis & DepsAuditoria;
 
 /** Anexo com o endereço temporário para abrir. */
 export type AnexoAberto = Omit<AnexoGuardado, 'caminho'> & { url: string | null };
-type ComLinks<C extends { mensagens: Mensagem[] }> = Omit<C, 'mensagens'> & { mensagens: (Omit<C['mensagens'][number], 'anexos'> & { anexos: AnexoAberto[] })[] };
+type ComLinks<C extends { mensagens: Mensagem[] }> = Omit<C, 'mensagens'> & {
+  mensagens: (Omit<C['mensagens'][number], 'anexos'> & { anexos: AnexoAberto[] })[];
+};
 /** Como a pessoa vê: spam aparece como encerrado, sem acusar ninguém. */
 type Visivel<C extends Chamado> = Omit<C, 'status'> & { status: Exclude<StatusChamado, 'spam'> };
 export type ChamadoVisivel = Visivel<Chamado>;
@@ -71,7 +82,11 @@ export async function lerChamado(deps: DepsSuporte, usuarioId: string, entrada: 
 }
 
 /** Reserva um anexo e devolve o endereço para enviar o arquivo direto ao Storage. */
-export async function prepararAnexo(deps: DepsSuporte, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<{ id: string; url: string }>> {
+export async function prepararAnexo(
+  deps: DepsSuporte,
+  usuarioId: string,
+  entrada: unknown,
+): Promise<ResultadoRegra<{ id: string; url: string }>> {
   const v = validar(esquemasSuporte.anexo, entrada);
   if (!v.ok) return v;
   if (!deps.armazem) return falha({ codigo: 'anexos_indisponiveis' });
@@ -94,7 +109,8 @@ async function conferirAnexos(deps: DepsSuporte, usuarioId: string, ids: string[
   if (!deps.armazem) return falha({ codigo: 'anexos_indisponiveis' });
   const { armazem } = deps;
   const livres = await deps.suporte.anexosLivres(usuarioId, ids);
-  if (livres.length !== new Set(ids).size) return falha({ codigo: 'dados_invalidos', campos: { anexos: 'Um dos arquivos não está mais disponível. Anexe de novo.' } });
+  if (livres.length !== new Set(ids).size)
+    return falha({ codigo: 'dados_invalidos', campos: { anexos: 'Um dos arquivos não está mais disponível. Anexe de novo.' } });
   const achados = await Promise.all(livres.map((a) => armazem.conferir(a.caminho, BYTES_DO_COMECO)));
   for (const [i, a] of livres.entries()) {
     const arquivo = achados[i];
@@ -197,7 +213,8 @@ export async function lerNoAtendimento(deps: DepsAdmin, adminId: string, entrada
   if (!v.ok) return v;
   const r = await noAtendimento(deps, v.valor.id);
   // Abrir já entrega os links dos anexos: conta como ter visto os arquivos.
-  if (r.ok) await deps.auditoria.registrar(adminId, 'chamado_aberto', r.valor.id, { anexos: r.valor.mensagens.flatMap((m) => m.anexos).length });
+  if (r.ok)
+    await deps.auditoria.registrar(adminId, 'chamado_aberto', r.valor.id, { anexos: r.valor.mensagens.flatMap((m) => m.anexos).length });
   return r;
 }
 

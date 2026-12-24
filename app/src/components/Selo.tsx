@@ -13,6 +13,13 @@ export function Selo({ rotulo, fundo = cor.branco, testID }: { rotulo: string; f
 }
 
 const styles = StyleSheet.create({
-  selo: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: raio.chip, borderWidth: traco, borderColor: cor.contorno },
+  selo: {
+    alignSelf: 'flex-start',
+    paddingHorizontal: 10,
+    paddingVertical: 3,
+    borderRadius: raio.chip,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+  },
   txt: { fontFamily: fonte.semi, fontSize: tam.mini, color: cor.contorno },
 });

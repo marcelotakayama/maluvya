@@ -4,13 +4,7 @@ import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-nati
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
-import {
-  IconeFechar,
-  IconeMusculo,
-  IconePosicao,
-  IconeRegiao,
-  IconeTipo,
-} from '@/components/Icones';
+import { IconeFechar, IconeMusculo, IconePosicao, IconeRegiao, IconeTipo } from '@/components/Icones';
 import { alvo, cor, fonte, larguraMax, tam, traco } from '@/theme/tokens';
 
 export const TITULO_FACETA: Record<Faceta, string> = {
@@ -80,9 +74,7 @@ export function FiltroSheet({ faceta, filtros, contagem, total, onAlternar, onFe
           ))}
         </ScrollView>
         <Pressable testID="ver-resultados" onPress={onFechar} style={styles.botao} accessibilityRole="button">
-          <Text style={styles.botaoTxt}>
-            {total === 0 ? 'Nenhuma postura' : `Ver ${total} ${total === 1 ? 'postura' : 'posturas'}`}
-          </Text>
+          <Text style={styles.botaoTxt}>{total === 0 ? 'Nenhuma postura' : `Ver ${total} ${total === 1 ? 'postura' : 'posturas'}`}</Text>
         </Pressable>
       </Animated.View>
     </Modal>

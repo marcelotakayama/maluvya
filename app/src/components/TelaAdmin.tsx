@@ -14,7 +14,11 @@ export function TelaAdmin({ titulo, apoio, children }: { titulo: string; apoio?:
       <Head>
         <meta name="robots" content="noindex" />
       </Head>
-      {admin ? <ComDuasEtapas>{children}</ComDuasEtapas> : <Botao secundario rotulo="Voltar para a conta" onPress={() => router.replace('/conta')} />}
+      {admin ? (
+        <ComDuasEtapas>{children}</ComDuasEtapas>
+      ) : (
+        <Botao secundario rotulo="Voltar para a conta" onPress={() => router.replace('/conta')} />
+      )}
     </TelaConta>
   );
 }

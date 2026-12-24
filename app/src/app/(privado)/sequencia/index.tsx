@@ -39,7 +39,13 @@ function Detalhe({ sequencia: s }: { sequencia: Sequencia }) {
       </Head>
       <ScrollView contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 8, paddingBottom: 32 }]}>
         <View style={styles.topo}>
-          <Pressable testID="voltar" onPress={irParaSequencias} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar para suas sequências">
+          <Pressable
+            testID="voltar"
+            onPress={irParaSequencias}
+            style={styles.voltar}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar para suas sequências"
+          >
             <IconeVoltar />
           </Pressable>
           <Link testID="editar" rotulo="Editar" onPress={() => router.push({ pathname: '/sequencia/editar', params: { id: s.id } })} />
@@ -52,7 +58,13 @@ function Detalhe({ sequencia: s }: { sequencia: Sequencia }) {
           {s.descanso !== null && s.itens.length > 1 ? ` · descanso de ${formatarDuracao(s.descanso)}` : ''}
         </Text>
         <ListaItens itens={s.itens} />
-        {professor && <Link testID="publicar" rotulo="Publicar para todos" onPress={() => router.push({ pathname: '/publicacoes/editar', params: { de: s.id } })} />}
+        {professor && (
+          <Link
+            testID="publicar"
+            rotulo="Publicar para todos"
+            onPress={() => router.push({ pathname: '/publicacoes/editar', params: { de: s.id } })}
+          />
+        )}
         <Link testID="excluir" rotulo="Excluir sequência" onPress={() => setConfirmar(true)} />
       </ScrollView>
       <View style={[styles.rodape, { paddingBottom: insets.bottom + 12 }]}>

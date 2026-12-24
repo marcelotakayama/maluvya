@@ -19,7 +19,17 @@ describe('criarObservador/1 · acompanhar', () => {
   it('registra rota, status e tempo, e devolve o número do pedido no cabeçalho', async () => {
     const { o, linhas } = montar();
     const r = await o.acompanhar('GET', '/admin/usuarios', responde(200));
-    assert.deepEqual(linhas, [{ em: '1970-01-01T00:00:00.000Z', nivel: 'info', pedido: r.headers.get(CABECALHO_PEDIDO), rota: '/admin/usuarios', metodo: 'GET', status: 200, ms: 0 }]);
+    assert.deepEqual(linhas, [
+      {
+        em: '1970-01-01T00:00:00.000Z',
+        nivel: 'info',
+        pedido: r.headers.get(CABECALHO_PEDIDO),
+        rota: '/admin/usuarios',
+        metodo: 'GET',
+        status: 200,
+        ms: 0,
+      },
+    ]);
   });
   it('caminho que não existe não vai para o log: pode ter dado pessoal', async () => {
     const { o, linhas } = montar();

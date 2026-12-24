@@ -9,11 +9,27 @@ import { Aviso, Botao, Campo, Link } from '@/components/conta/Formulario';
 import { Selo } from '@/components/Selo';
 import { TelaAdmin } from '@/components/TelaAdmin';
 import { novoId } from '@/lib/novoId';
-import { chavesDe, FUNDO_PRIORIDADE, FUNDO_STATUS, quando, ROTULO_CATEGORIA, ROTULO_PRIORIDADE, ROTULO_STATUS_ADMIN } from '@/lib/suporte/rotulos';
+import {
+  chavesDe,
+  FUNDO_PRIORIDADE,
+  FUNDO_STATUS,
+  quando,
+  ROTULO_CATEGORIA,
+  ROTULO_PRIORIDADE,
+  ROTULO_STATUS_ADMIN,
+} from '@/lib/suporte/rotulos';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
 import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
 
-const TODOS: FiltrosChamados = { status: [], categoria: [], prioridade: [], responsavel: 'todos', suspeitos: false, busca: '', ordem: 'recentes' };
+const TODOS: FiltrosChamados = {
+  status: [],
+  categoria: [],
+  prioridade: [],
+  responsavel: 'todos',
+  suspeitos: false,
+  busca: '',
+  ordem: 'recentes',
+};
 const ABERTOS: FiltrosChamados = { ...TODOS, status: ['aberto', 'em_atendimento'], ordem: 'prioridade' };
 /** Visões que todo admin tem. As salvas são de cada um. */
 const VISOES: { nome: string; filtros: FiltrosChamados }[] = [
@@ -27,7 +43,8 @@ const RESPONSAVEL = { todos: 'Qualquer um', eu: 'Comigo', ninguem: 'Sem respons�
 const ORDEM = { recentes: 'Mais recentes', antigos: 'Esperando há mais tempo', prioridade: 'Prioridade' };
 
 /** Mesma seleção, em qualquer ordem de toque. */
-const chave = (f: FiltrosChamados) => JSON.stringify([[...f.status].sort(), [...f.categoria].sort(), [...f.prioridade].sort(), f.responsavel, f.suspeitos, f.busca, f.ordem]);
+const chave = (f: FiltrosChamados) =>
+  JSON.stringify([[...f.status].sort(), [...f.categoria].sort(), [...f.prioridade].sort(), f.responsavel, f.suspeitos, f.busca, f.ordem]);
 const alternar = <T,>(l: T[], v: T) => (l.includes(v) ? l.filter((x) => x !== v) : [...l, v]);
 const rota = (f: FiltrosChamados, pagina: number) =>
   `/admin/chamados?${Object.entries({ ...f, pagina })
@@ -75,23 +92,71 @@ function Central() {
 
       <View style={styles.chips}>
         {VISOES.map((v) => (
-          <Chip key={v.nome} testID={`visao-${v.nome}`} rotulo={v.nome} selecionado={chave(v.filtros) === chave(filtros)} onPress={() => aplicar(v.filtros)} />
+          <Chip
+            key={v.nome}
+            testID={`visao-${v.nome}`}
+            rotulo={v.nome}
+            selecionado={chave(v.filtros) === chave(filtros)}
+            onPress={() => aplicar(v.filtros)}
+          />
         ))}
         {lista.map((f) => (
-          <Chip key={f.id} testID={`salvo-${f.nome}`} rotulo={`★ ${f.nome}`} selecionado={salvo?.id === f.id} onPress={() => aplicar(f.filtros)} />
+          <Chip
+            key={f.id}
+            testID={`salvo-${f.nome}`}
+            rotulo={`★ ${f.nome}`}
+            selecionado={salvo?.id === f.id}
+            onPress={() => aplicar(f.filtros)}
+          />
         ))}
       </View>
 
-      <Campo testID="busca-chamados" rotulo="Buscar" placeholder="Número, assunto, nome ou e-mail" value={busca} onChangeText={setBusca} onSubmitEditing={() => mudar({})} onBlur={() => busca.trim() !== filtros.busca && mudar({})} autoCapitalize="none" autoCorrect={false} returnKeyType="search" />
+      <Campo
+        testID="busca-chamados"
+        rotulo="Buscar"
+        placeholder="Número, assunto, nome ou e-mail"
+        value={busca}
+        onChangeText={setBusca}
+        onSubmitEditing={() => mudar({})}
+        onBlur={() => busca.trim() !== filtros.busca && mudar({})}
+        autoCapitalize="none"
+        autoCorrect={false}
+        returnKeyType="search"
+      />
 
       <Botao testID="abrir-filtros" secundario rotulo={aberto ? 'Fechar filtros' : 'Filtrar'} onPress={() => setAberto(!aberto)} />
       {aberto && (
         <View style={styles.painel}>
-          <Grupo titulo="Situação" rotulos={ROTULO_STATUS_ADMIN} marcado={(k) => filtros.status.includes(k)} onPress={(k) => mudar({ status: alternar(filtros.status, k) })} />
-          <Grupo titulo="Tipo" rotulos={ROTULO_CATEGORIA} marcado={(k) => filtros.categoria.includes(k)} onPress={(k) => mudar({ categoria: alternar(filtros.categoria, k) })} />
-          <Grupo titulo="Prioridade" rotulos={ROTULO_PRIORIDADE} marcado={(k) => filtros.prioridade.includes(k)} onPress={(k) => mudar({ prioridade: alternar(filtros.prioridade, k) })} />
-          <Grupo titulo="Responsável" rotulos={RESPONSAVEL} marcado={(k) => filtros.responsavel === k} onPress={(k) => mudar({ responsavel: k })} />
-          <Grupo titulo="Verificação" rotulos={{ suspeitos: 'Só suspeitos' }} marcado={() => filtros.suspeitos} onPress={() => mudar({ suspeitos: !filtros.suspeitos })} />
+          <Grupo
+            titulo="Situação"
+            rotulos={ROTULO_STATUS_ADMIN}
+            marcado={(k) => filtros.status.includes(k)}
+            onPress={(k) => mudar({ status: alternar(filtros.status, k) })}
+          />
+          <Grupo
+            titulo="Tipo"
+            rotulos={ROTULO_CATEGORIA}
+            marcado={(k) => filtros.categoria.includes(k)}
+            onPress={(k) => mudar({ categoria: alternar(filtros.categoria, k) })}
+          />
+          <Grupo
+            titulo="Prioridade"
+            rotulos={ROTULO_PRIORIDADE}
+            marcado={(k) => filtros.prioridade.includes(k)}
+            onPress={(k) => mudar({ prioridade: alternar(filtros.prioridade, k) })}
+          />
+          <Grupo
+            titulo="Responsável"
+            rotulos={RESPONSAVEL}
+            marcado={(k) => filtros.responsavel === k}
+            onPress={(k) => mudar({ responsavel: k })}
+          />
+          <Grupo
+            titulo="Verificação"
+            rotulos={{ suspeitos: 'Só suspeitos' }}
+            marcado={() => filtros.suspeitos}
+            onPress={() => mudar({ suspeitos: !filtros.suspeitos })}
+          />
           <Grupo titulo="Ordem" rotulos={ORDEM} marcado={(k) => filtros.ordem === k} onPress={(k) => mudar({ ordem: k })} />
           <SalvarFiltro filtros={filtros} salvo={salvo} aoMudar={salvos.recarregar} />
         </View>
@@ -119,7 +184,17 @@ function Central() {
   );
 }
 
-function Grupo<K extends string>({ titulo, rotulos, marcado, onPress }: { titulo: string; rotulos: Record<K, string>; marcado: (k: K) => boolean; onPress: (k: K) => void }) {
+function Grupo<K extends string>({
+  titulo,
+  rotulos,
+  marcado,
+  onPress,
+}: {
+  titulo: string;
+  rotulos: Record<K, string>;
+  marcado: (k: K) => boolean;
+  onPress: (k: K) => void;
+}) {
   return (
     <View style={{ gap: 8 }}>
       <Text style={styles.grupo}>{titulo}</Text>
@@ -132,20 +207,44 @@ function Grupo<K extends string>({ titulo, rotulos, marcado, onPress }: { titulo
   );
 }
 
-function SalvarFiltro({ filtros, salvo, aoMudar }: { filtros: FiltrosChamados; salvo: FiltroSalvo | undefined; aoMudar: () => Promise<void> }) {
+function SalvarFiltro({
+  filtros,
+  salvo,
+  aoMudar,
+}: {
+  filtros: FiltrosChamados;
+  salvo: FiltroSalvo | undefined;
+  aoMudar: () => Promise<void>;
+}) {
   const { erros, aviso, ocupado, mandar } = useAcao();
   const [nome, setNome] = useState('');
   if (salvo) {
     return (
       <>
         {aviso ? <Aviso texto={aviso} /> : null}
-        <Botao testID="excluir-filtro" secundario rotulo={`Excluir o filtro "${salvo.nome}"`} ocupado={ocupado} onPress={async () => { if (await mandar('/admin/filtros/excluir', { id: salvo.id })) await aoMudar(); }} />
+        <Botao
+          testID="excluir-filtro"
+          secundario
+          rotulo={`Excluir o filtro "${salvo.nome}"`}
+          ocupado={ocupado}
+          onPress={async () => {
+            if (await mandar('/admin/filtros/excluir', { id: salvo.id })) await aoMudar();
+          }}
+        />
       </>
     );
   }
   return (
     <View style={{ gap: 8 }}>
-      <Campo testID="nome-filtro" rotulo="Salvar esta seleção como" value={nome} onChangeText={setNome} erro={erros.nome} placeholder="Ex.: Erros urgentes" maxLength={40} />
+      <Campo
+        testID="nome-filtro"
+        rotulo="Salvar esta seleção como"
+        value={nome}
+        onChangeText={setNome}
+        erro={erros.nome}
+        placeholder="Ex.: Erros urgentes"
+        maxLength={40}
+      />
       {aviso ? <Aviso texto={aviso} /> : null}
       <Botao
         testID="salvar-filtro"
@@ -180,7 +279,9 @@ function Cartao({ chamado: c }: { chamado: ChamadoAdmin }) {
         {c.assunto}
       </Text>
       <Text style={styles.detalhe}>{`#${c.numero} · ${ROTULO_CATEGORIA[c.categoria]} · ${c.nome} (${c.email})`}</Text>
-      <Text style={styles.detalhe}>{`Última atividade em ${quando(c.atualizadoEm)} · ${c.responsavel ? `com ${c.responsavel}` : 'sem responsável'}`}</Text>
+      <Text
+        style={styles.detalhe}
+      >{`Última atividade em ${quando(c.atualizadoEm)} · ${c.responsavel ? `com ${c.responsavel}` : 'sem responsável'}`}</Text>
     </Adesivo>
   );
 }

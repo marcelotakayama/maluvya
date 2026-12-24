@@ -46,10 +46,14 @@ describe('criarRepoPapeis/1 · resumo', () => {
     await tx`update auth.users set email_confirmed_at = now() where id = ${bia.id}`;
     await repo.trocar(null, bia.id, 'professor');
     const depois = await repo.resumo();
-    assert.deepEqual(
-      Object.fromEntries(Object.entries(depois).map(([k, v]) => [k, v - antes[k as keyof typeof antes]])),
-      { total: 1, aluno: 0, professor: 1, admin: 0, novos7Dias: 1, pendentes: 1 },
-    );
+    assert.deepEqual(Object.fromEntries(Object.entries(depois).map(([k, v]) => [k, v - antes[k as keyof typeof antes]])), {
+      total: 1,
+      aluno: 0,
+      professor: 1,
+      admin: 0,
+      novos7Dias: 1,
+      pendentes: 1,
+    });
     assert.equal(typeof depois.total, 'number');
   });
 });
@@ -60,7 +64,10 @@ describe('criarRepoPapeis/1 · listar e porEmail', () => {
     const bia = await criarUsuario(tx, { nome: 'Bia', email });
     const lista = await criarRepoPapeis(tx).listar('BUSCA-PAPEL', 10, 0);
     assert.equal(lista.length, 1);
-    assert.deepEqual({ ...lista[0], criadoEm: typeof lista[0]?.criadoEm }, { id: bia.id, email, nome: 'Bia', papel: 'aluno', criadoEm: 'string', confirmado: false });
+    assert.deepEqual(
+      { ...lista[0], criadoEm: typeof lista[0]?.criadoEm },
+      { id: bia.id, email, nome: 'Bia', papel: 'aluno', criadoEm: 'string', confirmado: false },
+    );
   });
   itComBanco('respeita limite e deslocamento', async (tx) => {
     const repo = criarRepoPapeis(tx);
@@ -72,7 +79,14 @@ describe('criarRepoPapeis/1 · listar e porEmail', () => {
     const email = emailNovo('exato');
     const bia = await criarUsuario(tx, { email });
     const repo = criarRepoPapeis(tx);
-    assert.deepEqual(await repo.porEmail(email.toUpperCase()), { id: bia.id, email, nome: 'Ana Teste', papel: 'aluno', criadoEm: (await repo.porEmail(email))?.criadoEm, confirmado: false });
+    assert.deepEqual(await repo.porEmail(email.toUpperCase()), {
+      id: bia.id,
+      email,
+      nome: 'Ana Teste',
+      papel: 'aluno',
+      criadoEm: (await repo.porEmail(email))?.criadoEm,
+      confirmado: false,
+    });
     assert.equal(await repo.porEmail('ninguem-aqui@example.com'), null);
   });
 });
@@ -83,7 +97,8 @@ describe('criarRepoPapeis/1 · removerDuasEtapas', () => {
     await tx`insert into auth.sessions (id, user_id) values (gen_random_uuid(), ${ana.id})`;
     await tx`insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values (gen_random_uuid(), ${ana.id}, 'totp', 'verified', now(), now())`;
     assert.equal(await criarRepoPapeis(tx).removerDuasEtapas(ana.email.toUpperCase()), true);
-    const [l] = await tx`select (select count(*) from auth.mfa_factors where user_id = ${ana.id})::int as fatores, (select count(*) from auth.sessions where user_id = ${ana.id})::int as sessoes`;
+    const [l] =
+      await tx`select (select count(*) from auth.mfa_factors where user_id = ${ana.id})::int as fatores, (select count(*) from auth.sessions where user_id = ${ana.id})::int as sessoes`;
     assert.deepEqual({ ...l }, { fatores: 0, sessoes: 0 });
   });
   itComBanco('conta inexistente', async (tx) => assert.equal(await criarRepoPapeis(tx).removerDuasEtapas(emailNovo()), false));

@@ -48,11 +48,20 @@ export default function DetalhePose() {
     <>
       <Head>
         <title>{`${pose.nome}: passo a passo | Maluvya`}</title>
-        <meta name="description" content={`${pose.nome}${pose.sanscrito ? ` (${pose.sanscrito})` : ''}: passo a passo, músculos trabalhados e cuidados.`} />
+        <meta
+          name="description"
+          content={`${pose.nome}${pose.sanscrito ? ` (${pose.sanscrito})` : ''}: passo a passo, músculos trabalhados e cuidados.`}
+        />
       </Head>
       <ScrollView style={styles.tela} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48 }}>
         <View style={styles.coluna}>
-          <Pressable testID="voltar" onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar para a lista">
+          <Pressable
+            testID="voltar"
+            onPress={voltar}
+            style={styles.voltar}
+            accessibilityRole="button"
+            accessibilityLabel="Voltar para a lista"
+          >
             <IconeVoltar />
           </Pressable>
 
@@ -268,6 +277,15 @@ const styles = StyleSheet.create({
   link: { color: cor.calca, textDecorationLine: 'underline' },
   relacionadas: { marginTop: 36 },
   faixa: { gap: 14, paddingBottom: 4 },
-  botao: { marginTop: 12, minHeight: 52, paddingHorizontal: 24, borderRadius: 999, backgroundColor: cor.calca, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-start' },
+  botao: {
+    marginTop: 12,
+    minHeight: 52,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+    backgroundColor: cor.calca,
+    alignItems: 'center',
+    justifyContent: 'center',
+    alignSelf: 'flex-start',
+  },
   botaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
 });

@@ -29,8 +29,12 @@ describe('iniciarDuasEtapas/3', () => {
   });
   it('falha do Auth vira erro genérico, com o motivo só no log', async () => {
     for (const erro of [{ codigo: 'mfa_totp_enroll_not_enabled', status: 422 }, { status: 500 }]) {
-      const deps = depsFalsas({ auth: authFalso({ entrarComSenha: async () => ok(sessao({ usuario: semFator })), iniciarFator: async () => falha(erro) }) });
-      const log = await capturarLog(async () => assert.equal(codigo(await contas.iniciarDuasEtapas(deps, semFator, { senha: 's' })), 'falha'));
+      const deps = depsFalsas({
+        auth: authFalso({ entrarComSenha: async () => ok(sessao({ usuario: semFator })), iniciarFator: async () => falha(erro) }),
+      });
+      const log = await capturarLog(async () =>
+        assert.equal(codigo(await contas.iniciarDuasEtapas(deps, semFator, { senha: 's' })), 'falha'),
+      );
       assert.deepEqual(log, [['duas etapas: falha ao iniciar', erro.codigo ?? erro.status]]);
     }
   });
@@ -52,7 +56,10 @@ describe('confirmarDuasEtapas/3', () => {
   it('código fora do formato, ou sem autenticador nenhum, não chega ao Auth', async () => {
     const deps = depsFalsas();
     assert.equal(codigo(await contas.confirmarDuasEtapas(deps, { usuario: pendente, acesso: 'at' }, { codigo: '12' })), 'dados_invalidos');
-    assert.equal(codigo(await contas.confirmarDuasEtapas(deps, { usuario: semFator, acesso: 'at' }, { codigo: '123456' })), 'desatualizado');
+    assert.equal(
+      codigo(await contas.confirmarDuasEtapas(deps, { usuario: semFator, acesso: 'at' }, { codigo: '123456' })),
+      'desatualizado',
+    );
     assert.deepEqual(deps.auth.chamadas, []);
   });
   it('código errado diz o campo, e a sexta tentativa é barrada', async () => {
@@ -76,11 +83,20 @@ describe('confirmarDuasEtapas/3', () => {
 });
 
 describe('desativarDuasEtapas/3', () => {
-  const auth = (sobre = {}) => authFalso({ entrarComSenha: async () => ok(sessao({ acesso: 'fraca', usuario: pendente })), verificarFator: async () => ok(sessao({ acesso: 'forte' })), ...sobre });
+  const auth = (sobre = {}) =>
+    authFalso({
+      entrarComSenha: async () => ok(sessao({ acesso: 'fraca', usuario: pendente })),
+      verificarFator: async () => ok(sessao({ acesso: 'forte' })),
+      ...sobre,
+    });
   it('pede a senha e o código, e remove com a sessão da segunda etapa', async () => {
     const deps = depsFalsas({ auth: auth() });
     assert.deepEqual(await contas.desativarDuasEtapas(deps, usuario(), { senha: 's', codigoFator: '123456' }), ok(null));
-    assert.deepEqual(deps.auth.chamadas.slice(1), [['verificarFator', 'fraca', fator, '123456'], ['removerFator', 'forte', fator], ['encerrarSessoes', 'forte', 'local']]);
+    assert.deepEqual(deps.auth.chamadas.slice(1), [
+      ['verificarFator', 'fraca', fator, '123456'],
+      ['removerFator', 'forte', fator],
+      ['encerrarSessoes', 'forte', 'local'],
+    ]);
   });
   it('só com a senha não desliga', async () => {
     const deps = depsFalsas({ auth: auth() });
@@ -97,7 +113,9 @@ describe('desativarDuasEtapas/3', () => {
   it('falha do Auth vira erro genérico', async () => {
     for (const erro of [{ codigo: 'x', status: 422 }, { status: 503 }]) {
       const deps = depsFalsas({ auth: auth({ removerFator: async () => falha(erro) }) });
-      const log = await capturarLog(async () => assert.equal(codigo(await contas.desativarDuasEtapas(deps, usuario(), { senha: 's', codigoFator: '123456' })), 'falha'));
+      const log = await capturarLog(async () =>
+        assert.equal(codigo(await contas.desativarDuasEtapas(deps, usuario(), { senha: 's', codigoFator: '123456' })), 'falha'),
+      );
       assert.deepEqual(log, [['duas etapas: falha ao desativar', erro.codigo ?? erro.status]]);
     }
   });

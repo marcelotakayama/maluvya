@@ -31,7 +31,12 @@ export default function Entrar() {
       <Head>
         <meta name="robots" content="noindex" />
       </Head>
-      <TelaConta semVoltar pagina="Entrar" titulo="Entrar no Maluvya" apoio="Posturas de yoga, alongamento e mobilidade, explicadas passo a passo.">
+      <TelaConta
+        semVoltar
+        pagina="Entrar"
+        titulo="Entrar no Maluvya"
+        apoio="Posturas de yoga, alongamento e mobilidade, explicadas passo a passo."
+      >
         {aviso ? <Aviso texto={aviso} /> : null}
         <Campo
           testID="email"

@@ -11,7 +11,12 @@ const corpoSessao = {
   expires_in: 900,
   user: { id: 'u1', email: 'ana@example.com' },
 };
-const sessaoEsperada = { acesso: 'at', renovacao: 'rt', expiraEm: 900, usuario: { id: 'u1', email: 'ana@example.com', fatorId: null, forte: false } };
+const sessaoEsperada = {
+  acesso: 'at',
+  renovacao: 'rt',
+  expiraEm: 900,
+  usuario: { id: 'u1', email: 'ana@example.com', fatorId: null, forte: false },
+};
 
 function montar(responder: (url: string, init: RequestInit) => Response | Promise<Response>) {
   const f = fetchFalso(responder);
@@ -122,7 +127,10 @@ describe('criarAuthGotrue/1 · erros', () => {
 
   it('sem expires_in, assume uma hora; usuário sem e-mail fica com e-mail vazio', async () => {
     const { auth } = montar(() => respostaJson(200, { access_token: 'at', refresh_token: 'rt', user: { id: 'u1' } }));
-    assert.deepEqual(await auth.entrarComSenha('a', 'b'), ok({ acesso: 'at', renovacao: 'rt', expiraEm: 3600, usuario: { id: 'u1', email: '', fatorId: null, forte: false } }));
+    assert.deepEqual(
+      await auth.entrarComSenha('a', 'b'),
+      ok({ acesso: 'at', renovacao: 'rt', expiraEm: 3600, usuario: { id: 'u1', email: '', fatorId: null, forte: false } }),
+    );
   });
 });
 
@@ -148,23 +156,47 @@ describe('criarAuthGotrue/1 · contra o Auth local', () => {
 describe('criarAuthGotrue/1 · recuperação, senha e troca de e-mail', () => {
   const casos: [string, (a: ReturnType<typeof criarAuthGotrue>) => Promise<unknown>, string, string, unknown][] = [
     ['recuperarSenha', (a) => a.recuperarSenha('a@example.com'), 'POST', '/recover', { email: 'a@example.com' }],
-    ['verificarRecuperacao', (a) => a.verificarRecuperacao('a@example.com', '1'), 'POST', '/verify', { type: 'recovery', email: 'a@example.com', token: '1' }],
+    [
+      'verificarRecuperacao',
+      (a) => a.verificarRecuperacao('a@example.com', '1'),
+      'POST',
+      '/verify',
+      { type: 'recovery', email: 'a@example.com', token: '1' },
+    ],
     ['pedirTrocaEmail', (a) => a.pedirTrocaEmail('at', 'b@example.com'), 'PUT', '/user', { email: 'b@example.com' }],
-    ['confirmarTrocaEmail', (a) => a.confirmarTrocaEmail('b@example.com', '2'), 'POST', '/verify', { type: 'email_change', email: 'b@example.com', token: '2' }],
-    ['definirSenha com a atual', (a) => a.definirSenha('at', 'nova', 'velha'), 'PUT', '/user', { password: 'nova', current_password: 'velha' }],
+    [
+      'confirmarTrocaEmail',
+      (a) => a.confirmarTrocaEmail('b@example.com', '2'),
+      'POST',
+      '/verify',
+      { type: 'email_change', email: 'b@example.com', token: '2' },
+    ],
+    [
+      'definirSenha com a atual',
+      (a) => a.definirSenha('at', 'nova', 'velha'),
+      'PUT',
+      '/user',
+      { password: 'nova', current_password: 'velha' },
+    ],
   ];
   for (const [nome, fazer, metodo, caminho, esperado] of casos) {
     it(`${nome}: ${metodo} ${caminho}`, async () => {
       const { auth, f } = montar(() => respostaJson(200, corpoSessao));
       await fazer(auth);
-      assert.deepEqual([f.pedidos[0]?.init.method, f.pedidos[0]?.url, corpo(f.pedidos[0]?.init)], [metodo, `${URL_AUTH}/auth/v1${caminho}`, esperado]);
+      assert.deepEqual(
+        [f.pedidos[0]?.init.method, f.pedidos[0]?.url, corpo(f.pedidos[0]?.init)],
+        [metodo, `${URL_AUTH}/auth/v1${caminho}`, esperado],
+      );
     });
   }
 
   it('enviarCodigoIsca: GET /reauthenticate com o token, sem corpo', async () => {
     const { auth, f } = montar(() => respostaJson(200, {}));
     assert.deepEqual(await auth.enviarCodigoIsca('at'), ok(null));
-    assert.deepEqual([f.pedidos[0]?.url, f.pedidos[0]?.init.method, f.pedidos[0]?.init.body], [`${URL_AUTH}/auth/v1/reauthenticate`, 'GET', undefined]);
+    assert.deepEqual(
+      [f.pedidos[0]?.url, f.pedidos[0]?.init.method, f.pedidos[0]?.init.body],
+      [`${URL_AUTH}/auth/v1/reauthenticate`, 'GET', undefined],
+    );
     assert.equal(cabecalhos(f.pedidos[0]?.init).Authorization, 'Bearer at');
   });
 
@@ -180,14 +212,21 @@ describe('criarAuthGotrue/1 · recuperação, senha e troca de e-mail', () => {
     const f = fetchFalso(() => respostaJson(200, {}));
     await criarAuthGotrue({ url: URL_AUTH, chave: 'c', fetch: f, ip: '10.0.0.1' }).recuperarSenha('a');
     await criarAuthGotrue({ url: URL_AUTH, chave: 'c', fetch: f }).recuperarSenha('a');
-    assert.deepEqual(f.pedidos.map((p) => cabecalhos(p.init)['Sb-Forwarded-For']), ['10.0.0.1', undefined]);
+    assert.deepEqual(
+      f.pedidos.map((p) => cabecalhos(p.init)['Sb-Forwarded-For']),
+      ['10.0.0.1', undefined],
+    );
   });
 });
 
 describe('criarAuthGotrue/1 · duas etapas', () => {
   const jwt = (dados: unknown) => `x.${Buffer.from(JSON.stringify(dados)).toString('base64url')}.y`;
   it('lê do Auth o autenticador confirmado e, do token, se a sessão passou pela segunda etapa', async () => {
-    const factors = [{ id: 'novo', status: 'unverified', factor_type: 'totp' }, { id: 'sms', status: 'verified', factor_type: 'phone' }, { id: 'f1', status: 'verified', factor_type: 'totp' }];
+    const factors = [
+      { id: 'novo', status: 'unverified', factor_type: 'totp' },
+      { id: 'sms', status: 'verified', factor_type: 'phone' },
+      { id: 'f1', status: 'verified', factor_type: 'totp' },
+    ];
     const { auth } = montar(() => respostaJson(200, { id: 'u1', email: 'a', factors }));
     const lido = async (token: string) => {
       const r = await auth.usuarioDoToken(token);
@@ -207,14 +246,26 @@ describe('criarAuthGotrue/1 · duas etapas', () => {
     assert.match(friendly_name!, /^Maluvya [0-9a-f]{8}$/);
   });
   it('iniciarFator: erro e resposta vazia são falha', async () => {
-    assert.deepEqual(await montar(() => respostaJson(422, { error_code: 'x' })).auth.iniciarFator('at'), falha({ status: 422, codigo: 'x' }));
-    assert.deepEqual(await montar(() => new Response('', { status: 200 })).auth.iniciarFator('at'), falha({ status: 200, codigo: 'sem_fator' }));
+    assert.deepEqual(
+      await montar(() => respostaJson(422, { error_code: 'x' })).auth.iniciarFator('at'),
+      falha({ status: 422, codigo: 'x' }),
+    );
+    assert.deepEqual(
+      await montar(() => new Response('', { status: 200 })).auth.iniciarFator('at'),
+      falha({ status: 200, codigo: 'sem_fator' }),
+    );
   });
   it('verificarFator: pede o desafio e manda o código com o token da pessoa', async () => {
     const { auth, f } = montar((url) => respostaJson(200, url.endsWith('/challenge') ? { id: 'd1' } : corpoSessao));
     assert.deepEqual(await auth.verificarFator('at', 'f1', '123456'), ok(sessaoEsperada));
-    assert.deepEqual(f.pedidos.map((p) => p.url.replace(`${URL_AUTH}/auth/v1`, '')), ['/factors/f1/challenge', '/factors/f1/verify']);
-    assert.deepEqual([corpo(f.pedidos[1]?.init), cabecalhos(f.pedidos[1]?.init).Authorization], [{ challenge_id: 'd1', code: '123456' }, 'Bearer at']);
+    assert.deepEqual(
+      f.pedidos.map((p) => p.url.replace(`${URL_AUTH}/auth/v1`, '')),
+      ['/factors/f1/challenge', '/factors/f1/verify'],
+    );
+    assert.deepEqual(
+      [corpo(f.pedidos[1]?.init), cabecalhos(f.pedidos[1]?.init).Authorization],
+      [{ challenge_id: 'd1', code: '123456' }, 'Bearer at'],
+    );
   });
   it('verificarFator: desafio recusado para ali', async () => {
     const { auth, f } = montar(() => respostaJson(429, {}));

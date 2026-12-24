@@ -31,7 +31,12 @@ function Detalhe({ pronta: s }: { pronta: Pronta }) {
       <Botao testID="iniciar" rotulo="Iniciar" onPress={() => router.push({ pathname: '/sequencia/praticar', params: { pronta: s.id } })} />
       {erro ? <Aviso texto={erro} /> : null}
       {salva ? (
-        <Botao testID="abrir-copia" secundario rotulo="Salva. Abrir nas minhas sequências" onPress={() => router.push({ pathname: '/sequencia', params: { id: copia } })} />
+        <Botao
+          testID="abrir-copia"
+          secundario
+          rotulo="Salva. Abrir nas minhas sequências"
+          onPress={() => router.push({ pathname: '/sequencia', params: { id: copia } })}
+        />
       ) : (
         <Botao
           testID="salvar-copia"

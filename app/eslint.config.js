@@ -14,7 +14,10 @@ module.exports = defineConfig([
         'error',
         {
           patterns: [
-            { group: ['@maluvya/backend', '@maluvya/backend/*', '**/backend/**'], message: 'O app fala com o backend só pela API (tipos em @maluvya/contrato).' },
+            {
+              group: ['@maluvya/backend', '@maluvya/backend/*', '**/backend/**'],
+              message: 'O app fala com o backend só pela API (tipos em @maluvya/contrato).',
+            },
           ],
         },
       ],

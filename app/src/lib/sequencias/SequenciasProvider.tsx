@@ -37,13 +37,10 @@ export function SequenciasProvider({ email, children }: { email: string; childre
   /** Muda a cada gravação: uma lista pedida antes dela chega velha e é ignorada. */
   const versao = useRef(0);
 
-  const guardar = useCallback(
-    (mudar: (lista: Sequencia[]) => Sequencia[]) => {
-      versao.current += 1;
-      setEstado((e) => ({ status: 'pronto', lista: mudar(e.status === 'pronto' ? e.lista : []) }));
-    },
-    [],
-  );
+  const guardar = useCallback((mudar: (lista: Sequencia[]) => Sequencia[]) => {
+    versao.current += 1;
+    setEstado((e) => ({ status: 'pronto', lista: mudar(e.status === 'pronto' ? e.lista : []) }));
+  }, []);
 
   const recarregar = useCallback(async () => {
     const pedida = versao.current;

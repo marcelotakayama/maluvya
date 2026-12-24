@@ -48,24 +48,38 @@ describe('esquemasSuporte', () => {
   it('abrir: descrição obrigatória e com conteúdo', () => {
     const pouco = { descricao: 'Conte com um pouco mais de detalhe o que aconteceu.' };
     assert.equal(validar(e.abrir, pedidoChamado()).ok, true);
-    for (const descricao of [undefined, '', 'curto', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa']) assert.deepEqual(campos(validar(e.abrir, pedidoChamado({ descricao }))), pouco);
+    for (const descricao of [undefined, '', 'curto', 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaa'])
+      assert.deepEqual(campos(validar(e.abrir, pedidoChamado({ descricao }))), pouco);
   });
   it('abrir: tipo conhecido e até 5 anexos', () => {
     assert.deepEqual(campos(validar(e.abrir, pedidoChamado({ categoria: 'x' }))), { categoria: 'Escolha o tipo do chamado.' });
-    assert.deepEqual(campos(validar(e.abrir, pedidoChamado({ anexos: Array.from({ length: 6 }, () => crypto.randomUUID()) }))), { anexos: 'Envie até 5 arquivos por mensagem.' });
+    assert.deepEqual(campos(validar(e.abrir, pedidoChamado({ anexos: Array.from({ length: 6 }, () => crypto.randomUUID()) }))), {
+      anexos: 'Envie até 5 arquivos por mensagem.',
+    });
   });
   it('anexo: tipo, tamanho por tipo e nome aparado', () => {
     const tipo = { anexos: 'Envie imagem (JPG, PNG, WebP, GIF), vídeo (MP4, MOV, WebM) ou PDF.' };
     assert.deepEqual(campos(validar(e.anexo, { nome: 'a.svg', tipo: 'image/svg+xml', tamanho: 1 })), tipo);
     assert.deepEqual(campos(validar(e.anexo, { nome: 'a', tipo: 'toString', tamanho: 1 })), tipo);
-    assert.deepEqual(campos(validar(e.anexo, { nome: 'a.png', tipo: 'image/png', tamanho: 11 * 1024 * 1024 })), { anexos: 'Esse arquivo passa de 10 MB.' });
+    assert.deepEqual(campos(validar(e.anexo, { nome: 'a.png', tipo: 'image/png', tamanho: 11 * 1024 * 1024 })), {
+      anexos: 'Esse arquivo passa de 10 MB.',
+    });
     assert.equal(validar(e.anexo, { nome: 'v.mp4', tipo: 'video/mp4', tamanho: 11 * 1024 * 1024 }).ok, true);
     const r = validar(e.anexo, { nome: `${'x'.repeat(200)}.png`, tipo: 'image/png', tamanho: 1 });
     assert.equal(r.ok && r.valor.nome.length === 150 && r.valor.nome.endsWith('.png'), true);
   });
   it('listar: lê os filtros da URL, com padrões', () => {
     const r = validar(e.listar, { status: 'aberto,spam', suspeitos: 'true', pagina: '2' });
-    assert.deepEqual(r.ok && r.valor, { status: ['aberto', 'spam'], categoria: [], prioridade: [], responsavel: 'todos', suspeitos: true, busca: '', ordem: 'recentes', pagina: 2 });
+    assert.deepEqual(r.ok && r.valor, {
+      status: ['aberto', 'spam'],
+      categoria: [],
+      prioridade: [],
+      responsavel: 'todos',
+      suspeitos: true,
+      busca: '',
+      ordem: 'recentes',
+      pagina: 2,
+    });
     assert.equal(validar(e.listar, { suspeitos: 'false', status: '' }).ok, true);
     assert.equal(validar(e.listar, { status: 'x' }).ok, false);
   });
@@ -91,7 +105,8 @@ describe('sinaisDeAbuso/2 e ehSuspeito/1', () => {
   const sinais = (texto: string, a: Parameters<typeof situacao>[0] = {}) => s.sinaisDeAbuso(texto, situacao(a));
   it('relato comum não tem sinal', () => assert.deepEqual(sinais('O app fechou sozinho, veja https://exemplo.com'), []));
   it('sinais fortes bastam sozinhos', () => {
-    for (const x of [sinais('http://a http://b www.c'), sinais('oi', { iguaisDeOutros: 1 }), sinais('oi', { spam: 1 })]) assert.equal(s.ehSuspeito(x), true);
+    for (const x of [sinais('http://a http://b www.c'), sinais('oi', { iguaisDeOutros: 1 }), sinais('oi', { spam: 1 })])
+      assert.equal(s.ehSuspeito(x), true);
   });
   it('sinais fracos só em dupla', () => {
     const grito = 'SOCORRO MEU APLICATIVO NÃO ABRE DE JEITO NENHUM FAZ DIAS';

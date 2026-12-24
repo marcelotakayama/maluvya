@@ -20,24 +20,30 @@ export function criarRepoPublicacoes(sql: Banco): RepoPublicacoes {
 
   return {
     async prontas() {
-      const linhas = await como((tx) => tx<LinhaPronta[]>`
+      const linhas = await como(
+        (tx) => tx<LinhaPronta[]>`
         select p.id, p.publicada, p.publicada_em, a.nome as autor
         from public.publicacoes p left join public.perfis a on a.id = p.autor_id
-        where p.publicada is not null order by p.publicada_em desc, p.id limit 500`);
+        where p.publicada is not null order by p.publicada_em desc, p.id limit 500`,
+      );
       return linhas.map((l): Pronta => ({ id: l.id, ...l.publicada, autor: l.autor, publicadaEm: l.publicada_em.toISOString() }));
     },
     async minhas(autorId, comOficiais) {
-      const linhas = await como((tx) => tx<Linha[]>`
+      const linhas = await como(
+        (tx) => tx<Linha[]>`
         select ${colunas(tx)} from public.publicacoes p
-        where p.autor_id = ${autorId} or (${comOficiais} and p.autor_id is null) order by p.enviada_em desc, p.id`);
+        where p.autor_id = ${autorId} or (${comOficiais} and p.autor_id is null) order by p.enviada_em desc, p.id`,
+      );
       return linhas.map(paraPublicacao);
     },
     async paraRevisao(status) {
       // Na fila, quem espera há mais tempo vem primeiro.
-      const linhas = await como((tx) => tx<Linha[]>`
+      const linhas = await como(
+        (tx) => tx<Linha[]>`
         select ${colunas(tx)} from public.publicacoes p
         where ${status ?? null}::text is null or p.status = ${status ?? null}
-        order by p.status <> 'em_analise', case when p.status = 'em_analise' then p.enviada_em end, p.enviada_em desc, p.id limit 500`);
+        order by p.status <> 'em_analise', case when p.status = 'em_analise' then p.enviada_em end, p.enviada_em desc, p.id limit 500`,
+      );
       return linhas.map(paraPublicacao);
     },
     async donoDe(id) {
@@ -55,7 +61,9 @@ export function criarRepoPublicacoes(sql: Banco): RepoPublicacoes {
     async enviar({ id, nome, descricao, itens, descanso }, { autorId, porId, noAr }) {
       const status = noAr ? 'publicada' : 'em_analise';
       const publicada = { nome, descricao, itens, descanso };
-      return (await uma(como((tx) => tx<Linha[]>`
+      return (await uma(
+        como(
+          (tx) => tx<Linha[]>`
         with p as (
           insert into public.publicacoes as v
             (id, autor_id, nome, descricao, itens, descanso, status, publicada, publicada_em, revisada_por, revisada_em)
@@ -68,10 +76,14 @@ export function criarRepoPublicacoes(sql: Banco): RepoPublicacoes {
             revisada_por = excluded.revisada_por, revisada_em = excluded.revisada_em
           returning *
         )
-        select ${colunas(tx)} from p`)))!;
+        select ${colunas(tx)} from p`,
+        ),
+      ))!;
     },
     decidir: ({ id, versao, aprovar, mensagem, porId }) =>
-      uma(como((tx) => tx<Linha[]>`
+      uma(
+        como(
+          (tx) => tx<Linha[]>`
         with p as (
           update public.publicacoes v set
             status = ${aprovar ? 'publicada' : 'rejeitada'}, mensagem = ${mensagem}, revisada_por = ${porId}, revisada_em = now(),
@@ -81,16 +93,22 @@ export function criarRepoPublicacoes(sql: Banco): RepoPublicacoes {
           where v.id = ${id} and v.versao = ${versao} and v.status = 'em_analise'
           returning *
         )
-        select ${colunas(tx)} from p`)),
+        select ${colunas(tx)} from p`,
+        ),
+      ),
     retirar: (id, mensagem, porId) =>
-      uma(como((tx) => tx<Linha[]>`
+      uma(
+        como(
+          (tx) => tx<Linha[]>`
         with p as (
           update public.publicacoes set status = 'retirada', publicada = null, publicada_em = null,
             mensagem = ${mensagem}, revisada_por = ${porId}, revisada_em = now()
           where id = ${id} and publicada is not null
           returning *
         )
-        select ${colunas(tx)} from p`)),
+        select ${colunas(tx)} from p`,
+        ),
+      ),
     async excluir(id) {
       await como((tx) => tx`delete from public.publicacoes where id = ${id}`);
     },

@@ -37,7 +37,12 @@ export const usuario = (attrs: Partial<Usuario> = {}): Usuario => ({
   ...attrs,
 });
 
-export const novoFator = (): NovoFator => ({ fatorId: '00000000-0000-4000-8000-0000000000fb', segredo: 'ABC', uri: 'otpauth://totp/x', qr: '<svg/>' });
+export const novoFator = (): NovoFator => ({
+  fatorId: '00000000-0000-4000-8000-0000000000fb',
+  segredo: 'ABC',
+  uri: 'otpauth://totp/x',
+  qr: '<svg/>',
+});
 
 export const sessao = (attrs: Partial<Sessao> = {}): Sessao => ({
   acesso: `acesso-${unico()}`,
@@ -47,7 +52,12 @@ export const sessao = (attrs: Partial<Sessao> = {}): Sessao => ({
   ...attrs,
 });
 
-export const perfil = (attrs: Partial<Perfil> = {}): Perfil => ({ nome: 'Ana Teste', preferencias: { versao: 1 }, papel: 'aluno', ...attrs });
+export const perfil = (attrs: Partial<Perfil> = {}): Perfil => ({
+  nome: 'Ana Teste',
+  preferencias: { versao: 1 },
+  papel: 'aluno',
+  ...attrs,
+});
 
 export const dadosCadastro = (attrs: Record<string, unknown> = {}) => ({
   nome: 'Ana Teste',
@@ -80,7 +90,11 @@ export const dadosSequencia = (attrs: Partial<DadosSequencia> = {}): DadosSequen
   ...attrs,
 });
 
-export const dadosPublicacao = (attrs: Partial<DadosPublicacao> = {}): DadosPublicacao => ({ ...dadosSequencia(), descricao: 'Para fazer sentado, no trabalho.', ...attrs });
+export const dadosPublicacao = (attrs: Partial<DadosPublicacao> = {}): DadosPublicacao => ({
+  ...dadosSequencia(),
+  descricao: 'Para fazer sentado, no trabalho.',
+  ...attrs,
+});
 
 export const publicacao = (attrs: Partial<Publicacao> = {}): Publicacao => ({
   ...dadosPublicacao(),
@@ -163,4 +177,8 @@ export const anexo = (attrs: Partial<AnexoGuardado> = {}): AnexoGuardado => ({
 /** Começo de um PNG de verdade. */
 export const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 13, 0x49, 0x48, 0x44, 0x52]);
 
-export const sequencia = (attrs: Partial<Sequencia> = {}): Sequencia => ({ ...dadosSequencia(), atualizadaEm: '2026-12-24T00:00:00.000Z', ...attrs });
+export const sequencia = (attrs: Partial<Sequencia> = {}): Sequencia => ({
+  ...dadosSequencia(),
+  atualizadaEm: '2026-12-24T00:00:00.000Z',
+  ...attrs,
+});

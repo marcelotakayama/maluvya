@@ -1,10 +1,5 @@
 import { z } from 'zod';
-import {
-  MUSCULO_KEYS,
-  POSICAO_KEYS,
-  REGIAO_KEYS,
-  TIPO_KEYS,
-} from './vocabulario.ts';
+import { MUSCULO_KEYS, POSICAO_KEYS, REGIAO_KEYS, TIPO_KEYS } from './vocabulario.ts';
 
 const texto = z.string().trim().min(1);
 const listaDeTexto = z.array(texto).min(1);
@@ -38,9 +33,7 @@ export const PoseFrontmatter = z.object({
   posicao: z.enum(POSICAO_KEYS),
   beneficios: listaDeTexto,
   contraindicacoes: listaDeTexto,
-  imagem: z
-    .string()
-    .regex(/^[a-z0-9-]+\.png$/, 'nome do arquivo em Ilustracoes/, ex.: postura-triangulo.png'),
+  imagem: z.string().regex(/^[a-z0-9-]+\.png$/, 'nome do arquivo em Ilustracoes/, ex.: postura-triangulo.png'),
   descricao_imagem: texto.optional(),
   relacionadas: z.array(wikilink).default([]),
 });

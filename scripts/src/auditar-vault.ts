@@ -10,13 +10,7 @@ import path from 'node:path';
 import { normalizar, PoseFrontmatter } from '@maluvya/content';
 import { POSES_JSON, VAULT_ILUSTRACOES } from './config.ts';
 import { dhash, distanciaHamming } from './imagens.ts';
-import {
-  lerIndiceIlustracoes,
-  lerNotasPoses,
-  listarIlustracoes,
-  sanscritoComparavel,
-  type EntradaIndiceIlustracao,
-} from './vault.ts';
+import { lerIndiceIlustracoes, lerNotasPoses, listarIlustracoes, sanscritoComparavel, type EntradaIndiceIlustracao } from './vault.ts';
 
 /** Distância de dHash (0-64) abaixo da qual duas ilustrações são "parecidas". */
 const LIMIAR_DHASH = 10;
@@ -131,9 +125,18 @@ async function main() {
     for (const i of itens) console.log(`  - ${i}`);
   };
   console.log(`Ilustrações: ${pngs.length}  |  notas de pose: ${poses.length}  |  publicadas no app: ${publicadas.size}`);
-  lista('Ilustrações sem card', ilustracoesSemCard.map((i) => ('nome' in i ? `${i.arquivo}  (${i.nome})` : `${i.arquivo}  (fora do índice)`)));
-  lista('Cards sem ilustração', cardsSemIlustracao.map((c) => `${c.nota}  (${c.imagem ?? 'sem imagem'})`));
-  lista('Possíveis duplicatas', duplicatas.map((d) => `[${d.motivo}] ${d.itens.join('  <->  ')}${d.detalhe ? `  (${d.detalhe})` : ''}`));
+  lista(
+    'Ilustrações sem card',
+    ilustracoesSemCard.map((i) => ('nome' in i ? `${i.arquivo}  (${i.nome})` : `${i.arquivo}  (fora do índice)`)),
+  );
+  lista(
+    'Cards sem ilustração',
+    cardsSemIlustracao.map((c) => `${c.nota}  (${c.imagem ?? 'sem imagem'})`),
+  );
+  lista(
+    'Possíveis duplicatas',
+    duplicatas.map((d) => `[${d.motivo}] ${d.itens.join('  <->  ')}${d.detalhe ? `  (${d.detalhe})` : ''}`),
+  );
   lista('No índice mas sem arquivo', indiceSemArquivo);
   lista('PNG fora do índice', pngsForaDoIndice);
   lista(

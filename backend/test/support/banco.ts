@@ -27,5 +27,4 @@ export async function naTransacao(fn: (tx: postgres.TransactionSql) => Promise<v
 }
 
 /** `it` com sandbox: o teste recebe a transação (o "DataCase" daqui). */
-export const itComBanco = (nome: string, fn: (tx: postgres.TransactionSql) => Promise<void>) =>
-  it(nome, () => naTransacao(fn));
+export const itComBanco = (nome: string, fn: (tx: postgres.TransactionSql) => Promise<void>) => it(nome, () => naTransacao(fn));

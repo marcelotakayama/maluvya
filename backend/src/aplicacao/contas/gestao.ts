@@ -1,7 +1,17 @@
 import { falha, ok } from '../../dominio/compartilhado/resultado.ts';
 import { DOCUMENTOS_VIGENTES, eraAMesmaSenha, esquemas, traduzirErroAuth, validar } from '../../dominio/contas/regras.ts';
 import type { ResultadoConta, Usuario } from '../../dominio/contas/tipos.ts';
-import { confirmarSenha, dadosDaConta, encerrarOutras, falhaDoCodigo, logada, nada, senhaVazada, type ContaLogada, type DadosDaConta } from './comum.ts';
+import {
+  confirmarSenha,
+  dadosDaConta,
+  encerrarOutras,
+  falhaDoCodigo,
+  logada,
+  nada,
+  senhaVazada,
+  type ContaLogada,
+  type DadosDaConta,
+} from './comum.ts';
 import type { DepsContas } from './portas.ts';
 
 // Conta de quem está logado. `usuario` vem sempre da sessão, nunca do pedido.

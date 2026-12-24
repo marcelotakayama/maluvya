@@ -72,7 +72,9 @@ export async function decidirPublicacao(deps: DepsRevisao, usuarioId: string, en
   if (!v.ok) return v;
   const r = await deps.publicacoes.decidir({ ...v.valor, mensagem: v.valor.mensagem || null, porId: usuarioId });
   if (!r) return falha({ codigo: 'desatualizado' });
-  await deps.auditoria.registrar(usuarioId, v.valor.aprovar ? 'publicacao_aprovada' : 'publicacao_rejeitada', r.id, { versao: v.valor.versao });
+  await deps.auditoria.registrar(usuarioId, v.valor.aprovar ? 'publicacao_aprovada' : 'publicacao_rejeitada', r.id, {
+    versao: v.valor.versao,
+  });
   return ok(r);
 }
 

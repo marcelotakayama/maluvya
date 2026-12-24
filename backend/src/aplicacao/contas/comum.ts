@@ -97,7 +97,12 @@ export async function completarFator(deps: DepsContas, sessao: Sessao, codigo: s
  * duas etapas informa também o código do aplicativo. Devolve uma sessão nova; erros de senha
  * contam no mesmo limite do login.
  */
-export async function confirmarSenha(deps: DepsContas, usuario: Usuario, d: { senha: string; codigoFator?: string }, campo: string): Promise<ResultadoConta<Sessao>> {
+export async function confirmarSenha(
+  deps: DepsContas,
+  usuario: Usuario,
+  d: { senha: string; codigoFator?: string },
+  campo: string,
+): Promise<ResultadoConta<Sessao>> {
   if (!(await deps.limites.consumir('email', usuario.email, deps.limiteEmail))) return falha({ codigo: 'muitas_tentativas' });
   const r = await deps.auth.entrarComSenha(usuario.email, d.senha);
   if (!r.ok) {

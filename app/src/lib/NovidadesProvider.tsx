@@ -14,7 +14,10 @@ export function NovidadesProvider({ children }: { children: ReactNode }) {
   const [pendencias, setPendencias] = useState<RespostaPendencias | null>(null);
 
   const recarregar = useCallback(async () => {
-    const [meus, painel] = await Promise.all([chamar<RespostaChamados>('/suporte/chamados'), admin ? chamar<RespostaPendencias>('/admin/pendencias') : null]);
+    const [meus, painel] = await Promise.all([
+      chamar<RespostaChamados>('/suporte/chamados'),
+      admin ? chamar<RespostaPendencias>('/admin/pendencias') : null,
+    ]);
     if (meus.ok) setRespostas(meus.dados.chamados.filter((c) => c.novidade).length);
     if (painel?.ok) setPendencias(painel.dados);
   }, [chamar, admin]);

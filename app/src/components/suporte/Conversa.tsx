@@ -15,7 +15,11 @@ export function Conversa({ mensagens, eu }: { mensagens: Mensagem[]; eu: 'pessoa
         const minha = m.doAtendimento === (eu === 'atendimento');
         const quem = eu === 'pessoa' ? (m.doAtendimento ? 'Atendimento Maluvya' : 'Você') : (m.autor ?? 'Conta excluída');
         return (
-          <View key={m.id} testID={m.interna ? 'nota-interna' : 'mensagem'} style={[styles.balao, minha ? styles.minha : styles.outra, m.interna && styles.interna]}>
+          <View
+            key={m.id}
+            testID={m.interna ? 'nota-interna' : 'mensagem'}
+            style={[styles.balao, minha ? styles.minha : styles.outra, m.interna && styles.interna]}
+          >
             <Text style={styles.quem}>
               {m.interna ? `Nota interna · ${quem}` : quem}
               <Text style={styles.data}>{`  ${quando(m.em)}`}</Text>
@@ -46,7 +50,13 @@ function AnexoDaMensagem({ anexo: a }: { anexo: Anexo }) {
     );
   }
   return (
-    <Pressable testID="anexo-arquivo" onPress={abrir} style={styles.arquivo} accessibilityRole="link" accessibilityLabel={`Abrir ${a.nome}`}>
+    <Pressable
+      testID="anexo-arquivo"
+      onPress={abrir}
+      style={styles.arquivo}
+      accessibilityRole="link"
+      accessibilityLabel={`Abrir ${a.nome}`}
+    >
       <IconeAnexo />
       <Text style={styles.arquivoNome} numberOfLines={1}>
         {a.nome}
@@ -58,14 +68,32 @@ function AnexoDaMensagem({ anexo: a }: { anexo: Anexo }) {
 
 const styles = StyleSheet.create({
   lista: { gap: 12 },
-  balao: { maxWidth: '92%', padding: 14, gap: 8, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
-  minha: { alignSelf: 'flex-end', backgroundColor: '#D6DCF3' },
+  balao: {
+    maxWidth: '92%',
+    padding: 14,
+    gap: 8,
+    borderRadius: raio.bloco,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+  },
+  minha: { alignSelf: 'flex-end', backgroundColor: cor.azulClaro },
   outra: { alignSelf: 'flex-start' },
   interna: { backgroundColor: cor.pele, borderStyle: 'dashed' },
   quem: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   data: { fontFamily: fonte.texto, fontSize: tam.mini, color: cor.tinta2 },
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.contorno },
   imagem: { width: 240, maxWidth: '100%', height: 180, borderRadius: 10, backgroundColor: cor.papel },
-  arquivo: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: alvo, paddingHorizontal: 12, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.papel },
+  arquivo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    minHeight: alvo,
+    paddingHorizontal: 12,
+    borderRadius: raio.bloco,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.papel,
+  },
   arquivoNome: { flexShrink: 1, fontFamily: fonte.semi, fontSize: tam.peq, color: cor.calca, textDecorationLine: 'underline' },
 });

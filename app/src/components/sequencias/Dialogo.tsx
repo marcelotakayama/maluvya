@@ -36,7 +36,16 @@ export function Dialogo({ titulo, texto, ficar, onFicar, seguir, onSeguir, ocupa
 
 const styles = StyleSheet.create({
   fundo: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(42,26,34,0.45)' },
-  caixa: { width: '100%', maxWidth: 400, padding: 22, gap: 12, borderRadius: raio.tile, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.papel },
+  caixa: {
+    width: '100%',
+    maxWidth: 400,
+    padding: 22,
+    gap: 12,
+    borderRadius: raio.tile,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.papel,
+  },
   titulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno },
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
 });

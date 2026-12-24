@@ -1,8 +1,24 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import {
-  ajustarTempo, andar, anterior, continuar, duracaoPrevista, encerrar, formatarDuracao, formatarRelogio, iniciarPratica,
-  montarEtapas, moverItem, pausar, proxima, resumir, resumoDaSequencia, segundosRestantes, tempoComum, tempoNaEtapa,
+  ajustarTempo,
+  andar,
+  anterior,
+  continuar,
+  duracaoPrevista,
+  encerrar,
+  formatarDuracao,
+  formatarRelogio,
+  iniciarPratica,
+  montarEtapas,
+  moverItem,
+  pausar,
+  proxima,
+  resumir,
+  resumoDaSequencia,
+  segundosRestantes,
+  tempoComum,
+  tempoNaEtapa,
 } from '../src/pratica.ts';
 
 const itens = (...tempos: (number | null)[]) => tempos.map((duracao, i) => ({ pose: `p${i}`, duracao }));
@@ -12,7 +28,10 @@ const livre = montarEtapas(itens(null, null), null);
 
 describe('ajustarTempo/2', () => {
   it('de 5 em 5 até 1 minuto, depois de 15 em 15, nos dois sentidos', () => {
-    assert.deepEqual([ajustarTempo(30, 1), ajustarTempo(55, 1), ajustarTempo(60, 1), ajustarTempo(75, -1), ajustarTempo(60, -1)], [35, 60, 75, 60, 55]);
+    assert.deepEqual(
+      [ajustarTempo(30, 1), ajustarTempo(55, 1), ajustarTempo(60, 1), ajustarTempo(75, -1), ajustarTempo(60, -1)],
+      [35, 60, 75, 60, 55],
+    );
   });
   it('sem tempo é o que vem antes do mínimo; o máximo segura', () => {
     assert.deepEqual([ajustarTempo(null, 1), ajustarTempo(null, -1), ajustarTempo(5, -1), ajustarTempo(1800, 1)], [5, null, null, 1800]);
@@ -21,14 +40,24 @@ describe('ajustarTempo/2', () => {
 
 describe('tempoComum/1', () => {
   it('o tempo igual em todas, ou varia', () => {
-    assert.deepEqual([tempoComum(itens(30, 30)), tempoComum(itens(null)), tempoComum([]), tempoComum(itens(30, null))], [30, null, null, 'varia']);
+    assert.deepEqual(
+      [tempoComum(itens(30, 30)), tempoComum(itens(null)), tempoComum([]), tempoComum(itens(30, null))],
+      [30, null, null, 'varia'],
+    );
   });
 });
 
 describe('moverItem/3', () => {
   it('move para baixo e para cima sem mexer na original', () => {
     const l = ['a', 'b', 'c'];
-    assert.deepEqual([moverItem(l, 0, 2), moverItem(l, 2, 0), l], [['b', 'c', 'a'], ['c', 'a', 'b'], ['a', 'b', 'c']]);
+    assert.deepEqual(
+      [moverItem(l, 0, 2), moverItem(l, 2, 0), l],
+      [
+        ['b', 'c', 'a'],
+        ['c', 'a', 'b'],
+        ['a', 'b', 'c'],
+      ],
+    );
   });
   it('posição que não existe não muda nada', () => assert.deepEqual(moverItem(['a'], 5, 0), ['a']));
 });
@@ -54,8 +83,19 @@ describe('formatarDuracao/1 e formatarRelogio/1', () => {
 
 describe('montarEtapas/2', () => {
   it('preparo só antes de postura com tempo; descanso só entre posturas', () => {
-    assert.deepEqual(guiada.map((e) => [e.tipo, e.indice, e.duracao]), [['preparo', 0, 5], ['postura', 0, 30], ['descanso', 1, 10], ['postura', 1, 20]]);
-    assert.deepEqual(livre.map((e) => e.tipo), ['postura', 'postura']);
+    assert.deepEqual(
+      guiada.map((e) => [e.tipo, e.indice, e.duracao]),
+      [
+        ['preparo', 0, 5],
+        ['postura', 0, 30],
+        ['descanso', 1, 10],
+        ['postura', 1, 20],
+      ],
+    );
+    assert.deepEqual(
+      livre.map((e) => e.tipo),
+      ['postura', 'postura'],
+    );
   });
 });
 
@@ -133,7 +173,13 @@ describe('anterior/3', () => {
 describe('encerrar/3', () => {
   it('guarda o tempo até ali e só conta a postura que passou da metade', () => {
     const p = andar(iniciarPratica(0), guiada, 47_000);
-    assert.deepEqual(resumir(encerrar(p, guiada, 50_000), 2), { totalMs: 45_000, posturasMs: 35_000, descansoMs: 10_000, feitas: 1, total: 2 });
+    assert.deepEqual(resumir(encerrar(p, guiada, 50_000), 2), {
+      totalMs: 45_000,
+      posturasMs: 35_000,
+      descansoMs: 10_000,
+      feitas: 1,
+      total: 2,
+    });
     assert.equal(encerrar(p, guiada, 56_000).feitas.length, 2);
   });
   it('postura sem tempo em andamento não conta; encerrar de novo não muda', () => {

@@ -29,10 +29,17 @@ const nome = z.string({ error: 'Informe seu nome.' }).trim().min(1, 'Informe seu
 const senhaNova = z.string({ error: 'Informe a senha.' }).min(8, 'Use pelo menos 8 caracteres.').max(72, 'Use até 72 caracteres.');
 const senhaInformada = z.string({ error: 'Informe a senha.' }).min(1, 'Informe a senha.').max(72, 'Use até 72 caracteres.');
 
-const codigo = z.string({ error: 'Informe o código.' }).trim().regex(/^\d{6}$/, 'O código tem 6 números.');
+const codigo = z
+  .string({ error: 'Informe o código.' })
+  .trim()
+  .regex(/^\d{6}$/, 'O código tem 6 números.');
 
 /** Código do aplicativo autenticador; vazio = não informado (só quem ativou as duas etapas precisa). */
-const codigoFator = z.string({ error: 'Informe o código do aplicativo.' }).trim().regex(/^(\d{6})?$/, 'O código tem 6 números.').optional();
+const codigoFator = z
+  .string({ error: 'Informe o código do aplicativo.' })
+  .trim()
+  .regex(/^(\d{6})?$/, 'O código tem 6 números.')
+  .optional();
 
 export const esquemas = {
   cadastro: z.object({

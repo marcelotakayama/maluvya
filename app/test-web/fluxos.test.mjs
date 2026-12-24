@@ -37,7 +37,7 @@ async function comPapel(nome, papel) {
   const email = await cadastrar(p, nome);
   t.papel(email, papel);
   await entrar(p, email);
-  return p;
+  return { ...p, email };
 }
 
 async function escolherPosturas(p, quantas) {
@@ -85,6 +85,7 @@ describe('aluno', () => {
     await p.clicar('enviar-chamado');
     await p.ver('mensagem');
     await acessivel(p, 'chamado');
+    assert.equal(await p.pagina.title(), 'Chamado · Maluvya'); // o assunto pode ser íntimo
     semErros(p);
   });
 });
@@ -129,6 +130,13 @@ describe('professor e admin', () => {
     await prof.pagina.getByText(nome).filter({ visible: true }).first().click();
     await prof.ver('pronta-resumo');
     await acessivel(prof, 'sequência pronta');
+
+    await adm.abrir('/admin');
+    await adm.escrever('admin-busca', prof.email);
+    await adm.clicar('admin-buscar');
+    await adm.clicar(`papel-${prof.email}-aluno`);
+    await adm.clicar('confirmar-papel');
+    await adm.pagina.getByText('Professora agora é aluno').waitFor();
     semErros(prof);
     semErros(adm);
   });
@@ -159,7 +167,17 @@ describe('acessibilidade', () => {
       await acessivel(p, rota);
     }
     await cadastrar(p, 'Zoom');
-    for (const rota of ['/', '/pose/gato', '/sequencias', '/prontas', '/sequencia/editar', '/suporte', '/suporte/novo', '/conta', '/conta/senha']) {
+    for (const rota of [
+      '/',
+      '/pose/gato',
+      '/sequencias',
+      '/prontas',
+      '/sequencia/editar',
+      '/suporte',
+      '/suporte/novo',
+      '/conta',
+      '/conta/senha',
+    ]) {
       await p.abrir(rota);
       await p.pagina.getByRole('heading').first().waitFor();
       await cabeNaLargura(p, rota);

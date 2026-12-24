@@ -14,9 +14,24 @@ export default function ExcluirConta() {
   return (
     <TelaConta titulo="Excluir a conta" apoio="Seu nome, e-mail e tudo o que está na conta serão apagados agora. Não dá para desfazer.">
       {aviso ? <Aviso texto={aviso} /> : null}
-      <Campo testID="senha" rotulo="Digite sua senha para confirmar" value={senha} onChangeText={setSenha} erro={erros.senha} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" />
+      <Campo
+        testID="senha"
+        rotulo="Digite sua senha para confirmar"
+        value={senha}
+        onChangeText={setSenha}
+        erro={erros.senha}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+      />
       <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
-      <Botao testID="excluir-conta" rotulo="Excluir para sempre" onPress={() => void enviar(() => excluirConta({ senha, codigoFator }))} ocupado={ocupado} />
+      <Botao
+        testID="excluir-conta"
+        rotulo="Excluir para sempre"
+        onPress={() => void enviar(() => excluirConta({ senha, codigoFator }))}
+        ocupado={ocupado}
+      />
       <Link rotulo="Manter a conta" onPress={() => router.dismissTo('/conta')} />
     </TelaConta>
   );

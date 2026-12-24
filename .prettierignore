@@ -1,0 +1,11 @@
+# Gerado, de terceiros ou texto para gente ler
+content/generated
+**/dist
+**/dist-teste
+**/.expo
+package-lock.json
+.agents
+.claude
+skills-lock.json
+supabase/templates
+*.md

@@ -36,7 +36,12 @@ describe('conferir/2', () => {
 
 describe('links/1', () => {
   it('na ordem pedida, com null no que não existe', async () => {
-    const { a } = montar(() => respostaJson(200, [{ path: 'b', signedURL: null }, { path: 'a', signedURL: '/object/sign/anexos/a?token=t' }]));
+    const { a } = montar(() =>
+      respostaJson(200, [
+        { path: 'b', signedURL: null },
+        { path: 'a', signedURL: '/object/sign/anexos/a?token=t' },
+      ]),
+    );
     assert.deepEqual(await a.links(['a', 'b']), ['http://publico/storage/v1/object/sign/anexos/a?token=t', null]);
   });
   it('erro ou serviço fora: a conversa abre sem os links', async () => {

@@ -27,7 +27,10 @@ describe('minhasPublicacoes/2', () => {
     const d = deps();
     assert.equal(codigo(await p.minhasPublicacoes(d, 'prof')), 'ok');
     assert.equal(codigo(await p.minhasPublicacoes(d, 'adm')), 'ok');
-    assert.deepEqual(d.publicacoes.chamadas, [['minhas', 'prof', false], ['minhas', 'adm', true]]);
+    assert.deepEqual(d.publicacoes.chamadas, [
+      ['minhas', 'prof', false],
+      ['minhas', 'adm', true],
+    ]);
     assert.equal(codigo(await p.minhasPublicacoes(d, 'aluno')), 'sem_permissao');
   });
 });
@@ -61,7 +64,10 @@ describe('enviarPublicacao/3', () => {
     assert.equal(codigo(await p.enviarPublicacao(d, 'adm', dadosPublicacao())), 'inexistente');
   });
   it('professor no limite não cria outra', async () => {
-    assert.equal(codigo(await p.enviarPublicacao(deps({ quantas: async () => MAX_PUBLICACOES }), 'prof', dadosPublicacao())), 'limite_sequencias');
+    assert.equal(
+      codigo(await p.enviarPublicacao(deps({ quantas: async () => MAX_PUBLICACOES }), 'prof', dadosPublicacao())),
+      'limite_sequencias',
+    );
   });
   it('dados inválidos não chegam ao banco', async () => {
     const d = deps();
@@ -108,7 +114,11 @@ describe('decidirPublicacao/3', () => {
     const r = await p.decidirPublicacao(deps(), 'adm', { id, versao: 1, aprovar: false, mensagem: 'Faltou o descanso' });
     assert.deepEqual(r.ok && [r.valor.status, r.valor.mensagem], ['rejeitada', 'Faltou o descanso']);
   });
-  it('versão que mudou: desatualizado', async () => assert.equal(codigo(await p.decidirPublicacao(deps({ decidir: async () => null }), 'adm', { id, versao: 1, aprovar: true })), 'desatualizado'));
+  it('versão que mudou: desatualizado', async () =>
+    assert.equal(
+      codigo(await p.decidirPublicacao(deps({ decidir: async () => null }), 'adm', { id, versao: 1, aprovar: true })),
+      'desatualizado',
+    ));
   it('professor não decide, nem sobre a própria; sem motivo, não rejeita', async () => {
     assert.equal(codigo(await p.decidirPublicacao(deps(), 'prof', { id, versao: 1, aprovar: true })), 'sem_permissao');
     assert.equal(codigo(await p.decidirPublicacao(deps(), 'adm', { id, versao: 1, aprovar: false })), 'dados_invalidos');
@@ -120,7 +130,10 @@ describe('retirarPublicacao/3', () => {
     assert.equal(codigo(await p.retirarPublicacao(deps(), 'adm', { id, mensagem: 'Postura com erro' })), 'ok');
     assert.equal(codigo(await p.retirarPublicacao(deps(), 'adm', { id, mensagem: '' })), 'dados_invalidos');
     assert.equal(codigo(await p.retirarPublicacao(deps(), 'prof', { id, mensagem: 'Postura com erro' })), 'sem_permissao');
-    assert.equal(codigo(await p.retirarPublicacao(deps({ retirar: async () => null }), 'adm', { id, mensagem: 'Postura com erro' })), 'desatualizado');
+    assert.equal(
+      codigo(await p.retirarPublicacao(deps({ retirar: async () => null }), 'adm', { id, mensagem: 'Postura com erro' })),
+      'desatualizado',
+    );
   });
 });
 
@@ -130,11 +143,14 @@ describe('segurança do admin', () => {
     await p.decidirPublicacao(d, 'adm', { id, versao: 2, aprovar: true });
     await p.decidirPublicacao(d, 'adm', { id, versao: 2, aprovar: false, mensagem: 'Faltou o descanso.' });
     await p.retirarPublicacao(d, 'adm', { id, mensagem: 'Tem um erro na ordem.' });
-    assert.deepEqual(d.auditoria.chamadas.map((c) => c.slice(1)), [
-      ['adm', 'publicacao_aprovada', id, { versao: 2 }],
-      ['adm', 'publicacao_rejeitada', id, { versao: 2 }],
-      ['adm', 'publicacao_retirada', id],
-    ]);
+    assert.deepEqual(
+      d.auditoria.chamadas.map((c) => c.slice(1)),
+      [
+        ['adm', 'publicacao_aprovada', id, { versao: 2 }],
+        ['adm', 'publicacao_rejeitada', id, { versao: 2 }],
+        ['adm', 'publicacao_retirada', id],
+      ],
+    );
     const velha = deps({ decidir: async () => null });
     await p.decidirPublicacao(velha, 'adm', { id, versao: 1, aprovar: true });
     assert.deepEqual(velha.auditoria.chamadas, []);

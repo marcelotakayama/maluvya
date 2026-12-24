@@ -31,7 +31,10 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
   const [regiao, setRegiao] = useState<Regiao | null>(null);
   const [escolhidas, setEscolhidas] = useState<string[]>([]);
 
-  const resultados = useMemo(() => buscarPoses(catalogo.poses, { ...filtrosVazios(), regiao: regiao ? [regiao] : [] }, q).resultados, [q, regiao]);
+  const resultados = useMemo(
+    () => buscarPoses(catalogo.poses, { ...filtrosVazios(), regiao: regiao ? [regiao] : [] }, q).resultados,
+    [q, regiao],
+  );
 
   const alternar = (slug: string) => {
     toqueSelecao();
@@ -47,7 +50,13 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
             <Text style={styles.titulo} accessibilityRole="header">
               Escolha as posturas
             </Text>
-            <Pressable testID="seletor-fechar" onPress={onFechar} style={styles.fechar} accessibilityRole="button" accessibilityLabel="Fechar sem adicionar">
+            <Pressable
+              testID="seletor-fechar"
+              onPress={onFechar}
+              style={styles.fechar}
+              accessibilityRole="button"
+              accessibilityLabel="Fechar sem adicionar"
+            >
               <IconeFechar tamanho={22} />
             </Pressable>
           </View>
@@ -67,9 +76,20 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
           </View>
         </View>
         <View style={styles.faixa}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} keyboardShouldPersistTaps="handled" contentContainerStyle={styles.regioes}>
+          <ScrollView
+            horizontal
+            showsHorizontalScrollIndicator={false}
+            keyboardShouldPersistTaps="handled"
+            contentContainerStyle={styles.regioes}
+          >
             {regioes.map((r) => (
-              <Chip key={r} testID={`regiao-${r}`} rotulo={REGIOES[r]} selecionado={regiao === r} onPress={() => setRegiao(regiao === r ? null : r)} />
+              <Chip
+                key={r}
+                testID={`regiao-${r}`}
+                rotulo={REGIOES[r]}
+                selecionado={regiao === r}
+                onPress={() => setRegiao(regiao === r ? null : r)}
+              />
             ))}
           </ScrollView>
         </View>
@@ -83,14 +103,24 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
           contentContainerStyle={styles.grade}
           extraData={escolhidas}
           renderItem={({ item }) => (
-            <Opcao pose={item} largura={`${100 / colunas}%`} ordem={escolhidas.indexOf(item.slug) + 1} jaTem={jaNaSequencia.has(item.slug)} onPress={() => alternar(item.slug)} />
+            <Opcao
+              pose={item}
+              largura={`${100 / colunas}%`}
+              ordem={escolhidas.indexOf(item.slug) + 1}
+              jaTem={jaNaSequencia.has(item.slug)}
+              onPress={() => alternar(item.slug)}
+            />
           )}
           ListEmptyComponent={<Text style={styles.vazio}>Nenhuma postura encontrada. Tente outro nome ou tire o filtro.</Text>}
         />
         <View style={[styles.rodape, { paddingBottom: insets.bottom + 12 }]}>
           <View style={styles.coluna}>
             {n > 0 ? (
-              <Botao testID="seletor-adicionar" rotulo={n === 1 ? 'Adicionar 1 postura' : `Adicionar ${n} posturas`} onPress={() => onAdicionar(escolhidas)} />
+              <Botao
+                testID="seletor-adicionar"
+                rotulo={n === 1 ? 'Adicionar 1 postura' : `Adicionar ${n} posturas`}
+                onPress={() => onAdicionar(escolhidas)}
+              />
             ) : (
               <Text style={styles.dica}>Toque nas posturas, na ordem em que quer fazer.</Text>
             )}
@@ -101,7 +131,19 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
   );
 }
 
-function Opcao({ pose, largura, ordem, jaTem, onPress }: { pose: Pose; largura: `${number}%`; ordem: number; jaTem: boolean; onPress: () => void }) {
+function Opcao({
+  pose,
+  largura,
+  ordem,
+  jaTem,
+  onPress,
+}: {
+  pose: Pose;
+  largura: `${number}%`;
+  ordem: number;
+  jaTem: boolean;
+  onPress: () => void;
+}) {
   const img = fonteImagem(pose.slug, 'card');
   const marcada = ordem > 0;
   return (
@@ -137,7 +179,18 @@ const styles = StyleSheet.create({
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   titulo: { flex: 1, fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno },
   fechar: { width: alvo, height: alvo, alignItems: 'center', justifyContent: 'center', marginRight: -12 },
-  campo: { marginTop: 8, minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 18, borderRadius: 999, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  campo: {
+    marginTop: 8,
+    minHeight: 52,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+  },
   input: { flex: 1, minHeight: 48, fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.contorno },
   faixa: { width: '100%', maxWidth: LARGURA, alignSelf: 'center' },
   regioes: { gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
@@ -147,11 +200,37 @@ const styles = StyleSheet.create({
   opcaoMarcada: { backgroundColor: cor.regata },
   arte: { aspectRatio: 1.15, padding: 4, borderBottomWidth: traco, borderBottomColor: cor.contorno },
   img: { flex: 1 },
-  ordem: { position: 'absolute', top: 8, right: 8, minWidth: 32, height: 32, paddingHorizontal: 6, borderRadius: 16, backgroundColor: cor.contorno, alignItems: 'center', justifyContent: 'center' },
+  ordem: {
+    position: 'absolute',
+    top: 8,
+    right: 8,
+    minWidth: 32,
+    height: 32,
+    paddingHorizontal: 6,
+    borderRadius: 16,
+    backgroundColor: cor.contorno,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   ordemTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
-  nome: { fontFamily: fonte.semi, fontSize: tam.peq, lineHeight: 19, minHeight: 38, color: cor.contorno, marginTop: 8, paddingHorizontal: 10 },
+  nome: {
+    fontFamily: fonte.semi,
+    fontSize: tam.peq,
+    lineHeight: 19,
+    minHeight: 38,
+    color: cor.contorno,
+    marginTop: 8,
+    paddingHorizontal: 10,
+  },
   jaTem: { fontFamily: fonte.texto, fontSize: tam.mini, color: cor.contorno, paddingHorizontal: 10, paddingBottom: 8 },
   vazio: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2, textAlign: 'center', padding: 32 },
-  rodape: { paddingTop: 12, minHeight: 82, justifyContent: 'center', borderTopWidth: traco, borderTopColor: cor.contorno, backgroundColor: cor.branco },
+  rodape: {
+    paddingTop: 12,
+    minHeight: 82,
+    justifyContent: 'center',
+    borderTopWidth: traco,
+    borderTopColor: cor.contorno,
+    backgroundColor: cor.branco,
+  },
   dica: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center' },
 });

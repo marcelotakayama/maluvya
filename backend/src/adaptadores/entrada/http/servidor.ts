@@ -82,7 +82,10 @@ export function criarServidor(api: Api, observador?: Pick<Observador, 'acompanha
     try {
       const pedido = paraRequest(req);
       const responder = () => api(pedido);
-      await escreverResposta(res, await (observador ? observador.acompanhar(pedido.method, new URL(pedido.url).pathname, responder) : responder()));
+      await escreverResposta(
+        res,
+        await (observador ? observador.acompanhar(pedido.method, new URL(pedido.url).pathname, responder) : responder()),
+      );
     } catch (e) {
       console.error('servidor: erro inesperado', nomeDoErro(e));
       if (!res.headersSent) res.statusCode = 500;

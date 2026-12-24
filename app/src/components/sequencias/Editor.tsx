@@ -87,7 +87,14 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
   }
 
   const comum = itens.length ? tempoComum(itens) : padrao;
-  const mover = (chave: string, para: number) => setItens((l) => moverItem(l, l.findIndex((i) => i.chave === chave), para));
+  const mover = (chave: string, para: number) =>
+    setItens((l) =>
+      moverItem(
+        l,
+        l.findIndex((i) => i.chave === chave),
+        para,
+      ),
+    );
   const mudarItem = (chave: string, duracao: number | null) => setItens((l) => l.map((i) => (i.chave === chave ? { ...i, duracao } : i)));
   const naSequencia = useMemo(() => new Set(itens.map((i) => i.pose)), [itens]);
 
@@ -96,7 +103,11 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
       <Head>
         <title>{`${titulo} · Maluvya`}</title>
       </Head>
-      <Animated.ScrollView ref={rolagem} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 8, paddingBottom: 32 }]}>
+      <Animated.ScrollView
+        ref={rolagem}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 8, paddingBottom: 32 }]}
+      >
         <Pressable testID="voltar" onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar">
           <IconeVoltar />
         </Pressable>
@@ -108,10 +119,34 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
             <Aviso tipo="info" texto={nota} />
           </View>
         ) : null}
-        <Campo testID="nome" rotulo="Nome" value={nome} onChangeText={(t) => { setNome(t); limparErro('nome'); }} erro={erros.nome} placeholder="Ex.: Depois do treino de perna" maxLength={80} returnKeyType="done" />
+        <Campo
+          testID="nome"
+          rotulo="Nome"
+          value={nome}
+          onChangeText={(t) => {
+            setNome(t);
+            limparErro('nome');
+          }}
+          erro={erros.nome}
+          placeholder="Ex.: Depois do treino de perna"
+          maxLength={80}
+          returnKeyType="done"
+        />
         {comDescricao && (
           <View style={{ marginTop: 18 }}>
-            <CampoTexto testID="descricao" rotulo="Descrição" value={descricao} onChangeText={(t) => { setDescricao(t); limparErro('descricao'); }} erro={erros.descricao} placeholder="Para que serve e quando fazer" maxLength={500} style={{ minHeight: 96 }} />
+            <CampoTexto
+              testID="descricao"
+              rotulo="Descrição"
+              value={descricao}
+              onChangeText={(t) => {
+                setDescricao(t);
+                limparErro('descricao');
+              }}
+              erro={erros.descricao}
+              placeholder="Para que serve e quando fazer"
+              maxLength={500}
+              style={{ minHeight: 96 }}
+            />
           </View>
         )}
 
@@ -147,7 +182,12 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
               </View>
             )}
           />
-          <Botao testID="adicionar-posturas" secundario={itens.length > 0} rotulo={itens.length ? 'Adicionar mais posturas' : 'Adicionar posturas'} onPress={() => setEscolhendo(true)} />
+          <Botao
+            testID="adicionar-posturas"
+            secundario={itens.length > 0}
+            rotulo={itens.length ? 'Adicionar mais posturas' : 'Adicionar posturas'}
+            onPress={() => setEscolhendo(true)}
+          />
         </View>
 
         <View style={styles.secao}>
@@ -156,8 +196,18 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
           </Text>
           <Text style={styles.dica}>Com tempo, o app passa de uma postura para a outra sozinho. Sem tempo, você avança quando quiser.</Text>
           {erros.descanso ? <Aviso texto={erros.descanso} /> : null}
-          <LinhaTempo testID="tempo-todas" rotulo="Tempo de cada postura" valor={comum === 'varia' ? 'Varia' : comum === null ? 'Sem tempo' : formatarDuracao(comum)} onPress={() => setFolha({ tipo: 'todas' })} />
-          <LinhaTempo testID="tempo-descanso" rotulo="Descanso entre elas" valor={descanso === null ? 'Sem descanso' : formatarDuracao(descanso)} onPress={() => setFolha({ tipo: 'descanso' })} />
+          <LinhaTempo
+            testID="tempo-todas"
+            rotulo="Tempo de cada postura"
+            valor={comum === 'varia' ? 'Varia' : comum === null ? 'Sem tempo' : formatarDuracao(comum)}
+            onPress={() => setFolha({ tipo: 'todas' })}
+          />
+          <LinhaTempo
+            testID="tempo-descanso"
+            rotulo="Descanso entre elas"
+            valor={descanso === null ? 'Sem descanso' : formatarDuracao(descanso)}
+            onPress={() => setFolha({ tipo: 'descanso' })}
+          />
         </View>
       </Animated.ScrollView>
 
@@ -199,7 +249,15 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
         />
       )}
       {folha?.tipo === 'descanso' && (
-        <FolhaTempo titulo="Descanso entre as posturas" apoio="Tempo para trocar de posição." tempo={descanso} rotuloVazio="Sem descanso" opcoes={TEMPOS_DESCANSO} onMudar={setDescanso} onFechar={() => setFolha(null)} />
+        <FolhaTempo
+          titulo="Descanso entre as posturas"
+          apoio="Tempo para trocar de posição."
+          tempo={descanso}
+          rotuloVazio="Sem descanso"
+          opcoes={TEMPOS_DESCANSO}
+          onMudar={setDescanso}
+          onFechar={() => setFolha(null)}
+        />
       )}
       {folha?.tipo === 'item' && (
         <FolhaItem
@@ -240,7 +298,13 @@ const nomeDa = (slug: string) => poseDoSlug(slug)?.nome ?? 'Postura indisponíve
 
 function LinhaTempo({ rotulo, valor, onPress, testID }: { rotulo: string; valor: string; onPress: () => void; testID: string }) {
   return (
-    <Pressable testID={testID} onPress={onPress} style={styles.linhaTempo} accessibilityRole="button" accessibilityLabel={`${rotulo}: ${valor}`}>
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      style={styles.linhaTempo}
+      accessibilityRole="button"
+      accessibilityLabel={`${rotulo}: ${valor}`}
+    >
       <IconeTempo />
       <Text style={styles.linhaRotulo}>{rotulo}</Text>
       <Text style={styles.linhaValor}>{valor}</Text>
@@ -265,7 +329,15 @@ function FolhaItem({ itens, chave, onTempo, onMover, onRepetir, onRemover, onFec
   const item = itens[n];
   if (!item) return null;
   return (
-    <FolhaTempo titulo={nomeDa(item.pose)} apoio={`Postura ${n + 1} de ${itens.length}`} tempo={item.duracao} rotuloVazio="Sem tempo" opcoes={TEMPOS_POSTURA} onMudar={onTempo} onFechar={onFechar}>
+    <FolhaTempo
+      titulo={nomeDa(item.pose)}
+      apoio={`Postura ${n + 1} de ${itens.length}`}
+      tempo={item.duracao}
+      rotuloVazio="Sem tempo"
+      opcoes={TEMPOS_POSTURA}
+      onMudar={onTempo}
+      onFechar={onFechar}
+    >
       <View style={styles.acoes}>
         <Acao testID="item-subir" rotulo="Mover para cima" desativada={n === 0} onPress={() => onMover(n - 1)} />
         <Acao testID="item-descer" rotulo="Mover para baixo" desativada={n === itens.length - 1} onPress={() => onMover(n + 1)} />
@@ -278,7 +350,14 @@ function FolhaItem({ itens, chave, onTempo, onMover, onRepetir, onRemover, onFec
 
 function Acao({ rotulo, onPress, desativada, testID }: { rotulo: string; onPress: () => void; desativada?: boolean; testID: string }) {
   return (
-    <Pressable testID={testID} onPress={onPress} disabled={desativada} style={[styles.acao, desativada && { opacity: 0.35 }]} accessibilityRole="button" aria-disabled={desativada}>
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      disabled={desativada}
+      style={[styles.acao, desativada && { opacity: 0.35 }]}
+      accessibilityRole="button"
+      aria-disabled={desativada}
+    >
       <Text style={styles.acaoTxt}>{rotulo}</Text>
     </Pressable>
   );
@@ -292,19 +371,56 @@ const styles = StyleSheet.create({
   secao: { marginTop: 28, gap: 12 },
   subtitulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno },
   dica: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2, marginTop: -6 },
-  item: { flex: 1, marginBottom: 10, flexDirection: 'row', alignItems: 'center', borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  item: {
+    flex: 1,
+    marginBottom: 10,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderRadius: raio.bloco,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+  },
   itemToque: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 12 },
   nome: { flex: 1, fontFamily: fonte.semi, fontSize: tam.corpo, lineHeight: 22, color: cor.contorno },
-  tempo: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999, borderWidth: 1.5, borderColor: cor.contorno, borderStyle: 'dashed' },
+  tempo: {
+    paddingHorizontal: 10,
+    paddingVertical: 6,
+    borderRadius: 999,
+    borderWidth: 1.5,
+    borderColor: cor.contorno,
+    borderStyle: 'dashed',
+  },
   tempoDefinido: { borderStyle: 'solid', backgroundColor: cor.regata },
   tempoTxt: { fontFamily: fonte.semi, fontSize: tam.mini, color: cor.contorno },
-  linhaTempo: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 56, paddingHorizontal: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  linhaTempo: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    minHeight: 56,
+    paddingHorizontal: 16,
+    borderRadius: raio.bloco,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+  },
   linhaRotulo: { flex: 1, fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.contorno },
   linhaValor: { fontFamily: fonte.semi, fontSize: tam.corpo, color: cor.contorno },
   rodape: { paddingTop: 10, borderTopWidth: traco, borderTopColor: cor.contorno, backgroundColor: cor.branco },
   rodapeColuna: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, gap: 6 },
   resumo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center' },
   acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  acao: { flexGrow: 1, flexBasis: '45%', minHeight: alvo, paddingHorizontal: 12, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, alignItems: 'center', justifyContent: 'center' },
+  acao: {
+    flexGrow: 1,
+    flexBasis: '45%',
+    minHeight: alvo,
+    paddingHorizontal: 12,
+    borderRadius: raio.bloco,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   acaoTxt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno, textAlign: 'center' },
 });

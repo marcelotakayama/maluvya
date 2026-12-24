@@ -10,6 +10,9 @@ updates:
       menores:
         update-types: [minor, patch]
     ignore:
+      # Versão grande (major) é decisão nossa: Node, TypeScript e ESLint seguem o que o SDK do Expo aceita.
+      - dependency-name: '*'
+        update-types: ['version-update:semver-major']
       - dependency-name: 'expo*'
         update-types: ['version-update:semver-major', 'version-update:semver-minor']
       - dependency-name: 'react*'
@@ -22,3 +25,6 @@ updates:
   - package-ecosystem: docker
     directory: /backend
     schedule: { interval: weekly }
+    ignore:
+      - dependency-name: node
+        update-types: ['version-update:semver-major']

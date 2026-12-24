@@ -54,7 +54,8 @@ const ehHttps = (url: string): boolean => url.startsWith('https://') && URL.canP
  */
 function conferirProducao(env: Env, c: Config): void {
   const erros: string[] = [];
-  if (!env.MALUVYA_ORIGENS || c.origens.length === 0 || !c.origens.every(ehHttps)) erros.push('MALUVYA_ORIGENS precisa listar só endereços https://');
+  if (!env.MALUVYA_ORIGENS || c.origens.length === 0 || !c.origens.every(ehHttps))
+    erros.push('MALUVYA_ORIGENS precisa listar só endereços https://');
   if (!ehHttps(c.supabaseUrl)) erros.push('SUPABASE_URL precisa ser https://');
   if (!ehHttps(c.arquivosUrl)) erros.push('MALUVYA_ARQUIVOS_URL precisa ser https:// (ou ficar vazia)');
   if (!c.chaveSecreta?.startsWith('sb_secret_')) erros.push('SUPABASE_SECRET_KEY precisa ser a chave sb_secret_... do projeto');

@@ -1,4 +1,12 @@
-import type { RespostaAnexo, RespostaAtendimento, RespostaChamado, RespostaChamadoAdmin, RespostaChamados, RespostaFiltros, RespostaOk } from '@maluvya/contrato';
+import type {
+  RespostaAnexo,
+  RespostaAtendimento,
+  RespostaChamado,
+  RespostaChamadoAdmin,
+  RespostaChamados,
+  RespostaFiltros,
+  RespostaOk,
+} from '@maluvya/contrato';
 import * as suporte from '../../../aplicacao/suporte/index.ts';
 import type { ChamadoDaPessoa, ChamadoNoAtendimento } from '../../../aplicacao/suporte/index.ts';
 import { comConsulta, comEnvio } from './rota.ts';

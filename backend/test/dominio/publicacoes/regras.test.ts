@@ -14,13 +14,20 @@ describe('esquemasPublicacoes.enviar', () => {
     assert.deepEqual(campos(validar(e.enviar, dadosPublicacao({ descricao: ' curta ' }))), { descricao: texto });
     assert.deepEqual(campos(validar(e.enviar, { ...dadosPublicacao(), descricao: undefined })), { descricao: texto });
   });
-  it('mantém as regras da sequência', () => assert.deepEqual(campos(validar(e.enviar, dadosPublicacao({ itens: [] }))), { itens: 'Adicione pelo menos uma postura.' }));
+  it('mantém as regras da sequência', () =>
+    assert.deepEqual(campos(validar(e.enviar, dadosPublicacao({ itens: [] }))), { itens: 'Adicione pelo menos uma postura.' }));
 });
 
 describe('esquemasPublicacoes.decidir', () => {
-  it('aprovar não pede mensagem', () => assert.deepEqual(validar(e.decidir, { id, versao: 1, aprovar: true }), { ok: true, valor: { id, versao: 1, aprovar: true, mensagem: '' } }));
+  it('aprovar não pede mensagem', () =>
+    assert.deepEqual(validar(e.decidir, { id, versao: 1, aprovar: true }), {
+      ok: true,
+      valor: { id, versao: 1, aprovar: true, mensagem: '' },
+    }));
   it('rejeitar exige o motivo', () => {
-    assert.deepEqual(campos(validar(e.decidir, { id, versao: 1, aprovar: false, mensagem: ' x ' })), { mensagem: 'Explique o motivo, para o professor saber o que ajustar.' });
+    assert.deepEqual(campos(validar(e.decidir, { id, versao: 1, aprovar: false, mensagem: ' x ' })), {
+      mensagem: 'Explique o motivo, para o professor saber o que ajustar.',
+    });
     assert.equal(validar(e.decidir, { id, versao: 1, aprovar: false, mensagem: 'Falta o descanso' }).ok, true);
   });
 });

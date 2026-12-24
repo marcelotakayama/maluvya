@@ -30,9 +30,14 @@ export function criarRepoPerfis(sql: Banco): RepoPerfis {
       return [...linhas];
     },
     async registrarAceite(usuarioId, documentos) {
-      await comoPapel(sql, 'authenticated', usuarioId, (tx) => tx`
+      await comoPapel(
+        sql,
+        'authenticated',
+        usuarioId,
+        (tx) => tx`
         insert into public.consentimentos ${tx(documentos, 'documento', 'versao')}
-        on conflict (usuario_id, documento, versao) do nothing`);
+        on conflict (usuario_id, documento, versao) do nothing`,
+      );
     },
     async exportar(usuarioId) {
       const [l] = await comoPapel(

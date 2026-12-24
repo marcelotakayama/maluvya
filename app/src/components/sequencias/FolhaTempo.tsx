@@ -31,20 +31,37 @@ export function FolhaTempo({ titulo, apoio, tempo, rotuloVazio, opcoes, onMudar,
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onFechar} statusBarTranslucent>
       <Pressable style={styles.fundo} onPress={onFechar} accessibilityRole="button" accessibilityLabel="Fechar" />
-      <Animated.View entering={SlideInDown.duration(240)} style={[styles.folha, { paddingBottom: insets.bottom + 20 }]} accessibilityViewIsModal>
+      <Animated.View
+        entering={SlideInDown.duration(240)}
+        style={[styles.folha, { paddingBottom: insets.bottom + 20 }]}
+        accessibilityViewIsModal
+      >
         <ScrollView contentContainerStyle={styles.conteudo}>
           <Text style={styles.titulo} accessibilityRole="header">
             {titulo}
           </Text>
           {apoio ? <Text style={styles.apoio}>{apoio}</Text> : null}
           <View style={styles.ajuste}>
-            <Pressable testID="tempo-menos" onPress={() => ajustar(-1)} disabled={tempo === null} style={[styles.redondo, tempo === null && styles.apagado]} accessibilityRole="button" accessibilityLabel="Diminuir o tempo">
+            <Pressable
+              testID="tempo-menos"
+              onPress={() => ajustar(-1)}
+              disabled={tempo === null}
+              style={[styles.redondo, tempo === null && styles.apagado]}
+              accessibilityRole="button"
+              accessibilityLabel="Diminuir o tempo"
+            >
               <IconeMenos />
             </Pressable>
             <Text testID="tempo-valor" style={styles.valor} accessibilityLiveRegion="polite">
               {tempo === null ? rotuloVazio : formatarDuracao(tempo)}
             </Text>
-            <Pressable testID="tempo-mais" onPress={() => ajustar(1)} style={styles.redondo} accessibilityRole="button" accessibilityLabel="Aumentar o tempo">
+            <Pressable
+              testID="tempo-mais"
+              onPress={() => ajustar(1)}
+              style={styles.redondo}
+              accessibilityRole="button"
+              accessibilityLabel="Aumentar o tempo"
+            >
               <IconeMais />
             </Pressable>
           </View>
@@ -81,7 +98,16 @@ const styles = StyleSheet.create({
   titulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno, textAlign: 'center' },
   apoio: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2, textAlign: 'center', marginTop: -8 },
   ajuste: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  redondo: { width: 56, height: 56, borderRadius: 28, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, alignItems: 'center', justifyContent: 'center' },
+  redondo: {
+    width: 56,
+    height: 56,
+    borderRadius: 28,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   apagado: { opacity: 0.35 },
   valor: { flex: 1, fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno, textAlign: 'center' },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },

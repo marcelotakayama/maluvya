@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { definirPapelPeloSistema, exigirPapel, listarUsuarios, removerDuasEtapasPeloSistema, resumo, trocarPapel } from '../../../src/aplicacao/papeis/index.ts';
+import {
+  definirPapelPeloSistema,
+  exigirPapel,
+  listarUsuarios,
+  removerDuasEtapasPeloSistema,
+  resumo,
+  trocarPapel,
+} from '../../../src/aplicacao/papeis/index.ts';
 import { POR_PAGINA } from '../../../src/dominio/papeis/regras.ts';
 import { usuarioListado } from '../../support/fabrica.ts';
 import { depsPapeisFalsas } from '../../support/fakes.ts';
@@ -34,12 +41,18 @@ describe('exigirPapel/3', () => {
 describe('resumo/2', () => {
   it('o admin recebe a visão geral das contas', async () => {
     const deps = depsPapeisFalsas({ [ADM]: 'admin' });
-    assert.deepEqual(await resumo(deps, ADM), { ok: true, valor: { total: 3, aluno: 1, professor: 1, admin: 1, novos7Dias: 2, pendentes: 4 } });
+    assert.deepEqual(await resumo(deps, ADM), {
+      ok: true,
+      valor: { total: 3, aluno: 1, professor: 1, admin: 1, novos7Dias: 2, pendentes: 4 },
+    });
   });
   it('quem não é admin não vê, e o banco nem é consultado', async () => {
     const deps = depsPapeisFalsas({ [ADM]: 'professor' });
     assert.deepEqual(await resumo(deps, ADM), { ok: false, erro: { codigo: 'sem_permissao' } });
-    assert.equal(deps.papeis.chamadas.some(([m]) => m === 'resumo'), false);
+    assert.equal(
+      deps.papeis.chamadas.some(([m]) => m === 'resumo'),
+      false,
+    );
   });
 });
 
@@ -84,23 +97,35 @@ describe('trocarPapel/3', () => {
     for (const papel of ['aluno', 'professor'] as const) {
       const deps = depsPapeisFalsas({ [ADM]: papel });
       assert.deepEqual(await trocarPapel(deps, ADM, { usuarioId: ALVO, papel: 'admin' }), { ok: false, erro: { codigo: 'sem_permissao' } });
-      assert.equal(deps.papeis.chamadas.some(([m]) => m === 'trocar'), false);
+      assert.equal(
+        deps.papeis.chamadas.some(([m]) => m === 'trocar'),
+        false,
+      );
     }
   });
   it('o admin não troca o próprio papel', async () => {
     const deps = depsPapeisFalsas({ [ADM]: 'admin' });
     assert.deepEqual(await trocarPapel(deps, ADM, { usuarioId: ADM, papel: 'aluno' }), { ok: false, erro: { codigo: 'proprio_papel' } });
-    assert.equal(deps.papeis.chamadas.some(([m]) => m === 'trocar'), false);
+    assert.equal(
+      deps.papeis.chamadas.some(([m]) => m === 'trocar'),
+      false,
+    );
   });
   it('entrada inválida não chega ao banco', async () => {
     const deps = depsPapeisFalsas({ [ADM]: 'admin' });
     const r = await trocarPapel(deps, ADM, { usuarioId: ALVO, papel: 'root' });
     assert.equal(!r.ok && r.erro.codigo, 'dados_invalidos');
-    assert.equal(deps.papeis.chamadas.some(([m]) => m === 'trocar'), false);
+    assert.equal(
+      deps.papeis.chamadas.some(([m]) => m === 'trocar'),
+      false,
+    );
   });
   it('usuário inexistente', async () => {
     const deps = depsPapeisFalsas({ [ADM]: 'admin' }, { trocar: async () => null });
-    assert.deepEqual(await trocarPapel(deps, ADM, { usuarioId: ALVO, papel: 'admin' }), { ok: false, erro: { codigo: 'usuario_inexistente' } });
+    assert.deepEqual(await trocarPapel(deps, ADM, { usuarioId: ALVO, papel: 'admin' }), {
+      ok: false,
+      erro: { codigo: 'usuario_inexistente' },
+    });
   });
 });
 
@@ -129,6 +154,9 @@ describe('definirPapelPeloSistema/3', () => {
 describe('removerDuasEtapasPeloSistema/2', () => {
   it('remove, ou avisa que a conta não existe', async () => {
     assert.deepEqual(await removerDuasEtapasPeloSistema(depsPapeisFalsas(), 'a@example.com'), { ok: true, valor: null });
-    assert.deepEqual(await removerDuasEtapasPeloSistema(depsPapeisFalsas({}, { removerDuasEtapas: async () => false }), 'a@example.com'), { ok: false, erro: { codigo: 'usuario_inexistente' } });
+    assert.deepEqual(await removerDuasEtapasPeloSistema(depsPapeisFalsas({}, { removerDuasEtapas: async () => false }), 'a@example.com'), {
+      ok: false,
+      erro: { codigo: 'usuario_inexistente' },
+    });
   });
 });

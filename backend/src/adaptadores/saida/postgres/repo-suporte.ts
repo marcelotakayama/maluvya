@@ -1,5 +1,13 @@
 import type postgres from 'postgres';
-import type { AnexoGuardado, Chamado, ChamadoAdmin, ChamadoAdminAberto, FiltroSalvo, Mensagem, RepoSuporte } from '../../../aplicacao/suporte/index.ts';
+import type {
+  AnexoGuardado,
+  Chamado,
+  ChamadoAdmin,
+  ChamadoAdminAberto,
+  FiltroSalvo,
+  Mensagem,
+  RepoSuporte,
+} from '../../../aplicacao/suporte/index.ts';
 import { STATUS_CHAMADO, type StatusChamado, type Situacao } from '../../../dominio/suporte/regras.ts';
 import { comoPapel, type Banco } from './banco.ts';
 
@@ -37,9 +45,14 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
     },
 
     async listar(usuarioId) {
-      const linhas = await comoPapel(sql, 'authenticated', usuarioId, (tx) => tx<LinhaChamado[]>`
+      const linhas = await comoPapel(
+        sql,
+        'authenticated',
+        usuarioId,
+        (tx) => tx<LinhaChamado[]>`
         select id, numero, categoria, assunto, status, novidade, criado_em, atualizado_em from public.chamados
-        where usuario_id = ${usuarioId} order by atualizado_em desc, numero desc`);
+        where usuario_id = ${usuarioId} order by atualizado_em desc, numero desc`,
+      );
       return linhas.map(comDatas);
     },
     async ler(usuarioId, id) {
@@ -53,7 +66,11 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
           where m.chamado_id = ${id} and not m.interna order by m.criado_em, m.id`;
         return {
           ...comDatas(c),
-          mensagens: mensagens.map(({ criado_em, do_atendimento, ...m }) => ({ ...m, doAtendimento: do_atendimento, em: criado_em.toISOString() })),
+          mensagens: mensagens.map(({ criado_em, do_atendimento, ...m }) => ({
+            ...m,
+            doAtendimento: do_atendimento,
+            em: criado_em.toISOString(),
+          })),
         };
       });
     },
@@ -65,7 +82,8 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
       return l?.usuario_id ?? null;
     },
     async situacao(usuarioId, impressao) {
-      const [s] = await servico((tx) => tx<Situacao[]>`
+      const [s] = await servico(
+        (tx) => tx<Situacao[]>`
         select
           exists (select 1 from public.suporte_bloqueios b where b.usuario_id = u.id and b.ate > now()) as bloqueado,
           count(c.id) filter (where c.status in ('aberto', 'em_atendimento', 'aguardando'))::int as "emAndamento",
@@ -76,17 +94,22 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
           count(c.id) filter (where c.status = 'spam' and c.criado_em > now() - interval '90 days')::int as spam,
           (extract(epoch from now() - u.criado_em) / 3600)::float8 as "horasDeConta"
         from public.perfis u left join public.chamados c on c.usuario_id = u.id
-        where u.id = ${usuarioId} group by u.id`);
+        where u.id = ${usuarioId} group by u.id`,
+      );
       return { ...s! };
     },
     mensagensNaHora: (usuarioId) =>
-      contar((tx) => tx`select count(*)::int as n from public.mensagens_chamado
-        where autor_id = ${usuarioId} and not do_atendimento and criado_em > now() - interval '1 hour'`),
+      contar(
+        (tx) => tx`select count(*)::int as n from public.mensagens_chamado
+        where autor_id = ${usuarioId} and not do_atendimento and criado_em > now() - interval '1 hour'`,
+      ),
 
     async criar(c) {
-      await servico((tx) => tx`
+      await servico(
+        (tx) => tx`
         insert into public.chamados (id, usuario_id, categoria, assunto, contexto, impressao, sinais, suspeito)
-        values (${c.id}, ${c.usuarioId}, ${c.categoria}, ${c.assunto}, ${c.contexto}, ${c.impressao}, ${c.sinais}, ${c.suspeito})`);
+        values (${c.id}, ${c.usuarioId}, ${c.categoria}, ${c.assunto}, ${c.contexto}, ${c.impressao}, ${c.sinais}, ${c.suspeito})`,
+      );
     },
     acrescentar: (m) =>
       servico(async (tx) => {
@@ -100,7 +123,8 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
         return Boolean(nova);
       }),
     async alterar(id, m) {
-      await servico((tx) => tx`
+      await servico(
+        (tx) => tx`
         update public.chamados set
           status = coalesce(${m.status ?? null}, status),
           categoria = coalesce(${m.categoria ?? null}, categoria),
@@ -109,24 +133,34 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
           novidade = coalesce(${m.novidade ?? null}::boolean, novidade),
           responsavel_id = case when ${m.responsavelId !== undefined} then ${m.responsavelId ?? null}::uuid else coalesce(responsavel_id, ${m.assumeId ?? null}::uuid) end,
           atualizado_em = case when ${m.mexeu === true} then clock_timestamp() else atualizado_em end
-        where id = ${id}`);
+        where id = ${id}`,
+      );
     },
 
     anexosNoDia: (usuarioId) =>
-      contar((tx) => tx`select count(*)::int as n from public.anexos where usuario_id = ${usuarioId} and criado_em > now() - interval '24 hours'`),
+      contar(
+        (tx) =>
+          tx`select count(*)::int as n from public.anexos where usuario_id = ${usuarioId} and criado_em > now() - interval '24 hours'`,
+      ),
     async guardarAnexo(usuarioId, a) {
-      await servico((tx) => tx`
+      await servico(
+        (tx) => tx`
         insert into public.anexos (id, usuario_id, caminho, nome, tipo, tamanho)
-        values (${a.id}, ${usuarioId}, ${a.caminho}, ${a.nome}, ${a.tipo}, ${a.tamanho})`);
+        values (${a.id}, ${usuarioId}, ${a.caminho}, ${a.nome}, ${a.tipo}, ${a.tamanho})`,
+      );
     },
     async anexosLivres(usuarioId, ids) {
-      const linhas = await servico((tx) => tx<(Omit<AnexoGuardado, 'tamanho'> & { tamanho: string })[]>`
+      const linhas = await servico(
+        (tx) => tx<(Omit<AnexoGuardado, 'tamanho'> & { tamanho: string })[]>`
         select id, nome, tipo, tamanho, caminho from public.anexos
-        where id in ${tx(ids)} and usuario_id = ${usuarioId} and mensagem_id is null order by nome, id`);
+        where id in ${tx(ids)} and usuario_id = ${usuarioId} and mensagem_id is null order by nome, id`,
+      );
       return linhas.map((a) => ({ ...a, tamanho: Number(a.tamanho) }));
     },
     async arquivosParaApagar(limite) {
-      const linhas = await servico((tx) => tx<{ caminho: string }[]>`select caminho from public.arquivos_a_apagar order by criado_em limit ${limite}`);
+      const linhas = await servico(
+        (tx) => tx<{ caminho: string }[]>`select caminho from public.arquivos_a_apagar order by criado_em limit ${limite}`,
+      );
       return linhas.map((l) => l.caminho);
     },
     async arquivosApagados(caminhos) {
@@ -134,10 +168,12 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
     },
 
     async pendentes() {
-      const [l] = await servico((tx) => tx<{ chamados: number; suspeitos: number }[]>`
+      const [l] = await servico(
+        (tx) => tx<{ chamados: number; suspeitos: number }[]>`
         select count(*) filter (where status in ('aberto', 'em_atendimento'))::int as chamados,
           count(*) filter (where suspeito and status in ('aberto', 'em_atendimento', 'aguardando'))::int as suspeitos
-        from public.chamados`);
+        from public.chamados`,
+      );
       return { ...l! };
     },
     async atendimento(adminId, f, limite, deslocamento) {
@@ -147,7 +183,8 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
           : f.ordem === 'prioridade'
             ? tx`array_position(array['urgente', 'alta', 'normal', 'baixa'], c.prioridade), c.atualizado_em, c.numero`
             : tx`c.atualizado_em desc, c.numero desc`;
-      const linhas = await servico((tx) => tx<LinhaAdmin[]>`
+      const linhas = await servico(
+        (tx) => tx<LinhaAdmin[]>`
         select ${colunasAdmin(tx)}
         from public.chamados c join public.perfis p on p.id = c.usuario_id
         where true
@@ -157,11 +194,14 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
           ${f.responsavel === 'eu' ? tx`and c.responsavel_id = ${adminId}` : f.responsavel === 'ninguem' ? tx`and c.responsavel_id is null` : tx``}
           ${f.suspeitos ? tx`and c.suspeito` : tx``}
           ${f.busca ? tx`and position(lower(${f.busca.replace(/^#/, '')}) in lower(concat_ws(' ', c.numero, c.assunto, p.nome, public.email_de(p.id)))) > 0` : tx``}
-        order by ${ordem(tx)} limit ${limite} offset ${deslocamento}`);
+        order by ${ordem(tx)} limit ${limite} offset ${deslocamento}`,
+      );
       return linhas.map(comDatas);
     },
     async contagem() {
-      const linhas = await servico((tx) => tx<{ status: StatusChamado; n: number }[]>`select status, count(*)::int as n from public.chamados group by status`);
+      const linhas = await servico(
+        (tx) => tx<{ status: StatusChamado; n: number }[]>`select status, count(*)::int as n from public.chamados group by status`,
+      );
       const porStatus = new Map(linhas.map((l) => [l.status, l.n]));
       return Object.fromEntries(STATUS_CHAMADO.map((s) => [s, porStatus.get(s) ?? 0])) as Record<StatusChamado, number>;
     },
@@ -176,13 +216,19 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
           from public.chamados c join public.perfis p on p.id = c.usuario_id
           where c.id = ${id}`;
         if (!linha) return null;
-        const mensagens = await tx<(Omit<ChamadoAdminAberto['mensagens'][number], 'em' | 'doAtendimento'> & { criado_em: Date; do_atendimento: boolean })[]>`
+        const mensagens = await tx<
+          (Omit<ChamadoAdminAberto['mensagens'][number], 'em' | 'doAtendimento'> & { criado_em: Date; do_atendimento: boolean })[]
+        >`
           select m.id, m.do_atendimento, m.interna, m.texto, m.criado_em,
             (select nome from public.perfis where id = m.autor_id) as autor, ${anexosDe(tx)}
           from public.mensagens_chamado m where m.chamado_id = ${id} order by m.criado_em, m.id`;
         return {
           ...comDatas(linha),
-          mensagens: mensagens.map(({ criado_em, do_atendimento, ...m }) => ({ ...m, doAtendimento: do_atendimento, em: criado_em.toISOString() })),
+          mensagens: mensagens.map(({ criado_em, do_atendimento, ...m }) => ({
+            ...m,
+            doAtendimento: do_atendimento,
+            em: criado_em.toISOString(),
+          })),
         };
       });
     },
@@ -195,12 +241,19 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
       );
     },
     async filtros(adminId) {
-      return [...(await servico((tx) => tx<FiltroSalvo[]>`select id, nome, filtros from public.filtros_atendimento where admin_id = ${adminId} order by criado_em, id`))];
+      return [
+        ...(await servico(
+          (tx) =>
+            tx<FiltroSalvo[]>`select id, nome, filtros from public.filtros_atendimento where admin_id = ${adminId} order by criado_em, id`,
+        )),
+      ];
     },
     async salvarFiltro(adminId, f) {
-      const linhas = await servico((tx) => tx`
+      const linhas = await servico(
+        (tx) => tx`
         insert into public.filtros_atendimento as v (id, admin_id, nome, filtros) values (${f.id}, ${adminId}, ${f.nome}, ${tx.json(f.filtros)})
-        on conflict (id) do update set nome = excluded.nome, filtros = excluded.filtros where v.admin_id = excluded.admin_id returning id`);
+        on conflict (id) do update set nome = excluded.nome, filtros = excluded.filtros where v.admin_id = excluded.admin_id returning id`,
+      );
       return linhas.length > 0;
     },
     async excluirFiltro(adminId, id) {

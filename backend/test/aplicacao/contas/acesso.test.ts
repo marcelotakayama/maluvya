@@ -378,7 +378,10 @@ describe('redefinir/2', () => {
     assert.deepEqual(deps.auth.chamadas, []);
   });
   it('código errado conta no limite da recuperação, não no do login', async () => {
-    const deps = depsFalsas({ limiteEmail: 1, auth: authFalso({ verificarRecuperacao: async () => falha({ codigo: 'otp_expired', status: 403 }) }) });
+    const deps = depsFalsas({
+      limiteEmail: 1,
+      auth: authFalso({ verificarRecuperacao: async () => falha({ codigo: 'otp_expired', status: 403 }) }),
+    });
     assert.deepEqual(await contas.redefinir(deps, entrada), falha({ codigo: 'codigo_invalido' }));
     assert.deepEqual([...deps.limites.contagem.keys()], ['recuperacao:ana@example.com']);
     assert.deepEqual(await contas.redefinir(deps, entrada), falha({ codigo: 'muitas_tentativas' }));

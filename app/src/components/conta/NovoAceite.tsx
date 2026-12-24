@@ -24,7 +24,11 @@ export function NovoAceite() {
   }
 
   return (
-    <TelaConta semVoltar titulo="Atualizamos os documentos" apoio="Os Termos de Uso ou a Política de Privacidade mudaram. Leia e aceite para continuar.">
+    <TelaConta
+      semVoltar
+      titulo="Atualizamos os documentos"
+      apoio="Os Termos de Uso ou a Política de Privacidade mudaram. Leia e aceite para continuar."
+    >
       {aviso ? <Aviso texto={aviso} /> : null}
       <AceiteDocumentos marcada={aceite} onAlternar={() => setAceite((a) => !a)} erro={erro} />
       <Botao testID="aceitar" rotulo="Continuar" onPress={enviar} ocupado={ocupado} />
