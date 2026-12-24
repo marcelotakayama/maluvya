@@ -1,6 +1,5 @@
 import type { ResumoChamado, RespostaChamados } from '@maluvya/contrato';
 import { router } from 'expo-router';
-import Head from 'expo-router/head';
 import { StyleSheet, Text, View } from 'react-native';
 import { Adesivo } from '@/components/Adesivo';
 import { ComRecurso } from '@/components/ComRecurso';
@@ -14,9 +13,6 @@ export default function Suporte() {
   const chamados = useRecurso<RespostaChamados>('/suporte/chamados', 60_000);
   return (
     <TelaConta titulo="Ajuda e suporte" apoio="Conte um erro, tire uma dúvida ou mande uma sugestão. A resposta aparece aqui.">
-      <Head>
-        <title>Ajuda e suporte · Maluvya</title>
-      </Head>
       <Botao testID="novo-chamado" rotulo="Abrir um chamado" onPress={() => router.push('/suporte/novo')} />
       <ComRecurso recurso={chamados}>
         {(d) => (d.chamados.length === 0 ? <Text style={styles.texto}>Você ainda não abriu nenhum chamado.</Text> : d.chamados.map((c) => <Cartao key={c.id} chamado={c} />))}

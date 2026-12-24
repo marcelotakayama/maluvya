@@ -1,5 +1,4 @@
 import type { DocumentoLegal } from '@maluvya/content';
-import Head from 'expo-router/head';
 import { StyleSheet, Text, View } from 'react-native';
 import { TelaConta } from '@/components/conta/Formulario';
 import { cor, fonte, tam } from '@/theme/tokens';
@@ -12,9 +11,6 @@ export function TelaLegal({ documento }: { documento: DocumentoLegal }) {
   const [ano, mes, dia] = documento.versao.split('-');
   return (
     <>
-      <Head>
-        <title>{`${documento.titulo} · Maluvya`}</title>
-      </Head>
       <TelaConta titulo={documento.titulo} apoio={`Versão de ${dia}/${mes}/${ano}.`}>
         {documento.secoes.map((s) => (
           <View key={s.titulo} style={styles.secao}>

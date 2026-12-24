@@ -200,7 +200,7 @@ function Vazio({ onLimpar }: { onLimpar: () => void }) {
   const img = fonteImagem('flexao-em-pe-joelhos-dobrados', 'card');
   return (
     <Animated.View entering={FadeIn.duration(200)} style={styles.vazio} testID="vazio">
-      {img && <Image source={img} style={styles.vazioImg} contentFit="contain" accessible={false} />}
+      {img && <Image source={img} style={styles.vazioImg} contentFit="contain" accessible={false} accessibilityLabel="" />}
       <Text style={styles.vazioTitulo}>Nenhuma postura com essa combinação</Text>
       <Text style={styles.vazioTxt}>Tire um dos filtros ou busque por outro nome.</Text>
       <Pressable

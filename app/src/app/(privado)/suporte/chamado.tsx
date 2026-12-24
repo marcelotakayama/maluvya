@@ -1,6 +1,5 @@
 import type { RespostaChamado } from '@maluvya/contrato';
 import { useLocalSearchParams } from 'expo-router';
-import Head from 'expo-router/head';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ComRecurso } from '@/components/ComRecurso';
@@ -23,9 +22,6 @@ export default function MeuChamado() {
   const c = recurso.dados?.chamado;
   return (
     <TelaConta titulo={c?.assunto ?? 'Chamado'}>
-      <Head>
-        <title>Chamado · Maluvya</title>
-      </Head>
       <ComRecurso recurso={recurso}>{({ chamado }) => <Detalhe chamado={chamado} definir={recurso.definir} />}</ComRecurso>
     </TelaConta>
   );

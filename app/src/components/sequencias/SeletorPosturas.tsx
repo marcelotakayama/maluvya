@@ -111,11 +111,11 @@ function Opcao({ pose, largura, ordem, jaTem, onPress }: { pose: Pose; largura: 
         onPress={onPress}
         style={[styles.opcao, marcada && styles.opcaoMarcada]}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: marcada }}
+        aria-checked={marcada}
         accessibilityLabel={`${pose.nome}${jaTem ? ', já está na sequência' : ''}`}
       >
         <View style={[styles.arte, { backgroundColor: tomDoTipo[pose.tipo[0] ?? 'alongamento'] }]}>
-          {img && <Image source={img} style={styles.img} contentFit="contain" accessible={false} />}
+          {img && <Image source={img} style={styles.img} contentFit="contain" accessible={false} accessibilityLabel="" />}
           {marcada && (
             <View style={styles.ordem}>
               <Text style={styles.ordemTxt}>{ordem}</Text>

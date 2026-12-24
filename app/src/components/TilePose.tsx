@@ -25,11 +25,11 @@ export function TilePose({ pose, largura, compacto }: Props) {
       style={{ width: largura }}
       onPress={() => router.push({ pathname: '/pose/[slug]', params: { slug: pose.slug } })}
       accessibilityRole="link"
-      accessibilityLabel={`${pose.nome}. ${tipos}.`}
+      accessibilityLabel={[pose.nome, !compacto && pose.sanscrito, tipos].filter(Boolean).join('. ')}
       accessibilityHint="Abre o passo a passo"
     >
       <View style={[styles.arte, { backgroundColor: tom }]}>
-        {img && <Image source={img} style={styles.img} contentFit="contain" transition={120} accessible={false} />}
+        {img && <Image source={img} style={styles.img} contentFit="contain" transition={120} accessible={false} accessibilityLabel="" />}
       </View>
       <View style={[styles.legenda, compacto && styles.legendaCompacta]}>
         <Text style={[styles.nome, compacto && styles.nomeCompacto]} numberOfLines={2}>

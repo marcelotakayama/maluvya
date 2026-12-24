@@ -52,7 +52,8 @@ export function Chip({ rotulo, onPress, selecionado, contagem, desativado, suger
       disabled={desativado || !onPress}
       hitSlop={(alvo - 40) / 2}
       accessibilityRole={removivel ? 'button' : 'checkbox'}
-      accessibilityState={removivel ? { disabled: desativado } : { checked: !!selecionado, disabled: desativado }}
+      aria-checked={removivel ? undefined : !!selecionado}
+      aria-disabled={desativado}
       accessibilityLabel={rotuloA11y}
     >
       <Animated.View

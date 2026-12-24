@@ -89,18 +89,18 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
         >
           <IconeFechar tamanho={24} />
         </Pressable>
-        <View style={styles.progresso} accessibilityRole="progressbar" accessibilityLabel="Progresso da sequência" accessibilityValue={{ min: 0, max: itens.length, now: etapa.indice + 1 }}>
+        <View style={styles.progresso} accessibilityRole="progressbar" accessibilityLabel="Progresso da sequência" aria-valuemin={0} aria-valuemax={itens.length} aria-valuenow={etapa.indice + 1}>
           <View style={[styles.progressoCheio, { width: `${((etapa.indice + (naPostura ? 0.5 : 0)) / itens.length) * 100}%` }]} />
         </View>
         <Text testID="posicao" style={styles.posicao}>{`${etapa.indice + 1} de ${itens.length}`}</Text>
       </View>
 
-      <ScrollView key={etapa.indice} contentContainerStyle={styles.centro}>
+      <ScrollView key={etapa.indice} tabIndex={0} contentContainerStyle={styles.centro}>
         <Text testID="fase" style={styles.fase}>
           {etapa.tipo === 'preparo' ? 'Prepare-se' : etapa.tipo === 'descanso' ? 'Descanso' : andando ? 'Agora' : 'Pausado'}
         </Text>
         <View style={{ width: lado, height: lado }}>
-          <ImagemPose key={pose.slug} slug={pose.slug} variante="full" style={styles.img} contentFit="contain" accessible accessibilityRole="image" accessibilityLabel={pose.descricaoImagem} />
+          <ImagemPose key={pose.slug} slug={pose.slug} variante="full" style={styles.img} contentFit="contain" accessible accessibilityLabel={pose.descricaoImagem} />
         </View>
         <Text testID="nome-pratica" style={styles.nome} accessibilityRole="header" accessibilityLiveRegion="polite">
           {naPostura ? pose.nome : `A seguir: ${pose.nome}`}

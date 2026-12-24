@@ -37,7 +37,6 @@ export default function Verificar() {
   return (
     <>
       <Head>
-        <title>Confirmar e-mail · Maluvya</title>
         <meta name="robots" content="noindex" />
       </Head>
       <TelaConta titulo="Confirmar e-mail" apoio={`Digite o código de 6 números enviado para ${emailPendente}. Ele vale por 15 minutos.`}>

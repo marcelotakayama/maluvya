@@ -35,7 +35,6 @@ export default function Cadastro() {
   return (
     <>
       <Head>
-        <title>Criar conta · Maluvya</title>
         <meta name="robots" content="noindex" />
       </Head>
       <TelaConta titulo="Criar conta" apoio="Vamos mandar um código de 6 números para confirmar seu e-mail.">

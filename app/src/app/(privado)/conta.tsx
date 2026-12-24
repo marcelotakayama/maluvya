@@ -33,12 +33,11 @@ export default function MinhaConta() {
   return (
     <>
       <Head>
-        <title>Conta · Maluvya</title>
         <meta name="robots" content="noindex" />
       </Head>
 
       {estado.status === 'logado' ? (
-        <TelaConta titulo={`Olá, ${estado.perfil?.nome ?? 'você'}`}>
+        <TelaConta pagina="Conta" titulo={`Olá, ${estado.perfil?.nome ?? 'você'}`}>
           <View style={styles.cartao}>
             <Text style={styles.rotulo}>E-mail</Text>
             <Text style={styles.valor} testID="conta-email">

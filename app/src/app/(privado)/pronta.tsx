@@ -1,7 +1,6 @@
 import { formatarDuracao, resumoDaSequencia } from '@maluvya/content';
 import type { Pronta } from '@maluvya/contrato';
 import { router, useLocalSearchParams } from 'expo-router';
-import Head from 'expo-router/head';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
 import { Aviso, Botao, TelaConta } from '@/components/conta/Formulario';
@@ -25,9 +24,6 @@ function Detalhe({ pronta: s }: { pronta: Pronta }) {
   const erro = aviso ?? Object.values(erros)[0];
   return (
     <TelaConta titulo={s.nome} apoio={s.descricao}>
-      <Head>
-        <title>{`${s.nome} · Maluvya`}</title>
-      </Head>
       <Text testID="pronta-resumo" style={styles.resumo}>
         {`Por ${s.autor ?? 'Maluvya'} · ${resumoDaSequencia(s.itens, s.descanso)}`}
         {s.descanso !== null && s.itens.length > 1 ? ` · descanso de ${formatarDuracao(s.descanso)}` : ''}
