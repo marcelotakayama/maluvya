@@ -168,7 +168,8 @@ npm run test:e2e                     # ponta a ponta: sobe o serviço e usa o Su
 npm run test:web                     # fluxos no Chrome com o site exportado, a CSP e a API de verdade, e acessibilidade (axe); ~3 min, na CI
 npm run carga                        # carga na API com o banco local (~25 s)
 npm run ensaio:backup                # copia, restaura e compara o banco local
-npm run precommit                    # typecheck, lint, test e db:test em paralelo, depois test:e2e (o pre-push e o CI rodam este)
+npm run formatar                     # Prettier em todo o código (o precommit confere)
+npm run precommit                    # formato, typecheck, lint, test e db:test em paralelo, depois test:e2e (o pre-push e o CI rodam este)
 npm run exportar:web                 # build do site em app/dist, com a CSP daquele build em dist/_headers
 npm run duas-etapas:remover -- <email> # para quem perdeu o aplicativo autenticador
 npm run backend                      # serviço da API em dev (porta 4000, recarrega ao salvar; backend/.env)

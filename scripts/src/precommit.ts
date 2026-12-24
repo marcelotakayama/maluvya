@@ -6,6 +6,7 @@ type Parte = { nome: string; script: string };
 const JUNTAS: Parte[] = [
   { nome: 'tipos', script: 'typecheck' },
   { nome: 'lint', script: 'lint' },
+  { nome: 'formato', script: 'formatar:conferir' },
   { nome: 'testes', script: 'test' },
   { nome: 'banco', script: 'db:test' },
 ];

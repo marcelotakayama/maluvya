@@ -1,3 +1,2 @@
-# Scripts de shell precisam de LF (o hook roda no sh do Git e no Linux do CI).
-.githooks/* text eol=lf
-*.sh text eol=lf
+# LF em todo lugar: o hook roda no sh do Git, a CI no Linux e o formatador confere.
+* text=auto eol=lf
