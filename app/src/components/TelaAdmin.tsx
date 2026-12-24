@@ -1,0 +1,20 @@
+import { router } from 'expo-router';
+import Head from 'expo-router/head';
+import type { ReactNode } from 'react';
+import { Botao, TelaConta } from '@/components/conta/Formulario';
+import { useConta } from '@/lib/conta/ContaProvider';
+
+/** Moldura das telas do painel. Só esconde a tela: quem barra de verdade é a API. */
+export function TelaAdmin({ titulo, apoio, children }: { titulo: string; apoio?: string; children: () => ReactNode }) {
+  const { estado } = useConta();
+  const admin = estado.status === 'logado' && estado.perfil?.papel === 'admin';
+  return (
+    <TelaConta largo titulo={titulo} apoio={admin ? apoio : 'Esta página é só para quem administra o Maluvya.'}>
+      <Head>
+        <title>{`${titulo} · Maluvya`}</title>
+        <meta name="robots" content="noindex" />
+      </Head>
+      {admin ? children() : <Botao secundario rotulo="Voltar para a conta" onPress={() => router.replace('/conta')} />}
+    </TelaConta>
+  );
+}

@@ -1,10 +1,9 @@
 import {
   alternar as alternarValor,
+  buscarPoses,
   contarOpcoes,
-  filtrar,
   filtrosDosParams,
   filtrosVazios,
-  interpretarBusca,
   juntar,
   paramsDosFiltros,
   totalDeFiltros,
@@ -33,24 +32,7 @@ export function useBusca() {
   const [q, setQ] = useState(qDaUrl);
   useEffect(() => setQ(qDaUrl), [qDaUrl]);
 
-  const interpretada = useMemo(() => interpretarBusca(q), [q]);
-
-  const { efetivos, resto, resultados, sugestoes } = useMemo(() => {
-    const efetivos = juntar(filtros, interpretada.filtros);
-    const viaInterpretacao = filtrar(catalogo.poses, efetivos, interpretada.resto);
-    // Se a leitura "inteligente" zerou mas o texto puro acha algo (ex.: um nome
-    // de pose que contém "deitado"), vale o texto puro.
-    if (viaInterpretacao.length === 0 && q.trim()) {
-      const viaTexto = filtrar(catalogo.poses, filtros, q);
-      if (viaTexto.length > 0) return { efetivos: filtros, resto: q, resultados: viaTexto, sugestoes: [] };
-    }
-    const sugestoes = interpretada.reconhecidos.filter(
-      (t, i, xs) =>
-        !(filtros[t.faceta] as string[]).includes(t.valor) &&
-        xs.findIndex((o) => o.faceta === t.faceta && o.valor === t.valor) === i,
-    );
-    return { efetivos, resto: interpretada.resto, resultados: viaInterpretacao, sugestoes };
-  }, [filtros, interpretada, q]);
+  const { interpretada, efetivos, resto, resultados, sugestoes } = useMemo(() => buscarPoses(catalogo.poses, filtros, q), [filtros, q]);
 
   const aplicar = useCallback((f: Filtros, texto: string) => router.setParams(paramsDosFiltros(f, texto)), []);
 

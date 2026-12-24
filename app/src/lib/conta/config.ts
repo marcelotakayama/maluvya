@@ -1,8 +1,8 @@
 import { Platform } from 'react-native';
 
 /**
- * Endereço da API de contas (ver app/.env.example). Vazio = conta indisponível:
- * a biblioteca funciona igual, só some o botão de conta.
+ * Endereço da API de contas (ver app/.env.example). Vazio = conta indisponível: o app abre
+ * numa tela de aviso, porque tudo exige conta.
  * - web: no mesmo site da página, por causa do cookie (dev: http://localhost:4000);
  * - nativo: o serviço da API (no Android em dev, com o IP do PC na rede).
  */

@@ -11,6 +11,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ContaProvider } from '@/lib/conta/ContaProvider';
 import { cor, fonte, tam } from '@/theme/tokens';
 
@@ -37,10 +38,12 @@ export default function RootLayout() {
   if (!carregadas && !erro) return null;
 
   return (
-    <ContaProvider>
-      <StatusBar style="dark" />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
-    </ContaProvider>
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <ContaProvider>
+        <StatusBar style="dark" />
+        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
+      </ContaProvider>
+    </GestureHandlerRootView>
   );
 }
 

@@ -1,0 +1,248 @@
+import { formatarDuracao, formatarRelogio, REGIOES, resumir, type Pose, type Pratica } from '@maluvya/content';
+import type { Sequencia } from '@maluvya/contrato';
+import { useKeepAwake } from 'expo-keep-awake';
+import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
+import Head from 'expo-router/head';
+import { useEffect, useMemo, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Botao, TelaConta } from '@/components/conta/Formulario';
+import { IconeFechar, IconePausar, IconeSeguir, IconeTocar, IconeVoltar } from '@/components/Icones';
+import { ImagemPose } from '@/components/ImagemPose';
+import { Dialogo } from '@/components/sequencias/Dialogo';
+import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
+import { ComPronta } from '@/components/sequencias/ComPronta';
+import { ComSequencia, irParaSequencias } from '@/components/sequencias/TelaSequencia';
+import { poseDoSlug } from '@/lib/catalogo';
+import { toqueAviso, toqueSelecao } from '@/lib/haptics';
+import { usePratica } from '@/lib/sequencias/usePratica';
+import { alvo, cor, fonte, raio, tam, tomDoTipo, traco } from '@/theme/tokens';
+
+export default function Praticar() {
+  const { id, pronta } = useLocalSearchParams<{ id?: string; pronta?: string }>();
+  if (pronta) return <ComPronta id={pronta}>{(s) => <Sessao sequencia={s} />}</ComPronta>;
+  return <ComSequencia id={id}>{(s) => <Sessao sequencia={s} />}</ComSequencia>;
+}
+
+function sair() {
+  if (router.canGoBack()) router.back();
+  else irParaSequencias();
+}
+
+function Sessao({ sequencia }: { sequencia: Pick<Sequencia, 'nome' | 'itens' | 'descanso'> }) {
+  // Fica com a sequência do começo: a lista pode ser atualizada pela API no meio da prática.
+  const [inicial] = useState(sequencia);
+  // Postura que esta versão do app não tem fica de fora.
+  const itens = useMemo(() => inicial.itens.filter((i) => poseDoSlug(i.pose)), [inicial]);
+  if (itens.length === 0) {
+    return <TelaConta titulo="Nada para praticar" apoio="As posturas desta sequência não estão disponíveis nesta versão do app. Atualize o app e tente de novo." />;
+  }
+  return <Guia nome={inicial.nome} itens={itens} descanso={inicial.descanso} />;
+}
+
+function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'descanso'>) {
+  useKeepAwake();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const g = usePratica(itens, descanso);
+  const { pratica, etapa, restantes, andando } = g;
+  const [saindo, setSaindo] = useState(false);
+
+  // Voltar do Android ou do navegador no meio da prática pergunta antes.
+  usePreventRemove(!pratica.fim, () => {
+    g.pausar();
+    setSaindo(true);
+  });
+
+  // Vibra na troca de etapa e nos 3 segundos finais: dá para seguir sem olhar para a tela.
+  useEffect(() => {
+    if (pratica.etapa > 0 || pratica.fim) toqueAviso();
+  }, [pratica.etapa, pratica.fim]);
+  const contagemFinal = andando && restantes !== null && restantes > 0 && restantes <= 3 ? restantes : null;
+  useEffect(() => {
+    if (contagemFinal !== null) toqueSelecao();
+  }, [contagemFinal]);
+
+  if (pratica.fim) return <Resumo nome={nome} itens={itens} pratica={pratica} onDeNovo={g.recomecar} />;
+
+  const pose = poseDoSlug(itens[etapa.indice]!.pose)!;
+  const naPostura = etapa.tipo === 'postura';
+  const ultima = naPostura && etapa.indice === itens.length - 1;
+  const seguinte = itens[etapa.indice + 1];
+  const lado = Math.min(360, height * 0.38);
+
+  return (
+    <View style={[styles.tela, { backgroundColor: naPostura ? tomDoTipo[pose.tipo[0] ?? 'alongamento'] : cor.papel }]}>
+      <Head>
+        <title>{`Praticando: ${nome} · Maluvya`}</title>
+      </Head>
+      <View style={[styles.topo, { paddingTop: insets.top + 8 }]}>
+        <Pressable
+          testID="fechar-pratica"
+          onPress={() => {
+            g.pausar();
+            setSaindo(true);
+          }}
+          style={styles.fechar}
+          accessibilityRole="button"
+          accessibilityLabel="Encerrar a prática"
+        >
+          <IconeFechar tamanho={24} />
+        </Pressable>
+        <View style={styles.progresso} accessibilityRole="progressbar" accessibilityLabel="Progresso da sequência" accessibilityValue={{ min: 0, max: itens.length, now: etapa.indice + 1 }}>
+          <View style={[styles.progressoCheio, { width: `${((etapa.indice + (naPostura ? 0.5 : 0)) / itens.length) * 100}%` }]} />
+        </View>
+        <Text testID="posicao" style={styles.posicao}>{`${etapa.indice + 1} de ${itens.length}`}</Text>
+      </View>
+
+      <ScrollView key={etapa.indice} contentContainerStyle={styles.centro}>
+        <Text testID="fase" style={styles.fase}>
+          {etapa.tipo === 'preparo' ? 'Prepare-se' : etapa.tipo === 'descanso' ? 'Descanso' : andando ? 'Agora' : 'Pausado'}
+        </Text>
+        <View style={{ width: lado, height: lado }}>
+          <ImagemPose key={pose.slug} slug={pose.slug} variante="full" style={styles.img} contentFit="contain" accessible accessibilityRole="image" accessibilityLabel={pose.descricaoImagem} />
+        </View>
+        <Text testID="nome-pratica" style={styles.nome} accessibilityRole="header" accessibilityLiveRegion="polite">
+          {naPostura ? pose.nome : `A seguir: ${pose.nome}`}
+        </Text>
+        {restantes !== null ? (
+          <Text testID="relogio" style={styles.relogio} accessibilityRole="timer">
+            {formatarRelogio(restantes)}
+          </Text>
+        ) : (
+          <Text testID="sem-tempo" style={styles.semTempo}>{`No seu tempo · ${formatarRelogio(g.decorridos)}`}</Text>
+        )}
+        <ComoFazer pose={pose} />
+      </ScrollView>
+
+      <View style={[styles.controles, { paddingBottom: insets.bottom + 14 }]}>
+        <View style={styles.controlesLinha}>
+          <Pressable testID="anterior" onPress={g.anterior} style={styles.redondo} accessibilityRole="button" accessibilityLabel={etapa.indice === 0 ? 'Recomeçar a postura' : 'Postura anterior'}>
+            <IconeVoltar />
+          </Pressable>
+          {etapa.duracao === null ? (
+            <Pressable testID="proxima" onPress={g.proxima} style={styles.principal} accessibilityRole="button">
+              <Text style={styles.principalTxt}>{ultima ? 'Concluir' : 'Próxima'}</Text>
+            </Pressable>
+          ) : (
+            <>
+              <Pressable testID="pausar" onPress={andando ? g.pausar : g.continuar} style={styles.principal} accessibilityRole="button">
+                {andando ? <IconePausar corTraco={cor.branco} /> : <IconeTocar corTraco={cor.branco} />}
+                <Text style={styles.principalTxt}>{andando ? 'Pausar' : 'Continuar'}</Text>
+              </Pressable>
+              <Pressable testID="proxima" onPress={g.proxima} style={styles.redondo} accessibilityRole="button" accessibilityLabel={etapa.tipo === 'postura' ? (ultima ? 'Concluir' : 'Próxima postura') : 'Começar já'}>
+                <IconeSeguir tamanho={26} />
+              </Pressable>
+            </>
+          )}
+        </View>
+        <Text style={styles.seguinte} numberOfLines={1}>
+          {!naPostura ? 'Toque na seta para começar já' : seguinte ? `Depois: ${poseDoSlug(seguinte.pose)?.nome}` : 'Última postura'}
+        </Text>
+      </View>
+
+      {saindo && (
+        <Dialogo
+          titulo="Encerrar a prática?"
+          texto="Ela está pausada. Você pode continuar de onde parou."
+          ficar="Continuar praticando"
+          onFicar={() => {
+            setSaindo(false);
+            g.continuar();
+          }}
+          seguir="Encerrar"
+          onSeguir={() => {
+            setSaindo(false);
+            g.encerrar();
+          }}
+        />
+      )}
+    </View>
+  );
+}
+
+function ComoFazer({ pose }: { pose: Pose }) {
+  return (
+    <View style={styles.comoFazer}>
+      <Text style={styles.comoTitulo} accessibilityRole="header">
+        Como fazer
+      </Text>
+      {pose.passos.map((p, i) => (
+        <Text key={p} style={styles.passo}>{`${i + 1}. ${p}`}</Text>
+      ))}
+      {pose.cuidados && <Text style={styles.cuidados}>{`Cuidados: ${pose.cuidados}`}</Text>}
+    </View>
+  );
+}
+
+function Resumo({ nome, itens, pratica, onDeNovo }: { nome: string; itens: Sequencia['itens']; pratica: Pratica; onDeNovo: () => void }) {
+  const r = resumir(pratica, itens.length);
+  const feitas = pratica.feitas.map((i) => itens[i]!.pose);
+  const regioes = [...new Set(feitas.flatMap((s) => poseDoSlug(s)?.regiao ?? []))];
+  const completa = r.feitas === r.total;
+  return (
+    <TelaConta semVoltar titulo={completa ? 'Sequência concluída!' : 'Prática encerrada'} apoio={nome}>
+      <View style={styles.numeros}>
+        <Numero testID="resumo-tempo" valor={formatarDuracao(r.totalMs / 1000)} rotulo="de prática" />
+        <Numero testID="resumo-posturas" valor={completa ? String(r.total) : `${r.feitas} de ${r.total}`} rotulo={r.total === 1 ? 'postura' : 'posturas'} />
+      </View>
+      {r.descansoMs >= 1000 && (
+        <Text style={styles.detalhe}>{`${formatarDuracao(r.posturasMs / 1000)} nas posturas e ${formatarDuracao(r.descansoMs / 1000)} de descanso.`}</Text>
+      )}
+      {feitas.length > 0 && (
+        <>
+          <View style={styles.miniaturas}>
+            {feitas.map((s, n) => (
+              <MiniaturaPose key={n} slug={s} tamanho={52} />
+            ))}
+          </View>
+          <Text testID="resumo-regioes" style={styles.detalhe}>{`Você trabalhou: ${regioes.map((x) => REGIOES[x].toLowerCase()).join(', ')}.`}</Text>
+        </>
+      )}
+      <Botao testID="concluir" rotulo="Fechar" onPress={sair} />
+      <Botao testID="de-novo" secundario rotulo="Fazer de novo" onPress={onDeNovo} />
+    </TelaConta>
+  );
+}
+
+function Numero({ valor, rotulo, testID }: { valor: string; rotulo: string; testID: string }) {
+  return (
+    <View style={styles.numero} accessible accessibilityLabel={`${valor} ${rotulo}`}>
+      <Text testID={testID} style={styles.numeroValor}>
+        {valor}
+      </Text>
+      <Text style={styles.numeroRotulo}>{rotulo}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  tela: { flex: 1 },
+  topo: { width: '100%', maxWidth: 720, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
+  fechar: { width: alvo, height: alvo, alignItems: 'center', justifyContent: 'center' },
+  progresso: { flex: 1, height: 14, borderRadius: 7, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, overflow: 'hidden' },
+  progressoCheio: { height: '100%', backgroundColor: cor.regata },
+  posicao: { minWidth: 56, fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno, textAlign: 'right' },
+  centro: { width: '100%', maxWidth: 640, alignSelf: 'center', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 32 },
+  fase: { fontFamily: fonte.semi, fontSize: tam.corpo, color: cor.tinta2, marginTop: 8 },
+  img: { flex: 1 },
+  nome: { fontFamily: fonte.nome, fontSize: tam.titulo, lineHeight: 34, color: cor.contorno, textAlign: 'center', marginTop: 8 },
+  relogio: { fontFamily: fonte.negrito, fontSize: 72, lineHeight: 84, color: cor.contorno, fontVariant: ['tabular-nums'] },
+  semTempo: { fontFamily: fonte.semi, fontSize: tam.sub, color: cor.contorno, marginVertical: 14, fontVariant: ['tabular-nums'] },
+  comoFazer: { width: '100%', marginTop: 16, padding: 18, gap: 10, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  comoTitulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno },
+  passo: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 26, color: cor.contorno },
+  cuidados: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 23, color: cor.tinta2 },
+  controles: { paddingTop: 12, gap: 6, borderTopWidth: traco, borderTopColor: cor.contorno, backgroundColor: cor.branco },
+  controlesLinha: { width: '100%', maxWidth: 560, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20 },
+  redondo: { width: 60, height: 60, borderRadius: 30, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, alignItems: 'center', justifyContent: 'center' },
+  principal: { flex: 1, minHeight: 60, flexDirection: 'row', gap: 8, borderRadius: 999, backgroundColor: cor.calca, alignItems: 'center', justifyContent: 'center' },
+  principalTxt: { fontFamily: fonte.negrito, fontSize: tam.sub, color: cor.branco },
+  seguinte: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center', paddingHorizontal: 20 },
+  numeros: { flexDirection: 'row', gap: 12 },
+  numero: { flex: 1, padding: 16, alignItems: 'center', gap: 2, borderRadius: raio.tile, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.regata },
+  numeroValor: { fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno, textAlign: 'center' },
+  numeroRotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
+  detalhe: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
+  miniaturas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});

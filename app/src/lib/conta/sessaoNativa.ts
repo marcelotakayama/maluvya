@@ -1,6 +1,8 @@
+import { Platform } from 'react-native';
 import { chamarApi, type RespostaApi } from './api';
 import { armazenamentoSeguro } from './armazenamento';
 import type { RespostaRenovar } from '@maluvya/contrato';
+import { apagarCopia } from '@/lib/sequencias/copiaLocal';
 import type { Perfil, Tokens } from './tipos';
 
 /**
@@ -8,7 +10,7 @@ import type { Perfil, Tokens } from './tipos';
  * para abrir offline já com o nome, o último e-mail e perfil conhecidos.
  * A web não usa nada daqui: lá a sessão é cookie HttpOnly.
  */
-export type SessaoGuardada = Tokens & { email: string; perfil: Perfil | null };
+export type SessaoGuardada = Tokens & { email: string; perfil: Perfil | null; aceitePendente?: boolean };
 
 const CHAVE = 'maluvya.sessao';
 
@@ -23,7 +25,17 @@ export async function lerSessao(): Promise<SessaoGuardada | null> {
 
 export const gravarSessao = (s: SessaoGuardada): Promise<void> => armazenamentoSeguro.setItem(CHAVE, JSON.stringify(s));
 
-export const apagarSessao = (): Promise<void> => armazenamentoSeguro.removeItem(CHAVE);
+/** Sai da conta neste aparelho: apaga os tokens e a cópia das sequências. */
+export async function apagarSessao(): Promise<void> {
+  apagarCopia();
+  await armazenamentoSeguro.removeItem(CHAVE);
+}
+
+/**
+ * Chamada autenticada nas duas plataformas. Web: o cookie HttpOnly vai sozinho. Nativo: Bearer.
+ */
+export const chamarComSessao = <T>(rota: string, corpo?: unknown): Promise<RespostaApi<T>> =>
+  Platform.OS === 'web' ? chamarApi<T>(rota, corpo) : chamarAutenticado<T>(rota, corpo);
 
 /**
  * Chamada autenticada: manda o token de acesso e, se a API responder 401, renova

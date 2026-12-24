@@ -105,3 +105,81 @@ export function IconeMusculo({ tamanho = 18, corTraco = cor.contorno }: Props) {
     </Svg>
   );
 }
+
+/** Lista em ordem: sequência. */
+export function IconeSequencia({ tamanho = 22, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Circle cx={5.5} cy={6.5} r={2} {...trc(corTraco)} />
+      <Circle cx={5.5} cy={17.5} r={2} {...trc(corTraco)} />
+      <Path d="M5.5 10.5v3M11.5 6.5H20M11.5 17.5H20M11.5 12H17" {...trc(corTraco)} />
+    </Svg>
+  );
+}
+
+/** Alça de arrastar. */
+export function IconeAlca({ tamanho = 24, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="M5 9h14M5 15h14" {...trc(corTraco)} />
+    </Svg>
+  );
+}
+
+export function IconeTempo({ tamanho = 18, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Circle cx={12} cy={13} r={7.5} {...trc(corTraco)} />
+      <Path d="M12 9v4.5l2.5 1.5M9.5 2.5h5" {...trc(corTraco)} />
+    </Svg>
+  );
+}
+
+export function IconeMais({ tamanho = 22, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="M12 5v14M5 12h14" {...trc(corTraco)} />
+    </Svg>
+  );
+}
+
+export function IconeMenos({ tamanho = 22, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="M5 12h14" {...trc(corTraco)} />
+    </Svg>
+  );
+}
+
+export function IconeTocar({ tamanho = 24, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="M8 5.5v13l10.5-6.5Z" fill={corTraco} {...trc(corTraco)} />
+    </Svg>
+  );
+}
+
+export function IconePausar({ tamanho = 24, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="M8.5 6v12M15.5 6v12" {...trc(corTraco)} strokeWidth={4} />
+    </Svg>
+  );
+}
+
+/** Estrela: sequências prontas. */
+export function IconePronta({ tamanho = 22, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z" {...trc(corTraco)} />
+    </Svg>
+  );
+}
+
+export function IconeAnexo({ tamanho = 20, corTraco = cor.contorno }: Props) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="m19.5 11.5-7.4 7.4a4.6 4.6 0 0 1-6.5-6.5l7.7-7.7a3 3 0 0 1 4.3 4.3l-7.6 7.6a1.5 1.5 0 0 1-2.1-2.1l6.8-6.8" {...trc(corTraco)} />
+    </Svg>
+  );
+}
