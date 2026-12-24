@@ -32,7 +32,12 @@ export const FUNDO_STATUS: Record<StatusChamado, string> = {
 };
 
 export const ROTULO_PRIORIDADE: Record<PrioridadeChamado, string> = { baixa: 'Baixa', normal: 'Normal', alta: 'Alta', urgente: 'Urgente' };
-export const FUNDO_PRIORIDADE: Record<PrioridadeChamado, string> = { baixa: cor.branco, normal: cor.branco, alta: cor.pele, urgente: cor.bochecha };
+export const FUNDO_PRIORIDADE: Record<PrioridadeChamado, string> = {
+  baixa: cor.branco,
+  normal: cor.branco,
+  alta: cor.pele,
+  urgente: cor.bochecha,
+};
 
 export const TEXTO_SINAL: Record<SinalChamado, string> = {
   links: 'Tem vários links',
@@ -45,6 +50,8 @@ export const TEXTO_SINAL: Record<SinalChamado, string> = {
 
 export const chavesDe = <K extends string>(rotulos: Record<K, string>) => Object.keys(rotulos) as K[];
 
-export const quando = (iso: string) => new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+export const quando = (iso: string) =>
+  new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 
-export const tamanhoLegivel = (bytes: number) => (bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`);
+export const tamanhoLegivel = (bytes: number) =>
+  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;

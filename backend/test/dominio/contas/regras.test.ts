@@ -177,7 +177,8 @@ describe('metadadosDoCadastro/1', () => {
 });
 
 describe('sufixoNaLista/2', () => {
-  const resposta = '0018A45C4D1DEF81644B54AB7F969B88D65:3\r\n00D4F6E8FA6EECAD2A3AA415EEC418D38EC:0\r\n011053FD0102E94D6AE2F8B83D76FAF94F6:1';
+  const resposta =
+    '0018A45C4D1DEF81644B54AB7F969B88D65:3\r\n00D4F6E8FA6EECAD2A3AA415EEC418D38EC:0\r\n011053FD0102E94D6AE2F8B83D76FAF94F6:1';
 
   it('acha o sufixo com contagem positiva, sem diferenciar maiúsculas', () => {
     assert.equal(sufixoNaLista(resposta, '011053fd0102e94d6ae2f8b83d76faf94f6'), true);

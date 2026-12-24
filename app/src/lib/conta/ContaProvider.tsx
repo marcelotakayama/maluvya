@@ -57,7 +57,9 @@ export function useConta(): Conta {
 }
 
 const estadoDaResposta = (r: RespostaSessao): EstadoConta =>
-  r.logado ? { status: 'logado', email: r.email, perfil: r.perfil, aceitePendente: r.aceitePendente, duasEtapas: r.duasEtapas } : { status: 'anonimo' };
+  r.logado
+    ? { status: 'logado', email: r.email, perfil: r.perfil, aceitePendente: r.aceitePendente, duasEtapas: r.duasEtapas }
+    : { status: 'anonimo' };
 
 const OK: Resultado = { ok: true };
 
@@ -66,7 +68,16 @@ async function guardarDados(d: Extract<RespostaSessao, { logado: true }>): Promi
   if (web) return;
   const { email, perfil, aceitePendente, duasEtapas } = d;
   const tokens = d.sessao ?? (await lerSessao());
-  if (tokens) await gravarSessao({ acesso: tokens.acesso, renovacao: tokens.renovacao, expiraEm: tokens.expiraEm, email, perfil, aceitePendente, duasEtapas });
+  if (tokens)
+    await gravarSessao({
+      acesso: tokens.acesso,
+      renovacao: tokens.renovacao,
+      expiraEm: tokens.expiraEm,
+      email,
+      perfil,
+      aceitePendente,
+      duasEtapas,
+    });
 }
 
 type Pendente = { email: string; senha: string; nome?: string };
@@ -208,7 +219,8 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       mudarNome: async (nome: string) => aplicarLogin(await comSessao<RespostaSessao>('/contas/perfil', { nome })),
       aceitarDocumentos: async (aceite: boolean) => aplicarLogin(await comSessao<RespostaSessao>('/contas/aceite', { aceite })),
       iniciarDuasEtapas: (p: PedidoComSenha) => comSessao<RespostaDuasEtapas>('/contas/duas-etapas/iniciar', p),
-      confirmarDuasEtapas: async (p: PedidoConfirmarDuasEtapas) => aplicarLogin(await comSessao<RespostaSessao>('/contas/duas-etapas/confirmar', p)),
+      confirmarDuasEtapas: async (p: PedidoConfirmarDuasEtapas) =>
+        aplicarLogin(await comSessao<RespostaSessao>('/contas/duas-etapas/confirmar', p)),
       desativarDuasEtapas: async (p: PedidoComSenha): Promise<Resultado> => {
         const r = await comSessao<RespostaOk>('/contas/duas-etapas/desativar', p);
         if (!r.ok) return r;

@@ -73,7 +73,10 @@ export type RepoSuporte = {
   acrescentar(m: NovaMensagem): Promise<boolean>;
   /** `novidade`: avisa a pessoa. `mexeu`: conta como atividade no chamado. */
   /** `assumeId`: vira responsável só se o chamado ainda não tiver um na hora de gravar. */
-  alterar(id: string, m: Omit<Alteracao, 'responsavel'> & { responsavelId?: string | null; assumeId?: string; novidade?: boolean; mexeu?: boolean }): Promise<void>;
+  alterar(
+    id: string,
+    m: Omit<Alteracao, 'responsavel'> & { responsavelId?: string | null; assumeId?: string; novidade?: boolean; mexeu?: boolean },
+  ): Promise<void>;
 
   // Anexos
   anexosNoDia(usuarioId: string): Promise<number>;

@@ -13,6 +13,10 @@ const nenhumaAssinatura = () => () => {};
  */
 export function useLargura(): number {
   const { width } = useWindowDimensions();
-  const hidratado = useSyncExternalStore(nenhumaAssinatura, () => true, () => false);
+  const hidratado = useSyncExternalStore(
+    nenhumaAssinatura,
+    () => true,
+    () => false,
+  );
   return hidratado ? width : 0;
 }

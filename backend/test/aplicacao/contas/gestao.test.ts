@@ -23,8 +23,14 @@ describe('trocarSenha/3', () => {
     ]);
   });
   it('senha atual errada: mensagem no campo, e conta como tentativa', async () => {
-    const deps = depsFalsas({ limiteEmail: 1, auth: authFalso({ entrarComSenha: async () => falha({ codigo: 'invalid_credentials', status: 400 }) }) });
-    assert.deepEqual(await contas.trocarSenha(deps, usuario(), entrada), falha({ codigo: 'credenciais', campos: { senhaAtual: 'Senha incorreta.' } }));
+    const deps = depsFalsas({
+      limiteEmail: 1,
+      auth: authFalso({ entrarComSenha: async () => falha({ codigo: 'invalid_credentials', status: 400 }) }),
+    });
+    assert.deepEqual(
+      await contas.trocarSenha(deps, usuario(), entrada),
+      falha({ codigo: 'credenciais', campos: { senhaAtual: 'Senha incorreta.' } }),
+    );
     assert.deepEqual(await contas.trocarSenha(deps, usuario(), entrada), falha({ codigo: 'muitas_tentativas' }));
   });
   it('outro erro ao conferir a senha não culpa o campo', async () => {
@@ -91,8 +97,14 @@ describe('trocarEmail/3', () => {
   });
   it('limite de envio aparece; erro desconhecido vira falha e vai para o log', async () => {
     const com = (e: { codigo?: string; status?: number }) => depsFalsas({ auth: authFalso({ pedirTrocaEmail: async () => falha(e) }) });
-    assert.deepEqual(await contas.trocarEmail(com({ codigo: 'over_email_send_rate_limit' }), usuario(), entrada), falha({ codigo: 'muitas_tentativas' }));
-    for (const [e, logado] of [[{ status: 500 }, 500], [{ codigo: 'x', status: 400 }, 'x']] as const) {
+    assert.deepEqual(
+      await contas.trocarEmail(com({ codigo: 'over_email_send_rate_limit' }), usuario(), entrada),
+      falha({ codigo: 'muitas_tentativas' }),
+    );
+    for (const [e, logado] of [
+      [{ status: 500 }, 500],
+      [{ codigo: 'x', status: 400 }, 'x'],
+    ] as const) {
       let r: unknown;
       const log = await capturarLog(async () => (r = await contas.trocarEmail(com(e), usuario(), entrada)));
       assert.deepEqual([r, log], [falha({ codigo: 'falha' }), [['trocar e-mail: falha', logado]]]);
@@ -108,7 +120,10 @@ describe('confirmarEmail/3', () => {
 
   it('confere os dois códigos, derruba as outras sessões e devolve a nova', async () => {
     const s = sessao();
-    const deps = com(async () => ok(null), async () => ok(s));
+    const deps = com(
+      async () => ok(null),
+      async () => ok(s),
+    );
     assert.deepEqual(await contas.confirmarEmail(deps, usuario(), entrada), ok({ sessao: s, perfil: perfil(), aceitePendente: false }));
     assert.deepEqual(deps.auth.chamadas, [
       ['confirmarTrocaEmail', usuario().email, '111111'],
@@ -118,12 +133,35 @@ describe('confirmarEmail/3', () => {
     assert.equal(deps.limites.contagem.size, 0);
   });
   it('corrigir só o código que estava errado conclui a troca, de qualquer lado', async () => {
-    assert.equal((await contas.confirmarEmail(com(errado, async () => ok(sessao())), usuario(), entrada)).ok, true);
-    assert.equal((await contas.confirmarEmail(com(async () => ok(sessao()), errado), usuario(), entrada)).ok, true);
+    assert.equal(
+      (
+        await contas.confirmarEmail(
+          com(errado, async () => ok(sessao())),
+          usuario(),
+          entrada,
+        )
+      ).ok,
+      true,
+    );
+    assert.equal(
+      (
+        await contas.confirmarEmail(
+          com(async () => ok(sessao()), errado),
+          usuario(),
+          entrada,
+        )
+      ).ok,
+      true,
+    );
   });
   it('um código errado, os dois errados ou nenhum lado concluído: código inválido', async () => {
     const nulo = async () => ok(null);
-    for (const [a, n] of [[nulo, errado], [errado, nulo], [errado, errado], [nulo, nulo]] as const) {
+    for (const [a, n] of [
+      [nulo, errado],
+      [errado, nulo],
+      [errado, errado],
+      [nulo, nulo],
+    ] as const) {
       const deps = com(a, n);
       assert.deepEqual(await contas.confirmarEmail(deps, usuario(), entrada), falha({ codigo: 'codigo_invalido' }));
       assert.equal(deps.limites.contagem.get(`email:${usuario().email}`), 1);
@@ -131,7 +169,10 @@ describe('confirmarEmail/3', () => {
   });
   it('códigos da troca de outra conta não valem', async () => {
     const outra = sessao({ usuario: usuario({ id: 'outra' }) });
-    const deps = com(async () => ok(null), async () => ok(outra));
+    const deps = com(
+      async () => ok(null),
+      async () => ok(outra),
+    );
     assert.deepEqual(await contas.confirmarEmail(deps, usuario(), entrada), falha({ codigo: 'codigo_invalido' }));
     assert.deepEqual(deps.auth.chamadas.at(-1), ['encerrarSessoes', outra.acesso, 'local']);
   });
@@ -201,7 +242,11 @@ describe('excluirConta/3', () => {
 
 describe('ações sensíveis de quem tem duas etapas', () => {
   const pendente = usuario({ forte: false });
-  const auth = () => authFalso({ entrarComSenha: async () => ok(sessao({ acesso: 'fraca', usuario: pendente })), verificarFator: async () => ok(sessao({ acesso: 'forte' })) });
+  const auth = () =>
+    authFalso({
+      entrarComSenha: async () => ok(sessao({ acesso: 'fraca', usuario: pendente })),
+      verificarFator: async () => ok(sessao({ acesso: 'forte' })),
+    });
   it('a senha sozinha não exclui a conta, e a sessão aberta para conferir cai', async () => {
     const deps = depsFalsas({ auth: auth() });
     const r = await contas.excluirConta(deps, pendente, { senha: 's' });
@@ -213,6 +258,9 @@ describe('ações sensíveis de quem tem duas etapas', () => {
     const deps = depsFalsas({ auth: auth() });
     const r = await contas.trocarSenha(deps, pendente, { senhaAtual: 's', senhaNova: 'outra frase longa', codigoFator: '123456' });
     assert.equal(r.ok, true);
-    assert.deepEqual(deps.auth.chamadas.find(([m]) => m === 'definirSenha'), ['definirSenha', 'forte', 'outra frase longa', 's']);
+    assert.deepEqual(
+      deps.auth.chamadas.find(([m]) => m === 'definirSenha'),
+      ['definirSenha', 'forte', 'outra frase longa', 's'],
+    );
   });
 });

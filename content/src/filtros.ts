@@ -1,15 +1,6 @@
 import { normalizar } from './normalizar.ts';
 import type { Pose } from './schema.ts';
-import {
-  MUSCULOS,
-  POSICOES,
-  REGIOES,
-  TIPOS,
-  type Musculo,
-  type Posicao,
-  type Regiao,
-  type Tipo,
-} from './vocabulario.ts';
+import { MUSCULOS, POSICOES, REGIOES, TIPOS, type Musculo, type Posicao, type Regiao, type Tipo } from './vocabulario.ts';
 
 /**
  * Filtros da lista. Dentro de uma faceta os valores somam (OU); entre facetas,
@@ -68,9 +59,7 @@ function passaNaFaceta(pose: Pose, filtros: Filtros, faceta: Faceta): boolean {
 
 /** Texto onde a busca livre procura: nomes, sânscrito, apelidos e os rótulos dos termos da pose. */
 export function textoPesquisavel(pose: Pose): string {
-  const rotulos = FACETAS.flatMap((f) =>
-    valoresDaPose(pose, f).map((v) => rotuloDe(f, v)),
-  );
+  const rotulos = FACETAS.flatMap((f) => valoresDaPose(pose, f).map((v) => rotuloDe(f, v)));
   return normalizar([pose.nome, pose.sanscrito ?? '', pose.termosBusca, ...rotulos].join(' '));
 }
 
@@ -83,9 +72,7 @@ function passaNoTexto(pose: Pose, texto: string): boolean {
 }
 
 export function filtrar(poses: readonly Pose[], filtros: Filtros, texto = ''): Pose[] {
-  return poses.filter(
-    (p) => FACETAS.every((f) => passaNaFaceta(p, filtros, f)) && passaNoTexto(p, texto),
-  );
+  return poses.filter((p) => FACETAS.every((f) => passaNaFaceta(p, filtros, f)) && passaNoTexto(p, texto));
 }
 
 /**
@@ -93,12 +80,7 @@ export function filtrar(poses: readonly Pose[], filtros: Filtros, texto = ''): P
  * e o texto como estão. Serve para mostrar a contagem ao lado de cada opção e
  * apagar as que levariam a zero resultados.
  */
-export function contarOpcoes(
-  poses: readonly Pose[],
-  filtros: Filtros,
-  faceta: Faceta,
-  texto = '',
-): Map<string, number> {
+export function contarOpcoes(poses: readonly Pose[], filtros: Filtros, faceta: Faceta, texto = ''): Map<string, number> {
   const semEsta = { ...filtros, [faceta]: [] };
   const base = filtrar(poses, semEsta, texto);
   const contagem = new Map<string, number>();
@@ -143,7 +125,10 @@ export type ParamsDeFiltro = Partial<Record<Faceta | 'q', string | string[] | un
 
 function lista(v: string | string[] | undefined): string[] {
   if (v === undefined) return [];
-  return (Array.isArray(v) ? v : [v]).flatMap((s) => s.split(',')).map((s) => s.trim()).filter(Boolean);
+  return (Array.isArray(v) ? v : [v])
+    .flatMap((s) => s.split(','))
+    .map((s) => s.trim())
+    .filter(Boolean);
 }
 
 /** Lê os params da URL. Valores desconhecidos (link antigo, digitação) são descartados. */

@@ -63,7 +63,11 @@ describe('criarRepoPerfis/1 · consentimentos e registrarAceite', () => {
 describe('criarRepoPerfis/1 · exportar', () => {
   itComBanco('traz a conta, o perfil e os consentimentos da própria pessoa', async (tx) => {
     const ana = await criarUsuario(tx, { nome: 'Ana' });
-    const d = (await criarRepoPerfis(tx).exportar(ana.id)) as { conta: { email: string }; perfil: { nome: string }; consentimentos: unknown[] };
+    const d = (await criarRepoPerfis(tx).exportar(ana.id)) as {
+      conta: { email: string };
+      perfil: { nome: string };
+      consentimentos: unknown[];
+    };
     assert.deepEqual([d.conta.email, d.perfil.nome, d.consentimentos.length], [ana.email, 'Ana', 2]);
   });
   itComBanco('sem conta: null', async (tx) => {

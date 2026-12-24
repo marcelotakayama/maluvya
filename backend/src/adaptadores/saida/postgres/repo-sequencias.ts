@@ -60,7 +60,12 @@ export function criarRepoSequencias(sql: Banco): RepoSequencias {
       return l!.n;
     },
     async excluir(usuarioId, id) {
-      await comoPapel(sql, 'authenticated', usuarioId, (tx) => tx`delete from public.sequencias where id = ${id} and usuario_id = ${usuarioId}`);
+      await comoPapel(
+        sql,
+        'authenticated',
+        usuarioId,
+        (tx) => tx`delete from public.sequencias where id = ${id} and usuario_id = ${usuarioId}`,
+      );
     },
   };
 }

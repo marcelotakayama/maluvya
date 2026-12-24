@@ -27,8 +27,20 @@ export default function TrocarEmail() {
     return (
       <TelaConta titulo="Confirme os dois e-mails" apoio="Mandamos um código para cada endereço. Eles valem por 15 minutos.">
         {aviso ? <Aviso texto={aviso} /> : null}
-        <CampoCodigo testID="codigo-atual" rotulo={`Código enviado para ${atual}`} value={codigoAtual} onChangeText={setCodigoAtual} erro={erros.codigoAtual} />
-        <CampoCodigo testID="codigo-novo" rotulo={`Código enviado para ${novoEmail.trim()}`} value={codigoNovo} onChangeText={setCodigoNovo} erro={erros.codigoNovo} />
+        <CampoCodigo
+          testID="codigo-atual"
+          rotulo={`Código enviado para ${atual}`}
+          value={codigoAtual}
+          onChangeText={setCodigoAtual}
+          erro={erros.codigoAtual}
+        />
+        <CampoCodigo
+          testID="codigo-novo"
+          rotulo={`Código enviado para ${novoEmail.trim()}`}
+          value={codigoNovo}
+          onChangeText={setCodigoNovo}
+          erro={erros.codigoNovo}
+        />
         <Botao testID="confirmar-email" rotulo="Confirmar" onPress={confirmar} ocupado={ocupado} />
         <Link rotulo="Começar de novo" onPress={() => setPedido(false)} />
       </TelaConta>
@@ -50,7 +62,19 @@ export default function TrocarEmail() {
         autoComplete="email"
         textContentType="emailAddress"
       />
-      <Campo testID="senha" rotulo="Senha" value={senha} onChangeText={setSenha} erro={erros.senha} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={pedir} />
+      <Campo
+        testID="senha"
+        rotulo="Senha"
+        value={senha}
+        onChangeText={setSenha}
+        erro={erros.senha}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+        returnKeyType="go"
+        onSubmitEditing={pedir}
+      />
       <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
       <Botao testID="pedir-troca" rotulo="Enviar os códigos" onPress={pedir} ocupado={ocupado} />
     </TelaConta>

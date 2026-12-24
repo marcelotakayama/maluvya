@@ -3,7 +3,9 @@ import { readFile } from 'node:fs/promises';
 import sharp, { type Sharp } from 'sharp';
 
 export async function sha256Arquivo(arquivo: string): Promise<string> {
-  return createHash('sha256').update(await readFile(arquivo)).digest('hex');
+  return createHash('sha256')
+    .update(await readFile(arquivo))
+    .digest('hex');
 }
 
 /**

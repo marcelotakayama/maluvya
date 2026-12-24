@@ -15,7 +15,13 @@ export default function Suporte() {
     <TelaConta titulo="Ajuda e suporte" apoio="Conte um erro, tire uma dúvida ou mande uma sugestão. A resposta aparece aqui.">
       <Botao testID="novo-chamado" rotulo="Abrir um chamado" onPress={() => router.push('/suporte/novo')} />
       <ComRecurso recurso={chamados}>
-        {(d) => (d.chamados.length === 0 ? <Text style={styles.texto}>Você ainda não abriu nenhum chamado.</Text> : d.chamados.map((c) => <Cartao key={c.id} chamado={c} />))}
+        {(d) =>
+          d.chamados.length === 0 ? (
+            <Text style={styles.texto}>Você ainda não abriu nenhum chamado.</Text>
+          ) : (
+            d.chamados.map((c) => <Cartao key={c.id} chamado={c} />)
+          )
+        }
       </ComRecurso>
     </TelaConta>
   );

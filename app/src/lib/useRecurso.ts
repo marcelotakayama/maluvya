@@ -37,7 +37,10 @@ export function useCarga<T>(rota: string): Recurso<T> {
     setErro(null);
   }, []);
 
-  return useMemo(() => ({ dados, erro, desatualizado: lida !== rota, recarregar, definir }), [dados, erro, lida, rota, recarregar, definir]);
+  return useMemo(
+    () => ({ dados, erro, desatualizado: lida !== rota, recarregar, definir }),
+    [dados, erro, lida, rota, recarregar, definir],
+  );
 }
 
 /** Recarrega toda vez que a tela volta a aparecer e, se pedido, a cada `intervalo` ms. */
@@ -62,7 +65,7 @@ export function useRecurso<T>(rota: string, intervalo?: number): Recurso<T> {
 export function useAcao() {
   const { chamar } = useConta();
   const envio = useEnvio();
-  const mandar = <T,>(rota: string, corpo: unknown, aoDar?: (dados: T) => void) =>
+  const mandar = <T>(rota: string, corpo: unknown, aoDar?: (dados: T) => void) =>
     envio.enviar(async () => {
       const r = await chamar<T>(rota, corpo);
       if (r.ok) aoDar?.(r.dados);

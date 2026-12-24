@@ -16,7 +16,11 @@ const AUTH = `${SUPABASE}/auth/v1`;
 const CHAVE = process.env.MALUVYA_CHAVE_PUBLICA ?? 'sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH';
 /** A chave secreta nunca fica no código: vem do ambiente ou do Supabase local que está no ar. */
 function chaveSecretaLocal(): string {
-  const saida = execSync('npx supabase status -o env', { cwd: new URL('../..', import.meta.url), encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
+  const saida = execSync('npx supabase status -o env', {
+    cwd: new URL('../..', import.meta.url),
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'ignore'],
+  });
   const chave = saida.match(/^SECRET_KEY="?([^"\r\n]+)/m)?.[1];
   if (!chave) throw new Error('o Supabase local não informou a SECRET_KEY: rode npm run db:start');
   return chave;
@@ -430,7 +434,9 @@ async function entrarNaWeb(email: string): Promise<Jarro> {
 
 /** Código de 6 números que o aplicativo autenticador mostraria agora (TOTP, RFC 6238). */
 function codigoDoApp(segredo: string): string {
-  const bits = [...segredo.replace(/=+$/, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const bits = [...segredo.replace(/=+$/, '')]
+    .map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'))
+    .join('');
   const chave = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
   const passo = Buffer.alloc(8);
   passo.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
@@ -542,7 +548,10 @@ describe('papéis', () => {
     assert.equal(lista.status, 200);
     const usuarios = lista.corpo?.usuarios as { id: string; email: string; papel: string }[];
     assert.equal(usuarios.length, 1);
-    assert.deepEqual({ email: usuarios[0]?.email, papel: usuarios[0]?.papel, confirmado: (usuarios[0] as { confirmado?: boolean })?.confirmado }, { email: aluno, papel: 'aluno', confirmado: true });
+    assert.deepEqual(
+      { email: usuarios[0]?.email, papel: usuarios[0]?.papel, confirmado: (usuarios[0] as { confirmado?: boolean })?.confirmado },
+      { email: aluno, papel: 'aluno', confirmado: true },
+    );
 
     const troca = await chamar('/admin/usuarios/papel', { usuarioId: usuarios[0]?.id, papel: 'professor' }, { jarro: jarroAdm });
     assert.deepEqual(troca.corpo, { usuarioId: usuarios[0]?.id, papel: 'professor', anterior: 'aluno' });
@@ -568,7 +577,10 @@ describe('recuperação de senha', () => {
     assert.equal((await chamar('/recuperar', { email }, { ip })).status, 200);
     const codigo = await codigoDoEmail(email, 'redefinir a senha');
     const nova = `Nova-${crypto.randomUUID()}`;
-    assert.equal((await chamar('/redefinir', { email, codigo: codigo === '000000' ? '000001' : '000000', senha: nova }, { ip })).corpo?.erro, 'codigo_invalido');
+    assert.equal(
+      (await chamar('/redefinir', { email, codigo: codigo === '000000' ? '000001' : '000000', senha: nova }, { ip })).corpo?.erro,
+      'codigo_invalido',
+    );
     const jarro = new Jarro();
     const r = await chamar('/redefinir', { email, codigo, senha: nova }, { ip, jarro });
     assert.deepEqual([r.status, r.corpo?.logado], [200, true], JSON.stringify(r.corpo));
@@ -576,7 +588,11 @@ describe('recuperação de senha', () => {
     assert.equal((await chamar('/sessao', undefined, { jarro: antiga })).corpo?.logado, false);
     assert.equal((await chamar('/entrar', { email, senha }, { ip })).corpo?.erro, 'credenciais');
     assert.equal((await chamar('/entrar', { email, senha: nova }, { ip })).status, 200);
-    assert.equal((await chamar('/redefinir', { email, codigo, senha: nova }, { ip })).corpo?.erro, 'codigo_invalido', 'o código só vale uma vez');
+    assert.equal(
+      (await chamar('/redefinir', { email, codigo, senha: nova }, { ip })).corpo?.erro,
+      'codigo_invalido',
+      'o código só vale uma vez',
+    );
   });
 
   it('e-mail sem conta recebe a mesma resposta', async () => {
@@ -646,7 +662,9 @@ describe('conta de quem está logado', () => {
 
   it('excluir pede a senha, apaga tudo e libera o e-mail', async () => {
     const email = await contaConfirmada();
-    const { sessao: s } = (await chamar('/entrar', { email, senha }, { origem: null, ip: ipAleatorio() })).corpo as { sessao: { acesso: string; renovacao: string } };
+    const { sessao: s } = (await chamar('/entrar', { email, senha }, { origem: null, ip: ipAleatorio() })).corpo as {
+      sessao: { acesso: string; renovacao: string };
+    };
     const o = { origem: null, bearer: s.acesso, ip: ipAleatorio() };
     assert.equal((await chamar('/excluir', { senha: 'errada-123' }, o)).status, 401);
     assert.deepEqual((await chamar('/excluir', { senha }, o)).corpo, { ok: true });
@@ -663,15 +681,27 @@ describe('saúde', () => {
 });
 
 describe('sequências', () => {
-  const dados = (id: string, nome: string) => ({ id, nome, itens: [{ pose: 'gato', duracao: 30 }, { pose: 'arco', duracao: null }], descanso: 10 });
+  const dados = (id: string, nome: string) => ({
+    id,
+    nome,
+    itens: [
+      { pose: 'gato', duracao: 30 },
+      { pose: 'arco', duracao: null },
+    ],
+    descanso: 10,
+  });
 
   it('cria, repete sem duplicar, altera, lista, exporta e exclui; ninguém mexe na dos outros', async () => {
     const [ana, bia] = [await entrarNaWeb(await contaConfirmada()), await entrarNaWeb(await contaConfirmada())];
     const id = crypto.randomUUID();
     assert.equal((await chamar('/sequencias/salvar', dados(id, 'Pernas'), { jarro: ana })).status, 200);
     assert.equal((await chamar('/sequencias/salvar', dados(id, 'Pernas e quadril'), { jarro: ana })).status, 200);
-    const lista = async (jarro: Jarro) => (await chamar('/sequencias', undefined, { jarro })).corpo?.sequencias as { nome: string; itens: unknown }[];
-    assert.deepEqual((await lista(ana)).map((s) => [s.nome, s.itens]), [['Pernas e quadril', dados(id, '').itens]]);
+    const lista = async (jarro: Jarro) =>
+      (await chamar('/sequencias', undefined, { jarro })).corpo?.sequencias as { nome: string; itens: unknown }[];
+    assert.deepEqual(
+      (await lista(ana)).map((s) => [s.nome, s.itens]),
+      [['Pernas e quadril', dados(id, '').itens]],
+    );
     assert.match(JSON.stringify((await chamar('/dados', undefined, { jarro: ana })).corpo), /Pernas e quadril/);
 
     assert.deepEqual(await lista(bia), []);
@@ -701,21 +731,36 @@ describe('sequências prontas', () => {
   it('professor envia, admin rejeita com mensagem, professor ajusta, admin aprova e todos veem', async () => {
     const [aluno, prof, adm] = await Promise.all([entrarNaWeb(await contaConfirmada()), entrarComo('professor'), entrarComo('admin')]);
     const id = crypto.randomUUID();
-    const dados = (nome: string) => ({ id, nome, descricao: 'Para soltar as costas sentado.', itens: [{ pose: 'gato', duracao: 30 }], descanso: null });
+    const dados = (nome: string) => ({
+      id,
+      nome,
+      descricao: 'Para soltar as costas sentado.',
+      itens: [{ pose: 'gato', duracao: 30 }],
+      descanso: null,
+    });
     type P = { id: string; nome: string; status: string; versao: number; mensagem: string | null; noAr: boolean };
-    const noAr = async () => ((await chamar('/publicacoes', undefined, { jarro: aluno })).corpo?.prontas as P[]).find((p) => p.id === id)?.nome;
-    const minha = async () => ((await chamar('/publicacoes/minhas', undefined, { jarro: prof })).corpo?.publicacoes as P[]).find((p) => p.id === id)!;
+    const noAr = async () =>
+      ((await chamar('/publicacoes', undefined, { jarro: aluno })).corpo?.prontas as P[]).find((p) => p.id === id)?.nome;
+    const minha = async () =>
+      ((await chamar('/publicacoes/minhas', undefined, { jarro: prof })).corpo?.publicacoes as P[]).find((p) => p.id === id)!;
 
     assert.equal((await chamar('/publicacoes/enviar', dados('Do aluno'), { jarro: aluno })).status, 403);
     assert.equal((await chamar('/publicacoes/enviar', dados('Cadeira'), { jarro: prof })).status, 200);
     assert.equal(await noAr(), undefined, 'espera a aprovação');
     assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, { jarro: prof })).status, 403);
 
-    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: false, mensagem: 'Falta o tempo.' }, { jarro: adm })).status, 200);
+    assert.equal(
+      (await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: false, mensagem: 'Falta o tempo.' }, { jarro: adm })).status,
+      200,
+    );
     assert.deepEqual([(await minha()).status, (await minha()).mensagem], ['rejeitada', 'Falta o tempo.']);
 
     assert.equal((await chamar('/publicacoes/enviar', dados('Cadeira 2'), { jarro: prof })).status, 200);
-    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, { jarro: adm })).status, 409, 'a versão lida não é mais a atual');
+    assert.equal(
+      (await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, { jarro: adm })).status,
+      409,
+      'a versão lida não é mais a atual',
+    );
     assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 2, aprovar: true }, { jarro: adm })).status, 200);
     assert.equal(await noAr(), 'Cadeira 2');
 
@@ -729,14 +774,20 @@ describe('sequências prontas', () => {
   it('a do admin entra no ar na hora', async () => {
     const adm = await entrarComo('admin');
     const id = crypto.randomUUID();
-    const r = await chamar('/publicacoes/enviar', { id, nome: 'Oficial', descricao: 'Feita pelo Maluvya.', itens: [{ pose: 'gato', duracao: null }], descanso: null }, { jarro: adm });
+    const r = await chamar(
+      '/publicacoes/enviar',
+      { id, nome: 'Oficial', descricao: 'Feita pelo Maluvya.', itens: [{ pose: 'gato', duracao: null }], descanso: null },
+      { jarro: adm },
+    );
     assert.equal((r.corpo?.publicacao as { noAr: boolean }).noAr, true);
     assert.equal((await chamar('/publicacoes/excluir', { id }, { jarro: adm })).status, 200);
   });
 });
 
 describe('central de atendimento', () => {
-  const PNG = new Uint8Array(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'));
+  const PNG = new Uint8Array(
+    Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64'),
+  );
   // As contas saem no fim, com os chamados: o painel local não fica cheio de teste.
   const pessoas: Jarro[] = [];
   const pessoa = async () => {
@@ -751,7 +802,19 @@ describe('central de atendimento', () => {
   type C = { status: string; novidade: boolean; mensagens: Msg[]; suspeito?: boolean };
   const doCorpo = (r: { corpo: Corpo }) => r.corpo?.chamado as C;
   const abrir = (jarro: Jarro, attrs: Record<string, unknown> = {}) =>
-    chamar('/suporte/abrir', { id: crypto.randomUUID(), categoria: 'erro', assunto: 'O app travou', descricao: `Fechou sozinho na postura ${crypto.randomUUID()}`, anexos: [], contexto: 'e2e', ...attrs }, { jarro });
+    chamar(
+      '/suporte/abrir',
+      {
+        id: crypto.randomUUID(),
+        categoria: 'erro',
+        assunto: 'O app travou',
+        descricao: `Fechou sozinho na postura ${crypto.randomUUID()}`,
+        anexos: [],
+        contexto: 'e2e',
+        ...attrs,
+      },
+      { jarro },
+    );
   const enviarArquivo = async (jarro: Jarro, conteudo: Uint8Array<ArrayBuffer> | string, nome = 'tela.png') => {
     const r = await chamar('/suporte/anexos', { nome, tipo: 'image/png', tamanho: conteudo.length }, { jarro });
     assert.equal(r.status, 200);
@@ -770,14 +833,22 @@ describe('central de atendimento', () => {
     assert.equal((await chamar(`/suporte/chamado?id=${id}`, undefined, { jarro: bia })).status, 404);
     assert.equal((await chamar(`/admin/chamado?id=${id}`, undefined, { jarro: ana })).status, 403);
 
-    const responder = (texto: string, interna: boolean) => chamar('/admin/chamados/responder', { id: crypto.randomUUID(), chamadoId: id, texto, anexos: [], interna }, { jarro: adm });
+    const responder = (texto: string, interna: boolean) =>
+      chamar('/admin/chamados/responder', { id: crypto.randomUUID(), chamadoId: id, texto, anexos: [], interna }, { jarro: adm });
     assert.equal((await responder('parece o bug 42', true)).status, 200);
     assert.equal((await responder('Qual o seu aparelho?', false)).status, 200);
     const lido = doCorpo(await chamar(`/suporte/chamado?id=${id}`, undefined, { jarro: ana }));
-    assert.deepEqual([lido.status, lido.novidade, lido.mensagens.map((m) => m.texto).slice(1)], ['aguardando', true, ['Qual o seu aparelho?']]);
+    assert.deepEqual(
+      [lido.status, lido.novidade, lido.mensagens.map((m) => m.texto).slice(1)],
+      ['aguardando', true, ['Qual o seu aparelho?']],
+    );
     assert.doesNotMatch(JSON.stringify((await chamar('/dados', undefined, { jarro: ana })).corpo), /bug 42/);
 
-    const replica = await chamar('/suporte/responder', { id: crypto.randomUUID(), chamadoId: id, texto: 'Um Android', anexos: [] }, { jarro: ana });
+    const replica = await chamar(
+      '/suporte/responder',
+      { id: crypto.randomUUID(), chamadoId: id, texto: 'Um Android', anexos: [] },
+      { jarro: ana },
+    );
     assert.equal(doCorpo(replica).status, 'em_atendimento');
     assert.equal(doCorpo(await chamar('/suporte/resolver', { id }, { jarro: ana })).status, 'resolvido');
   });

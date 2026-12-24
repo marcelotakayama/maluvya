@@ -16,7 +16,17 @@ export default function TrocarNome() {
   return (
     <TelaConta titulo="Seu nome">
       {aviso ? <Aviso texto={aviso} /> : null}
-      <Campo testID="nome" rotulo="Nome" value={nome} onChangeText={setNome} erro={erros.nome} autoComplete="name" textContentType="name" returnKeyType="go" onSubmitEditing={salvar} />
+      <Campo
+        testID="nome"
+        rotulo="Nome"
+        value={nome}
+        onChangeText={setNome}
+        erro={erros.nome}
+        autoComplete="name"
+        textContentType="name"
+        returnKeyType="go"
+        onSubmitEditing={salvar}
+      />
       <Botao testID="salvar-nome" rotulo="Salvar" onPress={salvar} ocupado={ocupado} />
     </TelaConta>
   );

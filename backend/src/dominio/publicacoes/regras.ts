@@ -20,7 +20,12 @@ export const esquemasPublicacoes = {
   excluir: z.object({ id }),
   revisao: z.object({ status: z.enum(STATUS_PUBLICACAO, { error: 'Situação inválida.' }).optional() }),
   decidir: z
-    .object({ id, versao: z.int({ error: 'Versão inválida.' }).min(1, 'Versão inválida.'), aprovar: z.boolean({ error: 'Aprove ou rejeite.' }), mensagem: motivo.default('') })
+    .object({
+      id,
+      versao: z.int({ error: 'Versão inválida.' }).min(1, 'Versão inválida.'),
+      aprovar: z.boolean({ error: 'Aprove ou rejeite.' }),
+      mensagem: motivo.default(''),
+    })
     .refine((d) => d.aprovar || d.mensagem.length >= 5, { path: ['mensagem'], error: MOTIVO_CURTO }),
   retirar: z.object({ id, mensagem: motivo.min(5, MOTIVO_CURTO) }),
 };

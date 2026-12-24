@@ -40,7 +40,13 @@ export function pedido(rota: string, o: Opcoes = {}): Request {
   const origem = o.origem === undefined ? ORIGEM : o.origem;
   if (origem) h.set('Origin', origem);
   if (o.corpo !== undefined && !h.has('Content-Type')) h.set('Content-Type', 'application/json');
-  if (o.cookies) h.set('Cookie', Object.entries(o.cookies).map(([k, v]) => `${k}=${v}`).join('; '));
+  if (o.cookies)
+    h.set(
+      'Cookie',
+      Object.entries(o.cookies)
+        .map(([k, v]) => `${k}=${v}`)
+        .join('; '),
+    );
   if (o.bearer) h.set('Authorization', `Bearer ${o.bearer}`);
   if (o.ip) h.set(CABECALHO_IP, o.ip);
   const metodo = o.metodo ?? (o.corpo === undefined ? 'GET' : 'POST');
@@ -49,5 +55,9 @@ export function pedido(rota: string, o: Opcoes = {}): Request {
 }
 
 export async function lerResposta(r: Response) {
-  return { status: r.status, corpo: (await r.json().catch(() => null)) as Record<string, unknown> | null, cookies: r.headers.getSetCookie() };
+  return {
+    status: r.status,
+    corpo: (await r.json().catch(() => null)) as Record<string, unknown> | null,
+    cookies: r.headers.getSetCookie(),
+  };
 }

@@ -13,12 +13,24 @@ export function regioesEmDestaque(itens: readonly { pose: string }[], poseDe: Po
 }
 
 /** Busca por palavras (nome, descrição, autor, posturas e regiões) e por região, mantendo a ordem. */
-export function filtrarProntas<T extends Pesquisavel>(lista: readonly T[], { texto, regiao }: { texto: string; regiao: Regiao | null }, poseDe: PoseDe): T[] {
+export function filtrarProntas<T extends Pesquisavel>(
+  lista: readonly T[],
+  { texto, regiao }: { texto: string; regiao: Regiao | null },
+  poseDe: PoseDe,
+): T[] {
   const palavras = normalizar(texto).split(' ').filter(Boolean);
   return lista.filter((s) => {
     const regioes = regioesEmDestaque(s.itens, poseDe);
     if (regiao && !regioes.includes(regiao)) return false;
-    const alvo = normalizar([s.nome, s.descricao, s.autor ?? 'Maluvya', ...s.itens.map((i) => poseDe(i.pose)?.nome ?? ''), ...regioes.map((r) => REGIOES[r])].join(' '));
+    const alvo = normalizar(
+      [
+        s.nome,
+        s.descricao,
+        s.autor ?? 'Maluvya',
+        ...s.itens.map((i) => poseDe(i.pose)?.nome ?? ''),
+        ...regioes.map((r) => REGIOES[r]),
+      ].join(' '),
+    );
     return palavras.every((p) => alvo.includes(p));
   });
 }

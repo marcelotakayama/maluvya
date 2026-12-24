@@ -26,11 +26,17 @@ describe('comoPapel/4', () => {
     const ana = await criarUsuario(tx, { nome: 'Ana' });
     await criarUsuario(tx, { nome: 'Bia' });
     const linhas = await comoPapel(tx, 'authenticated', ana.id, (t) => t`select nome from public.perfis`);
-    assert.deepEqual(linhas.map((l) => l.nome), ['Ana']);
+    assert.deepEqual(
+      linhas.map((l) => l.nome),
+      ['Ana'],
+    );
   });
 
   itComBanco('erro dentro da função desfaz só o savepoint e a transação externa segue', async (tx) => {
-    await assert.rejects(comoPapel(tx, 'authenticated', null, (t) => t`select * from public.limites_auth`), { code: '42501' });
+    await assert.rejects(
+      comoPapel(tx, 'authenticated', null, (t) => t`select * from public.limites_auth`),
+      { code: '42501' },
+    );
     const [r] = await tx`select current_user as papel`;
     assert.equal(r?.papel, 'postgres');
   });

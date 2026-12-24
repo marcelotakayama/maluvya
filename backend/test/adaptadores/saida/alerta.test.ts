@@ -35,6 +35,9 @@ describe('criarAlerta/1', () => {
   it('canal fora do ar ou recusando não derruba nada', async () => {
     const fora = criarAlerta({ url: 'https://c.example', fetch: fetchFalso(() => Promise.reject(new Error('rede'))) });
     const recusa = criarAlerta({ url: 'https://c.example', fetch: fetchFalso(() => new Response(null, { status: 404 })) });
-    assert.deepEqual(await avisos(async () => (await fora('/x', 'p'), recusa('/x', 'p'))), [['alerta: o canal não respondeu'], ['alerta: o canal recusou o aviso', 404]]);
+    assert.deepEqual(await avisos(async () => (await fora('/x', 'p'), recusa('/x', 'p'))), [
+      ['alerta: o canal não respondeu'],
+      ['alerta: o canal recusou o aviso', 404],
+    ]);
   });
 });

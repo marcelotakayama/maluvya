@@ -1,6 +1,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { COOKIE_ACESSO, COOKIE_RENOVACAO, cookie, cookiesApagados, cookiesDaSessao, lerCookies, VIDA_RENOVACAO } from '../../../../src/adaptadores/entrada/http/cookies.ts';
+import {
+  COOKIE_ACESSO,
+  COOKIE_RENOVACAO,
+  cookie,
+  cookiesApagados,
+  cookiesDaSessao,
+  lerCookies,
+  VIDA_RENOVACAO,
+} from '../../../../src/adaptadores/entrada/http/cookies.ts';
 import { sessao } from '../../../support/fabrica.ts';
 
 describe('lerCookies/1', () => {
@@ -23,7 +31,10 @@ describe('cookie/4', () => {
 describe('cookiesDaSessao/2', () => {
   it('acesso vive o tempo do token; renovação, 30 dias', () => {
     const s = sessao({ acesso: 'at', renovacao: 'rt', expiraEm: 900 });
-    assert.deepEqual(cookiesDaSessao(s, '/p'), [cookie(COOKIE_ACESSO, 'at', 900, '/p'), cookie(COOKIE_RENOVACAO, 'rt', VIDA_RENOVACAO, '/p')]);
+    assert.deepEqual(cookiesDaSessao(s, '/p'), [
+      cookie(COOKIE_ACESSO, 'at', 900, '/p'),
+      cookie(COOKIE_RENOVACAO, 'rt', VIDA_RENOVACAO, '/p'),
+    ]);
   });
 });
 

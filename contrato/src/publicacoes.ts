@@ -4,7 +4,15 @@ import type { ItemSequencia } from './sequencias.ts';
 export type RotaPublicacoes = '/publicacoes' | '/publicacoes/minhas' | '/publicacoes/enviar' | '/publicacoes/excluir';
 
 /** Uma sequência pronta, no ar. `autor`: nome do professor; null = Maluvya. */
-export type Pronta = { id: string; nome: string; descricao: string; itens: ItemSequencia[]; descanso: number | null; autor: string | null; publicadaEm: string };
+export type Pronta = {
+  id: string;
+  nome: string;
+  descricao: string;
+  itens: ItemSequencia[];
+  descanso: number | null;
+  autor: string | null;
+  publicadaEm: string;
+};
 
 export type RespostaProntas = { prontas: Pronta[] };
 

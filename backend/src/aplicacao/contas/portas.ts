@@ -1,5 +1,14 @@
 import type { Resultado } from '../../dominio/compartilhado/resultado.ts';
-import type { Consentimento, EscopoSaida, ErroAuth, NovoFator, Perfil, ResultadoExclusao, Sessao, Usuario } from '../../dominio/contas/tipos.ts';
+import type {
+  Consentimento,
+  EscopoSaida,
+  ErroAuth,
+  NovoFator,
+  Perfil,
+  ResultadoExclusao,
+  Sessao,
+  Usuario,
+} from '../../dominio/contas/tipos.ts';
 import type { Limites } from '../limites/index.ts';
 
 /** Porta para o serviço de autenticação (implementada pelo adaptador do GoTrue). */

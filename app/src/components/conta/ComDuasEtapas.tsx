@@ -20,7 +20,10 @@ export function ComDuasEtapas({ children }: { children: () => ReactNode }) {
 function Ativar() {
   return (
     <View style={styles.bloco}>
-      <Text style={styles.texto}>Quem administra vê dados de outras pessoas. Por isso, além da senha, esta área pede um código do seu celular. Você configura uma vez só.</Text>
+      <Text style={styles.texto}>
+        Quem administra vê dados de outras pessoas. Por isso, além da senha, esta área pede um código do seu celular. Você configura uma vez
+        só.
+      </Text>
       <Botao testID="ativar-duas-etapas" rotulo="Ativar a verificação em duas etapas" onPress={() => router.push('/conta/duas-etapas')} />
     </View>
   );
@@ -35,7 +38,15 @@ function InformarCodigo() {
     <View style={styles.bloco}>
       <Text style={styles.texto}>Abra o aplicativo autenticador no celular e digite o código do Maluvya.</Text>
       {aviso ? <Aviso texto={aviso} /> : null}
-      <CampoCodigo testID="codigo-fator" rotulo="Código do aplicativo" value={codigo} onChangeText={setCodigo} erro={erros.codigo} returnKeyType="go" onSubmitEditing={confirmar} />
+      <CampoCodigo
+        testID="codigo-fator"
+        rotulo="Código do aplicativo"
+        value={codigo}
+        onChangeText={setCodigo}
+        erro={erros.codigo}
+        returnKeyType="go"
+        onSubmitEditing={confirmar}
+      />
       <Botao testID="confirmar-fator" rotulo="Continuar" onPress={confirmar} ocupado={ocupado} />
     </View>
   );

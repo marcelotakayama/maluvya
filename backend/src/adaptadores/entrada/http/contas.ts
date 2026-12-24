@@ -12,7 +12,13 @@ const DESLOGADO: RespostaSessao = { logado: false };
 const tokensDaSessao = (s: Sessao): Tokens => ({ acesso: s.acesso, renovacao: s.renovacao, expiraEm: s.expiraEm });
 
 const corpoLogado = (u: Usuario, d: DadosDaConta) =>
-  ({ logado: true, email: u.email, perfil: d.perfil, aceitePendente: d.aceitePendente, duasEtapas: situacaoDoFator(u) }) satisfies RespostaSessao;
+  ({
+    logado: true,
+    email: u.email,
+    perfil: d.perfil,
+    aceitePendente: d.aceitePendente,
+    duasEtapas: situacaoDoFator(u),
+  }) satisfies RespostaSessao;
 
 function responderLogado(c: Contexto, conta: ContaLogada): Response {
   const corpo = corpoLogado(conta.sessao.usuario, conta);
@@ -81,10 +87,14 @@ export const trocarEmail = comSessao(daConta(contas.trocarEmail), comOk);
 export const confirmarEmail = comSessao(daConta(contas.confirmarEmail), comSessaoNova);
 export const atualizarPerfil = comSessao(daConta(contas.atualizarPerfil), comDados);
 export const aceitarDocumentos = comSessao(daConta(contas.aceitarDocumentos), comDados);
-export const excluirConta = comSessao(daConta(contas.excluirConta), (c) => c.responder(200, OK, c.modo === 'web' ? cookiesApagados(c.caminhoCookie) : []));
+export const excluirConta = comSessao(daConta(contas.excluirConta), (c) =>
+  c.responder(200, OK, c.modo === 'web' ? cookiesApagados(c.caminhoCookie) : []),
+);
 
 // Verificação em duas etapas
-export const iniciarDuasEtapas = comSessao(daConta(contas.iniciarDuasEtapas), (c, ator, f) => c.responder(200, f satisfies RespostaDuasEtapas, ator.cookies));
+export const iniciarDuasEtapas = comSessao(daConta(contas.iniciarDuasEtapas), (c, ator, f) =>
+  c.responder(200, f satisfies RespostaDuasEtapas, ator.cookies),
+);
 export const confirmarDuasEtapas = comSessao((ator, e) => contas.confirmarDuasEtapas(ator.deps, ator, e), comSessaoNova);
 export const desativarDuasEtapas = comSessao(daConta(contas.desativarDuasEtapas), comOk);
 

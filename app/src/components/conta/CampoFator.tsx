@@ -9,5 +9,13 @@ export function CampoFator({ erro, ...resto }: Props) {
   const temFator = estado.status === 'logado' && estado.duasEtapas !== 'nenhum';
   // `value`: uma vez pedido, o campo continua na tela enquanto a pessoa corrige os outros.
   if (!temFator && !erro && !resto.value) return null;
-  return <CampoCodigo testID="codigo-fator" rotulo="Código do aplicativo autenticador" dica="O código de 6 números que aparece agora no aplicativo." erro={erro} {...resto} />;
+  return (
+    <CampoCodigo
+      testID="codigo-fator"
+      rotulo="Código do aplicativo autenticador"
+      dica="O código de 6 números que aparece agora no aplicativo."
+      erro={erro}
+      {...resto}
+    />
+  );
 }

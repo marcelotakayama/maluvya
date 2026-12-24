@@ -16,12 +16,25 @@ export default function TrocarSenha() {
     if (await enviar(() => trocarSenha({ senhaAtual, senhaNova, codigoFator }))) setPronto(true);
   }
 
-  if (pronto) return <TelaConta titulo="Senha trocada" apoio="Suas outras sessões foram encerradas. Use a senha nova para entrar nos outros aparelhos." />;
+  if (pronto)
+    return (
+      <TelaConta titulo="Senha trocada" apoio="Suas outras sessões foram encerradas. Use a senha nova para entrar nos outros aparelhos." />
+    );
 
   return (
     <TelaConta titulo="Trocar a senha" apoio="Esqueceu a senha atual? Saia da conta e toque em Esqueci minha senha.">
       {aviso ? <Aviso texto={aviso} /> : null}
-      <Campo testID="senha-atual" rotulo="Senha atual" value={senhaAtual} onChangeText={setSenhaAtual} erro={erros.senhaAtual} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" />
+      <Campo
+        testID="senha-atual"
+        rotulo="Senha atual"
+        value={senhaAtual}
+        onChangeText={setSenhaAtual}
+        erro={erros.senhaAtual}
+        secureTextEntry
+        autoCapitalize="none"
+        autoComplete="current-password"
+        textContentType="password"
+      />
       <Campo
         testID="senha-nova"
         rotulo="Senha nova"

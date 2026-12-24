@@ -33,16 +33,30 @@ function Existente({ id }: { id: string }) {
   if (p) return <Formulario key={id} id={id} original={p} mensagem={p.mensagem} />;
   return (
     <TelaConta titulo="Publicação">
-      <ComRecurso recurso={minhas}>{() => <Botao rotulo="Não encontrada. Ver publicações" onPress={() => router.dismissTo('/publicacoes')} />}</ComRecurso>
+      <ComRecurso recurso={minhas}>
+        {() => <Botao rotulo="Não encontrada. Ver publicações" onPress={() => router.dismissTo('/publicacoes')} />}
+      </ComRecurso>
     </TelaConta>
   );
 }
 
-function Formulario({ id, original, mensagem }: { id?: string; original?: Omit<Rascunho, 'descricao'> & { descricao?: string }; mensagem?: string | null }) {
+function Formulario({
+  id,
+  original,
+  mensagem,
+}: {
+  id?: string;
+  original?: Omit<Rascunho, 'descricao'> & { descricao?: string };
+  mensagem?: string | null;
+}) {
   const { estado, chamar } = useConta();
   const admin = estado.status === 'logado' && estado.perfil?.papel === 'admin';
   const [chave] = useState(() => id ?? novoId());
-  const nota = mensagem ? `Mensagem do Maluvya: ${mensagem}` : admin ? undefined : 'Seu nome aparece como autor. A sequência entra no ar depois de aprovada.';
+  const nota = mensagem
+    ? `Mensagem do Maluvya: ${mensagem}`
+    : admin
+      ? undefined
+      : 'Seu nome aparece como autor. A sequência entra no ar depois de aprovada.';
   return (
     <Editor
       titulo={id ? 'Editar publicação' : 'Nova publicação'}

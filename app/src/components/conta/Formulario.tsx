@@ -25,7 +25,21 @@ function voltar() {
 }
 
 /** Moldura das telas de conta: voltar, título, texto de apoio e rolagem com teclado. */
-export function TelaConta({ titulo, pagina = titulo, apoio, semVoltar, largo, children }: { titulo: string; /** Título da aba do navegador, se for outro. */ pagina?: string; apoio?: string; semVoltar?: boolean; largo?: boolean; children?: ReactNode }) {
+export function TelaConta({
+  titulo,
+  pagina = titulo,
+  apoio,
+  semVoltar,
+  largo,
+  children,
+}: {
+  titulo: string;
+  /** Título da aba do navegador, se for outro. */ pagina?: string;
+  apoio?: string;
+  semVoltar?: boolean;
+  largo?: boolean;
+  children?: ReactNode;
+}) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={styles.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -86,7 +100,9 @@ export function Campo({ rotulo, erro, dica, style, ref, ...resto }: CampoProps) 
 }
 
 /** Campo de várias linhas. */
-export const CampoTexto = ({ style, ...resto }: CampoProps) => <Campo multiline textAlignVertical="top" style={[{ minHeight: 120, paddingVertical: 14, lineHeight: 24 }, style]} {...resto} />;
+export const CampoTexto = ({ style, ...resto }: CampoProps) => (
+  <Campo multiline textAlignVertical="top" style={[{ minHeight: 120, paddingVertical: 14, lineHeight: 24 }, style]} {...resto} />
+);
 
 /** Código de 6 números que chega por e-mail. */
 export function CampoCodigo({ onChangeText, ...resto }: Omit<CampoProps, 'onChangeText'> & { onChangeText: (codigo: string) => void }) {
@@ -118,13 +134,7 @@ export function Caixa({
 }) {
   return (
     <View>
-      <Pressable
-        testID={testID}
-        onPress={onAlternar}
-        style={styles.caixaLinha}
-        accessibilityRole="checkbox"
-        aria-checked={marcada}
-      >
+      <Pressable testID={testID} onPress={onAlternar} style={styles.caixaLinha} accessibilityRole="checkbox" aria-checked={marcada}>
         <View style={[styles.caixa, marcada && styles.caixaMarcada, erro && !marcada ? styles.inputErro : null]}>
           {marcada ? <IconeCheck tamanho={16} /> : null}
         </View>

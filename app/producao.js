@@ -11,7 +11,8 @@ function problemasDeProducao(env) {
   if (env.EXPO_PUBLIC_IMAGENS_URL && !env.EXPO_PUBLIC_IMAGENS_URL.startsWith('https://')) {
     erros.push('EXPO_PUBLIC_IMAGENS_URL precisa ser https:// ou ficar vazia');
   }
-  if (!/^\S+@\S+\.\S+$/.test(env.EXPO_PUBLIC_CONTATO_EMAIL ?? '')) erros.push('EXPO_PUBLIC_CONTATO_EMAIL precisa ser o e-mail público de contato');
+  if (!/^\S+@\S+\.\S+$/.test(env.EXPO_PUBLIC_CONTATO_EMAIL ?? ''))
+    erros.push('EXPO_PUBLIC_CONTATO_EMAIL precisa ser o e-mail público de contato');
   return erros;
 }
 

@@ -30,8 +30,7 @@ export const MENSAGEM_ERRO: Record<CodigoErro, string> = {
 
 const CONHECIDOS = new Set<string>(Object.keys(MENSAGEM_ERRO));
 
-export const codigoValido = (c: unknown): CodigoErro =>
-  typeof c === 'string' && CONHECIDOS.has(c) ? (c as CodigoErro) : 'falha';
+export const codigoValido = (c: unknown): CodigoErro => (typeof c === 'string' && CONHECIDOS.has(c) ? (c as CodigoErro) : 'falha');
 
 /** Nome de cada papel na tela. */
 export const ROTULO_PAPEL: Record<Papel, string> = { aluno: 'Aluno', professor: 'Professor', admin: 'Admin' };

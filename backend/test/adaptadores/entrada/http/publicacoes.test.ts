@@ -8,7 +8,9 @@ import { depsFalsas, papeisFalsos } from '../../../support/fakes.ts';
 
 const cookies = { mlv_at: 'at' };
 const chamar = async (rota: string, corpo?: unknown, papel: Papel = 'admin') =>
-  lerResposta(await criarRoteador(depsFalsas({ papeis: papeisFalsos({ [usuario().id]: papel }) }), configTeste())(pedido(rota, { cookies, corpo })));
+  lerResposta(
+    await criarRoteador(depsFalsas({ papeis: papeisFalsos({ [usuario().id]: papel }) }), configTeste())(pedido(rota, { cookies, corpo })),
+  );
 const id = crypto.randomUUID();
 
 describe('rotas de publicações', () => {
@@ -28,10 +30,17 @@ describe('rotas de publicações', () => {
   });
   it('excluir, decidir e retirar', async () => {
     assert.deepEqual((await chamar('/publicacoes/excluir', { id })).corpo, { ok: true });
-    assert.equal(((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true })).corpo?.publicacao as { status: string }).status, 'publicada');
-    assert.equal(((await chamar('/admin/publicacoes/retirar', { id, mensagem: 'Com erro' })).corpo?.publicacao as { status: string }).status, 'retirada');
+    assert.equal(
+      ((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true })).corpo?.publicacao as { status: string }).status,
+      'publicada',
+    );
+    assert.equal(
+      ((await chamar('/admin/publicacoes/retirar', { id, mensagem: 'Com erro' })).corpo?.publicacao as { status: string }).status,
+      'retirada',
+    );
   });
-  it('professor não decide: 403', async () => assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, 'professor')).status, 403));
+  it('professor não decide: 403', async () =>
+    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, 'professor')).status, 403));
 });
 
 describe('GET /admin/pendencias', () => {

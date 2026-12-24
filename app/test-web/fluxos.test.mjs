@@ -166,7 +166,17 @@ describe('acessibilidade', () => {
       await acessivel(p, rota);
     }
     await cadastrar(p, 'Zoom');
-    for (const rota of ['/', '/pose/gato', '/sequencias', '/prontas', '/sequencia/editar', '/suporte', '/suporte/novo', '/conta', '/conta/senha']) {
+    for (const rota of [
+      '/',
+      '/pose/gato',
+      '/sequencias',
+      '/prontas',
+      '/sequencia/editar',
+      '/suporte',
+      '/suporte/novo',
+      '/conta',
+      '/conta/senha',
+    ]) {
       await p.abrir(rota);
       await p.pagina.getByRole('heading').first().waitFor();
       await cabeNaLargura(p, rota);

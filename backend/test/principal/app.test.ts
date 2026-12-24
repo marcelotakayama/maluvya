@@ -8,7 +8,12 @@ import { conectar } from '../support/banco.ts';
 import { CABECALHO_IP, lerResposta, pedido } from '../support/conn.ts';
 import { fetchFalso, respostaJson } from '../support/fakes.ts';
 
-const env = { MALUVYA_DB_URL: 'postgresql://na-conexao-injetada', SUPABASE_URL: 'http://supabase.teste', SUPABASE_ANON_KEY: 'anon', MALUVYA_CABECALHO_IP: CABECALHO_IP };
+const env = {
+  MALUVYA_DB_URL: 'postgresql://na-conexao-injetada',
+  SUPABASE_URL: 'http://supabase.teste',
+  SUPABASE_ANON_KEY: 'anon',
+  MALUVYA_CABECALHO_IP: CABECALHO_IP,
+};
 const config = (extra: Record<string, string> = {}) => lerConfig({ ...env, ...extra });
 
 describe('criarApi/2', () => {

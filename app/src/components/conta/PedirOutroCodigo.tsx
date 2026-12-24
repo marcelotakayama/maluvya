@@ -22,7 +22,11 @@ export function PedirOutroCodigo({ pedir }: { pedir: () => Promise<Resultado> })
     setAviso(null);
     setEspera(ESPERA);
     const r = await pedir();
-    setAviso(r.ok ? { texto: 'Pedido feito. Se o e-mail estiver certo, um novo código chega em instantes.', tipo: 'info' } : { texto: MENSAGEM_ERRO[r.erro], tipo: 'erro' });
+    setAviso(
+      r.ok
+        ? { texto: 'Pedido feito. Se o e-mail estiver certo, um novo código chega em instantes.', tipo: 'info' }
+        : { texto: MENSAGEM_ERRO[r.erro], tipo: 'erro' },
+    );
   }
 
   return (

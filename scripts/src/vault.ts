@@ -78,7 +78,13 @@ export function parsearCorpo(md: string): CorpoPose {
   const execucao = secoes.get('execucao') ?? secoes.get('passo a passo') ?? [];
   const cuidados = (secoes.get('cuidados') ?? [])
     .filter((n) => n.type === 'paragraph' || n.type === 'list')
-    .map((n) => (n.type === 'list' ? itensDeLista([n]).map((i) => `• ${i}`).join('\n') : toString(n).trim()))
+    .map((n) =>
+      n.type === 'list'
+        ? itensDeLista([n])
+            .map((i) => `• ${i}`)
+            .join('\n')
+        : toString(n).trim(),
+    )
     .filter(Boolean)
     .join('\n\n');
   const variacoes = itensDeLista(secoes.get('variacoes') ?? []).map((texto) => ({
@@ -162,7 +168,11 @@ export async function lerIndiceIlustracoes(): Promise<EntradaIndiceIlustracao[]>
     const nome = (mTitulo?.[1] ?? titulo).trim();
     const [sanscrito, ingles] = (mTitulo?.[2] ?? '').split(' · ').map((s) => s.trim() || undefined);
     const posArquivo = linha.indexOf(`\`${arquivo}\``) + arquivo.length + 2;
-    const observacao = linha.slice(posArquivo).replace(/^\s*·\s*/, '').trim() || undefined;
+    const observacao =
+      linha
+        .slice(posArquivo)
+        .replace(/^\s*·\s*/, '')
+        .trim() || undefined;
     out.push({ data: temData ? partes[0]?.trim() : undefined, nome, sanscrito, ingles, arquivo, observacao });
   }
   return out;

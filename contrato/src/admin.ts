@@ -1,10 +1,22 @@
 // Painel: resumo, usuários e pendências.
 import type { Papel } from './contas.ts';
 
-export type RotaAdmin = '/admin/resumo' | '/admin/usuarios' | '/admin/usuarios/papel' | '/admin/pendencias'
-  | '/admin/publicacoes' | '/admin/publicacoes/decidir' | '/admin/publicacoes/retirar'
-  | '/admin/chamados' | '/admin/chamado' | '/admin/chamados/responder' | '/admin/chamados/alterar' | '/admin/chamados/bloquear'
-  | '/admin/filtros' | '/admin/filtros/salvar' | '/admin/filtros/excluir';
+export type RotaAdmin =
+  | '/admin/resumo'
+  | '/admin/usuarios'
+  | '/admin/usuarios/papel'
+  | '/admin/pendencias'
+  | '/admin/publicacoes'
+  | '/admin/publicacoes/decidir'
+  | '/admin/publicacoes/retirar'
+  | '/admin/chamados'
+  | '/admin/chamado'
+  | '/admin/chamados/responder'
+  | '/admin/chamados/alterar'
+  | '/admin/chamados/bloquear'
+  | '/admin/filtros'
+  | '/admin/filtros/salvar'
+  | '/admin/filtros/excluir';
 
 /** `confirmado`: a conta já confirmou o e-mail (sem isso, ainda não entra). */
 export type UsuarioAdmin = { id: string; email: string; nome: string; papel: Papel; criadoEm: string; confirmado: boolean };

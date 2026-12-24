@@ -145,7 +145,13 @@ describe('POST /contas/verificar e /contas/entrar', () => {
   for (const [rota, corpo] of Object.entries(entradas)) {
     it(`${rota} na web: perfil no corpo e tokens só em cookie HttpOnly`, async () => {
       const r = await chamar(pedido(rota, { corpo }), deps());
-      assert.deepEqual(r.corpo, { logado: true, email: s.usuario.email, perfil: perfil(), aceitePendente: false, duasEtapas: 'confirmado' });
+      assert.deepEqual(r.corpo, {
+        logado: true,
+        email: s.usuario.email,
+        perfil: perfil(),
+        aceitePendente: false,
+        duasEtapas: 'confirmado',
+      });
       assert.equal(r.cookies.length, 2);
       assert.ok(r.cookies.every((c) => c.includes('HttpOnly')));
       assert.equal('sessao' in (r.corpo ?? {}), false);
@@ -317,7 +323,8 @@ describe('rotas com sessão', () => {
     '/contas/aceite': { aceite: true },
     '/contas/excluir': { senha: 'x' },
   };
-  const semSessao = () => depsFalsas({ auth: authFalso({ usuarioDoToken: async () => falha({ status: 401 }), renovar: async () => falha({ status: 400 }) }) });
+  const semSessao = () =>
+    depsFalsas({ auth: authFalso({ usuarioDoToken: async () => falha({ status: 401 }), renovar: async () => falha({ status: 400 }) }) });
   // O token de acesso venceu, mas o de renovação vale.
   const renovando = () => depsFalsas({ auth: authFalso({ usuarioDoToken: async () => falha({ status: 401 }) }) });
   const cookies = { mlv_at: 'velho', mlv_rt: 'rt' };
@@ -359,7 +366,9 @@ describe('limite geral por IP', () => {
   it('vale para rota com sessão, conta o IP de quem pede e poupa /saude', async () => {
     const vistos: string[] = [];
     const deps = depsFalsas({ cabeNoLimiteGeral: (ip) => (vistos.push(ip), false) });
-    const r = await lerResposta(await criarRoteador(deps, configTeste())(pedido('/sequencias', { cookies: { mlv_at: 'at' }, ip: '10.1.1.1' })));
+    const r = await lerResposta(
+      await criarRoteador(deps, configTeste())(pedido('/sequencias', { cookies: { mlv_at: 'at' }, ip: '10.1.1.1' })),
+    );
     assert.deepEqual([r.status, r.corpo, vistos], [429, { erro: 'muitas_tentativas' }, ['10.1.1.1']]);
     assert.deepEqual(deps.auth.chamadas, []);
     assert.equal((await criarRoteador(deps, configTeste())(pedido('/saude'))).status, 200);
@@ -376,11 +385,16 @@ describe('verificação em duas etapas', () => {
     assert.deepEqual([inicio.status, Object.keys(inicio.corpo!)], [200, ['fatorId', 'segredo', 'uri', 'qr']]);
     const fim = await chamar(deps, '/contas/duas-etapas/confirmar', { codigo: '123456', fatorId: inicio.corpo!.fatorId });
     assert.deepEqual([fim.status, fim.corpo?.duasEtapas, fim.cookies.length], [200, 'confirmado', 2]);
-    assert.deepEqual((await chamar(depsFalsas(), '/contas/duas-etapas/desativar', { senha: 's', codigoFator: '123456' })).corpo, { ok: true });
+    assert.deepEqual((await chamar(depsFalsas(), '/contas/duas-etapas/desativar', { senha: 's', codigoFator: '123456' })).corpo, {
+      ok: true,
+    });
   });
   it('a sessão diz a situação, e o admin só com a senha recebe 403', async () => {
     const pendente = usuario({ forte: false });
-    const deps = depsFalsas({ auth: authFalso({ usuarioDoToken: async () => ok(pendente) }), papeis: papeisFalsos({ [pendente.id]: 'admin' }) });
+    const deps = depsFalsas({
+      auth: authFalso({ usuarioDoToken: async () => ok(pendente) }),
+      papeis: papeisFalsos({ [pendente.id]: 'admin' }),
+    });
     assert.equal((await chamar(deps, '/contas/sessao')).corpo?.duasEtapas, 'pendente');
     const r = await chamar(deps, '/admin/usuarios');
     assert.deepEqual([r.status, r.corpo], [403, { erro: 'segundo_fator' }]);

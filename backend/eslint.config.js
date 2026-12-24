@@ -11,7 +11,10 @@ const proibir = (...grupos) => ({
   'no-restricted-imports': ['error', { patterns: grupos.map(([group, message]) => ({ group, message })) }],
 });
 
-const FORA_DO_DOMINIO = [['**/aplicacao/**', '**/adaptadores/**', '**/principal/**'], 'O domínio é puro: não importa aplicação, adaptadores nem composição.'];
+const FORA_DO_DOMINIO = [
+  ['**/aplicacao/**', '**/adaptadores/**', '**/principal/**'],
+  'O domínio é puro: não importa aplicação, adaptadores nem composição.',
+];
 const INFRA = [['postgres', 'node:*', '@maluvya/contrato'], 'Só adaptadores falam com banco, Node ou o formato da API.'];
 
 export default [

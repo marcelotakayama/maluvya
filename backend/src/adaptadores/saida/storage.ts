@@ -18,7 +18,12 @@ export function criarArmazem({ url, urlPublica, chave, fetch }: Opcoes): Armazem
   const chamar = (metodo: string, caminho: string, corpo?: unknown, cabecalhos: Record<string, string> = {}) =>
     fetch(`${url}/storage/v1${caminho}`, {
       method: metodo,
-      headers: { apikey: chave, Authorization: `Bearer ${chave}`, ...(corpo !== undefined && { 'Content-Type': 'application/json' }), ...cabecalhos },
+      headers: {
+        apikey: chave,
+        Authorization: `Bearer ${chave}`,
+        ...(corpo !== undefined && { 'Content-Type': 'application/json' }),
+        ...cabecalhos,
+      },
       body: corpo === undefined ? undefined : JSON.stringify(corpo),
       signal: AbortSignal.timeout(15_000),
     });

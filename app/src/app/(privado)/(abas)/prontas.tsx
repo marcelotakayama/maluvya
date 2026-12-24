@@ -25,7 +25,11 @@ export default function Prontas() {
       <Head>
         <title>Sequências prontas · Maluvya</title>
       </Head>
-      <ScrollView style={styles.tela} keyboardShouldPersistTaps="handled" contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 20 }]}>
+      <ScrollView
+        style={styles.tela}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 20 }]}
+      >
         <Text style={styles.titulo} accessibilityRole="header">
           Sequências prontas
         </Text>
@@ -48,21 +52,47 @@ function Lista({ prontas }: { prontas: Pronta[] }) {
   const ativa = regiao && regioes.includes(regiao) ? regiao : null;
   const achadas = filtrarProntas(prontas, { texto, regiao: ativa }, poseDoSlug);
 
-  if (prontas.length === 0) return <Text testID="prontas-vazia" style={styles.texto}>As primeiras sequências estão sendo preparadas. Volte em breve.</Text>;
+  if (prontas.length === 0)
+    return (
+      <Text testID="prontas-vazia" style={styles.texto}>
+        As primeiras sequências estão sendo preparadas. Volte em breve.
+      </Text>
+    );
   return (
     <>
-      <Campo testID="busca-prontas" rotulo="Buscar" value={texto} onChangeText={setTexto} placeholder="Ex.: cadeira, posterior de coxa" autoCorrect={false} returnKeyType="search" />
+      <Campo
+        testID="busca-prontas"
+        rotulo="Buscar"
+        value={texto}
+        onChangeText={setTexto}
+        placeholder="Ex.: cadeira, posterior de coxa"
+        autoCorrect={false}
+        returnKeyType="search"
+      />
       {regioes.length > 1 && (
         <View style={styles.chips}>
           {regioes.map((r) => (
-            <Chip key={r} testID={`regiao-${r}`} rotulo={REGIOES[r]} selecionado={ativa === r} onPress={() => setRegiao(ativa === r ? null : r)} />
+            <Chip
+              key={r}
+              testID={`regiao-${r}`}
+              rotulo={REGIOES[r]}
+              selecionado={ativa === r}
+              onPress={() => setRegiao(ativa === r ? null : r)}
+            />
           ))}
         </View>
       )}
       {achadas.length === 0 && (
         <>
           <Text style={styles.texto}>Nenhuma sequência com esse filtro.</Text>
-          <Botao secundario rotulo="Limpar a busca" onPress={() => { setTexto(''); setRegiao(null); }} />
+          <Botao
+            secundario
+            rotulo="Limpar a busca"
+            onPress={() => {
+              setTexto('');
+              setRegiao(null);
+            }}
+          />
         </>
       )}
       {achadas.map((s) => (
@@ -85,8 +115,18 @@ function Publicar() {
   const ajustar = minhas.dados?.publicacoes.filter((p) => p.status === 'rejeitada' || p.status === 'retirada').length ?? 0;
   return (
     <>
-      {ajustar > 0 && <Aviso tipo="info" texto={ajustar === 1 ? 'Uma publicação sua precisa de ajustes.' : `${ajustar} publicações suas precisam de ajustes.`} />}
-      <Botao testID="minhas-publicacoes" secundario rotulo="Publicar e ver minhas publicações" onPress={() => router.push('/publicacoes')} />
+      {ajustar > 0 && (
+        <Aviso
+          tipo="info"
+          texto={ajustar === 1 ? 'Uma publicação sua precisa de ajustes.' : `${ajustar} publicações suas precisam de ajustes.`}
+        />
+      )}
+      <Botao
+        testID="minhas-publicacoes"
+        secundario
+        rotulo="Publicar e ver minhas publicações"
+        onPress={() => router.push('/publicacoes')}
+      />
     </>
   );
 }

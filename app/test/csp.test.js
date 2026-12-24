@@ -12,7 +12,8 @@ describe('hashesDosScripts/1', () => {
     assert.equal(hashesDosScripts(html).length, 1);
     assert.match(hashesDosScripts(html)[0], /^'sha256-[A-Za-z0-9+/]{43}='$/);
   });
-  it('um caractere a mais muda o hash', () => assert.notDeepEqual(hashesDosScripts('<script>a()</script>'), hashesDosScripts('<script>a() </script>')));
+  it('um caractere a mais muda o hash', () =>
+    assert.notDeepEqual(hashesDosScripts('<script>a()</script>'), hashesDosScripts('<script>a() </script>')));
 });
 
 describe('origensDoAmbiente/1', () => {
@@ -41,7 +42,10 @@ describe('politica/2', () => {
 
 describe('comPolitica/2', () => {
   it('troca só a linha da CSP', () => {
-    assert.equal(comPolitica('/*\n  X: 1\n  Content-Security-Policy: velha\n  Y: 2\n', "script-src 'self'"), "/*\n  X: 1\n  Content-Security-Policy: script-src 'self'\n  Y: 2\n");
+    assert.equal(
+      comPolitica('/*\n  X: 1\n  Content-Security-Policy: velha\n  Y: 2\n', "script-src 'self'"),
+      "/*\n  X: 1\n  Content-Security-Policy: script-src 'self'\n  Y: 2\n",
+    );
   });
   it('sem a linha, para o build', () => assert.throws(() => comPolitica('/*\n  X: 1\n', 'x'), /Content-Security-Policy/));
 });

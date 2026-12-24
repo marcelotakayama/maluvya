@@ -1,9 +1,25 @@
 // Contas, sessão e papéis.
 
-export type RotaContas = '/contas/cadastro' | '/contas/reenviar' | '/contas/verificar' | '/contas/entrar' | '/contas/sessao' | '/contas/sair' | '/contas/renovar'
-  | '/contas/recuperar' | '/contas/redefinir' | '/contas/senha' | '/contas/email' | '/contas/email/confirmar'
-  | '/contas/duas-etapas/iniciar' | '/contas/duas-etapas/confirmar' | '/contas/duas-etapas/desativar'
-  | '/contas/perfil' | '/contas/aceite' | '/contas/dados' | '/contas/excluir';
+export type RotaContas =
+  | '/contas/cadastro'
+  | '/contas/reenviar'
+  | '/contas/verificar'
+  | '/contas/entrar'
+  | '/contas/sessao'
+  | '/contas/sair'
+  | '/contas/renovar'
+  | '/contas/recuperar'
+  | '/contas/redefinir'
+  | '/contas/senha'
+  | '/contas/email'
+  | '/contas/email/confirmar'
+  | '/contas/duas-etapas/iniciar'
+  | '/contas/duas-etapas/confirmar'
+  | '/contas/duas-etapas/desativar'
+  | '/contas/perfil'
+  | '/contas/aceite'
+  | '/contas/dados'
+  | '/contas/excluir';
 
 export type PedidoCadastro = { nome: string; email: string; senha: string; maiorDeIdade: boolean; aceite: boolean };
 

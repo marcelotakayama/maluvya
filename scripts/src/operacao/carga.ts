@@ -57,7 +57,11 @@ try {
   const falhas = medidas.filter((m) => !m.ok).length;
   conferir({
     [`${falhas} pedidos com erro`]: falhas === 0,
-    [`95% dos pedidos em até ${P95_MAXIMO_MS} ms`]: percentil(medidas.map((m) => m.ms), 0.95) <= P95_MAXIMO_MS,
+    [`95% dos pedidos em até ${P95_MAXIMO_MS} ms`]:
+      percentil(
+        medidas.map((m) => m.ms),
+        0.95,
+      ) <= P95_MAXIMO_MS,
   });
 } finally {
   servico.kill();

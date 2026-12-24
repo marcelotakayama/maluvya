@@ -1,7 +1,8 @@
 // Central de atendimento.
 import type { Papel } from './contas.ts';
 
-export type RotaSuporte = '/suporte/chamados' | '/suporte/chamado' | '/suporte/anexos' | '/suporte/abrir' | '/suporte/responder' | '/suporte/resolver';
+export type RotaSuporte =
+  '/suporte/chamados' | '/suporte/chamado' | '/suporte/anexos' | '/suporte/abrir' | '/suporte/responder' | '/suporte/resolver';
 
 export type CategoriaChamado = 'erro' | 'duvida' | 'sugestao' | 'conta' | 'conteudo' | 'contato';
 
@@ -36,7 +37,14 @@ export type PedidoAnexo = { nome: string; tipo: string; tamanho: number };
 export type RespostaAnexo = { id: string; url: string };
 
 /** `id`: UUID criado pelo app. `contexto`: aparelho e versão do app. */
-export type PedidoAbrirChamado = { id: string; categoria: CategoriaChamado; assunto: string; descricao: string; anexos: string[]; contexto: string };
+export type PedidoAbrirChamado = {
+  id: string;
+  categoria: CategoriaChamado;
+  assunto: string;
+  descricao: string;
+  anexos: string[];
+  contexto: string;
+};
 
 export type PedidoResponderChamado = { id: string; chamadoId: string; texto: string; anexos: string[] };
 

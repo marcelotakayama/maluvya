@@ -26,6 +26,6 @@ env:
     id: proxima
 - assertVisible:
     id: resumo-posturas
-    text: "1"
+    text: '1'
 - tapOn:
     id: concluir

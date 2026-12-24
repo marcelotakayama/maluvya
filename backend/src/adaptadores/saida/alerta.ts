@@ -3,7 +3,12 @@
  * Junta os erros: no máximo um aviso por intervalo, com a conta dos que ficaram de fora, para uma
  * queda do banco não virar centenas de mensagens. Só leva a rota e o número do pedido.
  */
-export function criarAlerta(o: { url: string; fetch: typeof fetch; intervaloMs?: number; agora?: () => number }): (rota: string, pedido: string) => Promise<void> {
+export function criarAlerta(o: {
+  url: string;
+  fetch: typeof fetch;
+  intervaloMs?: number;
+  agora?: () => number;
+}): (rota: string, pedido: string) => Promise<void> {
   const { url, intervaloMs = 5 * 60_000, agora = Date.now } = o;
   let ultimo = -Infinity;
   let calados = 0;

@@ -91,16 +91,14 @@ export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaPublica
   '/admin/filtros/excluir': { metodo: 'POST', modos: AMBOS, fazer: suporte.excluirFiltro },
 };
 
-const rotaDe = (caminho: string): Rota | undefined =>
-  Object.hasOwn(ROTAS, caminho) ? ROTAS[caminho as keyof typeof ROTAS] : undefined;
+const rotaDe = (caminho: string): Rota | undefined => (Object.hasOwn(ROTAS, caminho) ? ROTAS[caminho as keyof typeof ROTAS] : undefined);
 
 /**
  * IP do cliente, lido de um cabeçalho em que se pode confiar: por padrão o que o próprio
  * servidor põe com o endereço da conexão; atrás de uma hospedagem, o que ela põe
  * (ex.: `fly-client-ip`). Sem ele, todos dividem a mesma conta.
  */
-export const ipDoCliente = (req: Request, cabecalho: string): string =>
-  req.headers.get(cabecalho)?.split(',')[0]?.trim() || 'sem-ip';
+export const ipDoCliente = (req: Request, cabecalho: string): string => req.headers.get(cabecalho)?.split(',')[0]?.trim() || 'sem-ip';
 
 /**
  * Porta de entrada HTTP. Só traduz: CORS e CSRF, método, limite por IP, modo
@@ -131,7 +129,13 @@ export function criarRoteador(deps: DepsApi, config: ConfigHttp): (req: Request)
       if (rota.limitada && !(await deps.limites.consumir('ip', ip, config.limiteIp))) {
         return responder(429, { erro: 'muitas_tentativas' });
       }
-      return await rota.fazer({ req, modo, deps: deps.authDoIp ? { ...deps, auth: deps.authDoIp(ip) } : deps, caminhoCookie: config.caminhoCookie, responder });
+      return await rota.fazer({
+        req,
+        modo,
+        deps: deps.authDoIp ? { ...deps, auth: deps.authDoIp(ip) } : deps,
+        caminhoCookie: config.caminhoCookie,
+        responder,
+      });
     } catch (e) {
       console.error('api: erro inesperado', nomeDoErro(e));
       return responder(500, { erro: 'falha' });

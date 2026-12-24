@@ -18,12 +18,24 @@ export const SENHA = `Ioga-${randomUUID()}`;
 function supabaseLocal() {
   const saida = execSync('npx supabase status -o env', { cwd: RAIZ, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] });
   const ler = (nome) => saida.match(new RegExp(`^${nome}="?([^"\\r\\n]+)`, 'm'))?.[1] ?? '';
-  return { MALUVYA_DB_URL: ler('DB_URL'), SUPABASE_URL: ler('API_URL'), SUPABASE_PUBLISHABLE_KEY: ler('PUBLISHABLE_KEY'), SUPABASE_SECRET_KEY: ler('SECRET_KEY') };
+  return {
+    MALUVYA_DB_URL: ler('DB_URL'),
+    SUPABASE_URL: ler('API_URL'),
+    SUPABASE_PUBLISHABLE_KEY: ler('PUBLISHABLE_KEY'),
+    SUPABASE_SECRET_KEY: ler('SECRET_KEY'),
+  };
 }
 
 /** Liga tudo; `desligar` fecha só o que foi aberto aqui. */
 export async function ligar() {
-  const env = { ...process.env, ...supabaseLocal(), PORT: String(PORTA_API), MALUVYA_ORIGENS: SITE, MALUVYA_LIMITE_IP: '1000', MALUVYA_LIMITE_GERAL: '5000' };
+  const env = {
+    ...process.env,
+    ...supabaseLocal(),
+    PORT: String(PORTA_API),
+    MALUVYA_ORIGENS: SITE,
+    MALUVYA_LIMITE_IP: '1000',
+    MALUVYA_LIMITE_GERAL: '5000',
+  };
   const api = spawn(process.execPath, ['src/principal/main.ts'], { cwd: BACKEND, env, stdio: ['ignore', 'pipe', 'inherit'] });
   await new Promise((ok, erro) => {
     api.stdout.on('data', (b) => String(b).includes('ouvindo na porta') && ok());
@@ -34,7 +46,8 @@ export async function ligar() {
   const navegador = await chromium.launch({ channel: 'chrome' });
   return {
     navegador,
-    papel: (email, papel) => execSync(`"${process.execPath}" src/principal/papel.ts ${email} ${papel}`, { cwd: BACKEND, env, stdio: 'pipe' }),
+    papel: (email, papel) =>
+      execSync(`"${process.execPath}" src/principal/papel.ts ${email} ${papel}`, { cwd: BACKEND, env, stdio: 'pipe' }),
     async desligar() {
       await navegador.close();
       site.closeAllConnections();
@@ -96,10 +109,14 @@ export async function codigoDoEmail(email) {
 
 /** Código que o aplicativo autenticador mostraria agora (TOTP, RFC 6238). */
 export function codigoDoApp(segredo) {
-  const bits = [...segredo.replace(/\s/g, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const bits = [...segredo.replace(/\s/g, '')]
+    .map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'))
+    .join('');
   const passo = Buffer.alloc(8);
   passo.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
-  const h = createHmac('sha1', Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2)))).update(passo).digest();
+  const h = createHmac('sha1', Buffer.from(bits.match(/.{8}/g).map((b) => parseInt(b, 2))))
+    .update(passo)
+    .digest();
   return String((h.readUInt32BE(h[19] & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0');
 }
 
@@ -114,7 +131,13 @@ export async function acessivel(p, tela) {
       rules: { 'label-content-name-mismatch': { enabled: false } },
     }),
   );
-  const achados = violations.map((v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => `${n.html.slice(0, 200)} ${n.any[0]?.message ?? ''}`).join('\n   ')}`);
+  const achados = violations.map(
+    (v) =>
+      `${v.id} (${v.impact}): ${v.nodes
+        .slice(0, 3)
+        .map((n) => `${n.html.slice(0, 200)} ${n.any[0]?.message ?? ''}`)
+        .join('\n   ')}`,
+  );
   p.erros.push(...achados.map((a) => `${tela}: ${a}`));
 }
 

@@ -35,7 +35,12 @@ function Sessao({ sequencia }: { sequencia: Pick<Sequencia, 'nome' | 'itens' | '
   // Postura que esta versão do app não tem fica de fora.
   const itens = useMemo(() => inicial.itens.filter((i) => poseDoSlug(i.pose)), [inicial]);
   if (itens.length === 0) {
-    return <TelaConta titulo="Nada para praticar" apoio="As posturas desta sequência não estão disponíveis nesta versão do app. Atualize o app e tente de novo." />;
+    return (
+      <TelaConta
+        titulo="Nada para praticar"
+        apoio="As posturas desta sequência não estão disponíveis nesta versão do app. Atualize o app e tente de novo."
+      />
+    );
   }
   return <Guia nome={inicial.nome} itens={itens} descanso={inicial.descanso} />;
 }
@@ -89,7 +94,14 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
         >
           <IconeFechar tamanho={24} />
         </Pressable>
-        <View style={styles.progresso} accessibilityRole="progressbar" accessibilityLabel="Progresso da sequência" aria-valuemin={0} aria-valuemax={itens.length} aria-valuenow={etapa.indice + 1}>
+        <View
+          style={styles.progresso}
+          accessibilityRole="progressbar"
+          accessibilityLabel="Progresso da sequência"
+          aria-valuemin={0}
+          aria-valuemax={itens.length}
+          aria-valuenow={etapa.indice + 1}
+        >
           <View style={[styles.progressoCheio, { width: `${((etapa.indice + (naPostura ? 0.5 : 0)) / itens.length) * 100}%` }]} />
         </View>
         <Text testID="posicao" style={styles.posicao}>{`${etapa.indice + 1} de ${itens.length}`}</Text>
@@ -100,7 +112,15 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
           {etapa.tipo === 'preparo' ? 'Prepare-se' : etapa.tipo === 'descanso' ? 'Descanso' : andando ? 'Agora' : 'Pausado'}
         </Text>
         <View style={{ width: lado, height: lado }}>
-          <ImagemPose key={pose.slug} slug={pose.slug} variante="full" style={styles.img} contentFit="contain" accessible accessibilityLabel={pose.descricaoImagem} />
+          <ImagemPose
+            key={pose.slug}
+            slug={pose.slug}
+            variante="full"
+            style={styles.img}
+            contentFit="contain"
+            accessible
+            accessibilityLabel={pose.descricaoImagem}
+          />
         </View>
         <Text testID="nome-pratica" style={styles.nome} accessibilityRole="header" accessibilityLiveRegion="polite">
           {naPostura ? pose.nome : `A seguir: ${pose.nome}`}
@@ -117,7 +137,13 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
 
       <View style={[styles.controles, { paddingBottom: insets.bottom + 14 }]}>
         <View style={styles.controlesLinha}>
-          <Pressable testID="anterior" onPress={g.anterior} style={styles.redondo} accessibilityRole="button" accessibilityLabel={etapa.indice === 0 ? 'Recomeçar a postura' : 'Postura anterior'}>
+          <Pressable
+            testID="anterior"
+            onPress={g.anterior}
+            style={styles.redondo}
+            accessibilityRole="button"
+            accessibilityLabel={etapa.indice === 0 ? 'Recomeçar a postura' : 'Postura anterior'}
+          >
             <IconeVoltar />
           </Pressable>
           {etapa.duracao === null ? (
@@ -130,7 +156,13 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
                 {andando ? <IconePausar corTraco={cor.branco} /> : <IconeTocar corTraco={cor.branco} />}
                 <Text style={styles.principalTxt}>{andando ? 'Pausar' : 'Continuar'}</Text>
               </Pressable>
-              <Pressable testID="proxima" onPress={g.proxima} style={styles.redondo} accessibilityRole="button" accessibilityLabel={etapa.tipo === 'postura' ? (ultima ? 'Concluir' : 'Próxima postura') : 'Começar já'}>
+              <Pressable
+                testID="proxima"
+                onPress={g.proxima}
+                style={styles.redondo}
+                accessibilityRole="button"
+                accessibilityLabel={etapa.tipo === 'postura' ? (ultima ? 'Concluir' : 'Próxima postura') : 'Começar já'}
+              >
                 <IconeSeguir tamanho={26} />
               </Pressable>
             </>
@@ -184,10 +216,16 @@ function Resumo({ nome, itens, pratica, onDeNovo }: { nome: string; itens: Seque
     <TelaConta semVoltar titulo={completa ? 'Sequência concluída!' : 'Prática encerrada'} apoio={nome}>
       <View style={styles.numeros}>
         <Numero testID="resumo-tempo" valor={formatarDuracao(r.totalMs / 1000)} rotulo="de prática" />
-        <Numero testID="resumo-posturas" valor={completa ? String(r.total) : `${r.feitas} de ${r.total}`} rotulo={r.total === 1 ? 'postura' : 'posturas'} />
+        <Numero
+          testID="resumo-posturas"
+          valor={completa ? String(r.total) : `${r.feitas} de ${r.total}`}
+          rotulo={r.total === 1 ? 'postura' : 'posturas'}
+        />
       </View>
       {r.descansoMs >= 1000 && (
-        <Text style={styles.detalhe}>{`${formatarDuracao(r.posturasMs / 1000)} nas posturas e ${formatarDuracao(r.descansoMs / 1000)} de descanso.`}</Text>
+        <Text
+          style={styles.detalhe}
+        >{`${formatarDuracao(r.posturasMs / 1000)} nas posturas e ${formatarDuracao(r.descansoMs / 1000)} de descanso.`}</Text>
       )}
       {feitas.length > 0 && (
         <>
@@ -196,7 +234,10 @@ function Resumo({ nome, itens, pratica, onDeNovo }: { nome: string; itens: Seque
               <MiniaturaPose key={n} slug={s} tamanho={52} />
             ))}
           </View>
-          <Text testID="resumo-regioes" style={styles.detalhe}>{`Você trabalhou: ${regioes.map((x) => REGIOES[x].toLowerCase()).join(', ')}.`}</Text>
+          <Text
+            testID="resumo-regioes"
+            style={styles.detalhe}
+          >{`Você trabalhou: ${regioes.map((x) => REGIOES[x].toLowerCase()).join(', ')}.`}</Text>
         </>
       )}
       <Botao testID="concluir" rotulo="Fechar" onPress={sair} />
@@ -220,7 +261,15 @@ const styles = StyleSheet.create({
   tela: { flex: 1 },
   topo: { width: '100%', maxWidth: 720, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
   fechar: { width: alvo, height: alvo, alignItems: 'center', justifyContent: 'center' },
-  progresso: { flex: 1, height: 14, borderRadius: 7, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, overflow: 'hidden' },
+  progresso: {
+    flex: 1,
+    height: 14,
+    borderRadius: 7,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+    overflow: 'hidden',
+  },
   progressoCheio: { height: '100%', backgroundColor: cor.regata },
   posicao: { minWidth: 56, fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno, textAlign: 'right' },
   centro: { width: '100%', maxWidth: 640, alignSelf: 'center', alignItems: 'center', paddingHorizontal: 20, paddingBottom: 32 },
@@ -229,18 +278,62 @@ const styles = StyleSheet.create({
   nome: { fontFamily: fonte.nome, fontSize: tam.titulo, lineHeight: 34, color: cor.contorno, textAlign: 'center', marginTop: 8 },
   relogio: { fontFamily: fonte.negrito, fontSize: 72, lineHeight: 84, color: cor.contorno, fontVariant: ['tabular-nums'] },
   semTempo: { fontFamily: fonte.semi, fontSize: tam.sub, color: cor.contorno, marginVertical: 14, fontVariant: ['tabular-nums'] },
-  comoFazer: { width: '100%', marginTop: 16, padding: 18, gap: 10, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  comoFazer: {
+    width: '100%',
+    marginTop: 16,
+    padding: 18,
+    gap: 10,
+    borderRadius: raio.bloco,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+  },
   comoTitulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno },
   passo: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 26, color: cor.contorno },
   cuidados: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 23, color: cor.tinta2 },
   controles: { paddingTop: 12, gap: 6, borderTopWidth: traco, borderTopColor: cor.contorno, backgroundColor: cor.branco },
-  controlesLinha: { width: '100%', maxWidth: 560, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20 },
-  redondo: { width: 60, height: 60, borderRadius: 30, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, alignItems: 'center', justifyContent: 'center' },
-  principal: { flex: 1, minHeight: 60, flexDirection: 'row', gap: 8, borderRadius: 999, backgroundColor: cor.calca, alignItems: 'center', justifyContent: 'center' },
+  controlesLinha: {
+    width: '100%',
+    maxWidth: 560,
+    alignSelf: 'center',
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 20,
+  },
+  redondo: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  principal: {
+    flex: 1,
+    minHeight: 60,
+    flexDirection: 'row',
+    gap: 8,
+    borderRadius: 999,
+    backgroundColor: cor.calca,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   principalTxt: { fontFamily: fonte.negrito, fontSize: tam.sub, color: cor.branco },
   seguinte: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center', paddingHorizontal: 20 },
   numeros: { flexDirection: 'row', gap: 12 },
-  numero: { flex: 1, padding: 16, alignItems: 'center', gap: 2, borderRadius: raio.tile, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.regata },
+  numero: {
+    flex: 1,
+    padding: 16,
+    alignItems: 'center',
+    gap: 2,
+    borderRadius: raio.tile,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.regata,
+  },
   numeroValor: { fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno, textAlign: 'center' },
   numeroRotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   detalhe: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },

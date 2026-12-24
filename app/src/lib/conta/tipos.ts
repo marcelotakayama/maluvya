@@ -1,4 +1,12 @@
-import type { CodigoErro as CodigoErroApi, Papel, Perfil, PedidoCadastro, RespostaSessao, SituacaoDuasEtapas, Tokens } from '@maluvya/contrato';
+import type {
+  CodigoErro as CodigoErroApi,
+  Papel,
+  Perfil,
+  PedidoCadastro,
+  RespostaSessao,
+  SituacaoDuasEtapas,
+  Tokens,
+} from '@maluvya/contrato';
 
 export type { Papel, Perfil, RespostaSessao, SituacaoDuasEtapas, Tokens };
 

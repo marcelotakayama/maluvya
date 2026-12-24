@@ -76,6 +76,14 @@ const styles = StyleSheet.create({
   erro: { flex: 1, backgroundColor: cor.papel, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   erroTitulo: { fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno, textAlign: 'center' },
   erroTexto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 26, color: cor.tinta2, textAlign: 'center' },
-  erroBotao: { marginTop: 12, minHeight: 52, paddingHorizontal: 24, borderRadius: 999, backgroundColor: cor.calca, alignItems: 'center', justifyContent: 'center' },
+  erroBotao: {
+    marginTop: 12,
+    minHeight: 52,
+    paddingHorizontal: 24,
+    borderRadius: 999,
+    backgroundColor: cor.calca,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   erroBotaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
 });

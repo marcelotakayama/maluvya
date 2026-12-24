@@ -16,7 +16,10 @@ describe('executarPapel/2', () => {
 
   it('avisa quando o papel já era esse', async () => {
     const deps = depsPapeisFalsas({}, { trocar: async () => 'professor' });
-    assert.deepEqual(await executarPapel(['bia@example.com', 'professor'], deps), { codigo: 0, mensagem: 'bia@example.com já era professor' });
+    assert.deepEqual(await executarPapel(['bia@example.com', 'professor'], deps), {
+      codigo: 0,
+      mensagem: 'bia@example.com já era professor',
+    });
   });
 
   it('argumentos faltando ou sobrando mostram o uso', async () => {
@@ -41,6 +44,9 @@ describe('executarPapel/2', () => {
 
   it('e-mail sem conta', async () => {
     const deps = depsPapeisFalsas({}, { porEmail: async () => null });
-    assert.deepEqual(await executarPapel(['x@example.com', 'admin'], deps), { codigo: 1, mensagem: 'nenhuma conta com o e-mail x@example.com' });
+    assert.deepEqual(await executarPapel(['x@example.com', 'admin'], deps), {
+      codigo: 1,
+      mensagem: 'nenhuma conta com o e-mail x@example.com',
+    });
   });
 });

@@ -14,6 +14,9 @@ describe('executarRemocao/2', () => {
   it('argumentos errados, e-mail inválido e conta inexistente saem com erro', async () => {
     assert.deepEqual(await executarRemocao([], depsPapeisFalsas()), { codigo: 1, mensagem: USO });
     assert.deepEqual(await executarRemocao(['bia'], depsPapeisFalsas()), { codigo: 1, mensagem: 'e-mail inválido: bia' });
-    assert.deepEqual(await executarRemocao(['x@example.com'], depsPapeisFalsas({}, { removerDuasEtapas: async () => false })), { codigo: 1, mensagem: 'nenhuma conta com o e-mail x@example.com' });
+    assert.deepEqual(await executarRemocao(['x@example.com'], depsPapeisFalsas({}, { removerDuasEtapas: async () => false })), {
+      codigo: 1,
+      mensagem: 'nenhuma conta com o e-mail x@example.com',
+    });
   });
 });

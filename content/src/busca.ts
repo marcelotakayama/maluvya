@@ -151,8 +151,7 @@ export function buscarPoses(poses: readonly Pose[], filtros: Filtros, q: string)
   }
   const sugestoes = interpretada.reconhecidos.filter(
     (t, i, xs) =>
-      !(filtros[t.faceta] as string[]).includes(t.valor) &&
-      xs.findIndex((o) => o.faceta === t.faceta && o.valor === t.valor) === i,
+      !(filtros[t.faceta] as string[]).includes(t.valor) && xs.findIndex((o) => o.faceta === t.faceta && o.valor === t.valor) === i,
   );
   return { interpretada, efetivos, resto: interpretada.resto, resultados: viaInterpretacao, sugestoes };
 }

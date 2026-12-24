@@ -12,12 +12,19 @@ export function supabaseLocal() {
     if (!valor) throw new Error('Supabase local fora do ar: rode npm run db:start');
     return valor;
   };
-  return { MALUVYA_DB_URL: ler('DB_URL'), SUPABASE_URL: ler('API_URL'), SUPABASE_PUBLISHABLE_KEY: ler('PUBLISHABLE_KEY'), SUPABASE_SECRET_KEY: ler('SECRET_KEY') };
+  return {
+    MALUVYA_DB_URL: ler('DB_URL'),
+    SUPABASE_URL: ler('API_URL'),
+    SUPABASE_PUBLISHABLE_KEY: ler('PUBLISHABLE_KEY'),
+    SUPABASE_SECRET_KEY: ler('SECRET_KEY'),
+  };
 }
 
 /** Falha com os nomes do que não bateu. */
 export function conferir(casos: Record<string, boolean>): void {
-  const falhas = Object.entries(casos).filter(([, ok]) => !ok).map(([nome]) => nome);
+  const falhas = Object.entries(casos)
+    .filter(([, ok]) => !ok)
+    .map(([nome]) => nome);
   if (falhas.length) throw new Error(`não passou: ${falhas.join('; ')}`);
 }
 

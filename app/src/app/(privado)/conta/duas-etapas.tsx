@@ -24,7 +24,10 @@ export default function DuasEtapas() {
         <meta name="robots" content="noindex" />
       </Head>
       {recemAtivada ? (
-        <TelaConta titulo="Duas etapas ativadas" apoio="Ao entrar de novo, a área de administração vai pedir o código do aplicativo. Se perder o celular, será preciso falar com quem cuida do servidor do Maluvya.">
+        <TelaConta
+          titulo="Duas etapas ativadas"
+          apoio="Ao entrar de novo, a área de administração vai pedir o código do aplicativo. Se perder o celular, será preciso falar com quem cuida do servidor do Maluvya."
+        >
           <Botao testID="duas-etapas-pronto" rotulo="Concluir" onPress={() => router.dismissTo('/conta')} />
         </TelaConta>
       ) : novo ? (
@@ -38,8 +41,32 @@ export default function DuasEtapas() {
   );
 }
 
-function Senha({ value, onChangeText, erro, enviar }: { value: string; onChangeText: (s: string) => void; erro?: string; enviar?: () => void }) {
-  return <Campo testID="senha" rotulo="Senha" value={value} onChangeText={onChangeText} erro={erro} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={enviar} />;
+function Senha({
+  value,
+  onChangeText,
+  erro,
+  enviar,
+}: {
+  value: string;
+  onChangeText: (s: string) => void;
+  erro?: string;
+  enviar?: () => void;
+}) {
+  return (
+    <Campo
+      testID="senha"
+      rotulo="Senha"
+      value={value}
+      onChangeText={onChangeText}
+      erro={erro}
+      secureTextEntry
+      autoCapitalize="none"
+      autoComplete="current-password"
+      textContentType="password"
+      returnKeyType="go"
+      onSubmitEditing={enviar}
+    />
+  );
 }
 
 function Comecar({ aoCriar }: { aoCriar: (f: RespostaDuasEtapas) => void }) {
@@ -53,7 +80,10 @@ function Comecar({ aoCriar }: { aoCriar: (f: RespostaDuasEtapas) => void }) {
       return r;
     });
   return (
-    <TelaConta titulo="Verificação em duas etapas" apoio="Além da senha, você vai usar um código que muda a cada 30 segundos, num aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy ou outro).">
+    <TelaConta
+      titulo="Verificação em duas etapas"
+      apoio="Além da senha, você vai usar um código que muda a cada 30 segundos, num aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy ou outro)."
+    >
       {aviso ? <Aviso texto={aviso} /> : null}
       <Senha value={senha} onChangeText={setSenha} erro={erros.senha} enviar={comecar} />
       <Botao testID="iniciar-duas-etapas" rotulo="Começar" onPress={comecar} ocupado={ocupado} />
@@ -70,14 +100,30 @@ function Cadastrar({ fator, aoAtivar, recomecar }: { fator: RespostaDuasEtapas; 
     if (await enviar(() => confirmarDuasEtapas({ codigo, fatorId: fator.fatorId }))) aoAtivar();
   };
   return (
-    <TelaConta titulo="Cadastre no aplicativo" apoio={Platform.OS === 'web' ? 'Leia o código com o aplicativo autenticador do celular e digite abaixo os 6 números que ele mostrar.' : 'Abra o aplicativo autenticador e digite abaixo os 6 números que ele mostrar.'}>
+    <TelaConta
+      titulo="Cadastre no aplicativo"
+      apoio={
+        Platform.OS === 'web'
+          ? 'Leia o código com o aplicativo autenticador do celular e digite abaixo os 6 números que ele mostrar.'
+          : 'Abra o aplicativo autenticador e digite abaixo os 6 números que ele mostrar.'
+      }
+    >
       {aviso ? <Aviso texto={aviso} /> : null}
       {Platform.OS === 'web' ? (
         <View style={styles.qr}>
-          <Image source={{ uri: `data:image/svg+xml;utf8,${encodeURIComponent(fator.qr)}` }} style={styles.imagem} accessibilityLabel="Código QR para o aplicativo autenticador" />
+          <Image
+            source={{ uri: `data:image/svg+xml;utf8,${encodeURIComponent(fator.qr)}` }}
+            style={styles.imagem}
+            accessibilityLabel="Código QR para o aplicativo autenticador"
+          />
         </View>
       ) : (
-        <Botao testID="abrir-autenticador" secundario rotulo="Abrir o aplicativo autenticador" onPress={() => Linking.openURL(fator.uri).catch(() => setSemApp(true))} />
+        <Botao
+          testID="abrir-autenticador"
+          secundario
+          rotulo="Abrir o aplicativo autenticador"
+          onPress={() => Linking.openURL(fator.uri).catch(() => setSemApp(true))}
+        />
       )}
       {semApp ? <Aviso tipo="info" texto="Nenhum aplicativo autenticador respondeu. Instale um, ou cadastre a chave abaixo." /> : null}
       <View style={styles.chave}>
@@ -86,7 +132,15 @@ function Cadastrar({ fator, aoAtivar, recomecar }: { fator: RespostaDuasEtapas; 
           {fator.segredo.replace(/(.{4})(?=.)/g, '$1 ')}
         </Text>
       </View>
-      <CampoCodigo testID="codigo-fator" rotulo="Código do aplicativo" value={codigo} onChangeText={setCodigo} erro={erros.codigo} returnKeyType="go" onSubmitEditing={confirmar} />
+      <CampoCodigo
+        testID="codigo-fator"
+        rotulo="Código do aplicativo"
+        value={codigo}
+        onChangeText={setCodigo}
+        erro={erros.codigo}
+        returnKeyType="go"
+        onSubmitEditing={confirmar}
+      />
       <Botao testID="confirmar-fator" rotulo="Ativar" onPress={confirmar} ocupado={ocupado} />
       <Link rotulo="Começar de novo" onPress={recomecar} />
     </TelaConta>
@@ -116,7 +170,14 @@ function Desativar() {
 }
 
 const styles = StyleSheet.create({
-  qr: { alignSelf: 'center', padding: 12, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  qr: {
+    alignSelf: 'center',
+    padding: 12,
+    borderRadius: raio.bloco,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+  },
   imagem: { width: 200, height: 200 },
   chave: { gap: 4 },
   rotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },

@@ -16,7 +16,15 @@ describe('esquemasSequencias.salvar', () => {
     assert.equal(campos({ descanso: null }), null);
   });
   it('aceita a mesma postura mais de uma vez', () => {
-    assert.equal(campos({ itens: [{ pose: 'gato', duracao: 30 }, { pose: 'gato', duracao: 30 }] }), null);
+    assert.equal(
+      campos({
+        itens: [
+          { pose: 'gato', duracao: 30 },
+          { pose: 'gato', duracao: 30 },
+        ],
+      }),
+      null,
+    );
   });
   it('apara o nome e exige um', () => {
     const r = validar(esquemasSequencias.salvar, dadosSequencia({ nome: '  Pernas ' }));
@@ -32,7 +40,8 @@ describe('esquemasSequencias.salvar', () => {
   });
   it('tempo vai de 5 segundos a 30 minutos, inteiro', () => {
     for (const t of [5, 1800]) assert.equal(campos(itens(t)), null);
-    for (const t of [0, 4, 1801, 7.5, '30']) assert.deepEqual(campos(itens(t)), { itens: 'Use um tempo entre 5 segundos e 30 minutos.' }, String(t));
+    for (const t of [0, 4, 1801, 7.5, '30'])
+      assert.deepEqual(campos(itens(t)), { itens: 'Use um tempo entre 5 segundos e 30 minutos.' }, String(t));
     assert.deepEqual(campos({ descanso: 2 }), { descanso: 'Use um tempo entre 5 segundos e 30 minutos.' });
   });
   it('a postura precisa ter formato de slug', () => {

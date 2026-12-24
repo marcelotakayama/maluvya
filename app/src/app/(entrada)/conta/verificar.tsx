@@ -41,7 +41,15 @@ export default function Verificar() {
       </Head>
       <TelaConta titulo="Confirmar e-mail" apoio={`Digite o código de 6 números enviado para ${emailPendente}. Ele vale por 15 minutos.`}>
         {aviso ? <Aviso texto={aviso} /> : null}
-        <CampoCodigo testID="codigo" rotulo="Código" value={codigo} onChangeText={setCodigo} erro={erro} returnKeyType="go" onSubmitEditing={enviar} />
+        <CampoCodigo
+          testID="codigo"
+          rotulo="Código"
+          value={codigo}
+          onChangeText={setCodigo}
+          erro={erro}
+          returnKeyType="go"
+          onSubmitEditing={enviar}
+        />
         <Botao testID="confirmar" rotulo="Confirmar" onPress={enviar} ocupado={ocupado} />
         <PedirOutroCodigo pedir={reenviar} />
       </TelaConta>

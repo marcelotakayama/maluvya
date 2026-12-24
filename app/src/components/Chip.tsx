@@ -57,13 +57,7 @@ export function Chip({ rotulo, onPress, selecionado, contagem, desativado, suger
       accessibilityLabel={rotuloA11y}
     >
       <Animated.View
-        style={[
-          styles.chip,
-          selecionado && styles.selecionado,
-          sugerido && styles.sugerido,
-          desativado && styles.desativado,
-          animado,
-        ]}
+        style={[styles.chip, selecionado && styles.selecionado, sugerido && styles.sugerido, desativado && styles.desativado, animado]}
       >
         {selecionado && !removivel ? (
           <Animated.View entering={reduzir ? undefined : ZoomIn.duration(160)}>

@@ -16,13 +16,7 @@ import { existsSync } from 'node:fs';
 import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { z } from 'zod';
-import {
-  Catalogo,
-  normalizar,
-  PoseCorpo,
-  PoseFrontmatter,
-  type Pose,
-} from '@maluvya/content';
+import { Catalogo, normalizar, PoseCorpo, PoseFrontmatter, type Pose } from '@maluvya/content';
 import {
   GENERATED,
   GENERATED_IMAGES,
@@ -124,8 +118,7 @@ async function main() {
 
   // Resolução de wikilinks (só para poses publicadas)
   const slugPorNota = new Map(revisadas.map((r) => [normalizar(r.nota.nomeNota), r.fm.slug]));
-  const resolver = (alvo: string | undefined) =>
-    alvo ? slugPorNota.get(normalizar(basenameWikilink(alvo))) : undefined;
+  const resolver = (alvo: string | undefined) => (alvo ? slugPorNota.get(normalizar(basenameWikilink(alvo))) : undefined);
 
   const poses: Pose[] = revisadas.map(({ nota, fm, corpo }) => {
     const relacionadas: string[] = [];
@@ -167,7 +160,10 @@ async function main() {
   console.log(`\nNotas lidas: ${notas.length}  |  revisadas válidas: ${revisadas.length}  |  rascunhos: ${rascunhos.length}`);
   if (rascunhos.length) {
     console.log('\nRascunhos (não publicados):');
-    for (const r of rascunhos) console.log(`  - ${r.nota}${r.faltam.length ? `  (faltam: ${r.faltam.join(', ')})` : '  (completo: marque revisado: true para publicar)'}`);
+    for (const r of rascunhos)
+      console.log(
+        `  - ${r.nota}${r.faltam.length ? `  (faltam: ${r.faltam.join(', ')})` : '  (completo: marque revisado: true para publicar)'}`,
+      );
   }
   if (avisos.length) {
     console.log('\nAvisos:');
@@ -205,10 +201,7 @@ async function main() {
     const nomes = {} as Record<Variante, string>;
     for (const variante of Object.keys(TAMANHOS) as Variante[]) {
       const { lado, borda } = TAMANHOS[variante];
-      const impressao = createHash('sha256')
-        .update(`${hash}|${lado}|${borda}|v${VERSAO_ADESIVO}`)
-        .digest('hex')
-        .slice(0, 8);
+      const impressao = createHash('sha256').update(`${hash}|${lado}|${borda}|v${VERSAO_ADESIVO}`).digest('hex').slice(0, 8);
       const nome = `${fm.slug}-${variante}.${impressao}.webp`;
       nomes[variante] = nome;
       esperados.add(nome);
@@ -258,7 +251,9 @@ async function main() {
     ].join('\n'),
   );
 
-  console.log(`\nPublicadas no app: ${poses.length}  |  WebP gerados agora: ${geradas}  |  saída: ${path.relative(process.cwd(), GENERATED) || GENERATED}`);
+  console.log(
+    `\nPublicadas no app: ${poses.length}  |  WebP gerados agora: ${geradas}  |  saída: ${path.relative(process.cwd(), GENERATED) || GENERATED}`,
+  );
 
   // Depois de publicar: a pasta "Poses a revisar" fica só com o que falta revisar.
   console.log(relatorio(await atualizarPosesARevisar()));

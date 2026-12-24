@@ -51,12 +51,32 @@ function Detalhe({ chamado: c, definir }: { chamado: RespostaChamado['chamado'];
         <Text style={styles.detalhe}>Este chamado foi encerrado. Se ainda precisar, abra outro.</Text>
       ) : (
         <>
-          {c.status === 'resolvido' && <Text style={styles.detalhe}>Marcado como resolvido. Se não resolveu, responda abaixo que ele volta para o atendimento.</Text>}
-          <CampoTexto testID="resposta" rotulo="Sua resposta" value={texto} onChangeText={(t) => { setTexto(t); limparErro('texto'); }} erro={erros.texto} maxLength={4000} />
+          {c.status === 'resolvido' && (
+            <Text style={styles.detalhe}>Marcado como resolvido. Se não resolveu, responda abaixo que ele volta para o atendimento.</Text>
+          )}
+          <CampoTexto
+            testID="resposta"
+            rotulo="Sua resposta"
+            value={texto}
+            onChangeText={(t) => {
+              setTexto(t);
+              limparErro('texto');
+            }}
+            erro={erros.texto}
+            maxLength={4000}
+          />
           <EscolherAnexos anexos={anexos} erro={erros.anexos} />
           {aviso ? <Aviso texto={aviso} /> : null}
           <Botao testID="responder" rotulo="Responder" ocupado={ocupado || anexos.enviando} onPress={responder} />
-          {c.status !== 'resolvido' && <Botao testID="resolver" secundario rotulo="Já foi resolvido" ocupado={ocupado} onPress={() => mandar('/suporte/resolver', { id: c.id }, definir)} />}
+          {c.status !== 'resolvido' && (
+            <Botao
+              testID="resolver"
+              secundario
+              rotulo="Já foi resolvido"
+              ocupado={ocupado}
+              onPress={() => mandar('/suporte/resolver', { id: c.id }, definir)}
+            />
+          )}
         </>
       )}
     </>

@@ -5,10 +5,16 @@ import { quemPede, type Ator, type Contexto, type DepsLogado } from './sessao.ts
 
 // Moldes de rota: ler o pedido, conferir quem pede, chamar o caso de uso e responder.
 
-export const responderFalha = (c: Contexto, f: FalhaConta, cookies: string[] = []) => c.responder(statusDoErro(f.codigo), corpoDoErro(f), cookies);
+export const responderFalha = (c: Contexto, f: FalhaConta, cookies: string[] = []) =>
+  c.responder(statusDoErro(f.codigo), corpoDoErro(f), cookies);
 
 /** Lê o JSON e chama o caso de uso; corpo ruim vira `dados_invalidos` (400 ou 413), com os `cookies` da sessão. */
-export async function comCorpo<T>(c: Contexto, fazer: (entrada: unknown) => Promise<T>, max?: number, cookies: string[] = []): Promise<T | Response> {
+export async function comCorpo<T>(
+  c: Contexto,
+  fazer: (entrada: unknown) => Promise<T>,
+  max?: number,
+  cookies: string[] = [],
+): Promise<T | Response> {
   const corpo = await lerJson(c.req, max);
   if (!corpo.ok) return c.responder(corpo.erro === 'grande' ? 413 : 400, { erro: 'dados_invalidos' }, cookies);
   return await fazer(corpo.valor);
@@ -19,7 +25,11 @@ export async function comCorpo<T>(c: Contexto, fazer: (entrada: unknown) => Prom
  * quando o corpo não serve ou a regra recusa: o token de renovação antigo já foi gasto.
  */
 export const comSessao =
-  <T>(fazer: (ator: Ator, entrada: unknown) => Promise<ResultadoConta<T>>, responder: (c: Contexto, ator: Ator, valor: T) => Response, max?: number) =>
+  <T>(
+    fazer: (ator: Ator, entrada: unknown) => Promise<ResultadoConta<T>>,
+    responder: (c: Contexto, ator: Ator, valor: T) => Response,
+    max?: number,
+  ) =>
   async (c: Contexto): Promise<Response> => {
     const q = await quemPede(c);
     if (!q.ok) return responderFalha(c, q.erro);
@@ -43,4 +53,8 @@ export const comConsulta =
 
 /** Rota com sessão e corpo que só devolve dados (as que trocam a sessão usam `comSessao`). */
 export const comEnvio = <T>(fazer: CasoDeUso<unknown, T>, corpo: (valor: T) => unknown, max?: number) =>
-  comSessao((ator, entrada) => fazer(ator.deps, ator.usuario.id, entrada), (c, ator, valor) => c.responder(200, corpo(valor), ator.cookies), max);
+  comSessao(
+    (ator, entrada) => fazer(ator.deps, ator.usuario.id, entrada),
+    (c, ator, valor) => c.responder(200, corpo(valor), ator.cookies),
+    max,
+  );

@@ -49,9 +49,28 @@ function Conteudo() {
 
       <Secao titulo="O que você pode fazer">
         <View style={styles.grade}>
-          <Atalho testID="ir-atendimento" titulo="Atendimento" texto="Chamados de alunos e professores: responder, anotar e acompanhar." espera={pendencias?.chamados} rotuloEspera="para atender" onPress={() => router.push('/admin/atendimento')} />
-          <Atalho testID="ir-publicacoes" titulo="Sequências prontas" texto="Aprovar o que os professores enviam e retirar do ar o que precisar." espera={pendencias?.publicacoes} rotuloEspera="para aprovar" onPress={() => router.push('/admin/publicacoes')} />
-          <Atalho testID="ir-minhas-publicacoes" titulo="Publicar uma sequência" texto="Criar e editar as sequências prontas do Maluvya. Entram no ar na hora." onPress={() => router.push('/publicacoes')} />
+          <Atalho
+            testID="ir-atendimento"
+            titulo="Atendimento"
+            texto="Chamados de alunos e professores: responder, anotar e acompanhar."
+            espera={pendencias?.chamados}
+            rotuloEspera="para atender"
+            onPress={() => router.push('/admin/atendimento')}
+          />
+          <Atalho
+            testID="ir-publicacoes"
+            titulo="Sequências prontas"
+            texto="Aprovar o que os professores enviam e retirar do ar o que precisar."
+            espera={pendencias?.publicacoes}
+            rotuloEspera="para aprovar"
+            onPress={() => router.push('/admin/publicacoes')}
+          />
+          <Atalho
+            testID="ir-minhas-publicacoes"
+            titulo="Publicar uma sequência"
+            texto="Criar e editar as sequências prontas do Maluvya. Entram no ar na hora."
+            onPress={() => router.push('/publicacoes')}
+          />
           {EM_BREVE.map((f) => (
             <View key={f.titulo} style={[styles.funcao, styles.funcaoEmBreve]}>
               <Selo rotulo="Em breve" fundo={cor.pele} />
@@ -69,9 +88,28 @@ function Conteudo() {
   );
 }
 
-function Atalho({ titulo, texto, espera, rotuloEspera, onPress, testID }: { titulo: string; texto: string; espera?: number; rotuloEspera?: string; onPress: () => void; testID: string }) {
+function Atalho({
+  titulo,
+  texto,
+  espera,
+  rotuloEspera,
+  onPress,
+  testID,
+}: {
+  titulo: string;
+  texto: string;
+  espera?: number;
+  rotuloEspera?: string;
+  onPress: () => void;
+  testID: string;
+}) {
   return (
-    <Pressable testID={testID} onPress={onPress} style={({ pressed }) => [styles.funcao, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      style={({ pressed }) => [styles.funcao, pressed && { opacity: 0.85 }]}
+      accessibilityRole="button"
+    >
       {espera ? <Selo rotulo={`${espera} ${rotuloEspera}`} fundo={cor.bochecha} /> : null}
       <Text style={styles.funcaoTitulo}>{titulo}</Text>
       <Text style={styles.funcaoTexto}>{texto}</Text>

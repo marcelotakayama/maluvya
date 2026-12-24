@@ -9,7 +9,19 @@ import type { DepsPapeis, Papel, RepoPapeis } from '../../src/aplicacao/papeis/i
 import type { RepoSequencias, Sequencia } from '../../src/aplicacao/sequencias/index.ts';
 import type { RepoPublicacoes } from '../../src/aplicacao/publicacoes/index.ts';
 import type { Armazem, RepoSuporte } from '../../src/aplicacao/suporte/index.ts';
-import { chamado, chamadoAdmin, novoFator, perfil, PNG, publicacao, sequencia, sessao, situacao, usuario, usuarioListado } from './fabrica.ts';
+import {
+  chamado,
+  chamadoAdmin,
+  novoFator,
+  perfil,
+  PNG,
+  publicacao,
+  sequencia,
+  sessao,
+  situacao,
+  usuario,
+  usuarioListado,
+} from './fabrica.ts';
 
 export type Chamada = [metodo: string, ...args: unknown[]];
 
@@ -62,10 +74,7 @@ export function perfisFalsos(sobre: Partial<RepoPerfis> = {}): RepoPerfis & { ch
 }
 
 /** Papéis: por padrão todos são aluno, e `trocar` devolve o papel anterior do alvo. */
-export function papeisFalsos(
-  papeis: Record<string, Papel> = {},
-  sobre: Partial<RepoPapeis> = {},
-): RepoPapeis & { chamadas: Chamada[] } {
+export function papeisFalsos(papeis: Record<string, Papel> = {}, sobre: Partial<RepoPapeis> = {}): RepoPapeis & { chamadas: Chamada[] } {
   const chamadas: Chamada[] = [];
   const padrao: RepoPapeis = {
     papelDe: async (id) => papeis[id] ?? 'aluno',
@@ -78,7 +87,10 @@ export function papeisFalsos(
   return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
-export const depsPapeisFalsas = (papeis: Record<string, Papel> = {}, sobre: Partial<RepoPapeis> = {}): DepsPapeis & { papeis: ReturnType<typeof papeisFalsos> } => ({
+export const depsPapeisFalsas = (
+  papeis: Record<string, Papel> = {},
+  sobre: Partial<RepoPapeis> = {},
+): DepsPapeis & { papeis: ReturnType<typeof papeisFalsos> } => ({
   papeis: papeisFalsos(papeis, sobre),
   segundoFator: true,
 });
@@ -89,7 +101,10 @@ export function auditoriaFalsa(): Auditoria & { chamadas: Chamada[] } {
 }
 
 /** Sequências em memória, de uma pessoa só. */
-export function sequenciasFalsas(iniciais: Sequencia[] = [], sobre: Partial<RepoSequencias> = {}): RepoSequencias & { chamadas: Chamada[] } {
+export function sequenciasFalsas(
+  iniciais: Sequencia[] = [],
+  sobre: Partial<RepoSequencias> = {},
+): RepoSequencias & { chamadas: Chamada[] } {
   const chamadas: Chamada[] = [];
   const lista = new Map(iniciais.map((s) => [s.id, s]));
   const guardar: RepoSequencias['criar'] = async (_u, d) => {

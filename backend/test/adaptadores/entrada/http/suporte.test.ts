@@ -9,7 +9,12 @@ import { authFalso, depsFalsas, papeisFalsos, suporteFalso } from '../../../supp
 
 const cookies = { mlv_at: 'at' };
 const chamar = async (rota: string, corpo?: unknown, papel: Papel = 'aluno', sobre: Parameters<typeof depsFalsas>[0] = {}) =>
-  lerResposta(await criarRoteador(depsFalsas({ papeis: papeisFalsos({ [usuario().id]: papel }), ...sobre }), configTeste())(pedido(rota, { cookies, corpo })));
+  lerResposta(
+    await criarRoteador(
+      depsFalsas({ papeis: papeisFalsos({ [usuario().id]: papel }), ...sobre }),
+      configTeste(),
+    )(pedido(rota, { cookies, corpo })),
+  );
 const id = crypto.randomUUID();
 
 describe('rotas de suporte da pessoa', () => {
@@ -19,7 +24,10 @@ describe('rotas de suporte da pessoa', () => {
     assert.equal((await chamar('/suporte/chamado')).status, 400);
   });
   it('anexos devolve id e endereço', async () => {
-    assert.deepEqual(Object.keys((await chamar('/suporte/anexos', { nome: 'a.png', tipo: 'image/png', tamanho: 9 })).corpo!), ['id', 'url']);
+    assert.deepEqual(Object.keys((await chamar('/suporte/anexos', { nome: 'a.png', tipo: 'image/png', tamanho: 9 })).corpo!), [
+      'id',
+      'url',
+    ]);
   });
   it('abrir aceita 4000 caracteres com acento; responder e resolver', async () => {
     assert.equal((await chamar('/suporte/abrir', pedidoChamado({ descricao: 'ação útil não '.repeat(280) }))).status, 200);
@@ -27,7 +35,9 @@ describe('rotas de suporte da pessoa', () => {
     assert.equal((await chamar('/suporte/resolver', { id })).status, 200);
   });
   it('acima do limite: 429', async () => {
-    const r = await chamar('/suporte/abrir', pedidoChamado(), 'aluno', { suporte: suporteFalso({ situacao: async () => situacao({ ultimas24h: 5 }) }) });
+    const r = await chamar('/suporte/abrir', pedidoChamado(), 'aluno', {
+      suporte: suporteFalso({ situacao: async () => situacao({ ultimas24h: 5 }) }),
+    });
     assert.deepEqual([r.status, r.corpo], [429, { erro: 'limite_chamados' }]);
   });
   it('sem sessão: 401', async () => {
@@ -39,9 +49,17 @@ describe('rotas de suporte da pessoa', () => {
 
 describe('rotas do atendimento', () => {
   it('lista com filtros, abre, responde, altera e suspende', async () => {
-    assert.deepEqual(Object.keys((await chamar('/admin/chamados?status=aberto,spam&suspeitos=true', undefined, 'admin')).corpo!), ['chamados', 'pagina', 'temMais', 'contagem']);
+    assert.deepEqual(Object.keys((await chamar('/admin/chamados?status=aberto,spam&suspeitos=true', undefined, 'admin')).corpo!), [
+      'chamados',
+      'pagina',
+      'temMais',
+      'contagem',
+    ]);
     assert.equal(((await chamar(`/admin/chamado?id=${id}`, undefined, 'admin')).corpo?.chamado as { id: string }).id, id);
-    assert.equal((await chamar('/admin/chamados/responder', { id: crypto.randomUUID(), chamadoId: id, texto: 'oi', interna: true }, 'admin')).status, 200);
+    assert.equal(
+      (await chamar('/admin/chamados/responder', { id: crypto.randomUUID(), chamadoId: id, texto: 'oi', interna: true }, 'admin')).status,
+      200,
+    );
     assert.equal((await chamar('/admin/chamados/alterar', { id, status: 'resolvido' }, 'admin')).status, 200);
     assert.deepEqual((await chamar('/admin/chamados/bloquear', { usuarioId: id, bloquear: true }, 'admin')).corpo, { ok: true });
   });
@@ -50,5 +68,6 @@ describe('rotas do atendimento', () => {
     assert.deepEqual((await chamar('/admin/filtros/salvar', { id, nome: 'Meus', filtros: {} }, 'admin')).corpo, { ok: true });
     assert.deepEqual((await chamar('/admin/filtros/excluir', { id }, 'admin')).corpo, { ok: true });
   });
-  it('professor também é barrado: 403', async () => assert.equal((await chamar(`/admin/chamado?id=${id}`, undefined, 'professor')).status, 403));
+  it('professor também é barrado: 403', async () =>
+    assert.equal((await chamar(`/admin/chamado?id=${id}`, undefined, 'professor')).status, 403));
 });

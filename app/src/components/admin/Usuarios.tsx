@@ -34,12 +34,16 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
 
   const confirmar = async () => {
     if (!troca || !dados) return;
-    await mandar<RespostaPapelTrocado>('/admin/usuarios/papel', { usuarioId: troca.usuario.id, papel: troca.papel }, ({ usuarioId, papel }) => {
-      recurso.definir({ ...dados, usuarios: dados.usuarios.map((u) => (u.id === usuarioId ? { ...u, papel } : u)) });
-      setAviso(`${troca.usuario.nome} agora é ${ROTULO_PAPEL[papel].toLowerCase()}. A pessoa vai precisar entrar de novo.`);
-      setTroca(null);
-      aoMudar();
-    });
+    await mandar<RespostaPapelTrocado>(
+      '/admin/usuarios/papel',
+      { usuarioId: troca.usuario.id, papel: troca.papel },
+      ({ usuarioId, papel }) => {
+        recurso.definir({ ...dados, usuarios: dados.usuarios.map((u) => (u.id === usuarioId ? { ...u, papel } : u)) });
+        setAviso(`${troca.usuario.nome} agora é ${ROTULO_PAPEL[papel].toLowerCase()}. A pessoa vai precisar entrar de novo.`);
+        setTroca(null);
+        aoMudar();
+      },
+    );
   };
 
   return (
@@ -69,7 +73,9 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
       {erro ? <Aviso texto={erro} /> : null}
 
       {!dados ? (
-        erroLista ? null : <ActivityIndicator color={cor.contorno} accessibilityLabel="Carregando usuários" />
+        erroLista ? null : (
+          <ActivityIndicator color={cor.contorno} accessibilityLabel="Carregando usuários" />
+        )
       ) : dados.usuarios.length === 0 ? (
         <Text style={styles.apoio}>Nenhuma conta encontrada.</Text>
       ) : (
@@ -107,8 +113,8 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
               {pedindo ? (
                 <View style={styles.confirmacao}>
                   <Text style={styles.confirmacaoTxt}>
-                    Mudar {u.nome} de {ROTULO_PAPEL[u.papel].toLowerCase()} para {ROTULO_PAPEL[pedindo.papel].toLowerCase()}? A pessoa
-                    sai da conta em todos os aparelhos e entra de novo já com o papel novo.
+                    Mudar {u.nome} de {ROTULO_PAPEL[u.papel].toLowerCase()} para {ROTULO_PAPEL[pedindo.papel].toLowerCase()}? A pessoa sai
+                    da conta em todos os aparelhos e entra de novo já com o papel novo.
                   </Text>
                   <View style={styles.confirmacaoBotoes}>
                     <Botao testID="confirmar-papel" rotulo="Confirmar" ocupado={ocupado} onPress={confirmar} />
@@ -161,7 +167,14 @@ const styles = StyleSheet.create({
     fontSize: tam.corpo,
     color: cor.contorno,
   },
-  botaoBusca: { minHeight: 52, paddingHorizontal: 20, borderRadius: 999, backgroundColor: cor.calca, alignItems: 'center', justifyContent: 'center' },
+  botaoBusca: {
+    minHeight: 52,
+    paddingHorizontal: 20,
+    borderRadius: 999,
+    backgroundColor: cor.calca,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   botaoBuscaTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
   apoio: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2, marginTop: 6 },
   nota: { fontFamily: fonte.texto, fontSize: tam.mini, lineHeight: 19, color: cor.tinta2 },
@@ -175,7 +188,15 @@ const styles = StyleSheet.create({
   confirmacaoTxt: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.contorno },
   confirmacaoBotoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   paginas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
-  botaoPagina: { minHeight: alvo, paddingHorizontal: 18, borderRadius: 999, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, justifyContent: 'center' },
+  botaoPagina: {
+    minHeight: alvo,
+    paddingHorizontal: 18,
+    borderRadius: 999,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+    justifyContent: 'center',
+  },
   botaoPaginaTxt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   inativo: { opacity: 0.4 },
 });

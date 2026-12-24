@@ -9,7 +9,8 @@ import { cor } from '@/theme/tokens';
 export function ComRecurso<T>({ recurso, children }: { recurso: Recurso<T>; children: (dados: T) => ReactNode }) {
   const [ocupado, setOcupado] = useState(false);
   if (recurso.dados) return children(recurso.dados);
-  if (!recurso.erro) return <ActivityIndicator size="large" color={cor.contorno} style={{ marginTop: 32 }} accessibilityLabel="Carregando" />;
+  if (!recurso.erro)
+    return <ActivityIndicator size="large" color={cor.contorno} style={{ marginTop: 32 }} accessibilityLabel="Carregando" />;
   return (
     <View style={{ gap: 14 }}>
       <Aviso texto={MENSAGEM_ERRO[recurso.erro]} />

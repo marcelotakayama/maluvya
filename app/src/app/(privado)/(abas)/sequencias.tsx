@@ -57,7 +57,9 @@ function Vazio() {
         ))}
       </View>
       <Text style={styles.vazioTitulo}>Monte seu próprio treino</Text>
-      <Text style={styles.texto}>Junte posturas na ordem que quiser, para depois da academia, para acordar ou para dormir. Depois é só abrir e iniciar.</Text>
+      <Text style={styles.texto}>
+        Junte posturas na ordem que quiser, para depois da academia, para acordar ou para dormir. Depois é só abrir e iniciar.
+      </Text>
       <Botao testID="nova-sequencia" rotulo="Criar minha primeira sequência" onPress={NOVA} />
     </View>
   );

@@ -23,7 +23,11 @@ function Carregar({ id }: { id: string | undefined }) {
       {({ publicacoes }) => {
         const p = publicacoes.find((x) => x.id === id);
         // A versão na chave: se o professor mandar outra, o texto da decisão anterior não fica.
-        return p ? <Revisao key={`${p.id}-${p.versao}`} publicacao={p} recarregar={recurso.recarregar} /> : <Text style={styles.texto}>Esta publicação foi excluída.</Text>;
+        return p ? (
+          <Revisao key={`${p.id}-${p.versao}`} publicacao={p} recarregar={recurso.recarregar} />
+        ) : (
+          <Text style={styles.texto}>Esta publicação foi excluída.</Text>
+        );
       }}
     </ComRecurso>
   );
@@ -58,7 +62,10 @@ function Revisao({ publicacao: p, recarregar }: { publicacao: Publicacao; recarr
           rotulo={p.autor ? `Mensagem para ${p.autor}` : 'Motivo'}
           dica={analise ? 'Obrigatória para rejeitar.' : 'Obrigatória para tirar do ar.'}
           value={mensagem}
-          onChangeText={(t) => { setMensagem(t); limparErro('mensagem'); }}
+          onChangeText={(t) => {
+            setMensagem(t);
+            limparErro('mensagem');
+          }}
           erro={erros.mensagem}
           maxLength={1000}
         />
@@ -66,11 +73,30 @@ function Revisao({ publicacao: p, recarregar }: { publicacao: Publicacao; recarr
       {aviso ? <Aviso texto={aviso} /> : null}
       {analise && (
         <>
-          <Botao testID="aprovar" rotulo="Aprovar e publicar" ocupado={ocupado} onPress={() => agir('/admin/publicacoes/decidir', { versao: p.versao, aprovar: true })} />
-          <Botao testID="rejeitar" secundario rotulo="Rejeitar com a mensagem" ocupado={ocupado} onPress={() => agir('/admin/publicacoes/decidir', { versao: p.versao, aprovar: false })} />
+          <Botao
+            testID="aprovar"
+            rotulo="Aprovar e publicar"
+            ocupado={ocupado}
+            onPress={() => agir('/admin/publicacoes/decidir', { versao: p.versao, aprovar: true })}
+          />
+          <Botao
+            testID="rejeitar"
+            secundario
+            rotulo="Rejeitar com a mensagem"
+            ocupado={ocupado}
+            onPress={() => agir('/admin/publicacoes/decidir', { versao: p.versao, aprovar: false })}
+          />
         </>
       )}
-      {p.noAr && <Botao testID="retirar" secundario rotulo={analise ? 'Tirar do ar a versão anterior' : 'Tirar do ar'} ocupado={ocupado} onPress={() => agir('/admin/publicacoes/retirar', {})} />}
+      {p.noAr && (
+        <Botao
+          testID="retirar"
+          secundario
+          rotulo={analise ? 'Tirar do ar a versão anterior' : 'Tirar do ar'}
+          ocupado={ocupado}
+          onPress={() => agir('/admin/publicacoes/retirar', {})}
+        />
+      )}
     </>
   );
 }

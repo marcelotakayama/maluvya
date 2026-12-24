@@ -15,13 +15,15 @@ const comPapel = (papel: Papel, sobre: Parameters<typeof depsFalsas>[0] = {}) =>
   depsFalsas({ papeis: papeisFalsos({ [EU]: papel }), ...sobre });
 const chamar = async (req: Request, deps: DepsFalsas) => lerResposta(await criarRoteador(deps, configTeste())(req));
 
-const semSessao = () =>
-  authFalso({ usuarioDoToken: async () => falha({ status: 401 }), renovar: async () => falha({ status: 400 }) });
+const semSessao = () => authFalso({ usuarioDoToken: async () => falha({ status: 401 }), renovar: async () => falha({ status: 400 }) });
 
 describe('GET /admin/resumo', () => {
   it('o admin recebe a visão geral', async () => {
     const r = await chamar(pedido('/admin/resumo', { cookies: { mlv_at: 'at' } }), comPapel('admin'));
-    assert.deepEqual({ status: r.status, corpo: r.corpo }, { status: 200, corpo: { total: 3, aluno: 1, professor: 1, admin: 1, novos7Dias: 2, pendentes: 4 } });
+    assert.deepEqual(
+      { status: r.status, corpo: r.corpo },
+      { status: 200, corpo: { total: 3, aluno: 1, professor: 1, admin: 1, novos7Dias: 2, pendentes: 4 } },
+    );
   });
   it('professor recebe 403', async () => {
     const r = await chamar(pedido('/admin/resumo', { cookies: { mlv_at: 'at' } }), comPapel('professor'));
@@ -54,7 +56,10 @@ describe('GET /admin/usuarios', () => {
 
   it('página inválida: 400 com a mensagem do campo', async () => {
     const r = await chamar(pedido('/admin/usuarios?pagina=0', { cookies: { mlv_at: 'at' } }), comPapel('admin'));
-    assert.deepEqual({ status: r.status, corpo: r.corpo }, { status: 400, corpo: { erro: 'dados_invalidos', campos: { pagina: 'Página inválida.' } } });
+    assert.deepEqual(
+      { status: r.status, corpo: r.corpo },
+      { status: 400, corpo: { erro: 'dados_invalidos', campos: { pagina: 'Página inválida.' } } },
+    );
   });
 
   it('professor e aluno recebem 403', async () => {
@@ -68,7 +73,8 @@ describe('GET /admin/usuarios', () => {
     const web = await chamar(pedido('/admin/usuarios'), comPapel('admin', { auth: semSessao() }));
     const nativoSemToken = await chamar(pedido('/admin/usuarios', { origem: null }), comPapel('admin'));
     const nativoInvalido = await chamar(pedido('/admin/usuarios', { origem: null, bearer: 'x' }), comPapel('admin', { auth: semSessao() }));
-    for (const r of [web, nativoSemToken, nativoInvalido]) assert.deepEqual({ status: r.status, corpo: r.corpo }, { status: 401, corpo: { erro: 'nao_autenticado' } });
+    for (const r of [web, nativoSemToken, nativoInvalido])
+      assert.deepEqual({ status: r.status, corpo: r.corpo }, { status: 401, corpo: { erro: 'nao_autenticado' } });
   });
 
   it('na web, token vencido renova e regrava os cookies, mesmo quando recusa', async () => {
@@ -93,7 +99,10 @@ describe('POST /admin/usuarios/papel', () => {
   it('o admin troca o papel de outra pessoa', async () => {
     const d = comPapel('admin');
     const r = await trocar({ usuarioId: ALVO, papel: 'professor' }, d);
-    assert.deepEqual({ status: r.status, corpo: r.corpo }, { status: 200, corpo: { usuarioId: ALVO, papel: 'professor', anterior: 'aluno' } });
+    assert.deepEqual(
+      { status: r.status, corpo: r.corpo },
+      { status: 200, corpo: { usuarioId: ALVO, papel: 'professor', anterior: 'aluno' } },
+    );
     assert.deepEqual(d.papeis.chamadas.at(-1), ['trocar', EU, ALVO, 'professor']);
   });
 
@@ -130,7 +139,9 @@ describe('POST /admin/usuarios/papel', () => {
 
   it('na web, token vencido renova e regrava os cookies', async () => {
     const auth = authFalso({ usuarioDoToken: async () => falha({ status: 401 }) });
-    const r = await trocar({ usuarioId: ALVO, papel: 'professor' }, comPapel('admin', { auth }), { cookies: { mlv_at: 'velho', mlv_rt: 'rt' } });
+    const r = await trocar({ usuarioId: ALVO, papel: 'professor' }, comPapel('admin', { auth }), {
+      cookies: { mlv_at: 'velho', mlv_rt: 'rt' },
+    });
     assert.equal(r.status, 200);
     assert.equal(r.cookies.length, 2);
   });

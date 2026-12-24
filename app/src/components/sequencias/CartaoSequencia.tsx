@@ -37,7 +37,11 @@ export function CartaoSequencia({ sequencia: s, detalhe, topo, abrir, iniciar, t
           {s.nome}
         </Text>
         <Text style={styles.resumo}>{resumo}</Text>
-        {detalhe ? <Text style={styles.detalhe} numberOfLines={2}>{detalhe}</Text> : null}
+        {detalhe ? (
+          <Text style={styles.detalhe} numberOfLines={2}>
+            {detalhe}
+          </Text>
+        ) : null}
         <View style={styles.miniaturas}>
           {s.itens.slice(0, 4).map((i, n) => (
             <MiniaturaPose key={n} slug={i.pose} tamanho={48} />

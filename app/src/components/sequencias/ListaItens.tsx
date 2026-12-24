@@ -41,7 +41,18 @@ export function ListaItens({ itens }: { itens: ItemSequencia[] }) {
 
 const styles = StyleSheet.create({
   lista: { marginVertical: 22, gap: 10 },
-  item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, padding: 8, paddingRight: 12, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  item: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    minHeight: 72,
+    padding: 8,
+    paddingRight: 12,
+    borderRadius: raio.bloco,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+  },
   numero: { minWidth: 24, fontFamily: fonte.nome, fontSize: tam.corpo, color: cor.tinta2, textAlign: 'center' },
   itemTexto: { flex: 1, gap: 2 },
   nome: { fontFamily: fonte.semi, fontSize: tam.corpo, lineHeight: 22, color: cor.contorno },

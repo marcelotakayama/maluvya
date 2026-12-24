@@ -43,10 +43,22 @@ export function criarRepoPapeis(sql: Banco): RepoPapeis {
       const [l] = await comoPapel(sql, 'service_role', null, (tx) => tx<LinhaResumo[]>`select * from public.resumo_usuarios()`);
       // count() vem como bigint (texto no driver); uma linha sempre volta.
       const n = (v: string | undefined) => Number(v ?? 0);
-      return { total: n(l?.total), aluno: n(l?.alunos), professor: n(l?.professores), admin: n(l?.admins), novos7Dias: n(l?.novos_7_dias), pendentes: n(l?.pendentes) };
+      return {
+        total: n(l?.total),
+        aluno: n(l?.alunos),
+        professor: n(l?.professores),
+        admin: n(l?.admins),
+        novos7Dias: n(l?.novos_7_dias),
+        pendentes: n(l?.pendentes),
+      };
     },
     async removerDuasEtapas(email) {
-      const [l] = await comoPapel(sql, 'service_role', null, (tx) => tx<{ achou: boolean }[]>`select public.remover_duas_etapas(${email}) as achou`);
+      const [l] = await comoPapel(
+        sql,
+        'service_role',
+        null,
+        (tx) => tx<{ achou: boolean }[]>`select public.remover_duas_etapas(${email}) as achou`,
+      );
       return l!.achou;
     },
     async trocar(por, alvoId, papel) {

@@ -45,7 +45,11 @@ const normalizar = (texto: string): string =>
 /** Barra o que claramente não é um relato: letras repetidas ou uma palavra só. */
 export function temConteudo(texto: string): boolean {
   if (/(.)\1{9,}/u.test(texto.replace(/\s/g, ''))) return false;
-  const palavras = new Set(normalizar(texto).split(' ').filter((p) => /\p{L}{2,}/u.test(p)));
+  const palavras = new Set(
+    normalizar(texto)
+      .split(' ')
+      .filter((p) => /\p{L}{2,}/u.test(p)),
+  );
   return palavras.size >= 3;
 }
 
@@ -100,7 +104,10 @@ export function conteudoConfere(tipo: string, comeco: Uint8Array): boolean {
 const idDe = (erro: string) => z.uuid({ error: erro });
 const idChamado = idDe('Chamado inválido.');
 const POUCO = 'Conte com um pouco mais de detalhe o que aconteceu.';
-const anexos = z.array(idDe('Anexo inválido.'), { error: 'Anexos inválidos.' }).max(MAX_ANEXOS_MENSAGEM, `Envie até ${MAX_ANEXOS_MENSAGEM} arquivos por mensagem.`).default([]);
+const anexos = z
+  .array(idDe('Anexo inválido.'), { error: 'Anexos inválidos.' })
+  .max(MAX_ANEXOS_MENSAGEM, `Envie até ${MAX_ANEXOS_MENSAGEM} arquivos por mensagem.`)
+  .default([]);
 const mensagem = z.string({ error: 'Escreva a mensagem.' }).trim().min(1, 'Escreva a mensagem.').max(4000, 'Use até 4000 caracteres.');
 const status = z.enum(STATUS_CHAMADO, { error: 'Situação inválida.' });
 const categoria = z.enum(CATEGORIAS, { error: 'Escolha o tipo do chamado.' });
@@ -108,14 +115,20 @@ const prioridade = z.enum(PRIORIDADES, { error: 'Prioridade inválida.' });
 
 /** Lista que vem separada por vírgula na URL ou como lista no JSON. */
 const lista = <T extends z.ZodType>(item: T) =>
-  z.preprocess((v) => (typeof v === 'string' ? v.split(',').filter(Boolean) : v), z.array(item, { error: 'Filtro inválido.' }).max(10).default([]));
+  z.preprocess(
+    (v) => (typeof v === 'string' ? v.split(',').filter(Boolean) : v),
+    z.array(item, { error: 'Filtro inválido.' }).max(10).default([]),
+  );
 
 const filtros = z.object({
   status: lista(status),
   categoria: lista(categoria),
   prioridade: lista(prioridade),
   responsavel: z.enum(['todos', 'eu', 'ninguem'], { error: 'Filtro inválido.' }).default('todos'),
-  suspeitos: z.preprocess((v) => (v === 'true' ? true : v === 'false' ? false : v), z.boolean({ error: 'Filtro inválido.' }).default(false)),
+  suspeitos: z.preprocess(
+    (v) => (v === 'true' ? true : v === 'false' ? false : v),
+    z.boolean({ error: 'Filtro inválido.' }).default(false),
+  ),
   busca: z.string({ error: 'Busca inválida.' }).trim().max(100, 'Busca longa demais.').default(''),
   ordem: z.enum(['recentes', 'antigos', 'prioridade'], { error: 'Ordem inválida.' }).default('recentes'),
 });
@@ -129,7 +142,11 @@ export const esquemasSuporte = {
   abrir: z.object({
     id: idChamado,
     categoria,
-    assunto: z.string({ error: 'Resuma o assunto.' }).trim().min(5, 'Resuma o assunto em algumas palavras.').max(120, 'Use até 120 caracteres.'),
+    assunto: z
+      .string({ error: 'Resuma o assunto.' })
+      .trim()
+      .min(5, 'Resuma o assunto em algumas palavras.')
+      .max(120, 'Use até 120 caracteres.'),
     descricao: z.string({ error: POUCO }).trim().min(20, POUCO).max(4000, 'Use até 4000 caracteres.').refine(temConteudo, POUCO),
     anexos,
     contexto: z.string({ error: 'Contexto inválido.' }).trim().max(200, 'Contexto inválido.').default(''),
@@ -137,13 +154,18 @@ export const esquemasSuporte = {
   responder: resposta,
   anexo: z
     .object({
-      nome: z.string({ error: 'Arquivo sem nome.' }).trim().min(1, 'Arquivo sem nome.').transform((n) => n.slice(-150)),
+      nome: z
+        .string({ error: 'Arquivo sem nome.' })
+        .trim()
+        .min(1, 'Arquivo sem nome.')
+        .transform((n) => n.slice(-150)),
       tipo: z.string({ error: 'Tipo de arquivo inválido.' }),
       tamanho: z.int({ error: 'Arquivo vazio.' }).min(1, 'Arquivo vazio.'),
     })
     .superRefine((a, ctx) => {
       const max = Object.hasOwn(TIPOS_ANEXO, a.tipo) ? TIPOS_ANEXO[a.tipo]! : null;
-      if (max === null) ctx.addIssue({ code: 'custom', path: ['anexos'], message: 'Envie imagem (JPG, PNG, WebP, GIF), vídeo (MP4, MOV, WebM) ou PDF.' });
+      if (max === null)
+        ctx.addIssue({ code: 'custom', path: ['anexos'], message: 'Envie imagem (JPG, PNG, WebP, GIF), vídeo (MP4, MOV, WebM) ou PDF.' });
       else if (a.tamanho > max) ctx.addIssue({ code: 'custom', path: ['anexos'], message: `Esse arquivo passa de ${max / MB} MB.` });
     }),
   atender: resposta.extend({ interna: z.boolean({ error: 'Diga se a nota é interna.' }), status: status.optional() }),
@@ -155,7 +177,14 @@ export const esquemasSuporte = {
     suspeito: z.literal(false, { error: 'Valor inválido.' }).optional(),
   }),
   bloquear: z.object({ usuarioId: idDe('Usuário inválido.'), bloquear: z.boolean({ error: 'Valor inválido.' }) }),
-  listar: filtros.extend({ pagina: z.coerce.number({ error: 'Página inválida.' }).int('Página inválida.').min(1, 'Página inválida.').max(10_000, 'Página inválida.').default(1) }),
+  listar: filtros.extend({
+    pagina: z.coerce
+      .number({ error: 'Página inválida.' })
+      .int('Página inválida.')
+      .min(1, 'Página inválida.')
+      .max(10_000, 'Página inválida.')
+      .default(1),
+  }),
   filtro: z.object({
     id: idDe('Filtro inválido.'),
     nome: z.string({ error: 'Dê um nome ao filtro.' }).trim().min(1, 'Dê um nome ao filtro.').max(40, 'Use até 40 caracteres.'),

@@ -43,15 +43,47 @@ export default function NovoChamado() {
         <Text style={styles.rotulo}>Sobre o que é?</Text>
         <View style={styles.chips}>
           {chavesDe(ROTULO_CATEGORIA).map((c) => (
-            <Chip key={c} testID={`categoria-${c}`} rotulo={ROTULO_CATEGORIA[c]} selecionado={categoria === c} onPress={() => { setCategoria(c); limparErro('categoria'); }} />
+            <Chip
+              key={c}
+              testID={`categoria-${c}`}
+              rotulo={ROTULO_CATEGORIA[c]}
+              selecionado={categoria === c}
+              onPress={() => {
+                setCategoria(c);
+                limparErro('categoria');
+              }}
+            />
           ))}
         </View>
         {erros.categoria ? <Text style={styles.erro}>{erros.categoria}</Text> : null}
       </View>
-      <Campo testID="assunto" rotulo="Assunto" value={assunto} onChangeText={(t) => { setAssunto(t); limparErro('assunto'); }} erro={erros.assunto} maxLength={120} />
-      <CampoTexto testID="descricao-chamado" rotulo="Descrição" value={descricao} onChangeText={(t) => { setDescricao(t); limparErro('descricao'); }} erro={erros.descricao} dica={categoria ? DICA[categoria] : undefined} maxLength={4000} />
+      <Campo
+        testID="assunto"
+        rotulo="Assunto"
+        value={assunto}
+        onChangeText={(t) => {
+          setAssunto(t);
+          limparErro('assunto');
+        }}
+        erro={erros.assunto}
+        maxLength={120}
+      />
+      <CampoTexto
+        testID="descricao-chamado"
+        rotulo="Descrição"
+        value={descricao}
+        onChangeText={(t) => {
+          setDescricao(t);
+          limparErro('descricao');
+        }}
+        erro={erros.descricao}
+        dica={categoria ? DICA[categoria] : undefined}
+        maxLength={4000}
+      />
       <EscolherAnexos anexos={anexos} erro={erros.anexos} />
-      <Text style={styles.nota}>Enviamos junto a versão do app e o tipo do seu aparelho. Não mande senhas nem dados de cartão: nunca pedimos isso.</Text>
+      <Text style={styles.nota}>
+        Enviamos junto a versão do app e o tipo do seu aparelho. Não mande senhas nem dados de cartão: nunca pedimos isso.
+      </Text>
       {aviso ? <Aviso texto={aviso} /> : null}
       <Botao testID="enviar-chamado" rotulo="Enviar" ocupado={ocupado || anexos.enviando} onPress={abrir} />
     </TelaConta>

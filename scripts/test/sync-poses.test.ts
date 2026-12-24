@@ -13,7 +13,10 @@ after(() => Promise.all(pastas.map((p) => rm(p, { recursive: true, force: true }
 
 type Nota = { revisado?: boolean; slug: string; imagem?: string; extra?: string; corpo?: string; semCampo?: string };
 
-const nota = (nome: string, { revisado, slug, imagem = `${slug}.png`, extra = '', corpo = '## Execução\n1. Respire.\n', semCampo }: Nota) => {
+const nota = (
+  nome: string,
+  { revisado, slug, imagem = `${slug}.png`, extra = '', corpo = '## Execução\n1. Respire.\n', semCampo }: Nota,
+) => {
   const campos = [
     ...(revisado === undefined ? [] : [`revisado: ${revisado}`]),
     `slug: ${slug}`,
@@ -32,7 +35,11 @@ const nota = (nome: string, { revisado, slug, imagem = `${slug}.png`, extra = ''
 async function montar(notas: Record<string, Nota>) {
   const raiz = await mkdtemp(path.join(tmpdir(), 'maluvya-sync-'));
   pastas.push(raiz);
-  const [poses, imagens, saida] = [path.join(raiz, 'Maluvya', 'Poses'), path.join(raiz, 'Maluvya', 'Ilustracoes'), path.join(raiz, 'saida')];
+  const [poses, imagens, saida] = [
+    path.join(raiz, 'Maluvya', 'Poses'),
+    path.join(raiz, 'Maluvya', 'Ilustracoes'),
+    path.join(raiz, 'saida'),
+  ];
   await Promise.all([poses, imagens, saida].map((p) => mkdir(p, { recursive: true })));
   const png = await sharp({ create: { width: 64, height: 64, channels: 4, background: { r: 0, g: 0, b: 0, alpha: 0 } } })
     .composite([{ input: { create: { width: 30, height: 30, channels: 4, background: 'red' } } }])
@@ -45,15 +52,29 @@ async function montar(notas: Record<string, Nota>) {
   const sync = (...args: string[]) =>
     new Promise<{ codigo: number; texto: string }>((ok) => {
       // Sempre com as duas variáveis: o teste não pode tocar no vault nem no conteúdo de verdade.
-      execFile(process.execPath, [path.resolve(import.meta.dirname, '../src/sync-poses.ts'), ...args], { env: { ...process.env, MALUVYA_VAULT: raiz, MALUVYA_SAIDA: saida } }, (e, out, err) =>
-        ok({ codigo: e ? Number(e.code) : 0, texto: out + err }),
+      execFile(
+        process.execPath,
+        [path.resolve(import.meta.dirname, '../src/sync-poses.ts'), ...args],
+        { env: { ...process.env, MALUVYA_VAULT: raiz, MALUVYA_SAIDA: saida } },
+        (e, out, err) => ok({ codigo: e ? Number(e.code) : 0, texto: out + err }),
       );
     });
   const gerado = async () => {
-    const [catalogo, codigo, arquivos] = await Promise.all([readFile(path.join(saida, 'poses.json'), 'utf8'), readFile(path.join(saida, 'images.ts'), 'utf8'), readdir(path.join(saida, 'images'))]);
-    return { poses: (JSON.parse(catalogo) as { poses: { slug: string; relacionadas: string[] }[] }).poses, tudo: [catalogo, codigo, ...arquivos].join('\n') };
+    const [catalogo, codigo, arquivos] = await Promise.all([
+      readFile(path.join(saida, 'poses.json'), 'utf8'),
+      readFile(path.join(saida, 'images.ts'), 'utf8'),
+      readdir(path.join(saida, 'images')),
+    ]);
+    return {
+      poses: (JSON.parse(catalogo) as { poses: { slug: string; relacionadas: string[] }[] }).poses,
+      tudo: [catalogo, codigo, ...arquivos].join('\n'),
+    };
   };
-  const vazia = () => access(path.join(saida, 'poses.json')).then(() => false, () => true);
+  const vazia = () =>
+    access(path.join(saida, 'poses.json')).then(
+      () => false,
+      () => true,
+    );
   return { sync, gerado, vazia };
 }
 
@@ -67,11 +88,17 @@ describe('sync-poses', () => {
     const r = await sync();
     assert.equal(r.codigo, 0, r.texto);
     const g = await gerado();
-    assert.deepEqual(g.poses.map((p) => p.slug), ['gato']);
+    assert.deepEqual(
+      g.poses.map((p) => p.slug),
+      ['gato'],
+    );
     assert.doesNotMatch(g.tudo, /secreta|esquecida/i);
   });
   it('"revisado" escrito como texto não vale', async () => {
-    const { sync, gerado } = await montar({ Gato: { revisado: true, slug: 'gato' }, Quase: { slug: 'quase', extra: 'revisado: "true"\n' } });
+    const { sync, gerado } = await montar({
+      Gato: { revisado: true, slug: 'gato' },
+      Quase: { slug: 'quase', extra: 'revisado: "true"\n' },
+    });
     assert.equal((await sync()).codigo, 0);
     assert.doesNotMatch((await gerado()).tudo, /quase/i);
   });
