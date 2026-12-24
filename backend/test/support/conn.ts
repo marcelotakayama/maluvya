@@ -17,6 +17,7 @@ export const configTeste = (sobre: Partial<Config> = {}): Config => ({
   caminhoCookie: '/contas',
   cabecalhoIp: CABECALHO_IP,
   limiteIp: 60,
+  alertaUrl: undefined,
   limiteGeral: 300,
   limiteEmail: 5,
   janelaLimite: 900,

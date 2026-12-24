@@ -1,5 +1,6 @@
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { nomeDoErro } from '../../../aplicacao/log.ts';
+import type { Observador } from './observacao.ts';
 
 /**
  * Cabeçalho com o endereço da conexão. É sempre sobrescrito aqui, então o cliente
@@ -76,10 +77,12 @@ export async function escreverResposta(res: ServerResponse, r: Response): Promis
 }
 
 /** Servidor HTTP do backend. Erro que escapar da API vira 500 sem corpo, com só o nome no log. */
-export function criarServidor(api: Api): Server {
+export function criarServidor(api: Api, observador?: Pick<Observador, 'acompanhar'>): Server {
   return createServer({ requestTimeout: 15_000 }, async (req, res) => {
     try {
-      await escreverResposta(res, await api(paraRequest(req)));
+      const pedido = paraRequest(req);
+      const responder = () => api(pedido);
+      await escreverResposta(res, await (observador ? observador.acompanhar(pedido.method, new URL(pedido.url).pathname, responder) : responder()));
     } catch (e) {
       console.error('servidor: erro inesperado', nomeDoErro(e));
       if (!res.headersSent) res.statusCode = 500;

@@ -19,6 +19,8 @@ export type Config = ConfigHttp & {
   arquivosUrl: string;
   /** Certificado raiz (PEM) do Postgres; undefined = conexão sem conferir o certificado. */
   dbCa: string | undefined;
+  /** Webhook que recebe um aviso quando a API responde erro 5xx. */
+  alertaUrl: string | undefined;
   /** Pedidos por IP, por minuto, somando todas as rotas. */
   limiteGeral: number;
   /** Tentativas erradas de senha ou código por e-mail, por janela. */
@@ -80,6 +82,7 @@ export function lerConfig(env: Env): Config {
     caminhoCookie: env.MALUVYA_CAMINHO_COOKIE ?? '/',
     cabecalhoIp: (env.MALUVYA_CABECALHO_IP ?? CABECALHO_IP_REMOTO).toLowerCase(),
     limiteIp: positivo(env.MALUVYA_LIMITE_IP, 60),
+    alertaUrl: env.MALUVYA_ALERTA_URL || undefined,
     limiteGeral: positivo(env.MALUVYA_LIMITE_GERAL, 300),
     limiteEmail: positivo(env.MALUVYA_LIMITE_EMAIL, 5),
     janelaLimite: positivo(env.MALUVYA_JANELA_LIMITE, 15 * 60),

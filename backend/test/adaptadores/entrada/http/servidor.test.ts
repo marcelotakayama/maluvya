@@ -199,3 +199,18 @@ describe('corpoDe/1', () => {
     assert.equal(ignorar(), undefined);
   });
 });
+
+describe('criarServidor/2 · com observador', () => {
+  it('passa cada pedido por ele, só com o caminho, sem os parâmetros', async () => {
+    const vistos: string[][] = [];
+    const observado = criarServidor(async () => new Response(null, { status: 204 }), {
+      acompanhar: (metodo, caminho, fazer) => (vistos.push([metodo, caminho]), fazer()),
+    });
+    await new Promise<void>((ok) => observado.listen(0, '127.0.0.1', ok));
+    const a = observado.address();
+    const r = await fetch(`http://127.0.0.1:${typeof a === 'object' && a ? a.port : 0}/admin/usuarios?busca=bia@example.com`);
+    await new Promise<void>((ok) => observado.close(() => ok()));
+    assert.equal(r.status, 204);
+    assert.deepEqual(vistos, [['GET', '/admin/usuarios']]);
+  });
+});
