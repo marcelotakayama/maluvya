@@ -1,0 +1,26 @@
+# O professor manda uma sequência para análise.
+appId: com.maluvya.app
+name: Enviar uma publicação
+env:
+  EMAIL: professor@example.com
+  SENHA: professor-maluvya-teste
+---
+- runFlow: passos/entrar.yaml
+- tapOn: Prontas
+- tapOn:
+    id: minhas-publicacoes
+- tapOn:
+    id: nova-publicacao
+- tapOn:
+    id: nome
+- inputText: Roteiro ${Date.now()}
+- hideKeyboard
+- tapOn:
+    id: descricao
+- inputText: Para soltar as costas depois do trabalho.
+- hideKeyboard
+- runFlow: passos/escolher-postura.yaml
+- extendedWaitUntil:
+    visible:
+      id: publicacao-status
+    timeout: 15000

@@ -1,0 +1,33 @@
+# Entra e abre um chamado. O atendimento recusa texto igual e aceita 5 por dia: cada vez leva um número.
+appId: com.maluvya.app
+name: Abrir um chamado
+env:
+  EMAIL: aluno@example.com
+  SENHA: aluno-maluvya-teste
+---
+- runFlow: passos/entrar.yaml
+- tapOn:
+    id: botao-conta
+- tapOn:
+    id: ir-suporte
+- tapOn:
+    id: novo-chamado
+- tapOn:
+    id: categoria-duvida
+- tapOn:
+    id: assunto
+- inputText: Como mudo a ordem das posturas?
+- hideKeyboard
+- tapOn:
+    id: descricao-chamado
+- inputText: Quero trocar a ordem das posturas da sequência ${Date.now()}.
+- hideKeyboard
+- scrollUntilVisible:
+    element:
+      id: enviar-chamado
+- tapOn:
+    id: enviar-chamado
+- extendedWaitUntil:
+    visible:
+      id: mensagem
+    timeout: 15000

@@ -38,6 +38,9 @@ Verificação de saúde: `GET /saude` (200, ou 503 sem banco). Variáveis (as se
 | `MALUVYA_ARQUIVOS_URL` | deixe vazia (usa `SUPABASE_URL`). Só para quando o app precisa de outro endereço para os arquivos |
 | `MALUVYA_ORIGENS` | `https://app.<dominio>` |
 | `MALUVYA_CABECALHO_IP` | cabeçalho de IP que a hospedagem **sobrescreve** (ex.: `fly-client-ip`). Se o cliente puder forjá-lo, o limite por IP não vale |
+| `MALUVYA_ALERTA_URL` | webhook do Slack ou Discord que recebe um aviso quando a API dá erro (no máximo um a cada 5 minutos). Opcional, mas sem ele ninguém fica sabendo |
+
+O log sai em JSON, uma linha por pedido, com rota, status, tempo e número do pedido, que também vai no cabeçalho `X-Pedido-Id`. Não leva e-mail, IP nem conteúdo.
 
 `MALUVYA_LIMITE_GERAL` (padrão 300) é o máximo de pedidos por IP por minuto, contado em cada instância. Escolas e academias dividem um IP: aumente se alguém reclamar.
 
@@ -60,4 +63,24 @@ Os cabeçalhos de segurança, com a CSP daquele build, ficam em `app/dist/_heade
 - [ ] Num celular real: cadastro, código, login, recuperação, troca de e-mail e de senha, exclusão, e abrir sem internet já logado. Abrir um chamado com foto e vídeo, e responder como admin.
 - [ ] Alguém olha o painel todo dia: chamado novo e sequência para aprovar só avisam dentro do app.
 - [ ] Os e-mails chegam na caixa de entrada (Gmail e Outlook), não no spam.
-- [ ] Teste de restauração do backup e alerta para `/saude`.
+- [ ] Alerta para `/saude` fora do ar, e um erro de propósito para ver o aviso de `MALUVYA_ALERTA_URL` chegar.
+- [ ] Roteiros no Android: gere o APK de `preview` apontando para o ensaio, instale e rode `maestro test app/maestro` (contas de teste da seed; com outras, `-e EMAIL=... -e SENHA=...`).
+- [ ] TalkBack ligado e letra do Android no tamanho máximo: entrar, abrir uma postura, praticar e abrir um chamado.
+
+## 7. Ambiente de ensaio
+Uma cópia de tudo, com outro projeto do Supabase e outros endereços (ex.: `ensaio.<dominio>` e `api-ensaio.<dominio>`), sem dados reais. Toda versão passa por ele antes.
+- [ ] Migrations primeiro no ensaio (`npx supabase db push`), depois em produção.
+- [ ] Carga: `npm run carga` mede a API nesta máquina, com o banco local. Serve para comparar antes e depois de uma mudança; o limite de verdade só aparece no ensaio.
+
+## 8. Backup e restauração
+`npm run ensaio:backup` copia o banco local, restaura num banco vazio, compara tabela por tabela e apaga a cópia. Rode quando mudar o banco. Em produção:
+- [ ] Restaure um backup do Supabase num projeto **novo** (nunca por cima do atual), a cada 3 meses, e confira o login e o número de contas. Anote quanto demorou: é o tempo que o app ficaria fora.
+- [ ] Os anexos dos chamados não entram no backup do banco. Se precisarem sobreviver, copie o bucket à parte.
+- [ ] Depois de restaurar, quem excluiu a conta depois do backup volta a existir: apague de novo.
+
+## 9. Voltar atrás
+- **API**: publique as imagens com o hash do commit (`maluvya-api:<commit>`), nunca só `latest`. Voltar é apontar para a anterior.
+- **Site**: Cloudflare Pages e Netlify guardam as publicações; volte pela lista, que leva junto o `_headers` certo.
+- **Android**: a loja não volta versão. Use o lançamento gradual (10%, depois 50%) e pause se der problema; a correção é uma versão nova.
+- **Banco**: migration não volta. Escreva cada uma de modo que a versão anterior da API continue funcionando (acrescente primeiro, remova só na publicação seguinte) e corrija com outra migration.
+- Ordem de publicação: banco, API, site, Android.

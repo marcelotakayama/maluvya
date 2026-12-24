@@ -34,6 +34,7 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - **Resultado, não exceção**: caso de uso devolve `{ ok: true, valor } | { ok: false, erro }` (`dominio/compartilhado/resultado.ts`). `throw` só para o inesperado (banco fora do ar, bug), que vira 500.
 - **Banco**: o serviço conecta direto no Postgres (`MALUVYA_DB_URL`) e cada consulta troca de papel com `comoPapel()` (`authenticated` com `auth.uid()` do usuário, ou `service_role`): a RLS continua valendo.
 - **Rotas em `entrada/http/`**: `sessao.ts` (quem pede e as `deps` dele), `rota.ts` (moldes `comConsulta`, `comEnvio` e `comSessao`) e um arquivo por contexto. Rota nova usa os moldes.
+- **Log e alerta** (`entrada/http/observacao.ts`, `saida/alerta.ts`): uma linha JSON por pedido, com número próprio, que também volta em `X-Pedido-Id`. Nunca leva e-mail, IP, corpo nem parâmetros da URL. Resposta 5xx avisa em `MALUVYA_ALERTA_URL` (webhook), no máximo uma vez a cada 5 minutos.
 - **Limite geral**: 300 pedidos por IP por minuto em todas as rotas menos `/saude` (`aplicacao/limites/geral.ts`, em memória, por instância; `MALUVYA_LIMITE_GERAL`).
 - Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `recuperar`, `redefinir`, `sessao` (GET), `sair` e `renovar` (só nativo); com sessão, `/contas/senha`, `email`, `email/confirmar`, `perfil`, `aceite`, `dados` (GET), `excluir` e `duas-etapas/iniciar`, `confirmar` e `desativar`; `/saude` (GET, para a hospedagem); `/sequencias` (GET), `/sequencias/salvar` e `/sequencias/excluir`; `/admin/resumo` e `/admin/usuarios` (GET) e `/admin/usuarios/papel` (só admin); `/publicacoes*`, `/suporte/*` e as de revisão e atendimento em `/admin/*` (lista completa no topo do contrato). Formatos em `contrato/src/index.ts`.
 - Contexto novo: `dominio/<nome>/` + `aplicacao/<nome>/` (casos de uso e portas) + adaptadores de saída + rotas em `adaptadores/entrada/http/` + ligação em `principal/app.ts` + tipos no `contrato`. Cada arquivo com seu teste espelhado.
@@ -79,6 +80,7 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - Apagar a linha de `anexos` põe o caminho em `arquivos_a_apagar`; o serviço apaga do Storage a cada 10 minutos (`limparArquivos`).
 - Avisos só dentro do app (`useNovidades()`: ponto no botão da conta). Sem e-mail nem push. `limpar_expirados()` encerra chamado parado há 14 dias.
 - No Android em dev, os anexos precisam de `MALUVYA_ARQUIVOS_URL=http://<ip-do-pc>:54321` em `backend/.env`.
+- **Acessibilidade na web**: use `aria-checked`, `aria-disabled` e afins (o `accessibilityState` não chega ao navegador), e `accessibilityLabel=""` em imagem decorativa (no `expo-image` é ele que vira o `alt`). O título da página vem de `TelaConta`.
 - Dados de tela que vêm da API: `useRecurso(rota)` com `<ComRecurso>`, e `useAcao()` para enviar (`app/src/lib/useRecurso.ts`).
 
 ### Papéis de usuário
@@ -106,7 +108,9 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - **HTTP**: `pedido()` de `test/support/conn.ts` monta um `Request` em memória para o roteador, como o `Phoenix.ConnTest`; o servidor node:http é testado numa porta livre.
 - **Cobertura no backend**: 100% de linhas e de funções e 95% de ramos, senão `npm test` falha. Callback que nunca roda (ex.: `.catch(() => {})`) conta como função sem teste: use `try/catch`.
 - **Banco**: RLS, grants e triggers em pgTAP (`supabase/tests/*.sql`, `npm run db:test`). **Ponta a ponta**: `backend/e2e/` sobe o serviço de verdade (`main.ts`) numa porta livre contra o Supabase local (`npm run test:e2e`).
-- `content/` também tem testes (`content/test/`), e `app/test/` confere a trava do build de produção. O app (React Native) não tem lógica própria além de tela e transporte; o que for regra vai para o backend ou para `content/`, onde é testado.
+- **Fluxos no navegador**: `app/test-web/` (`npm run test:web`) usa o Chrome instalado (`playwright-core`), o site exportado em `app/dist-teste` com a CSP e a API numa porta própria. Cada tela aberta passa pelo `axe-core` (WCAG 2.2 AA) e qualquer violação da CSP reprova. Tela nova importante entra nesses fluxos. Fica fora do precommit pelo tempo; a CI roda.
+- **Android**: roteiros do Maestro em `app/maestro/` (`maestro test app/maestro`, com o APK de `preview` instalado). Não rodam na CI.
+- `content/` também tem testes (`content/test/`), `scripts/test/` garante que pose não revisada nunca sai no sync (vault falso, `MALUVYA_SAIDA`), e `app/test/` confere a trava do build de produção. O app (React Native) não tem lógica própria além de tela e transporte; o que for regra vai para o backend ou para `content/`, onde é testado.
 
 ## Obsidian é a fonte da verdade
 
@@ -161,6 +165,9 @@ npm run db:start                     # Supabase local (precisa do Docker Desktop
 npm test                             # testes do app (config), de content e do backend (backend com cobertura mínima; banco local no ar)
 npm run db:test                      # pgTAP: RLS, grants e triggers (supabase/tests/*.sql)
 npm run test:e2e                     # ponta a ponta: sobe o serviço e usa o Supabase local
+npm run test:web                     # fluxos no Chrome com o site exportado, a CSP e a API de verdade, e acessibilidade (axe); ~3 min, na CI
+npm run carga                        # carga na API com o banco local (~25 s)
+npm run ensaio:backup                # copia, restaura e compara o banco local
 npm run precommit                    # typecheck, lint, test e db:test em paralelo, depois test:e2e (o pre-push e o CI rodam este)
 npm run exportar:web                 # build do site em app/dist, com a CSP daquele build em dist/_headers
 npm run duas-etapas:remover -- <email> # para quem perdeu o aplicativo autenticador
