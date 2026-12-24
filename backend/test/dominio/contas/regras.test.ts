@@ -1,9 +1,13 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { PRIVACIDADE, TERMOS } from '../../../../content/src/legal.ts';
 import {
+  authIndisponivel,
   deveOcultar,
+  DOCUMENTOS_VIGENTES,
   eraAMesmaSenha,
   esquemas,
+  faltaAceite,
   metadadosDoCadastro,
   sufixoNaLista,
   traduzirErroAuth,
@@ -185,5 +189,27 @@ describe('sufixoNaLista/2', () => {
   it('sufixo ausente não está na lista', () => {
     assert.equal(sufixoNaLista(resposta, 'FFFFF'), false);
     assert.equal(sufixoNaLista('', 'FFFFF'), false);
+  });
+});
+
+describe('authIndisponivel/1', () => {
+  it('rede, limite e erro interno não dizem nada sobre a sessão', () => {
+    for (const status of [undefined, 0, 429, 500, 503]) assert.equal(authIndisponivel({ status }), true, String(status));
+  });
+  it('recusa do token é resposta de verdade', () => {
+    for (const status of [400, 401, 403]) assert.equal(authIndisponivel({ status }), false, String(status));
+  });
+});
+
+describe('faltaAceite/1', () => {
+  it('com as duas versões vigentes, não falta nada, mesmo com aceites antigos', () => {
+    assert.equal(faltaAceite([{ documento: 'termos', versao: '2020-01-01' }, ...DOCUMENTOS_VIGENTES]), false);
+  });
+  it('falta se só um documento está em dia ou se nenhum foi aceito', () => {
+    assert.equal(faltaAceite(DOCUMENTOS_VIGENTES.slice(1)), true);
+    assert.equal(faltaAceite([]), true);
+  });
+  it('as versões vigentes são as dos textos publicados no app', () => {
+    assert.deepEqual([VERSAO_TERMOS, VERSAO_PRIVACIDADE], [TERMOS.versao, PRIVACIDADE.versao]);
   });
 });

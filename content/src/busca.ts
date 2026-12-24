@@ -1,5 +1,6 @@
-import { filtrosVazios, FACETAS, ROTULOS, type Faceta, type Filtros } from './filtros.ts';
+import { filtrar, filtrosVazios, FACETAS, juntar, ROTULOS, type Faceta, type Filtros } from './filtros.ts';
 import { normalizar } from './normalizar.ts';
+import type { Pose } from './schema.ts';
 
 /**
  * Busca em linguagem natural: "alongar quadril de pé" vira
@@ -124,4 +125,34 @@ export function interpretarBusca(texto: string): BuscaInterpretada {
   }
 
   return { filtros, resto: sobra.join(' '), reconhecidos };
+}
+
+/** Resultado da busca com filtros: o que a lista mostra e o que o texto quis dizer. */
+export interface ResultadoBusca {
+  interpretada: BuscaInterpretada;
+  /** Filtros que valeram: os fixados mais os entendidos no texto. */
+  efetivos: Filtros;
+  /** Texto que sobrou para procurar nos nomes. */
+  resto: string;
+  resultados: Pose[];
+  /** Termos entendidos que ainda não são filtro. */
+  sugestoes: Reconhecido[];
+}
+
+export function buscarPoses(poses: readonly Pose[], filtros: Filtros, q: string): ResultadoBusca {
+  const interpretada = interpretarBusca(q);
+  const efetivos = juntar(filtros, interpretada.filtros);
+  const viaInterpretacao = filtrar(poses, efetivos, interpretada.resto);
+  // Se a leitura "inteligente" zerou mas o texto puro acha algo (ex.: um nome
+  // de pose que contém "deitado"), vale o texto puro.
+  if (viaInterpretacao.length === 0 && q.trim()) {
+    const viaTexto = filtrar(poses, filtros, q);
+    if (viaTexto.length > 0) return { interpretada, efetivos: filtros, resto: q, resultados: viaTexto, sugestoes: [] };
+  }
+  const sugestoes = interpretada.reconhecidos.filter(
+    (t, i, xs) =>
+      !(filtros[t.faceta] as string[]).includes(t.valor) &&
+      xs.findIndex((o) => o.faceta === t.faceta && o.valor === t.valor) === i,
+  );
+  return { interpretada, efetivos, resto: interpretada.resto, resultados: viaInterpretacao, sugestoes };
 }

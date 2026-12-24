@@ -144,3 +144,42 @@ describe('criarAuthGotrue/1 · contra o Auth local', () => {
     assert.equal(r.ok, false);
   });
 });
+
+describe('criarAuthGotrue/1 · recuperação, senha e troca de e-mail', () => {
+  const casos: [string, (a: ReturnType<typeof criarAuthGotrue>) => Promise<unknown>, string, string, unknown][] = [
+    ['recuperarSenha', (a) => a.recuperarSenha('a@example.com'), 'POST', '/recover', { email: 'a@example.com' }],
+    ['verificarRecuperacao', (a) => a.verificarRecuperacao('a@example.com', '1'), 'POST', '/verify', { type: 'recovery', email: 'a@example.com', token: '1' }],
+    ['pedirTrocaEmail', (a) => a.pedirTrocaEmail('at', 'b@example.com'), 'PUT', '/user', { email: 'b@example.com' }],
+    ['confirmarTrocaEmail', (a) => a.confirmarTrocaEmail('b@example.com', '2'), 'POST', '/verify', { type: 'email_change', email: 'b@example.com', token: '2' }],
+    ['definirSenha com a atual', (a) => a.definirSenha('at', 'nova', 'velha'), 'PUT', '/user', { password: 'nova', current_password: 'velha' }],
+  ];
+  for (const [nome, fazer, metodo, caminho, esperado] of casos) {
+    it(`${nome}: ${metodo} ${caminho}`, async () => {
+      const { auth, f } = montar(() => respostaJson(200, corpoSessao));
+      await fazer(auth);
+      assert.deepEqual([f.pedidos[0]?.init.method, f.pedidos[0]?.url, corpo(f.pedidos[0]?.init)], [metodo, `${URL_AUTH}/auth/v1${caminho}`, esperado]);
+    });
+  }
+
+  it('enviarCodigoIsca: GET /reauthenticate com o token, sem corpo', async () => {
+    const { auth, f } = montar(() => respostaJson(200, {}));
+    assert.deepEqual(await auth.enviarCodigoIsca('at'), ok(null));
+    assert.deepEqual([f.pedidos[0]?.url, f.pedidos[0]?.init.method, f.pedidos[0]?.init.body], [`${URL_AUTH}/auth/v1/reauthenticate`, 'GET', undefined]);
+    assert.equal(cabecalhos(f.pedidos[0]?.init).Authorization, 'Bearer at');
+  });
+
+  it('confirmarTrocaEmail: sem sessão enquanto falta o outro lado; erro passa adiante', async () => {
+    assert.deepEqual(await montar(() => respostaJson(200, { msg: 'falta o outro' })).auth.confirmarTrocaEmail('a', '1'), ok(null));
+    assert.deepEqual(
+      await montar(() => respostaJson(403, { error_code: 'otp_expired' })).auth.confirmarTrocaEmail('a', '1'),
+      falha({ status: 403, codigo: 'otp_expired' }),
+    );
+  });
+
+  it('repassa o IP de quem pediu só quando ele é informado', async () => {
+    const f = fetchFalso(() => respostaJson(200, {}));
+    await criarAuthGotrue({ url: URL_AUTH, chave: 'c', fetch: f, ip: '10.0.0.1' }).recuperarSenha('a');
+    await criarAuthGotrue({ url: URL_AUTH, chave: 'c', fetch: f }).recuperarSenha('a');
+    assert.deepEqual(f.pedidos.map((p) => cabecalhos(p.init)['Sb-Forwarded-For']), ['10.0.0.1', undefined]);
+  });
+});

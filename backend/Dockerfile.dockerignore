@@ -1,0 +1,10 @@
+# Só entra o que o Dockerfile copia; segredos (.env) e o resto do repositório ficam de fora.
+*
+!package.json
+!package-lock.json
+!app/package.json
+!content/package.json
+!contrato/package.json
+!scripts/package.json
+!backend/package.json
+!backend/src

@@ -3,7 +3,14 @@ import type { CodigoErro, Falha } from '../../../dominio/compartilhado/erros.ts'
 
 /** CORS só para as origens permitidas, com credenciais (cookie). */
 export function cabecalhosCors(origem: string | null, origens: string[]): Headers {
-  const h = new Headers({ 'Cache-Control': 'no-store', Vary: 'Origin' });
+  const h = new Headers({
+    'Cache-Control': 'no-store',
+    Vary: 'Origin',
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'no-referrer',
+    // Só tem efeito em HTTPS; em http://localhost o navegador ignora.
+    'Strict-Transport-Security': 'max-age=31536000',
+  });
   if (origem && origens.includes(origem)) {
     h.set('Access-Control-Allow-Origin', origem);
     h.set('Access-Control-Allow-Credentials', 'true');
@@ -32,6 +39,16 @@ const STATUS: Record<CodigoErro, number> = {
   sem_permissao: 403,
   proprio_papel: 400,
   usuario_inexistente: 404,
+  ultimo_admin: 409,
+  limite_sequencias: 409,
+  inexistente: 404,
+  desatualizado: 409,
+  limite_chamados: 429,
+  chamado_repetido: 409,
+  chamado_encerrado: 409,
+  suporte_bloqueado: 403,
+  limite_anexos: 429,
+  anexos_indisponiveis: 503,
   muitas_tentativas: 429,
   falha: 502,
 };

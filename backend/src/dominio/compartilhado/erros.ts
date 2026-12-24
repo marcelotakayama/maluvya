@@ -13,6 +13,16 @@ export type CodigoErro =
   | 'sem_permissao'
   | 'proprio_papel'
   | 'usuario_inexistente'
+  | 'ultimo_admin'
+  | 'limite_sequencias'
+  | 'inexistente'
+  | 'desatualizado'
+  | 'limite_chamados'
+  | 'chamado_repetido'
+  | 'chamado_encerrado'
+  | 'suporte_bloqueado'
+  | 'limite_anexos'
+  | 'anexos_indisponiveis'
   | 'falha';
 
 /** Falha de regra: o código e, para dados inválidos, a mensagem de cada campo (pt-BR). */

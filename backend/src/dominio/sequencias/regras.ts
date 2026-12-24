@@ -1,0 +1,37 @@
+import { z } from 'zod';
+
+/** Posturas numa sequência. Na prática, "quantas quiser"; o teto só evita abuso. */
+export const MAX_ITENS = 200;
+/** Sequências por conta. */
+export const MAX_SEQUENCIAS = 200;
+/** Tempo de uma postura ou do descanso, em segundos. */
+export const TEMPO_MIN = 5;
+export const TEMPO_MAX = 1800;
+
+/** `duracao` null = sem tempo: a pessoa avança sozinha. */
+export type ItemSequencia = { pose: string; duracao: number | null };
+
+/** `descanso`: segundos entre uma postura e a próxima; null = sem descanso. */
+export type DadosSequencia = { id: string; nome: string; itens: ItemSequencia[]; descanso: number | null };
+
+const TEMPO_INVALIDO = 'Use um tempo entre 5 segundos e 30 minutos.';
+const tempo = z.number({ error: TEMPO_INVALIDO }).int(TEMPO_INVALIDO).min(TEMPO_MIN, TEMPO_INVALIDO).max(TEMPO_MAX, TEMPO_INVALIDO).nullable();
+
+// O catálogo de posturas vive no app; aqui só se confere o formato do slug.
+const item = z.object({
+  pose: z.string({ error: 'Postura inválida.' }).max(100, 'Postura inválida.').regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Postura inválida.'),
+  duracao: tempo,
+});
+
+export const esquemasSequencias = {
+  salvar: z.object({
+    id: z.uuid({ error: 'Sequência inválida.' }),
+    nome: z.string({ error: 'Dê um nome para a sequência.' }).trim().min(1, 'Dê um nome para a sequência.').max(80, 'Use até 80 caracteres.'),
+    itens: z
+      .array(item, { error: 'Adicione pelo menos uma postura.' })
+      .min(1, 'Adicione pelo menos uma postura.')
+      .max(MAX_ITENS, `Use até ${MAX_ITENS} posturas por sequência.`),
+    descanso: tempo,
+  }),
+  excluir: z.object({ id: z.uuid({ error: 'Sequência inválida.' }) }),
+};

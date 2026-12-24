@@ -17,6 +17,7 @@ describe('cabecalhosCors/2', () => {
       assert.equal(h.get('Access-Control-Allow-Origin'), null);
       assert.equal(h.get('Cache-Control'), 'no-store');
       assert.equal(h.get('Vary'), 'Origin');
+      assert.equal(h.get('X-Content-Type-Options'), 'nosniff');
     }
   });
 });
@@ -44,6 +45,16 @@ describe('statusDoErro/1', () => {
     sem_permissao: 403,
     proprio_papel: 400,
     usuario_inexistente: 404,
+    ultimo_admin: 409,
+    limite_sequencias: 409,
+    inexistente: 404,
+    desatualizado: 409,
+    limite_chamados: 429,
+    chamado_repetido: 409,
+    chamado_encerrado: 409,
+    suporte_bloqueado: 403,
+    limite_anexos: 429,
+    anexos_indisponiveis: 503,
     muitas_tentativas: 429,
     falha: 502,
   };

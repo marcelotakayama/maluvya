@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { comoPapel } from '../../../../src/adaptadores/saida/postgres/banco.ts';
+import { bancoNoAr, comoPapel, type Banco } from '../../../../src/adaptadores/saida/postgres/banco.ts';
 import { conectar, itComBanco } from '../../../support/banco.ts';
 import { criarUsuario } from '../../../support/fabrica.ts';
 
@@ -38,5 +38,15 @@ describe('comoPapel/4', () => {
   it('fora de transação, abre e fecha a própria', async () => {
     const [r] = await comoPapel(conectar(), 'service_role', null, (t) => t`select current_user as papel`);
     assert.equal(r?.papel, 'service_role');
+  });
+});
+
+describe('bancoNoAr/2', () => {
+  itComBanco('true quando o banco responde', async (tx) => {
+    assert.equal(await bancoNoAr(tx), true);
+  });
+  it('false quando a consulta falha ou passa do prazo', async () => {
+    assert.equal(await bancoNoAr((() => Promise.reject(new Error('fora'))) as unknown as Banco), false);
+    assert.equal(await bancoNoAr((() => new Promise(() => {})) as unknown as Banco, 10), false);
   });
 });

@@ -12,6 +12,9 @@ describe('lerConfig/1', () => {
       dbUrl: 'postgresql://banco',
       supabaseUrl: 'http://127.0.0.1:54321',
       chavePublica: 'pub',
+      chaveSecreta: undefined,
+      arquivosUrl: 'http://127.0.0.1:54321',
+      dbCa: undefined,
       origens: ['http://localhost:8081'],
       caminhoCookie: '/',
       cabecalhoIp: CABECALHO_IP_REMOTO,
@@ -46,6 +49,10 @@ describe('lerConfig/1', () => {
     assert.deepEqual([c.limiteIp, c.limiteEmail, c.janelaLimite], [10, 5, 900]);
   });
 
+  it('o endereço dos anexos pode ser outro (celular na rede local), sem barra no fim', () => {
+    assert.equal(lerConfig({ ...base, MALUVYA_ARQUIVOS_URL: 'http://192.168.0.2:54321/' }).arquivosUrl, 'http://192.168.0.2:54321');
+  });
+
   it('lê o caminho dos cookies', () => {
     assert.equal(lerConfig({ ...base, MALUVYA_CAMINHO_COOKIE: '/api/contas' }).caminhoCookie, '/api/contas');
   });
@@ -56,4 +63,44 @@ describe('lerConfig/1', () => {
       assert.throws(() => lerConfig(env), new RegExp(falta));
     });
   }
+});
+
+describe('lerConfig/1 · produção', () => {
+  const producao = {
+    ...base,
+    NODE_ENV: 'production',
+    SUPABASE_URL: 'https://projeto.supabase.co',
+    SUPABASE_SECRET_KEY: 'sb_secret_teste',
+    MALUVYA_ORIGENS: 'https://app.example',
+    MALUVYA_CABECALHO_IP: 'fly-client-ip',
+    MALUVYA_DB_CA: 'linha1\\nlinha2',
+  };
+
+  it('sobe com tudo no lugar, e o certificado de uma linha volta a ter quebras', () => {
+    const c = lerConfig(producao);
+    assert.deepEqual([c.chaveSecreta, c.dbCa], ['sb_secret_teste', 'linha1\nlinha2']);
+  });
+
+  for (const [nome, valor] of [
+    ['MALUVYA_ORIGENS', undefined],
+    ['MALUVYA_ORIGENS', ' , '],
+    ['MALUVYA_ORIGENS', 'https://app.example,http://localhost:8081'],
+    ['SUPABASE_URL', 'http://projeto.example'],
+    ['MALUVYA_ARQUIVOS_URL', 'http://arquivos.example'],
+    ['SUPABASE_SECRET_KEY', undefined],
+    ['SUPABASE_SECRET_KEY', 'sb_publishable_x'],
+    ['MALUVYA_CABECALHO_IP', undefined],
+    ['MALUVYA_DB_CA', undefined],
+  ] as const) {
+    it(`não sobe com ${nome} = ${valor ?? 'ausente'}`, () => {
+      assert.throws(() => lerConfig({ ...producao, [nome]: valor }), new RegExp(nome));
+    });
+  }
+
+  it('lista todos os problemas de uma vez, sem mostrar valores', () => {
+    assert.throws(
+      () => lerConfig({ ...base, NODE_ENV: 'production', SUPABASE_SECRET_KEY: 'valor-que-nao-pode-vazar' }),
+      (e: Error) => e.message.split('\n').length === 7 && !e.message.includes('valor-que-nao-pode-vazar'),
+    );
+  });
 });

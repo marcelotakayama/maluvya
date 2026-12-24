@@ -5,7 +5,7 @@ import { criarRoteador, ipDoCliente, ROTAS } from '../../../../src/adaptadores/e
 import { falha, ok } from '../../../../src/dominio/compartilhado/resultado.ts';
 import { CABECALHO_IP, configTeste, lerResposta, ORIGEM, pedido } from '../../../support/conn.ts';
 import { dadosCadastro, perfil, sessao, usuario } from '../../../support/fabrica.ts';
-import { authFalso, capturarLog, depsFalsas, limitesFalsos, type DepsFalsas } from '../../../support/fakes.ts';
+import { authFalso, capturarLog, depsFalsas, limitesFalsos, perfisFalsos, type DepsFalsas } from '../../../support/fakes.ts';
 
 const api = (deps: DepsFalsas = depsFalsas(), config = configTeste()) => criarRoteador(deps, config);
 const chamar = async (req: Request, deps?: DepsFalsas) => lerResposta(await api(deps)(req));
@@ -80,7 +80,7 @@ describe('criarRoteador/2 · porta de entrada', () => {
 
   it('toda rota declarada tem método, modos e ação', () => {
     for (const [caminho, rota] of Object.entries(ROTAS)) {
-      assert.match(caminho, /^\/(contas|admin)\//);
+      assert.match(caminho, /^\/((saude|sequencias|publicacoes)$|(contas|admin|sequencias|publicacoes|suporte)\/)/);
       assert.ok(rota.modos.length > 0 && typeof rota.fazer === 'function', caminho);
     }
   });
@@ -145,7 +145,7 @@ describe('POST /contas/verificar e /contas/entrar', () => {
   for (const [rota, corpo] of Object.entries(entradas)) {
     it(`${rota} na web: perfil no corpo e tokens só em cookie HttpOnly`, async () => {
       const r = await chamar(pedido(rota, { corpo }), deps());
-      assert.deepEqual(r.corpo, { logado: true, email: s.usuario.email, perfil: perfil() });
+      assert.deepEqual(r.corpo, { logado: true, email: s.usuario.email, perfil: perfil(), aceitePendente: false });
       assert.equal(r.cookies.length, 2);
       assert.ok(r.cookies.every((c) => c.includes('HttpOnly')));
       assert.equal('sessao' in (r.corpo ?? {}), false);
@@ -194,7 +194,7 @@ describe('POST /contas/renovar (nativo)', () => {
 describe('GET /contas/sessao', () => {
   it('web com cookie válido: logado, sem regravar cookies', async () => {
     const r = await chamar(pedido('/contas/sessao', { cookies: { mlv_at: 'at' } }));
-    assert.deepEqual(r.corpo, { logado: true, email: usuario().email, perfil: perfil() });
+    assert.deepEqual(r.corpo, { logado: true, email: usuario().email, perfil: perfil(), aceitePendente: false });
     assert.deepEqual(r.cookies, []);
   });
 
@@ -264,5 +264,93 @@ describe('POST /contas/sair', () => {
     const deps = depsFalsas();
     const r = await chamar(pedido('/contas/sair', { corpo: {}, origem: null }), deps);
     assert.deepEqual([r.corpo, deps.auth.chamadas], [{ ok: true }, []]);
+  });
+});
+
+describe('GET /saude', () => {
+  it('200 com o banco no ar, 503 sem ele', async () => {
+    const no = await chamar(pedido('/saude', { origem: null }));
+    const fora = await chamar(pedido('/saude', { origem: null }), depsFalsas({ bancoNoAr: async () => false }));
+    assert.deepEqual([no.status, no.corpo, fora.status, fora.corpo], [200, { ok: true }, 503, { ok: false }]);
+  });
+});
+
+describe('repasse do IP ao Auth', () => {
+  it('com authDoIp, cada pedido usa o Auth do próprio IP', async () => {
+    const ips: string[] = [];
+    const doIp = authFalso();
+    const deps = depsFalsas({ authDoIp: (ip) => (ips.push(ip), doIp) });
+    await chamar(pedido('/contas/recuperar', { corpo: { email: 'a@example.com' }, ip: '10.0.0.7' }), deps);
+    assert.deepEqual([ips, doIp.chamadas.length, deps.auth.chamadas.length], [['10.0.0.7'], 1, 0]);
+  });
+});
+
+describe('Auth fora do ar', () => {
+  it('/sessao responde 502 e não apaga os cookies', async () => {
+    const d = depsFalsas({ auth: authFalso({ usuarioDoToken: async () => falha({ status: 500 }) }) });
+    const r = await chamar(pedido('/contas/sessao', { cookies: { mlv_at: 'at', mlv_rt: 'rt' } }), d);
+    assert.deepEqual([r.status, r.corpo, r.cookies], [502, { erro: 'falha' }, []]);
+  });
+});
+
+describe('POST /contas/recuperar e /contas/redefinir', () => {
+  const corpo = { email: 'a@example.com', codigo: '123456', senha: 'uma senha nova' };
+  it('recuperar: ok; e-mail inválido e JSON quebrado: 400', async () => {
+    assert.deepEqual((await chamar(pedido('/contas/recuperar', { corpo }))).corpo, { ok: true });
+    for (const c of [{}, '{']) assert.equal((await chamar(pedido('/contas/recuperar', { corpo: c }))).status, 400);
+  });
+  it('redefinir entra com cookies na web e tokens no nativo', async () => {
+    assert.equal((await chamar(pedido('/contas/redefinir', { corpo }))).cookies.length, 2);
+    assert.ok((await chamar(pedido('/contas/redefinir', { corpo, origem: null }))).corpo?.sessao);
+  });
+  it('redefinir com dados inválidos ou JSON quebrado: 400', async () => {
+    for (const c of [{}, '{']) assert.equal((await chamar(pedido('/contas/redefinir', { corpo: c }))).status, 400);
+  });
+});
+
+describe('rotas com sessão', () => {
+  const corpos = {
+    '/contas/senha': { senhaAtual: 'x', senhaNova: 'uma senha nova' },
+    '/contas/email': { novoEmail: 'nova@example.com', senha: 'x' },
+    '/contas/email/confirmar': { novoEmail: 'nova@example.com', codigoAtual: '111111', codigoNovo: '222222' },
+    '/contas/perfil': { nome: 'Bia' },
+    '/contas/aceite': { aceite: true },
+    '/contas/excluir': { senha: 'x' },
+  };
+  const semSessao = () => depsFalsas({ auth: authFalso({ usuarioDoToken: async () => falha({ status: 401 }), renovar: async () => falha({ status: 400 }) }) });
+  // O token de acesso venceu, mas o de renovação vale.
+  const renovando = () => depsFalsas({ auth: authFalso({ usuarioDoToken: async () => falha({ status: 401 }) }) });
+  const cookies = { mlv_at: 'velho', mlv_rt: 'rt' };
+
+  for (const [rota, corpo] of Object.entries(corpos)) {
+    it(`${rota}: sem sessão, 401; com sessão, 200; dados inválidos ou JSON quebrado, 400`, async () => {
+      assert.equal((await chamar(pedido(rota, { corpo }), semSessao())).status, 401);
+      assert.equal((await chamar(pedido(rota, { corpo, cookies }))).status, 200);
+      assert.equal((await chamar(pedido(rota, { corpo, origem: null, bearer: 'at' }))).status, 200);
+      for (const c of [{}, '{']) assert.equal((await chamar(pedido(rota, { corpo: c, cookies }))).status, 400);
+    });
+    it(`${rota}: a sessão renovada no caminho não se perde, nem quando a regra recusa`, async () => {
+      assert.equal((await chamar(pedido(rota, { corpo, cookies }), renovando())).cookies.length, 2);
+      assert.equal((await chamar(pedido(rota, { corpo: {}, cookies }), renovando())).cookies.length, 2);
+    });
+  }
+
+  it('/contas/senha e /contas/email/confirmar devolvem a sessão nova ao nativo', async () => {
+    for (const rota of ['/contas/senha', '/contas/email/confirmar'] as const) {
+      assert.ok((await chamar(pedido(rota, { corpo: corpos[rota], origem: null, bearer: 'at' }))).corpo?.sessao, rota);
+    }
+  });
+  it('/contas/excluir apaga os cookies na web e não manda cookie ao nativo', async () => {
+    const corpo = corpos['/contas/excluir'];
+    assert.ok((await chamar(pedido('/contas/excluir', { corpo, cookies }))).cookies.every((c) => c.includes('Max-Age=0')));
+    assert.deepEqual((await chamar(pedido('/contas/excluir', { corpo, origem: null, bearer: 'at' }))).cookies, []);
+  });
+  it('/contas/dados: 401 sem sessão, cópia com sessão, 404 se a conta sumiu', async () => {
+    assert.equal((await chamar(pedido('/contas/dados'), semSessao())).status, 401);
+    const r = await chamar(pedido('/contas/dados', { cookies }));
+    assert.deepEqual([r.status, r.corpo?.dados], [200, { conta: { email: 'ana@example.com' } }]);
+    assert.match(String(r.corpo?.exportadoEm), /^\d{4}-/);
+    const sumiu = depsFalsas({ perfis: perfisFalsos({ exportar: async () => null }) });
+    assert.equal((await chamar(pedido('/contas/dados', { cookies }), sumiu)).status, 404);
   });
 });

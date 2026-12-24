@@ -17,4 +17,13 @@ export type Perfil = { nome: string; preferencias: Record<string, unknown>; pape
 /** Erro cru do serviço de autenticação (código e status HTTP), antes de virar regra. */
 export type ErroAuth = { codigo?: string; status?: number };
 
+export type Documento = 'termos' | 'privacidade';
+
+export type Consentimento = { documento: Documento; versao: string };
+
+export type ResultadoExclusao = 'excluida' | 'inexistente' | 'ultimo_admin';
+
+/** Que tipo de código o Auth confere: do cadastro, da recuperação ou da troca de e-mail. */
+export type TipoCodigo = 'email' | 'recovery' | 'email_change';
+
 export type EscopoSaida = 'local' | 'others' | 'global';

@@ -1,5 +1,5 @@
 import type { Resultado } from '../../dominio/compartilhado/resultado.ts';
-import type { EscopoSaida, ErroAuth, Perfil, Sessao, Usuario } from '../../dominio/contas/tipos.ts';
+import type { Consentimento, EscopoSaida, ErroAuth, Perfil, ResultadoExclusao, Sessao, Usuario } from '../../dominio/contas/tipos.ts';
 import type { Limites } from '../limites/index.ts';
 
 /** Porta para o serviço de autenticação (implementada pelo adaptador do GoTrue). */
@@ -7,10 +7,20 @@ export type PortaAuth = {
   cadastrar(email: string, senha: string, metadados: Record<string, unknown>): Promise<Resultado<null, ErroAuth>>;
   reenviarCodigo(email: string): Promise<Resultado<null, ErroAuth>>;
   verificarCodigo(email: string, codigo: string): Promise<Resultado<Sessao, ErroAuth>>;
+  /** Manda o código de recuperação. */
+  recuperarSenha(email: string): Promise<Resultado<null, ErroAuth>>;
+  verificarRecuperacao(email: string, codigo: string): Promise<Resultado<Sessao, ErroAuth>>;
+  /** Pede a troca de e-mail: um código vai para o endereço atual e outro para o novo. */
+  pedirTrocaEmail(acesso: string, novoEmail: string): Promise<Resultado<null, ErroAuth>>;
+  /** Manda ao e-mail atual um código que não serve para nada (ver `trocarEmail`). */
+  enviarCodigoIsca(acesso: string): Promise<Resultado<null, ErroAuth>>;
+  /** Confere um dos dois códigos. A sessão só vem (não nula) quando os dois lados já confirmaram. */
+  confirmarTrocaEmail(email: string, codigo: string): Promise<Resultado<Sessao | null, ErroAuth>>;
   entrarComSenha(email: string, senha: string): Promise<Resultado<Sessao, ErroAuth>>;
   renovar(renovacao: string): Promise<Resultado<Sessao, ErroAuth>>;
   usuarioDoToken(acesso: string): Promise<Resultado<Usuario, ErroAuth>>;
-  definirSenha(acesso: string, senha: string): Promise<Resultado<null, ErroAuth>>;
+  /** `atual`: a senha de agora, quando quem troca já a confirmou. */
+  definirSenha(acesso: string, senha: string, atual?: string): Promise<Resultado<null, ErroAuth>>;
   encerrarSessoes(acesso: string, escopo: EscopoSaida): Promise<Resultado<null, ErroAuth>>;
 };
 
@@ -18,6 +28,12 @@ export type PortaAuth = {
 export type RepoPerfis = {
   ler(usuarioId: string): Promise<Perfil | null>;
   atualizarNome(usuarioId: string, nome: string): Promise<void>;
+  /** Versões de Termos e Privacidade que a pessoa já aceitou. */
+  consentimentos(usuarioId: string): Promise<Consentimento[]>;
+  registrarAceite(usuarioId: string, documentos: Consentimento[]): Promise<void>;
+  /** Cópia de tudo o que guardamos sobre a pessoa; null se não há conta. */
+  exportar(usuarioId: string): Promise<Record<string, unknown> | null>;
+  excluir(usuarioId: string): Promise<ResultadoExclusao>;
 };
 
 export type VerificadorSenha = {
