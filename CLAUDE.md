@@ -17,6 +17,8 @@ Monorepo com npm workspaces. Node ≥ 22.13 (exigência do Expo SDK 58).
 
 Web: `output: static` (uma página por pose via `generateStaticParams`). O `+html.tsx` precisa renderizar `headNodes`/`bodyNodes` de `useServerDocumentContext` (SDK 58). Para larguras dependentes da janela, use `useLargura()` em vez de `useWindowDimensions` (hidratação). Filtros e busca vivem nos search params da rota.
 
+**CSP**: `app/csp.js` monta a política com o hash dos scripts do build. Endereço novo que a página precise chamar entra em `origensDoAmbiente`; sem isso o navegador bloqueia em produção e não em dev.
+
 Offline-first: `poses.json` e os WebP vão dentro do bundle. `content/generated/images.ts` mapeia slug -> `require()` porque o Metro só aceita require estático.
 
 ## Backend
@@ -31,7 +33,9 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - `principal/`: `config.ts` (ambiente), `app.ts` (raiz de composição: liga cada porta ao adaptador) e `main.ts` (sobe o servidor).
 - **Resultado, não exceção**: caso de uso devolve `{ ok: true, valor } | { ok: false, erro }` (`dominio/compartilhado/resultado.ts`). `throw` só para o inesperado (banco fora do ar, bug), que vira 500.
 - **Banco**: o serviço conecta direto no Postgres (`MALUVYA_DB_URL`) e cada consulta troca de papel com `comoPapel()` (`authenticated` com `auth.uid()` do usuário, ou `service_role`): a RLS continua valendo.
-- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `recuperar`, `redefinir`, `sessao` (GET), `sair` e `renovar` (só nativo); com sessão, `/contas/senha`, `email`, `email/confirmar`, `perfil`, `aceite`, `dados` (GET) e `excluir`; `/saude` (GET, para a hospedagem); `/sequencias` (GET), `/sequencias/salvar` e `/sequencias/excluir`; `/admin/resumo` e `/admin/usuarios` (GET) e `/admin/usuarios/papel` (só admin); `/publicacoes*`, `/suporte/*` e as de revisão e atendimento em `/admin/*` (lista completa no topo do contrato). Formatos em `contrato/src/index.ts`.
+- **Rotas em `entrada/http/`**: `sessao.ts` (quem pede e as `deps` dele), `rota.ts` (moldes `comConsulta`, `comEnvio` e `comSessao`) e um arquivo por contexto. Rota nova usa os moldes.
+- **Limite geral**: 300 pedidos por IP por minuto em todas as rotas menos `/saude` (`aplicacao/limites/geral.ts`, em memória, por instância; `MALUVYA_LIMITE_GERAL`).
+- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `recuperar`, `redefinir`, `sessao` (GET), `sair` e `renovar` (só nativo); com sessão, `/contas/senha`, `email`, `email/confirmar`, `perfil`, `aceite`, `dados` (GET), `excluir` e `duas-etapas/iniciar`, `confirmar` e `desativar`; `/saude` (GET, para a hospedagem); `/sequencias` (GET), `/sequencias/salvar` e `/sequencias/excluir`; `/admin/resumo` e `/admin/usuarios` (GET) e `/admin/usuarios/papel` (só admin); `/publicacoes*`, `/suporte/*` e as de revisão e atendimento em `/admin/*` (lista completa no topo do contrato). Formatos em `contrato/src/index.ts`.
 - Contexto novo: `dominio/<nome>/` + `aplicacao/<nome>/` (casos de uso e portas) + adaptadores de saída + rotas em `adaptadores/entrada/http/` + ligação em `principal/app.ts` + tipos no `contrato`. Cada arquivo com seu teste espelhado.
 - **Produção**: passo a passo em `docs/producao.md`; imagem em `backend/Dockerfile`. Com `NODE_ENV=production`, `lerConfig` recusa subir com configuração de dev (origem ou Supabase sem https, sem chave secreta, sem cabeçalho de IP, sem certificado do banco). O build de produção do app faz o mesmo (`app/producao.js`).
 - Hospedagem de produção ainda não escolhida (ex.: Cloud Run ou Fly.io). Atrás dela, configure `MALUVYA_CABECALHO_IP` com o cabeçalho de IP que ela garante (ex.: `fly-client-ip`); sem isso, o limite por IP usa o endereço da conexão.
@@ -43,6 +47,7 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - Sem `EXPO_PUBLIC_CONTA_API` (nativo) ou `EXPO_PUBLIC_CONTA_API_WEB` (web) no `app/.env.local`, o app só mostra um aviso (`indisponivel`).
 - **Falha do servidor nunca desloga**: só `nao_autenticado` apaga a sessão. Auth fora do ar vira `falha` (`authIndisponivel`), e a web sem resposta mostra "Sem conexão" (`sem_servidor`).
 - **Ação sensível pede a senha de novo** (`confirmarSenha`: trocar senha, trocar e-mail, excluir). Trocar senha ou e-mail abre uma sessão nova e derruba as outras.
+- **Duas etapas** (código de aplicativo autenticador, TOTP nativo do Auth; `aplicacao/contas/duas-etapas.ts`): sem ela na sessão, admin não usa nenhum poder de admin (`exigirPapel` responde `segundo_fator`). A API lê do Auth se a conta tem autenticador e, do token (`aal2`), se a sessão passou pela etapa. Com ela ativa, trocar senha ou e-mail, excluir e **recuperar a senha** pedem também `codigoFator`. No app: `<ComDuasEtapas>` em volta de tela de admin (o `TelaAdmin` já faz) e `<CampoFator>` onde a API pede. Perdeu o aplicativo: `npm run duas-etapas:remover -- <email>`.
 - Troca de e-mail exige um código de cada endereço. Se o novo já tem conta, a resposta é a mesma e o endereço atual recebe um código sem uso; por isso `troca-email.html` e `reautenticacao.html` precisam ser iguais, com o mesmo assunto.
 - **Termos e Política**: textos em `content/src/legal.ts`, versão também em `dominio/contas/regras.ts` (um teste confere). Versão nova = todo mundo aceita de novo no próximo acesso (`aceitePendente`).
 - Exclusão (`excluir_conta`) apaga tudo em cascata; o último admin não pode sair. Tabela nova com dado de usuário: FK em cascata para `auth.users` **e** entrada em `exportar_dados()`.
@@ -81,6 +86,7 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - `aluno` (padrão de todo cadastro), `professor` e `admin`, em hierarquia: cada papel pode tudo o que os de baixo podem (`temPapel` em `dominio/papeis/regras.ts`). Professor publica sequências com aprovação; admin aprova, atende chamados e gerencia papéis. Rota nova que dependa de papel usa `exigirPapel(deps, usuarioId, minimo)` de `aplicacao/papeis/`.
 - O papel é lido do banco a cada pedido, nunca do token nem do cliente. Vai na sessão (`perfil.papel`) só para o app decidir o que mostrar.
 - Ninguém escolhe nem muda o próprio papel: o cadastro ignora `papel` nos metadados, o dono não tem grant de update na coluna e o admin não troca o próprio papel (o sistema nunca fica sem admin). Só a service role troca, por `public.trocar_papel()`, que grava `trocas_papel` (quem, de, para, quando) e encerra as sessões do alvo.
+- **Registro do que o admin faz**: tabela `acoes_admin` (só se acrescenta; 1 ano), pela porta `aplicacao/auditoria/`. Ação nova de admin sobre dado ou conteúdo de outra pessoa chama `deps.auditoria.registrar`; nunca ponha texto escrito por alguém no `detalhe`. Ainda não há tela: consulte pelo banco.
 - **Painel de administração**: `app/src/app/(privado)/admin.tsx` e `(privado)/admin/` (botão na tela da conta, só para admin), com o transporte em `app/src/lib/conta/admin.ts`. Mostra o resumo das contas, as funções do admin (as que ainda não existem aparecem como "Em breve") e a lista de usuários com busca, paginação e troca de papel com confirmação. O app chama a API com o caminho inteiro (`chamarApi('/contas/...')`, `chamarApi('/admin/...')`).
 - Primeiro admin (ou qualquer troca com acesso ao servidor): `npm run papel -- <email> <aluno|professor|admin>`.
 - Contas de teste locais (`supabase/seed.sql`, carregadas no `db:reset`): `aluno@example.com` / `aluno-maluvya-teste` e `professor@example.com` / `professor-maluvya-teste`. Nunca ponha e-mail real na seed.
@@ -155,7 +161,9 @@ npm run db:start                     # Supabase local (precisa do Docker Desktop
 npm test                             # testes do app (config), de content e do backend (backend com cobertura mínima; banco local no ar)
 npm run db:test                      # pgTAP: RLS, grants e triggers (supabase/tests/*.sql)
 npm run test:e2e                     # ponta a ponta: sobe o serviço e usa o Supabase local
-npm run precommit                    # typecheck + lint + test + db:test + test:e2e (o pre-push e o CI rodam este)
+npm run precommit                    # typecheck, lint, test e db:test em paralelo, depois test:e2e (o pre-push e o CI rodam este)
+npm run exportar:web                 # build do site em app/dist, com a CSP daquele build em dist/_headers
+npm run duas-etapas:remover -- <email> # para quem perdeu o aplicativo autenticador
 npm run backend                      # serviço da API em dev (porta 4000, recarrega ao salvar; backend/.env)
 npm run papel -- <email> <papel>     # define o papel de uma conta (aluno, professor, admin) direto no banco
 npm run typecheck                    # todos os workspaces
