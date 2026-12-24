@@ -67,7 +67,6 @@ export default function DetalhePose() {
                   contentFit="contain"
                   accessibilityLabel={pose.descricaoImagem}
                   accessible
-                  accessibilityRole="image"
                 />
               )}
             </View>

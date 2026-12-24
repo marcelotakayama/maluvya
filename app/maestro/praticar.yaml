@@ -1,0 +1,31 @@
+# Entra, monta uma sequência e pratica até o resumo.
+appId: com.maluvya.app
+name: Praticar uma sequência
+env:
+  EMAIL: aluno@example.com
+  SENHA: aluno-maluvya-teste
+---
+- runFlow: passos/entrar.yaml
+- tapOn: Sequências
+- tapOn:
+    id: nova-sequencia
+- tapOn:
+    id: nome
+- inputText: Roteiro de teste
+- hideKeyboard
+- runFlow: passos/escolher-postura.yaml
+- assertVisible:
+    id: nome-sequencia
+    text: Roteiro de teste
+- tapOn:
+    id: iniciar
+- assertVisible:
+    id: posicao
+    text: 1 de 1
+- tapOn:
+    id: proxima
+- assertVisible:
+    id: resumo-posturas
+    text: "1"
+- tapOn:
+    id: concluir

@@ -1,6 +1,5 @@
 import type { Publicacao, RespostaOk, RespostaPublicacoes } from '@maluvya/contrato';
 import { router } from 'expo-router';
-import Head from 'expo-router/head';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ComRecurso } from '@/components/ComRecurso';
@@ -23,9 +22,6 @@ export default function MinhasPublicacoes() {
       titulo={admin ? 'Publicações do Maluvya' : 'Minhas publicações'}
       apoio={admin ? 'O que você publicar aqui entra no ar na hora, em nome do Maluvya.' : 'Cada sequência passa pela aprovação do Maluvya antes de aparecer para todos, com o seu nome.'}
     >
-      <Head>
-        <title>Publicações · Maluvya</title>
-      </Head>
       <ComDuasEtapas>{() => <Publicacoes />}</ComDuasEtapas>
     </TelaConta>
   );

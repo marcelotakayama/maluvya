@@ -12,7 +12,8 @@ export const INDICE_ILUSTRACOES = path.join(VAULT_ILUSTRACOES, 'Ilustracoes.md')
 export const INDICE_POSES = path.join(VAULT_POSES, 'Poses.md');
 
 export const REPO = path.resolve(import.meta.dirname, '..', '..');
-export const GENERATED = path.join(REPO, 'content', 'generated');
+/** Saída do sync. MALUVYA_SAIDA existe para os testes, que nunca tocam no conteúdo de verdade. */
+export const GENERATED = process.env.MALUVYA_SAIDA ?? path.join(REPO, 'content', 'generated');
 export const GENERATED_IMAGES = path.join(GENERATED, 'images');
 export const POSES_JSON = path.join(GENERATED, 'poses.json');
 export const IMAGES_TS = path.join(GENERATED, 'images.ts');

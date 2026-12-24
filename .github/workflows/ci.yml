@@ -53,3 +53,6 @@ jobs:
 
       - name: Typecheck, lint e testes
         run: npm run precommit
+
+      - name: Fluxos no navegador e acessibilidade
+        run: npm run test:web

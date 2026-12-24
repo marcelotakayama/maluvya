@@ -1,0 +1,170 @@
+// Os caminhos principais, no navegador, contra a API e o banco locais.
+// Rodar: npm run test:web (gera o site de teste antes). Precisa do Chrome e de `npm run db:start`.
+import assert from 'node:assert/strict';
+import { after, before, describe, it } from 'node:test';
+import { acessivel, cabeNaLargura, codigoDoApp, codigoDoEmail, emailNovo, ligar, pessoa, SENHA } from './apoio.mjs';
+
+let t;
+before(async () => (t = await ligar()));
+after(() => t?.desligar());
+
+async function cadastrar(p, nome) {
+  const email = emailNovo(nome.toLowerCase());
+  await p.abrir('/conta/cadastro');
+  await p.escrever('nome', nome);
+  await p.escrever('email', email);
+  await p.escrever('senha', SENHA);
+  await p.clicar('maior-de-idade');
+  await p.clicar('aceite');
+  await p.clicar('criar-conta');
+  await p.escrever('codigo', await codigoDoEmail(email));
+  await p.clicar('confirmar');
+  await p.ver('botao-conta');
+  return email;
+}
+
+async function entrar(p, email) {
+  await p.abrir('/conta/entrar');
+  await p.escrever('email', email);
+  await p.escrever('senha', SENHA);
+  await p.clicar('entrar');
+  await p.ver('botao-conta');
+}
+
+/** Conta com papel: a troca derruba a sessão, então entra de novo. */
+async function comPapel(nome, papel) {
+  const p = await pessoa(t.navegador);
+  const email = await cadastrar(p, nome);
+  t.papel(email, papel);
+  await entrar(p, email);
+  return p;
+}
+
+async function escolherPosturas(p, quantas) {
+  await p.clicar('adicionar-posturas');
+  await p.ver('seletor-busca');
+  const opcoes = p.pagina.getByTestId(/^opcao-/).filter({ visible: true });
+  for (let i = 0; i < quantas; i++) await opcoes.nth(i).click();
+  await p.clicar('seletor-adicionar');
+  await p.ver('item-0');
+}
+
+const semErros = (p) => assert.deepEqual(p.erros, []);
+
+describe('aluno', () => {
+  it('cria a conta, monta uma sequência, pratica até o fim e abre um chamado', async () => {
+    const p = await pessoa(t.navegador);
+    await p.abrir('/');
+    await p.ver('entrar'); // sem conta, tudo leva ao login
+    await acessivel(p, 'login');
+    await cadastrar(p, 'Aluna');
+    await acessivel(p, 'biblioteca');
+
+    await p.abrir('/sequencias');
+    await p.clicar('nova-sequencia');
+    await p.escrever('nome', 'Minha manhã');
+    await escolherPosturas(p, 2);
+    await acessivel(p, 'editor');
+    await p.clicar('salvar');
+    assert.equal(await p.texto('nome-sequencia'), 'Minha manhã');
+    await acessivel(p, 'sequência');
+
+    await p.clicar('iniciar');
+    assert.equal(await p.texto('posicao'), '1 de 2');
+    await acessivel(p, 'prática');
+    await p.clicar('proxima');
+    await p.clicar('proxima');
+    assert.equal(await p.texto('resumo-posturas'), '2');
+    await acessivel(p, 'resumo');
+
+    await p.abrir('/suporte/novo');
+    await p.clicar('categoria-duvida');
+    await p.escrever('assunto', 'Como mudo a ordem?');
+    await p.escrever('descricao-chamado', 'Quero trocar a ordem das posturas da minha sequência.');
+    await acessivel(p, 'novo chamado');
+    await p.clicar('enviar-chamado');
+    await p.ver('mensagem');
+    await acessivel(p, 'chamado');
+    semErros(p);
+  });
+});
+
+describe('professor e admin', () => {
+  it('professor publica; o admin passa pelas duas etapas e aprova; todos veem', async () => {
+    const [prof, adm] = await Promise.all([comPapel('Professora', 'professor'), comPapel('Admina', 'admin')]);
+    const nome = `Costas ${Date.now()}`;
+    await prof.abrir('/publicacoes/editar');
+    await prof.escrever('nome', nome);
+    await prof.escrever('descricao', 'Para soltar as costas depois do trabalho.');
+    await escolherPosturas(prof, 1);
+    await prof.clicar('salvar');
+    assert.match(await prof.texto('publicacao-status'), /análise/i);
+    await acessivel(prof, 'minhas publicações');
+
+    await adm.abrir('/admin');
+    await adm.clicar('ativar-duas-etapas');
+    await adm.escrever('senha', SENHA);
+    await adm.clicar('iniciar-duas-etapas');
+    const segredo = await adm.texto('chave-fator');
+    await acessivel(adm, 'cadastro do autenticador');
+    await adm.escrever('codigo-fator', codigoDoApp(segredo));
+    await adm.clicar('confirmar-fator');
+    await adm.clicar('duas-etapas-pronto');
+
+    await adm.abrir('/admin');
+    await adm.ver('ir-publicacoes');
+    await acessivel(adm, 'painel');
+    await adm.abrir('/admin/atendimento');
+    await adm.ver('busca-chamados');
+    await acessivel(adm, 'atendimento');
+    await adm.abrir('/admin/publicacoes');
+    await adm.pagina.getByText(nome).click();
+    assert.equal(await adm.texto('revisao-nome'), nome);
+    await acessivel(adm, 'revisão');
+    await adm.clicar('aprovar');
+    await adm.pagina.waitForURL(/\/admin\/publicacoes$/);
+
+    await prof.abrir('/prontas');
+    await prof.escrever('busca-prontas', nome);
+    await prof.pagina.getByText(nome).filter({ visible: true }).first().click();
+    await prof.ver('pronta-resumo');
+    await acessivel(prof, 'sequência pronta');
+    semErros(prof);
+    semErros(adm);
+  });
+});
+
+describe('acessibilidade', () => {
+  it('dá para entrar só com o teclado', async () => {
+    const p = await pessoa(t.navegador);
+    const email = await cadastrar(p, 'Teclado');
+    await p.pagina.context().clearCookies();
+    await p.abrir('/conta/entrar');
+    await p.ver('email');
+    await p.pagina.keyboard.press('Tab');
+    await p.pagina.keyboard.type(email);
+    await p.pagina.keyboard.press('Tab');
+    await p.pagina.keyboard.type(SENHA);
+    await p.pagina.keyboard.press('Tab');
+    await p.pagina.keyboard.press('Enter');
+    await p.ver('botao-conta');
+    semErros(p);
+  });
+  it('em 320 px (zoom de 400%), nada sai pela lateral', async () => {
+    const p = await pessoa(t.navegador, { largura: 320 });
+    for (const rota of ['/conta/entrar', '/conta/cadastro', '/termos', '/privacidade']) {
+      await p.abrir(rota);
+      await p.pagina.getByRole('heading').first().waitFor();
+      await cabeNaLargura(p, rota);
+      await acessivel(p, rota);
+    }
+    await cadastrar(p, 'Zoom');
+    for (const rota of ['/', '/pose/gato', '/sequencias', '/prontas', '/sequencia/editar', '/suporte', '/suporte/novo', '/conta', '/conta/senha']) {
+      await p.abrir(rota);
+      await p.pagina.getByRole('heading').first().waitFor();
+      await cabeNaLargura(p, rota);
+      await acessivel(p, rota);
+    }
+    semErros(p);
+  });
+});

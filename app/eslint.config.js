@@ -5,7 +5,7 @@ const expoConfig = require('eslint-config-expo/flat');
 module.exports = defineConfig([
   expoConfig,
   {
-    ignores: ['dist/*'],
+    ignores: ['dist/*', 'dist-teste/*'],
   },
   {
     // Front e back separados: o app só conhece o contrato da API (tipos), nunca o backend.

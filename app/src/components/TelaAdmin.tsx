@@ -12,7 +12,6 @@ export function TelaAdmin({ titulo, apoio, children }: { titulo: string; apoio?:
   return (
     <TelaConta largo titulo={titulo} apoio={admin ? apoio : 'Esta página é só para quem administra o Maluvya.'}>
       <Head>
-        <title>{`${titulo} · Maluvya`}</title>
         <meta name="robots" content="noindex" />
       </Head>
       {admin ? <ComDuasEtapas>{children}</ComDuasEtapas> : <Botao secundario rotulo="Voltar para a conta" onPress={() => router.replace('/conta')} />}

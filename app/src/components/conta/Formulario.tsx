@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { type ComponentRef, type ReactNode, type Ref } from 'react';
+import Head from 'expo-router/head';
+import { useId, type ComponentRef, type ReactNode, type Ref } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -24,10 +25,13 @@ function voltar() {
 }
 
 /** Moldura das telas de conta: voltar, título, texto de apoio e rolagem com teclado. */
-export function TelaConta({ titulo, apoio, semVoltar, largo, children }: { titulo: string; apoio?: string; semVoltar?: boolean; largo?: boolean; children?: ReactNode }) {
+export function TelaConta({ titulo, pagina = titulo, apoio, semVoltar, largo, children }: { titulo: string; /** Título da aba do navegador, se for outro. */ pagina?: string; apoio?: string; semVoltar?: boolean; largo?: boolean; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={styles.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
+      <Head>
+        <title>{`${pagina} · Maluvya`}</title>
+      </Head>
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48 }}
@@ -53,6 +57,9 @@ export type CampoRef = ComponentRef<typeof TextInput>;
 type CampoProps = TextInputProps & { rotulo: string; erro?: string; dica?: string; ref?: Ref<CampoRef> };
 
 export function Campo({ rotulo, erro, dica, style, ref, ...resto }: CampoProps) {
+  const idAjuda = useId();
+  // Na web, `accessibilityHint` não existe: o leitor de tela acha a dica ou o erro por estes atributos.
+  const ajudaWeb = Platform.OS === 'web' && { 'aria-invalid': Boolean(erro), 'aria-describedby': erro || dica ? idAjuda : undefined };
   return (
     <View style={styles.campo}>
       <Text style={styles.rotulo}>{rotulo}</Text>
@@ -62,14 +69,17 @@ export function Campo({ rotulo, erro, dica, style, ref, ...resto }: CampoProps) 
         accessibilityLabel={rotulo}
         accessibilityHint={erro ?? dica}
         style={[styles.input, erro ? styles.inputErro : null, style]}
+        {...ajudaWeb}
         {...resto}
       />
       {erro ? (
-        <Text style={styles.erroCampo} accessibilityLiveRegion="polite">
+        <Text nativeID={idAjuda} style={styles.erroCampo} accessibilityLiveRegion="polite">
           {erro}
         </Text>
       ) : dica ? (
-        <Text style={styles.dica}>{dica}</Text>
+        <Text nativeID={idAjuda} style={styles.dica}>
+          {dica}
+        </Text>
       ) : null}
     </View>
   );
@@ -113,7 +123,7 @@ export function Caixa({
         onPress={onAlternar}
         style={styles.caixaLinha}
         accessibilityRole="checkbox"
-        accessibilityState={{ checked: marcada }}
+        aria-checked={marcada}
       >
         <View style={[styles.caixa, marcada && styles.caixaMarcada, erro && !marcada ? styles.inputErro : null]}>
           {marcada ? <IconeCheck tamanho={16} /> : null}
@@ -144,7 +154,8 @@ export function Botao({
       onPress={ocupado ? undefined : onPress}
       style={({ pressed }) => [styles.botao, secundario && styles.botaoSec, pressed && { opacity: 0.85 }]}
       accessibilityRole="button"
-      accessibilityState={{ busy: Boolean(ocupado), disabled: Boolean(ocupado) }}
+      aria-busy={Boolean(ocupado)}
+      aria-disabled={Boolean(ocupado)}
     >
       {ocupado ? (
         <ActivityIndicator color={secundario ? cor.contorno : cor.branco} />

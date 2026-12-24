@@ -21,7 +21,6 @@ export default function DuasEtapas() {
   return (
     <>
       <Head>
-        <title>Duas etapas · Maluvya</title>
         <meta name="robots" content="noindex" />
       </Head>
       {recemAtivada ? (

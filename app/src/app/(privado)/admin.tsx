@@ -269,7 +269,7 @@ function Usuarios({ meuEmail, aoMudar }: { meuEmail: string; aoMudar: () => void
             onPress={pagina > 1 && !carregando ? () => carregar(busca, pagina - 1) : undefined}
             style={[styles.botaoPagina, pagina <= 1 && styles.inativo]}
             accessibilityRole="button"
-            accessibilityState={{ disabled: pagina <= 1 }}
+            aria-disabled={pagina <= 1}
           >
             <Text style={styles.botaoPaginaTxt}>Anterior</Text>
           </Pressable>
@@ -278,7 +278,7 @@ function Usuarios({ meuEmail, aoMudar }: { meuEmail: string; aoMudar: () => void
             onPress={temMais && !carregando ? () => carregar(busca, pagina + 1) : undefined}
             style={[styles.botaoPagina, !temMais && styles.inativo]}
             accessibilityRole="button"
-            accessibilityState={{ disabled: !temMais }}
+            aria-disabled={!temMais}
           >
             <Text style={styles.botaoPaginaTxt}>Próxima</Text>
           </Pressable>

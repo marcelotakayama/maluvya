@@ -41,7 +41,7 @@ function AnexoDaMensagem({ anexo: a }: { anexo: Anexo }) {
     return (
       <Pressable testID="anexo-imagem" onPress={abrir} accessibilityRole="imagebutton" accessibilityLabel={`Abrir a imagem ${a.nome}`}>
         {/* O endereço muda a cada carga, mas o arquivo é o mesmo. */}
-        <Image source={{ uri: url, cacheKey: a.id }} style={styles.imagem} contentFit="contain" recyclingKey={a.id} />
+        <Image source={{ uri: url, cacheKey: a.id }} style={styles.imagem} contentFit="contain" accessibilityLabel="" recyclingKey={a.id} />
       </Pressable>
     );
   }

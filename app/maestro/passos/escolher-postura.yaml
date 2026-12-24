@@ -1,0 +1,17 @@
+# No editor: escolhe uma postura e salva.
+appId: com.maluvya.app
+---
+- tapOn:
+    id: adicionar-posturas
+- tapOn:
+    id: seletor-busca
+- inputText: Águia
+- hideKeyboard
+- tapOn:
+    id: opcao-aguia
+- tapOn:
+    id: seletor-adicionar
+- assertVisible:
+    id: item-0
+- tapOn:
+    id: salvar

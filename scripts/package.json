@@ -9,6 +9,7 @@
     "auditar": "node src/auditar-vault.ts",
     "revisar": "node src/poses-a-revisar.ts",
     "servir-imagens": "node src/servir-imagens.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

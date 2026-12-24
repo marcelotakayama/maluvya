@@ -278,7 +278,7 @@ function FolhaItem({ itens, chave, onTempo, onMover, onRepetir, onRemover, onFec
 
 function Acao({ rotulo, onPress, desativada, testID }: { rotulo: string; onPress: () => void; desativada?: boolean; testID: string }) {
   return (
-    <Pressable testID={testID} onPress={onPress} disabled={desativada} style={[styles.acao, desativada && { opacity: 0.35 }]} accessibilityRole="button" accessibilityState={{ disabled: desativada }}>
+    <Pressable testID={testID} onPress={onPress} disabled={desativada} style={[styles.acao, desativada && { opacity: 0.35 }]} accessibilityRole="button" aria-disabled={desativada}>
       <Text style={styles.acaoTxt}>{rotulo}</Text>
     </Pressable>
   );

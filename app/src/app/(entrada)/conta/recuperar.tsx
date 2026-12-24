@@ -25,7 +25,6 @@ export default function Recuperar() {
   return (
     <>
       <Head>
-        <title>Esqueci minha senha · Maluvya</title>
         <meta name="robots" content="noindex" />
       </Head>
       {enviado ? (

@@ -1,7 +1,6 @@
 import type { CategoriaChamado, RespostaChamado } from '@maluvya/contrato';
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import Head from 'expo-router/head';
 import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { Chip } from '@/components/Chip';
@@ -40,9 +39,6 @@ export default function NovoChamado() {
 
   return (
     <TelaConta titulo="Novo chamado">
-      <Head>
-        <title>Novo chamado · Maluvya</title>
-      </Head>
       <View style={styles.campo}>
         <Text style={styles.rotulo}>Sobre o que é?</Text>
         <View style={styles.chips}>

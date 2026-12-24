@@ -10,7 +10,7 @@ export function MiniaturaPose({ slug, tamanho }: { slug: string; tamanho: number
   const tom = tomDoTipo[poseDoSlug(slug)?.tipo[0] ?? 'alongamento'];
   return (
     <View style={[styles.quadro, { width: tamanho, height: tamanho, backgroundColor: tom }]}>
-      {img && <Image source={img} style={styles.img} contentFit="contain" accessible={false} />}
+      {img && <Image source={img} style={styles.img} contentFit="contain" accessible={false} accessibilityLabel="" />}
     </View>
   );
 }

@@ -1,0 +1,22 @@
+# Abre o app do zero e entra com a conta do roteiro.
+appId: com.maluvya.app
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil:
+    visible:
+      id: email
+    timeout: 30000
+- tapOn:
+    id: email
+- inputText: ${EMAIL}
+- tapOn:
+    id: senha
+- inputText: ${SENHA}
+- hideKeyboard
+- tapOn:
+    id: entrar
+- extendedWaitUntil:
+    visible:
+      id: botao-conta
+    timeout: 30000

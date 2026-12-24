@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { execSync, spawn, type ChildProcess } from 'node:child_process';
 import { createHmac } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
+import postgres from 'postgres';
 
 const SUPABASE = process.env.MALUVYA_SUPABASE_URL ?? 'http://127.0.0.1:54321';
 const BANCO = process.env.MALUVYA_DB_URL ?? 'postgresql://postgres:postgres@127.0.0.1:54322/postgres';
@@ -57,14 +58,23 @@ before(async () => {
   API = `${RAIZ}/contas`;
 });
 
-after(() => {
+after(async () => {
   servico.kill('SIGTERM');
+  // As contas desta execução não ficam no banco de desenvolvimento.
+  const sql = postgres(BANCO);
+  await sql`delete from auth.users where email in ${sql([...criados])}`;
+  await sql.end();
 });
 
 // IP inventado por execução: a API limita pedidos por IP, e cada execução precisa da própria conta.
 const ipAleatorio = () => `10.${[0, 0, 0].map(() => Math.floor(Math.random() * 256)).join('.')}`;
 const IP_TESTE = ipAleatorio();
-const emailNovo = (prefixo: string) => `${prefixo}-${crypto.randomUUID().slice(0, 8)}@example.com`;
+const criados = new Set<string>();
+const emailNovo = (prefixo: string) => {
+  const email = `${prefixo}-${crypto.randomUUID().slice(0, 8)}@example.com`;
+  criados.add(email);
+  return email;
+};
 const senha = `Ioga-${crypto.randomUUID()}`;
 
 type Corpo = Record<string, unknown> | null;
@@ -133,6 +143,12 @@ async function contaConfirmada(): Promise<string> {
 }
 
 describe('porta de entrada', () => {
+  it('toda resposta leva um número de pedido próprio, para achar no log', async () => {
+    const [a, b] = await Promise.all([chamar('/sessao'), chamar('/sessao')]);
+    assert.match(a.r.headers.get('X-Pedido-Id') ?? '', /^[0-9a-f-]{36}$/);
+    assert.notEqual(a.r.headers.get('X-Pedido-Id'), b.r.headers.get('X-Pedido-Id'));
+  });
+
   it('recusa navegador de outra origem', async () => {
     assert.equal((await chamar('/entrar', { email: 'a@example.com', senha }, { origem: 'https://malicioso.example' })).status, 403);
   });
