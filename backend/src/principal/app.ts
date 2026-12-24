@@ -9,7 +9,9 @@ import { criarRepoSequencias } from '../adaptadores/saida/postgres/repo-sequenci
 import { criarRepoPublicacoes } from '../adaptadores/saida/postgres/repo-publicacoes.ts';
 import { criarRepoSuporte } from '../adaptadores/saida/postgres/repo-suporte.ts';
 import { criarArmazem } from '../adaptadores/saida/storage.ts';
-import type { DepsApi } from '../adaptadores/entrada/http/contas.ts';
+import type { DepsApi } from '../adaptadores/entrada/http/sessao.ts';
+import { criarRepoAuditoria } from '../adaptadores/saida/postgres/repo-auditoria.ts';
+import { criarLimiteGeral } from '../aplicacao/limites/geral.ts';
 import { criarLimites } from '../aplicacao/limites/index.ts';
 import { limparArquivos } from '../aplicacao/suporte/index.ts';
 import type { Config } from './config.ts';
@@ -34,6 +36,8 @@ export function criarApi(config: Config, externos: Externos): (req: Request) => 
     auth: criarAuthGotrue(auth),
     // O Auth só aceita o IP repassado de quem usa a chave secreta.
     authDoIp: config.chaveSecreta ? (ip) => criarAuthGotrue({ ...auth, ip }) : undefined,
+    cabeNoLimiteGeral: criarLimiteGeral(config.limiteGeral, 60_000),
+    auditoria: criarRepoAuditoria(externos.sql),
     bancoNoAr: () => bancoNoAr(externos.sql),
     perfis: criarRepoPerfis(externos.sql),
     limites: criarLimites(criarRepoLimites(externos.sql), config.janelaLimite),

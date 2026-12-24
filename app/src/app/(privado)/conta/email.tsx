@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { CampoFator } from '@/components/conta/CampoFator';
 import { Aviso, Botao, Campo, CampoCodigo, Link, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
@@ -8,6 +9,7 @@ export default function TrocarEmail() {
   const { estado, trocarEmail, confirmarEmail } = useConta();
   const [novoEmail, setNovoEmail] = useState('');
   const [senha, setSenha] = useState('');
+  const [codigoFator, setCodigoFator] = useState('');
   const [pedido, setPedido] = useState(false);
   const [codigoAtual, setCodigoAtual] = useState('');
   const [codigoNovo, setCodigoNovo] = useState('');
@@ -15,7 +17,7 @@ export default function TrocarEmail() {
   const atual = estado.status === 'logado' ? estado.email : '';
 
   async function pedir() {
-    if (await enviar(() => trocarEmail({ novoEmail, senha }))) setPedido(true);
+    if (await enviar(() => trocarEmail({ novoEmail, senha, codigoFator }))) setPedido(true);
   }
   async function confirmar() {
     if (await enviar(() => confirmarEmail({ novoEmail, codigoAtual, codigoNovo }))) router.dismissTo('/conta');
@@ -49,6 +51,7 @@ export default function TrocarEmail() {
         textContentType="emailAddress"
       />
       <Campo testID="senha" rotulo="Senha" value={senha} onChangeText={setSenha} erro={erros.senha} secureTextEntry autoCapitalize="none" autoComplete="current-password" textContentType="password" returnKeyType="go" onSubmitEditing={pedir} />
+      <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
       <Botao testID="pedir-troca" rotulo="Enviar os códigos" onPress={pedir} ocupado={ocupado} />
     </TelaConta>
   );

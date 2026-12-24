@@ -21,6 +21,9 @@
  *   POST /contas/aceite           PedidoAceite         -> RespostaSessao (versão vigente dos documentos)
  *   GET  /contas/dados                                 -> RespostaDados  (cópia de tudo o que guardamos)
  *   POST /contas/excluir          PedidoExcluir        -> RespostaOk     (apaga a conta, sem volta)
+ *   POST /contas/duas-etapas/iniciar   PedidoComSenha           -> RespostaDuasEtapas (segredo para o aplicativo)
+ *   POST /contas/duas-etapas/confirmar PedidoConfirmarDuasEtapas -> RespostaSessao    (ativa, ou conclui o login)
+ *   POST /contas/duas-etapas/desativar PedidoComSenha           -> RespostaOk
  *
  * Sequências de quem está logado:
  *   GET  /sequencias                            -> RespostaSequencias
@@ -56,7 +59,7 @@
  *
  *   GET  /saude                                        -> RespostaSaude  (para a hospedagem)
  *
- * Administração (só admin; sessão como nas outras rotas, sem limite por IP):
+ * Administração (só admin; sessão como nas outras rotas; exige as duas etapas):
  *   GET  /admin/resumo                           -> RespostaResumo
  *   GET  /admin/usuarios?busca=&pagina=          -> RespostaUsuarios
  *   POST /admin/usuarios/papel  PedidoTrocarPapel -> RespostaPapelTrocado
@@ -77,6 +80,7 @@ export type RotaSuporte = '/suporte/chamados' | '/suporte/chamado' | '/suporte/a
 
 export type RotaContas = '/contas/cadastro' | '/contas/reenviar' | '/contas/verificar' | '/contas/entrar' | '/contas/sessao' | '/contas/sair' | '/contas/renovar'
   | '/contas/recuperar' | '/contas/redefinir' | '/contas/senha' | '/contas/email' | '/contas/email/confirmar'
+  | '/contas/duas-etapas/iniciar' | '/contas/duas-etapas/confirmar' | '/contas/duas-etapas/desativar'
   | '/contas/perfil' | '/contas/aceite' | '/contas/dados' | '/contas/excluir';
 
 export type RotaSequencias = '/sequencias' | '/sequencias/salvar' | '/sequencias/excluir';
@@ -95,6 +99,8 @@ export type CodigoErro =
   | 'nao_autenticado'
   /** Logado, mas o papel não permite (403). */
   | 'sem_permissao'
+  /** Admin sem a verificação em duas etapas nesta sessão (403). */
+  | 'segundo_fator'
   /** Ninguém troca o próprio papel (400). */
   | 'proprio_papel'
   /** Alvo de uma ação de admin que não existe (404). */
@@ -136,14 +142,23 @@ export type PedidoVerificar = { email: string; codigo: string; senha: string; no
 export type PedidoEntrar = { email: string; senha: string };
 export type PedidoRenovar = { renovacao: string };
 export type PedidoRecuperar = { email: string };
-export type PedidoRedefinir = { email: string; codigo: string; senha: string };
-export type PedidoTrocarSenha = { senhaAtual: string; senhaNova: string };
-export type PedidoTrocarEmail = { novoEmail: string; senha: string };
+/** `codigoFator` (aqui e abaixo): o do aplicativo autenticador, para quem ativou as duas etapas. */
+export type PedidoRedefinir = { email: string; codigo: string; senha: string; codigoFator?: string };
+export type PedidoTrocarSenha = { senhaAtual: string; senhaNova: string; codigoFator?: string };
+export type PedidoTrocarEmail = { novoEmail: string; senha: string; codigoFator?: string };
 /** Os dois códigos: o que chegou no e-mail atual e o que chegou no novo. */
 export type PedidoConfirmarEmail = { novoEmail: string; codigoAtual: string; codigoNovo: string };
 export type PedidoPerfil = { nome: string };
 export type PedidoAceite = { aceite: boolean };
-export type PedidoExcluir = { senha: string };
+export type PedidoComSenha = { senha: string; codigoFator?: string };
+export type PedidoExcluir = PedidoComSenha;
+/** `fatorId` só ao ativar; no login, a API já sabe qual é. */
+export type PedidoConfirmarDuasEtapas = { codigo: string; fatorId?: string };
+/** `uri`: otpauth://, para abrir o aplicativo no celular. `qr`: a mesma, em SVG. */
+export type RespostaDuasEtapas = { fatorId: string; segredo: string; uri: string; qr: string };
+
+/** `pendente`: a conta tem duas etapas e esta sessão ainda não informou o código. */
+export type SituacaoDuasEtapas = 'nenhum' | 'pendente' | 'confirmado';
 
 /** Papéis, do menor para o maior; cada um pode tudo o que os de baixo podem. Todo cadastro nasce aluno. */
 export type Papel = 'aluno' | 'professor' | 'admin';
@@ -164,6 +179,7 @@ export type RespostaSessao =
       perfil: Perfil | null;
       /** Os Termos ou a Política mudaram: o app pede o aceite antes de seguir. */
       aceitePendente: boolean;
+      duasEtapas: SituacaoDuasEtapas;
       /** Só no nativo, quando a sessão é nova. */
       sessao?: Tokens;
     };

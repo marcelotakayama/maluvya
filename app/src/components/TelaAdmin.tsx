@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
 import type { ReactNode } from 'react';
+import { ComDuasEtapas } from '@/components/conta/ComDuasEtapas';
 import { Botao, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 
@@ -14,7 +15,7 @@ export function TelaAdmin({ titulo, apoio, children }: { titulo: string; apoio?:
         <title>{`${titulo} · Maluvya`}</title>
         <meta name="robots" content="noindex" />
       </Head>
-      {admin ? children() : <Botao secundario rotulo="Voltar para a conta" onPress={() => router.replace('/conta')} />}
+      {admin ? <ComDuasEtapas>{children}</ComDuasEtapas> : <Botao secundario rotulo="Voltar para a conta" onPress={() => router.replace('/conta')} />}
     </TelaConta>
   );
 }

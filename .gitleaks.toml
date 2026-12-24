@@ -1,0 +1,7 @@
+# Busca de segredos na CI. Vale o conjunto padrão de regras, menos o que é público de propósito.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Chave publicável do Supabase: vai dentro do app e não dá acesso a nada sozinha"
+regexes = ['''sb_publishable_[A-Za-z0-9_-]+''']

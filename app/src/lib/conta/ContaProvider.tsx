@@ -1,4 +1,15 @@
-import type { PedidoConfirmarEmail, PedidoRedefinir, PedidoTrocarEmail, PedidoTrocarSenha, RespostaDados, RespostaOk } from '@maluvya/contrato';
+import type {
+  PedidoComSenha,
+  PedidoConfirmarDuasEtapas,
+  PedidoConfirmarEmail,
+  PedidoExcluir,
+  PedidoRedefinir,
+  PedidoTrocarEmail,
+  PedidoTrocarSenha,
+  RespostaDados,
+  RespostaDuasEtapas,
+  RespostaOk,
+} from '@maluvya/contrato';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { chamarApi, type RespostaApi } from './api';
@@ -26,7 +37,11 @@ type Conta = {
   mudarNome: (nome: string) => Promise<Resultado>;
   aceitarDocumentos: (aceite: boolean) => Promise<Resultado>;
   exportarDados: () => Promise<RespostaApi<RespostaDados>>;
-  excluirConta: (senha: string) => Promise<Resultado>;
+  excluirConta: (p: PedidoExcluir) => Promise<Resultado>;
+  iniciarDuasEtapas: (p: PedidoComSenha) => Promise<RespostaApi<RespostaDuasEtapas>>;
+  /** Ativa as duas etapas ou, já ativas, conclui a segunda etapa desta sessão. */
+  confirmarDuasEtapas: (p: PedidoConfirmarDuasEtapas) => Promise<Resultado>;
+  desativarDuasEtapas: (p: PedidoComSenha) => Promise<Resultado>;
   /** Chamada à API em nome de quem está logado (sequências). Sessão encerrada volta para o login. */
   chamar: <T>(rota: string, corpo?: unknown) => Promise<RespostaApi<T>>;
 };
@@ -42,16 +57,16 @@ export function useConta(): Conta {
 }
 
 const estadoDaResposta = (r: RespostaSessao): EstadoConta =>
-  r.logado ? { status: 'logado', email: r.email, perfil: r.perfil, aceitePendente: r.aceitePendente } : { status: 'anonimo' };
+  r.logado ? { status: 'logado', email: r.email, perfil: r.perfil, aceitePendente: r.aceitePendente, duasEtapas: r.duasEtapas } : { status: 'anonimo' };
 
 const OK: Resultado = { ok: true };
 
 /** Nativo: guarda os tokens novos, se vieram, e os dados que o app mostra offline. */
 async function guardarDados(d: Extract<RespostaSessao, { logado: true }>): Promise<void> {
   if (web) return;
-  const { email, perfil, aceitePendente } = d;
+  const { email, perfil, aceitePendente, duasEtapas } = d;
   const tokens = d.sessao ?? (await lerSessao());
-  if (tokens) await gravarSessao({ acesso: tokens.acesso, renovacao: tokens.renovacao, expiraEm: tokens.expiraEm, email, perfil, aceitePendente });
+  if (tokens) await gravarSessao({ acesso: tokens.acesso, renovacao: tokens.renovacao, expiraEm: tokens.expiraEm, email, perfil, aceitePendente, duasEtapas });
 }
 
 type Pendente = { email: string; senha: string; nome?: string };
@@ -80,7 +95,10 @@ export function ContaProvider({ children }: { children: ReactNode }) {
     const guardada = web ? null : await lerSessao();
     if (!web && !guardada) return mudar({ status: 'anonimo' });
     // Nativo: abre com o último perfil conhecido (funciona offline) e confirma com a API.
-    if (guardada) mudar({ status: 'logado', email: guardada.email, perfil: guardada.perfil, aceitePendente: guardada.aceitePendente ?? false });
+    if (guardada) {
+      const { email, perfil, aceitePendente = false, duasEtapas = 'nenhum' } = guardada;
+      mudar({ status: 'logado', email, perfil, aceitePendente, duasEtapas });
+    }
     const r = await chamarComSessao<RespostaSessao>('/contas/sessao');
     if (r.ok) {
       if (r.dados.logado) await guardarDados(r.dados);
@@ -189,16 +207,24 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       confirmarEmail: async (p: PedidoConfirmarEmail) => aplicarLogin(await comSessao<RespostaSessao>('/contas/email/confirmar', p)),
       mudarNome: async (nome: string) => aplicarLogin(await comSessao<RespostaSessao>('/contas/perfil', { nome })),
       aceitarDocumentos: async (aceite: boolean) => aplicarLogin(await comSessao<RespostaSessao>('/contas/aceite', { aceite })),
+      iniciarDuasEtapas: (p: PedidoComSenha) => comSessao<RespostaDuasEtapas>('/contas/duas-etapas/iniciar', p),
+      confirmarDuasEtapas: async (p: PedidoConfirmarDuasEtapas) => aplicarLogin(await comSessao<RespostaSessao>('/contas/duas-etapas/confirmar', p)),
+      desativarDuasEtapas: async (p: PedidoComSenha): Promise<Resultado> => {
+        const r = await comSessao<RespostaOk>('/contas/duas-etapas/desativar', p);
+        if (!r.ok) return r;
+        await conferirSessao();
+        return OK;
+      },
       exportarDados: () => comSessao<RespostaDados>('/contas/dados'),
-      excluirConta: async (senha: string): Promise<Resultado> => {
-        const r = await comSessao<RespostaOk>('/contas/excluir', { senha });
+      excluirConta: async (p: PedidoExcluir): Promise<Resultado> => {
+        const r = await comSessao<RespostaOk>('/contas/excluir', p);
         if (!r.ok) return r;
         if (!web) await apagarSessao();
         setEstado({ status: 'anonimo', saiu: true });
         return OK;
       },
     }),
-    [aplicarLogin, comSessao],
+    [aplicarLogin, comSessao, conferirSessao],
   );
 
   const valor = useMemo(

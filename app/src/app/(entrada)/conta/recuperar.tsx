@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
 import { useState } from 'react';
+import { CampoFator } from '@/components/conta/CampoFator';
 import { Aviso, Botao, Campo, CampoCodigo, Link, TelaConta } from '@/components/conta/Formulario';
 import { PedirOutroCodigo } from '@/components/conta/PedirOutroCodigo';
 import { useConta } from '@/lib/conta/ContaProvider';
@@ -12,13 +13,14 @@ export default function Recuperar() {
   const [enviado, setEnviado] = useState(false);
   const [codigo, setCodigo] = useState('');
   const [senha, setSenha] = useState('');
+  const [codigoFator, setCodigoFator] = useState('');
   const { erros, aviso, ocupado, enviar } = useEnvio();
 
   const pedirCodigo = async () => {
     if (await enviar(() => recuperar(email))) setEnviado(true);
   };
   // Deu certo: a conta já entra, e o layout leva para o app.
-  const trocar = () => enviar(() => redefinir({ email, codigo, senha }));
+  const trocar = () => enviar(() => redefinir({ email, codigo, senha, codigoFator }));
 
   return (
     <>
@@ -44,6 +46,7 @@ export default function Recuperar() {
             returnKeyType="go"
             onSubmitEditing={trocar}
           />
+          <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
           <Botao testID="redefinir" rotulo="Trocar a senha e entrar" onPress={trocar} ocupado={ocupado} />
           <PedirOutroCodigo pedir={() => recuperar(email)} />
           <Link rotulo="Usar outro e-mail" onPress={() => setEnviado(false)} />

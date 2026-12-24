@@ -5,6 +5,7 @@
 // Os testes de um arquivo rodam em ordem, e cada `describe` depende só do próprio estado.
 import assert from 'node:assert/strict';
 import { execSync, spawn, type ChildProcess } from 'node:child_process';
+import { createHmac } from 'node:crypto';
 import { after, before, describe, it } from 'node:test';
 
 const SUPABASE = process.env.MALUVYA_SUPABASE_URL ?? 'http://127.0.0.1:54321';
@@ -387,10 +388,13 @@ describe('e-mails do Auth', () => {
   }
 });
 
-/** Roda `npm run papel` (src/principal/papel.ts) como processo, contra o banco local. */
-function papelPorLinhaDeComando(...args: string[]): Promise<{ codigo: number | null; saida: string }> {
+type SaidaComando = { codigo: number | null; saida: string };
+const papelPorLinhaDeComando = (...args: string[]) => comando('src/principal/papel.ts', ...args);
+
+/** Roda um comando do servidor como processo, contra o banco local. */
+function comando(arquivo: string, ...args: string[]): Promise<SaidaComando> {
   return new Promise((ok) => {
-    const p = spawn(process.execPath, ['src/principal/papel.ts', ...args], {
+    const p = spawn(process.execPath, [arquivo, ...args], {
       env: { ...process.env, MALUVYA_DB_URL: BANCO },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
@@ -407,6 +411,69 @@ async function entrarNaWeb(email: string): Promise<Jarro> {
   assert.equal(r.status, 200);
   return jarro;
 }
+
+/** Código de 6 números que o aplicativo autenticador mostraria agora (TOTP, RFC 6238). */
+function codigoDoApp(segredo: string): string {
+  const bits = [...segredo.replace(/=+$/, '')].map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0')).join('');
+  const chave = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
+  const passo = Buffer.alloc(8);
+  passo.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  const h = createHmac('sha1', chave).update(passo).digest();
+  return String((h.readUInt32BE(h[19]! & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+
+/** Ativa as duas etapas numa sessão e devolve o segredo. */
+async function ativarDuasEtapas(jarro: Jarro): Promise<string> {
+  const ip = ipAleatorio();
+  const { status, corpo } = await chamar('/duas-etapas/iniciar', { senha }, { jarro, ip });
+  assert.equal(status, 200, JSON.stringify(corpo));
+  const { fatorId, segredo } = corpo as { fatorId: string; segredo: string };
+  const r = await chamar('/duas-etapas/confirmar', { fatorId, codigo: codigoDoApp(segredo) }, { jarro, ip });
+  assert.deepEqual([r.status, r.corpo?.duasEtapas], [200, 'confirmado'], JSON.stringify(r.corpo));
+  return segredo;
+}
+
+describe('verificação em duas etapas', () => {
+  it('admin só com a senha não administra; com o código, sim, e a senha sozinha não troca nem exclui nada', async () => {
+    const email = await contaConfirmada();
+    await papelPorLinhaDeComando(email, 'admin');
+    const primeiro = await entrarNaWeb(email);
+    assert.deepEqual((await chamar('/admin/resumo', undefined, { jarro: primeiro })).corpo, { erro: 'segundo_fator' });
+    const segredo = await ativarDuasEtapas(primeiro);
+    assert.equal((await chamar('/admin/resumo', undefined, { jarro: primeiro })).status, 200);
+
+    const outro = await entrarNaWeb(email);
+    assert.equal((await chamar('/sessao', undefined, { jarro: outro })).corpo?.duasEtapas, 'pendente');
+    assert.equal((await chamar('/admin/resumo', undefined, { jarro: outro })).status, 403);
+    const o = { jarro: outro, ip: ipAleatorio() };
+    const nova = `Outra-${crypto.randomUUID()}`;
+    const campos = async (rota: string, corpo: unknown) => Object.keys(((await chamar(rota, corpo, o)).corpo?.campos ?? {}) as object);
+    assert.deepEqual(await campos('/excluir', { senha }), ['codigoFator']);
+    assert.deepEqual(await campos('/senha', { senhaAtual: senha, senhaNova: nova }), ['codigoFator']);
+    assert.deepEqual(await campos('/duas-etapas/confirmar', { codigo: '000000' }), ['codigo']);
+    const troca = await chamar('/senha', { senhaAtual: senha, senhaNova: nova, codigoFator: codigoDoApp(segredo) }, o);
+    assert.deepEqual([troca.status, troca.corpo?.duasEtapas], [200, 'confirmado'], JSON.stringify(troca.corpo));
+
+    // Quem tem só o e-mail da pessoa não passa por cima das duas etapas.
+    const ip = ipAleatorio();
+    await chamar('/recuperar', { email }, { ip });
+    const r = await chamar('/redefinir', { email, codigo: await codigoDoEmail(email, 'senha'), senha }, { ip });
+    assert.deepEqual([r.status, Object.keys((r.corpo?.campos ?? {}) as object)], [400, ['codigoFator']], JSON.stringify(r.corpo));
+
+    assert.deepEqual((await chamar('/duas-etapas/desativar', { senha: nova, codigoFator: codigoDoApp(segredo) }, o)).corpo, { ok: true });
+    assert.equal((await chamar('/admin/resumo', undefined, o)).status, 403, 'sem autenticador, o token antigo não administra');
+  });
+
+  it('perdeu o aplicativo: a linha de comando remove e derruba as sessões', async () => {
+    const email = await contaConfirmada();
+    const jarro = await entrarNaWeb(email);
+    await ativarDuasEtapas(jarro);
+    const r = await comando('src/principal/duas-etapas.ts', email);
+    assert.equal(r.codigo, 0, r.saida);
+    assert.equal((await chamar('/sessao', undefined, { jarro })).corpo?.logado, false);
+    assert.equal((await chamar('/sessao', undefined, { jarro: await entrarNaWeb(email) })).corpo?.duasEtapas, 'nenhum');
+  });
+});
 
 describe('papéis', () => {
   it('conta nova é aluno e não entra na administração', async () => {
@@ -445,6 +512,7 @@ describe('papéis', () => {
     const adm = await contaConfirmada();
     assert.equal((await papelPorLinhaDeComando(adm, 'admin')).codigo, 0);
     const jarroAdm = await entrarNaWeb(adm);
+    await ativarDuasEtapas(jarroAdm);
 
     const aluno = await contaConfirmada();
     const jarroAluno = await entrarNaWeb(aluno);
@@ -608,7 +676,9 @@ describe('sequências', () => {
 async function entrarComo(papel: 'professor' | 'admin'): Promise<Jarro> {
   const email = await contaConfirmada();
   assert.equal((await papelPorLinhaDeComando(email, papel)).codigo, 0);
-  return entrarNaWeb(email);
+  const jarro = await entrarNaWeb(email);
+  if (papel === 'admin') await ativarDuasEtapas(jarro);
+  return jarro;
 }
 
 describe('sequências prontas', () => {

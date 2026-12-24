@@ -11,6 +11,7 @@ export const MENSAGEM_ERRO: Record<CodigoErro, string> = {
   codigo_invalido: 'Código incorreto ou vencido. Confira o e-mail ou peça outro.',
   nao_autenticado: 'Sua sessão terminou. Entre de novo.',
   sem_permissao: 'Sua conta não tem permissão para isso.',
+  segundo_fator: 'Confirme a verificação em duas etapas para continuar.',
   proprio_papel: 'Ninguém pode mudar o próprio papel.',
   usuario_inexistente: 'Essa conta não existe mais.',
   ultimo_admin: 'Você é o único admin. Passe o papel para outra pessoa antes de excluir a conta.',

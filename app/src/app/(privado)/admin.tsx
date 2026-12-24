@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
+import { ComDuasEtapas } from '@/components/conta/ComDuasEtapas';
 import { Aviso, Botao } from '@/components/conta/Formulario';
 import { IconeVoltar } from '@/components/Icones';
 import { Selo } from '@/components/Selo';
@@ -54,7 +55,9 @@ export default function PainelAdmin() {
           {estado.status === 'carregando' ? (
             <ActivityIndicator color={cor.contorno} accessibilityLabel="Carregando" style={{ marginTop: 32 }} />
           ) : ehAdmin ? (
-            <Conteudo meuEmail={estado.email} />
+            <View style={styles.bloco}>
+              <ComDuasEtapas>{() => <Conteudo meuEmail={estado.email} />}</ComDuasEtapas>
+            </View>
           ) : (
             <View style={styles.bloco}>
               <Text style={styles.apoio}>Esta página é só para quem administra o Maluvya.</Text>

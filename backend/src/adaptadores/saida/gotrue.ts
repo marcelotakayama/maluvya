@@ -1,6 +1,6 @@
 import type { PortaAuth } from '../../aplicacao/contas/portas.ts';
 import { falha, ok, type Resultado } from '../../dominio/compartilhado/resultado.ts';
-import type { ErroAuth, Sessao, TipoCodigo, Usuario } from '../../dominio/contas/tipos.ts';
+import type { ErroAuth, NovoFator, Sessao, TipoCodigo, Usuario } from '../../dominio/contas/tipos.ts';
 
 type Opcoes = {
   url: string;
@@ -13,17 +13,18 @@ type Opcoes = {
   ip?: string;
 };
 
-type Pedido = { metodo: 'GET' | 'POST' | 'PUT'; token?: string; corpo?: unknown };
+type Pedido = { metodo: 'GET' | 'POST' | 'PUT' | 'DELETE'; token?: string; corpo?: unknown };
 
-type CorpoAuth = {
+type UsuarioAuth = { id?: string; email?: string; factors?: { id: string; status: string; factor_type: string }[] };
+
+type CorpoAuth = UsuarioAuth & {
   error_code?: string;
   code?: string | number;
   access_token?: string;
   refresh_token?: string;
   expires_in?: number;
-  user?: { id?: string; email?: string };
-  id?: string;
-  email?: string;
+  user?: UsuarioAuth;
+  totp?: { secret: string; uri: string; qr_code: string };
 };
 
 /** Erro do GoTrue: `error_code` nas versões novas, `code` (texto) em algumas rotas. */
@@ -32,12 +33,33 @@ const erroDoCorpo = (status: number, corpo: CorpoAuth | null): ErroAuth => ({
   codigo: corpo?.error_code ?? (typeof corpo?.code === 'string' ? corpo.code : undefined),
 });
 
-const usuarioDe = (u: { id?: string; email?: string } | undefined): Usuario | null =>
-  u?.id ? { id: u.id, email: u.email ?? '' } : null;
+/**
+ * A sessão passou pelas duas etapas? Lido do token (`aal2`) sem conferir a assinatura: só se chama
+ * com um token que o próprio Auth acabou de emitir ou de aceitar.
+ */
+function segundaEtapa(token: string): boolean {
+  try {
+    const dados = JSON.parse(Buffer.from(token.split('.')[1] ?? '', 'base64url').toString()) as { aal?: string };
+    return dados.aal === 'aal2';
+  } catch {
+    return false;
+  }
+}
+
+const usuarioDe = (u: UsuarioAuth | undefined, token: string): Usuario | null =>
+  u?.id
+    ? {
+        id: u.id,
+        email: u.email ?? '',
+        fatorId: u.factors?.find((f) => f.status === 'verified' && f.factor_type === 'totp')?.id ?? null,
+        forte: segundaEtapa(token),
+      }
+    : null;
 
 function sessaoDe(corpo: CorpoAuth | null): Sessao | null {
-  const usuario = usuarioDe(corpo?.user);
-  if (!corpo?.access_token || !corpo.refresh_token || !usuario) return null;
+  if (!corpo?.access_token || !corpo.refresh_token) return null;
+  const usuario = usuarioDe(corpo.user, corpo.access_token);
+  if (!usuario) return null;
   return { acesso: corpo.access_token, renovacao: corpo.refresh_token, expiraEm: corpo.expires_in ?? 3600, usuario };
 }
 
@@ -62,8 +84,8 @@ export function criarAuthGotrue({ url, chave, fetch, ip }: Opcoes): PortaAuth {
     return r.ok ? ok(corpo) : falha(erroDoCorpo(r.status, corpo));
   }
 
-  async function comSessao(caminho: string, corpo: unknown): Promise<Resultado<Sessao, ErroAuth>> {
-    const r = await chamar(caminho, { metodo: 'POST', corpo });
+  async function comSessao(caminho: string, corpo: unknown, token?: string): Promise<Resultado<Sessao, ErroAuth>> {
+    const r = await chamar(caminho, { metodo: 'POST', corpo, token });
     if (!r.ok) return r;
     const s = sessaoDe(r.valor);
     return s ? ok(s) : falha({ status: 200, codigo: 'sem_sessao' });
@@ -91,11 +113,26 @@ export function criarAuthGotrue({ url, chave, fetch, ip }: Opcoes): PortaAuth {
     async usuarioDoToken(token) {
       const r = await chamar('/user', { metodo: 'GET', token });
       if (!r.ok) return r;
-      const u = usuarioDe(r.valor ?? undefined);
+      const u = usuarioDe(r.valor ?? undefined, token);
       return u ? ok(u) : falha({ status: 200, codigo: 'sem_usuario' });
     },
     definirSenha: (token, password, atual) =>
       vazio('/user', { metodo: 'PUT', token, corpo: atual === undefined ? { password } : { password, current_password: atual } }),
+    async iniciarFator(token) {
+      // O nome precisa ser único por conta, inclusive entre tentativas que não terminaram.
+      const corpo = { factor_type: 'totp', issuer: 'Maluvya', friendly_name: `Maluvya ${crypto.randomUUID().slice(0, 8)}` };
+      const r = await chamar('/factors', { metodo: 'POST', token, corpo });
+      if (!r.ok) return r;
+      const { id, totp } = r.valor ?? {};
+      if (!id || !totp) return falha({ status: 200, codigo: 'sem_fator' });
+      return ok({ fatorId: id, segredo: totp.secret, uri: totp.uri, qr: totp.qr_code } satisfies NovoFator);
+    },
+    async verificarFator(token, fatorId, code) {
+      const desafio = await chamar(`/factors/${fatorId}/challenge`, { metodo: 'POST', token, corpo: {} });
+      if (!desafio.ok) return desafio;
+      return comSessao(`/factors/${fatorId}/verify`, { challenge_id: desafio.valor?.id, code }, token);
+    },
+    removerFator: (token, fatorId) => vazio(`/factors/${fatorId}`, { metodo: 'DELETE', token }),
     encerrarSessoes: (token, escopo) => vazio(`/logout?scope=${escopo}`, { metodo: 'POST', token }),
   };
 }

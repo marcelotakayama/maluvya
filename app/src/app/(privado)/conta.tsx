@@ -60,6 +60,9 @@ export default function MinhaConta() {
           <Botao testID="ir-nome" secundario rotulo="Mudar o nome" onPress={() => router.push('/conta/nome')} />
           <Botao testID="ir-email" secundario rotulo="Trocar o e-mail" onPress={() => router.push('/conta/email')} />
           <Botao testID="ir-senha" secundario rotulo="Trocar a senha" onPress={() => router.push('/conta/senha')} />
+          {estado.perfil?.papel === 'admin' || estado.duasEtapas !== 'nenhum' ? (
+            <Botao testID="ir-duas-etapas" secundario rotulo={estado.duasEtapas === 'nenhum' ? 'Ativar a verificação em duas etapas' : 'Verificação em duas etapas'} onPress={() => router.push('/conta/duas-etapas')} />
+          ) : null}
           <Botao testID="baixar-dados" secundario rotulo="Baixar meus dados" ocupado={baixando} onPress={baixar} />
           {erro ? <Aviso texto={erro} tipo="erro" /> : null}
           <Botao

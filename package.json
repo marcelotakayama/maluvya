@@ -26,10 +26,12 @@
     "lint": "npm run lint --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "test:e2e": "npm run test:e2e --workspace @maluvya/backend",
-    "precommit": "npm run typecheck && npm run lint && npm test && npm run db:test && npm run test:e2e",
+    "precommit": "node scripts/src/precommit.ts",
+    "exportar:web": "npm run exportar:web --workspace @maluvya/app",
     "prepare": "git config core.hooksPath .githooks",
     "backend": "npm run dev --workspace @maluvya/backend",
-    "papel": "npm run papel --workspace @maluvya/backend --"
+    "papel": "npm run papel --workspace @maluvya/backend --",
+    "duas-etapas:remover": "npm run duas-etapas:remover --workspace @maluvya/backend --"
   },
   "devDependencies": {
     "supabase": "^3.7.0"

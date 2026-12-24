@@ -2,7 +2,20 @@ export type { CodigoErro } from '../compartilhado/erros.ts';
 export type { Falha as FalhaConta, ResultadoRegra as ResultadoConta } from '../compartilhado/erros.ts';
 import type { Papel } from '../papeis/regras.ts';
 
-export type Usuario = { id: string; email: string };
+export type Usuario = {
+  id: string;
+  email: string;
+  /** Aplicativo autenticador já confirmado; null = sem verificação em duas etapas. */
+  fatorId: string | null;
+  /** Esta sessão passou pela segunda etapa. */
+  forte: boolean;
+};
+
+/** Situação da verificação em duas etapas nesta sessão. */
+export type SituacaoFator = 'nenhum' | 'pendente' | 'confirmado';
+
+/** Autenticador recém-criado, à espera do primeiro código. `qr`: SVG da `uri`. */
+export type NovoFator = { fatorId: string; segredo: string; uri: string; qr: string };
 
 export type Sessao = {
   acesso: string;

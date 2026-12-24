@@ -148,3 +148,16 @@ describe('criarRepoSuporte/1', () => {
     assert.equal(await repo.emFila(ana.id, (r) => r.anexosNoDia(ana.id)), 0);
   });
 });
+
+describe('criarRepoSuporte/1 · assumir', () => {
+  itComBanco('o primeiro a responder fica responsável; o segundo não toma o lugar', async (tx) => {
+    const { repo, ana, adm } = await preparar(tx);
+    const outro = await criarUsuario(tx);
+    const c = novo(ana.id);
+    await repo.criar(c);
+    await repo.alterar(c.id, { assumeId: adm.id });
+    await repo.alterar(c.id, { assumeId: outro.id });
+    const [l] = await tx`select responsavel_id from public.chamados where id = ${c.id}`;
+    assert.equal(l!.responsavel_id, adm.id);
+  });
+});

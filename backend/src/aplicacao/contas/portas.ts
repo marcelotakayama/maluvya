@@ -1,5 +1,5 @@
 import type { Resultado } from '../../dominio/compartilhado/resultado.ts';
-import type { Consentimento, EscopoSaida, ErroAuth, Perfil, ResultadoExclusao, Sessao, Usuario } from '../../dominio/contas/tipos.ts';
+import type { Consentimento, EscopoSaida, ErroAuth, NovoFator, Perfil, ResultadoExclusao, Sessao, Usuario } from '../../dominio/contas/tipos.ts';
 import type { Limites } from '../limites/index.ts';
 
 /** Porta para o serviço de autenticação (implementada pelo adaptador do GoTrue). */
@@ -21,6 +21,11 @@ export type PortaAuth = {
   usuarioDoToken(acesso: string): Promise<Resultado<Usuario, ErroAuth>>;
   /** `atual`: a senha de agora, quando quem troca já a confirmou. */
   definirSenha(acesso: string, senha: string, atual?: string): Promise<Resultado<null, ErroAuth>>;
+  /** Cria um autenticador, que só vale depois do primeiro código certo. */
+  iniciarFator(acesso: string): Promise<Resultado<NovoFator, ErroAuth>>;
+  /** Confere o código do autenticador e devolve a sessão da segunda etapa. */
+  verificarFator(acesso: string, fatorId: string, codigo: string): Promise<Resultado<Sessao, ErroAuth>>;
+  removerFator(acesso: string, fatorId: string): Promise<Resultado<null, ErroAuth>>;
   encerrarSessoes(acesso: string, escopo: EscopoSaida): Promise<Resultado<null, ErroAuth>>;
 };
 

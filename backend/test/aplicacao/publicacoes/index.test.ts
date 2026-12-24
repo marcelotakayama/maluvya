@@ -3,10 +3,12 @@ import { describe, it } from 'node:test';
 import * as p from '../../../src/aplicacao/publicacoes/index.ts';
 import { MAX_PUBLICACOES } from '../../../src/dominio/publicacoes/regras.ts';
 import { dadosPublicacao } from '../../support/fabrica.ts';
-import { papeisFalsos, publicacoesFalsas } from '../../support/fakes.ts';
+import { auditoriaFalsa, papeisFalsos, publicacoesFalsas } from '../../support/fakes.ts';
 
 const deps = (sobre: Parameters<typeof publicacoesFalsas>[0] = {}) => ({
   papeis: papeisFalsos({ prof: 'professor', adm: 'admin' }),
+  segundoFator: true,
+  auditoria: auditoriaFalsa(),
   publicacoes: publicacoesFalsas(sobre),
 });
 const id = crypto.randomUUID();
@@ -119,5 +121,28 @@ describe('retirarPublicacao/3', () => {
     assert.equal(codigo(await p.retirarPublicacao(deps(), 'adm', { id, mensagem: '' })), 'dados_invalidos');
     assert.equal(codigo(await p.retirarPublicacao(deps(), 'prof', { id, mensagem: 'Postura com erro' })), 'sem_permissao');
     assert.equal(codigo(await p.retirarPublicacao(deps({ retirar: async () => null }), 'adm', { id, mensagem: 'Postura com erro' })), 'desatualizado');
+  });
+});
+
+describe('segurança do admin', () => {
+  it('decidir e retirar ficam registrados; decisão recusada, não', async () => {
+    const d = deps();
+    await p.decidirPublicacao(d, 'adm', { id, versao: 2, aprovar: true });
+    await p.decidirPublicacao(d, 'adm', { id, versao: 2, aprovar: false, mensagem: 'Faltou o descanso.' });
+    await p.retirarPublicacao(d, 'adm', { id, mensagem: 'Tem um erro na ordem.' });
+    assert.deepEqual(d.auditoria.chamadas.map((c) => c.slice(1)), [
+      ['adm', 'publicacao_aprovada', id, { versao: 2 }],
+      ['adm', 'publicacao_rejeitada', id, { versao: 2 }],
+      ['adm', 'publicacao_retirada', id],
+    ]);
+    const velha = deps({ decidir: async () => null });
+    await p.decidirPublicacao(velha, 'adm', { id, versao: 1, aprovar: true });
+    assert.deepEqual(velha.auditoria.chamadas, []);
+  });
+  it('sem as duas etapas, o admin não apaga as oficiais, mas apaga as próprias', async () => {
+    const com = (dono: string | null) => ({ ...deps({ donoDe: async () => dono }), segundoFator: false });
+    assert.equal(codigo(await p.excluirPublicacao(com(null), 'adm', { id })), 'segundo_fator');
+    assert.equal(codigo(await p.excluirPublicacao(com('adm'), 'adm', { id })), 'ok');
+    assert.equal(codigo(await p.enviarPublicacao(com(null), 'adm', dadosPublicacao())), 'segundo_fator');
   });
 });

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { falha, ok } from '../compartilhado/resultado.ts';
-import type { CodigoErro, Consentimento, ErroAuth, ResultadoConta } from './tipos.ts';
+import type { CodigoErro, Consentimento, ErroAuth, ResultadoConta, SituacaoFator, Usuario } from './tipos.ts';
 
 /**
  * Versão vigente dos Termos e da Política de Privacidade (AAAA-MM-DD). Os textos ficam em
@@ -31,6 +31,9 @@ const senhaInformada = z.string({ error: 'Informe a senha.' }).min(1, 'Informe a
 
 const codigo = z.string({ error: 'Informe o código.' }).trim().regex(/^\d{6}$/, 'O código tem 6 números.');
 
+/** Código do aplicativo autenticador; vazio = não informado (só quem ativou as duas etapas precisa). */
+const codigoFator = z.string({ error: 'Informe o código do aplicativo.' }).trim().regex(/^(\d{6})?$/, 'O código tem 6 números.').optional();
+
 export const esquemas = {
   cadastro: z.object({
     nome,
@@ -51,13 +54,15 @@ export const esquemas = {
   entrar: z.object({ email, senha: senhaInformada }),
   renovar: z.object({ renovacao: z.string().min(1).max(4096) }),
   recuperar: z.object({ email }),
-  redefinir: z.object({ email, codigo, senha: senhaNova }),
-  trocarSenha: z.object({ senhaAtual: senhaInformada, senhaNova }),
-  trocarEmail: z.object({ novoEmail: email, senha: senhaInformada }),
+  redefinir: z.object({ email, codigo, senha: senhaNova, codigoFator }),
+  trocarSenha: z.object({ senhaAtual: senhaInformada, senhaNova, codigoFator }),
+  trocarEmail: z.object({ novoEmail: email, senha: senhaInformada, codigoFator }),
   confirmarEmail: z.object({ novoEmail: email, codigoAtual: codigo, codigoNovo: codigo }),
   perfil: z.object({ nome }),
   aceite: z.object({ aceite: z.literal(true, { error: 'Para continuar, aceite os Termos e a Política de Privacidade.' }) }),
-  excluir: z.object({ senha: senhaInformada }),
+  /** Ação que pede a senha de novo: excluir a conta, ligar ou desligar as duas etapas. */
+  comSenha: z.object({ senha: senhaInformada, codigoFator }),
+  confirmarDuasEtapas: z.object({ codigo, fatorId: z.uuid({ error: 'Autenticador inválido.' }).optional() }),
 };
 
 /** Valida uma entrada; a falha traz a primeira mensagem de cada campo. */
@@ -105,6 +110,12 @@ export const deveOcultar = (e: ErroAuth): boolean => NAO_REVELAR.has(e.codigo ??
 
 /** Trocar a senha pela mesma não é erro (caso de quem chegou ao código pelo login). */
 export const eraAMesmaSenha = (e: ErroAuth): boolean => e.codigo === 'same_password';
+
+/**
+ * Duas etapas nesta sessão. Só `confirmado` libera os poderes de admin: um token da segunda etapa
+ * não basta se o autenticador já foi removido.
+ */
+export const situacaoDoFator = (u: Usuario): SituacaoFator => (!u.fatorId ? 'nenhum' : u.forte ? 'confirmado' : 'pendente');
 
 // ---------------------------------------------------------------------------
 // Cadastro

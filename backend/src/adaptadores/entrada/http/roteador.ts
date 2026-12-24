@@ -2,7 +2,7 @@ import { nomeDoErro } from '../../../aplicacao/log.ts';
 import type { RespostaSaude, RotaAdmin, RotaContas, RotaPublicacoes, RotaSequencias, RotaSistema, RotaSuporte } from '@maluvya/contrato';
 import * as admin from './admin.ts';
 import * as contas from './contas.ts';
-import type { Contexto, DepsApi, Modo } from './contas.ts';
+import type { Contexto, DepsApi, Modo } from './sessao.ts';
 import * as publicacoes from './publicacoes.ts';
 import * as sequencias from './sequencias.ts';
 import * as suporte from './suporte.ts';
@@ -56,6 +56,10 @@ export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaPublica
   '/contas/aceite': { metodo: 'POST', modos: AMBOS, fazer: contas.aceitarDocumentos },
   '/contas/dados': { metodo: 'GET', modos: AMBOS, fazer: contas.dados },
   '/contas/excluir': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.excluirConta },
+  // Verificação em duas etapas.
+  '/contas/duas-etapas/iniciar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.iniciarDuasEtapas },
+  '/contas/duas-etapas/confirmar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.confirmarDuasEtapas },
+  '/contas/duas-etapas/desativar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.desativarDuasEtapas },
   '/sequencias': { metodo: 'GET', modos: AMBOS, fazer: sequencias.listar },
   '/sequencias/salvar': { metodo: 'POST', modos: AMBOS, fazer: sequencias.salvar },
   '/sequencias/excluir': { metodo: 'POST', modos: AMBOS, fazer: sequencias.excluir },
@@ -122,6 +126,8 @@ export function criarRoteador(deps: DepsApi, config: ConfigHttp): (req: Request)
 
     try {
       const ip = ipDoCliente(req, config.cabecalhoIp);
+      // A hospedagem confere /saude o tempo todo, e responder 429 ali tiraria o serviço do ar.
+      if (rota !== ROTAS['/saude'] && !deps.cabeNoLimiteGeral(ip)) return responder(429, { erro: 'muitas_tentativas' });
       if (rota.limitada && !(await deps.limites.consumir('ip', ip, config.limiteIp))) {
         return responder(429, { erro: 'muitas_tentativas' });
       }

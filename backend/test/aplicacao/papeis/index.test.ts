@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { definirPapelPeloSistema, exigirPapel, listarUsuarios, resumo, trocarPapel } from '../../../src/aplicacao/papeis/index.ts';
+import { definirPapelPeloSistema, exigirPapel, listarUsuarios, removerDuasEtapasPeloSistema, resumo, trocarPapel } from '../../../src/aplicacao/papeis/index.ts';
 import { POR_PAGINA } from '../../../src/dominio/papeis/regras.ts';
 import { usuarioListado } from '../../support/fabrica.ts';
 import { depsPapeisFalsas } from '../../support/fakes.ts';
@@ -17,6 +17,13 @@ describe('exigirPapel/3', () => {
   it('recusa quem não alcança o mínimo', async () => {
     const deps = depsPapeisFalsas({ [ADM]: 'professor' });
     assert.deepEqual(await exigirPapel(deps, ADM, 'admin'), { ok: false, erro: { codigo: 'sem_permissao' } });
+  });
+  it('admin sem as duas etapas nesta sessão não passa; professor não precisa delas', async () => {
+    const fraca = { ...depsPapeisFalsas({ [ADM]: 'admin', [ALVO]: 'professor' }), segundoFator: false };
+    for (const minimo of ['professor', 'admin'] as const) {
+      assert.deepEqual(await exigirPapel(fraca, ADM, minimo), { ok: false, erro: { codigo: 'segundo_fator' } });
+    }
+    assert.deepEqual(await exigirPapel(fraca, ALVO, 'professor'), { ok: true, valor: 'professor' });
   });
   it('recusa quem não tem perfil', async () => {
     const deps = depsPapeisFalsas({}, { papelDe: async () => null });
@@ -116,5 +123,12 @@ describe('definirPapelPeloSistema/3', () => {
   it('conta apagada entre a busca e a troca', async () => {
     const deps = depsPapeisFalsas({}, { trocar: async () => null });
     assert.deepEqual(await definirPapelPeloSistema(deps, 'x@example.com', 'admin'), { ok: false, erro: { codigo: 'usuario_inexistente' } });
+  });
+});
+
+describe('removerDuasEtapasPeloSistema/2', () => {
+  it('remove, ou avisa que a conta não existe', async () => {
+    assert.deepEqual(await removerDuasEtapasPeloSistema(depsPapeisFalsas(), 'a@example.com'), { ok: true, valor: null });
+    assert.deepEqual(await removerDuasEtapasPeloSistema(depsPapeisFalsas({}, { removerDuasEtapas: async () => false }), 'a@example.com'), { ok: false, erro: { codigo: 'usuario_inexistente' } });
   });
 });

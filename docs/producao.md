@@ -14,10 +14,11 @@ A API e o build do app **se recusam a subir** com configuração de desenvolvime
 ## 2. Supabase
 - [ ] `npx supabase link` e `npx supabase db push` (só migrations; **nunca** rode `seed.sql` em produção).
 - [ ] Confirme em Integrations > Cron que `maluvya-limpar-expirados` está ativo.
-- [ ] Auth igual ao `supabase/config.jsonc`: confirmação de e-mail ligada, código de 6 dígitos valendo 900 s, JWT de 900 s, senha mínima 8, troca de e-mail confirmada nos dois endereços, senha atual exigida na troca, rotação do refresh token, login anônimo desligado.
+- [ ] Auth igual ao `supabase/config.jsonc`: confirmação de e-mail ligada, código de 6 dígitos valendo 900 s, JWT de 900 s, senha mínima 8, troca de e-mail confirmada nos dois endereços, senha atual exigida na troca, rotação do refresh token, login anônimo desligado, e verificação em duas etapas por aplicativo (TOTP) **ligada**.
 - [ ] Copie os 5 modelos de e-mail e os 2 avisos de `supabase/templates/`, com os mesmos assuntos. O de reautenticação e o de troca de e-mail precisam ser **iguais** (é o que evita revelar se um e-mail tem conta). Nenhum modelo pode ter link.
 - [ ] SMTP próprio, e limite de e-mails por hora compatível com os cadastros esperados.
 - [ ] Ligue o repasse de IP do Auth ([IP address forwarding](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding)). Sem ele, todo mundo divide os limites por IP do Auth, e o login trava com pouco uso.
+- [ ] Limites do Auth por IP (Authentication > Rate Limits): **não copie os do `config.jsonc`**, que são altos só para o desenvolvimento. Use 30 cadastros e logins e 30 verificações a cada 5 minutos. A chave publicável é pública, então dá para chamar o Auth sem passar pelos limites da nossa API.
 - [ ] Storage: a migration cria o bucket privado `anexos` (50 MB por arquivo). Confira que ele **não** está público, e que o limite global de upload do projeto é de pelo menos 50 MB (no plano gratuito, 50 MB é o máximo). Os backups do banco não incluem os arquivos.
 - [ ] Data API: se nada mais usar, desligue. O app só fala com a nossa API.
 
@@ -38,13 +39,17 @@ Verificação de saúde: `GET /saude` (200, ou 503 sem banco). Variáveis (as se
 | `MALUVYA_ORIGENS` | `https://app.<dominio>` |
 | `MALUVYA_CABECALHO_IP` | cabeçalho de IP que a hospedagem **sobrescreve** (ex.: `fly-client-ip`). Se o cliente puder forjá-lo, o limite por IP não vale |
 
-- [ ] Primeiro admin: crie a conta pelo app e rode `npm run papel -- <email> admin` com `MALUVYA_DB_URL` de produção.
+`MALUVYA_LIMITE_GERAL` (padrão 300) é o máximo de pedidos por IP por minuto, contado em cada instância. Escolas e academias dividem um IP: aumente se alguém reclamar.
+
+- [ ] Primeiro admin: crie a conta pelo app e rode `npm run papel -- <email> admin` com `MALUVYA_DB_URL` de produção. Depois entre no app e ative a verificação em duas etapas: sem ela o painel não abre.
+- [ ] Guarde quem pode rodar `npm run duas-etapas:remover -- <email>` (para admin que perdeu o celular) e confirme a identidade antes por outro meio.
 
 ## 4. Site
 Defina as três `EXPO_PUBLIC_*` abaixo no ambiente do build (elas ficam gravadas no app; nunca ponha segredo nelas):
 `EXPO_PUBLIC_CONTA_API` e `EXPO_PUBLIC_CONTA_API_WEB` = `https://api.<dominio>`; `EXPO_PUBLIC_CONTATO_EMAIL`.
-Com `MALUVYA_PRODUCAO=1`, rode em `app/`: `npx expo export --platform web --clear`. Publique `app/dist`.
-Os cabeçalhos de segurança estão em `app/public/_headers` (formato do Cloudflare Pages e do Netlify; em outra hospedagem, configure os mesmos).
+Defina também `MALUVYA_ARQUIVOS_URL` = `https://<projeto>.supabase.co` (de onde vêm os anexos; entra só nos cabeçalhos).
+Com `MALUVYA_PRODUCAO=1`, rode `npm run exportar:web`. Publique `app/dist`.
+Os cabeçalhos de segurança, com a CSP daquele build, ficam em `app/dist/_headers` (formato do Cloudflare Pages e do Netlify; em outra hospedagem, configure os mesmos a cada publicação, porque o hash dos scripts pode mudar).
 
 ## 5. Android
 - [ ] `npx eas-cli@latest init` (cria o projeto no EAS) e as mesmas `EXPO_PUBLIC_*` no ambiente `production` do EAS.

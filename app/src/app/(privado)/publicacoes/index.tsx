@@ -4,6 +4,7 @@ import Head from 'expo-router/head';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { ComRecurso } from '@/components/ComRecurso';
+import { ComDuasEtapas } from '@/components/conta/ComDuasEtapas';
 import { Aviso, Botao, Link, TelaConta } from '@/components/conta/Formulario';
 import { CartaoSequencia } from '@/components/sequencias/CartaoSequencia';
 import { Dialogo } from '@/components/sequencias/Dialogo';
@@ -17,6 +18,20 @@ const editar = (id?: string) => router.push({ pathname: '/publicacoes/editar', p
 export default function MinhasPublicacoes() {
   const { estado } = useConta();
   const admin = estado.status === 'logado' && estado.perfil?.papel === 'admin';
+  return (
+    <TelaConta
+      titulo={admin ? 'Publicações do Maluvya' : 'Minhas publicações'}
+      apoio={admin ? 'O que você publicar aqui entra no ar na hora, em nome do Maluvya.' : 'Cada sequência passa pela aprovação do Maluvya antes de aparecer para todos, com o seu nome.'}
+    >
+      <Head>
+        <title>Publicações · Maluvya</title>
+      </Head>
+      <ComDuasEtapas>{() => <Publicacoes />}</ComDuasEtapas>
+    </TelaConta>
+  );
+}
+
+function Publicacoes() {
   const minhas = useRecurso<RespostaPublicacoes>('/publicacoes/minhas');
   const { aviso, ocupado, mandar } = useAcao();
   const [excluindo, setExcluindo] = useState<Publicacao | null>(null);
@@ -29,13 +44,7 @@ export default function MinhasPublicacoes() {
   }
 
   return (
-    <TelaConta
-      titulo={admin ? 'Publicações do Maluvya' : 'Minhas publicações'}
-      apoio={admin ? 'O que você publicar aqui entra no ar na hora, em nome do Maluvya.' : 'Cada sequência passa pela aprovação do Maluvya antes de aparecer para todos, com o seu nome.'}
-    >
-      <Head>
-        <title>Publicações · Maluvya</title>
-      </Head>
+    <>
       <ComRecurso recurso={minhas}>
         {({ publicacoes }) => (
           <>
@@ -66,7 +75,7 @@ export default function MinhasPublicacoes() {
           erro={aviso}
         />
       )}
-    </TelaConta>
+    </>
   );
 }
 

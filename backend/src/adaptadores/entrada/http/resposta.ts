@@ -37,6 +37,7 @@ const STATUS: Record<CodigoErro, number> = {
   nao_autenticado: 401,
   email_nao_confirmado: 403,
   sem_permissao: 403,
+  segundo_fator: 403,
   proprio_papel: 400,
   usuario_inexistente: 404,
   ultimo_admin: 409,

@@ -72,7 +72,8 @@ export type RepoSuporte = {
   /** Acrescenta a mensagem e prende os anexos. false = o id já existe (pedido repetido). */
   acrescentar(m: NovaMensagem): Promise<boolean>;
   /** `novidade`: avisa a pessoa. `mexeu`: conta como atividade no chamado. */
-  alterar(id: string, m: Omit<Alteracao, 'responsavel'> & { responsavelId?: string | null; novidade?: boolean; mexeu?: boolean }): Promise<void>;
+  /** `assumeId`: vira responsável só se o chamado ainda não tiver um na hora de gravar. */
+  alterar(id: string, m: Omit<Alteracao, 'responsavel'> & { responsavelId?: string | null; assumeId?: string; novidade?: boolean; mexeu?: boolean }): Promise<void>;
 
   // Anexos
   anexosNoDia(usuarioId: string): Promise<number>;

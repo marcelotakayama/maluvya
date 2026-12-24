@@ -20,12 +20,13 @@ import {
   type StatusChamado,
 } from '../../dominio/suporte/regras.ts';
 import { nomeDoErro } from '../log.ts';
+import type { DepsAuditoria } from '../auditoria/portas.ts';
 import { exigirPapel, type DepsPapeis } from '../papeis/index.ts';
 import type { AnexoGuardado, Chamado, ChamadoAberto, ChamadoAdmin, ChamadoAdminAberto, DepsSuporte, FiltroSalvo, Mensagem } from './portas.ts';
 
 export type * from './portas.ts';
 
-type DepsAdmin = DepsSuporte & DepsPapeis;
+type DepsAdmin = DepsSuporte & DepsPapeis & DepsAuditoria;
 
 /** Anexo com o endereço temporário para abrir. */
 export type AnexoAberto = Omit<AnexoGuardado, 'caminho'> & { url: string | null };
@@ -193,7 +194,11 @@ export async function lerNoAtendimento(deps: DepsAdmin, adminId: string, entrada
   const g = await exigirPapel(deps, adminId, 'admin');
   if (!g.ok) return g;
   const v = validar(esquemasSuporte.comId, entrada);
-  return v.ok ? noAtendimento(deps, v.valor.id) : v;
+  if (!v.ok) return v;
+  const r = await noAtendimento(deps, v.valor.id);
+  // Abrir já entrega os links dos anexos: conta como ter visto os arquivos.
+  if (r.ok) await deps.auditoria.registrar(adminId, 'chamado_aberto', r.valor.id, { anexos: r.valor.mensagens.flatMap((m) => m.anexos).length });
+  return r;
 }
 
 /**
@@ -211,6 +216,7 @@ export async function atenderChamado(deps: DepsAdmin, adminId: string, entrada: 
   if (c.mensagens.some((m) => m.id === id)) return noAtendimento(deps, chamadoId);
   const arquivos = await conferirAnexos(deps, adminId, anexos);
   if (!arquivos.ok) return arquivos;
+  await deps.auditoria.registrar(adminId, interna ? 'chamado_anotado' : 'chamado_respondido', chamadoId);
   await deps.suporte.emFila(adminId, async (repo) => {
     const nova = await repo.acrescentar({ id, chamadoId, autorId: adminId, texto, anexos, doAtendimento: true, interna });
     if (!nova || interna) return;
@@ -219,7 +225,7 @@ export async function atenderChamado(deps: DepsAdmin, adminId: string, entrada: 
       suspeito: false,
       novidade: true,
       mexeu: true,
-      ...(c.responsavel === null && { responsavelId: adminId }),
+      assumeId: adminId,
     });
   });
   return noAtendimento(deps, chamadoId);
@@ -234,15 +240,18 @@ export async function alterarChamado(deps: DepsAdmin, adminId: string, entrada: 
   const { id, responsavel, ...mudancas } = v.valor;
   const c = await deps.suporte.lerComoAdmin(id);
   if (!c) return falha({ codigo: 'inexistente' });
-  const mudouStatus = mudancas.status !== undefined && mudancas.status !== c.status;
+  await deps.auditoria.registrar(adminId, 'chamado_alterado', id, { ...mudancas, ...(responsavel && { responsavel }) });
   await deps.suporte.emFila(c.pessoa.id, async (repo) => {
+    // Lido de novo dentro da fila: outro admin pode ter acabado de marcar outro spam da pessoa.
+    const antes = (await repo.lerComoAdmin(id)) ?? c;
+    const mudouStatus = mudancas.status !== undefined && mudancas.status !== antes.status;
     await repo.alterar(id, {
       ...mudancas,
       ...(responsavel && { responsavelId: responsavel === 'eu' ? adminId : null }),
       // A pessoa é avisada quando o chamado anda, menos quando é marcado como spam.
       ...(mudouStatus && { mexeu: true, novidade: mudancas.status !== 'spam' }),
     });
-    if (mudouStatus && mudancas.status === 'spam' && c.pessoa.spam + 1 >= SPAM_PARA_BLOQUEAR) {
+    if (mudouStatus && mudancas.status === 'spam' && antes.pessoa.spam + 1 >= SPAM_PARA_BLOQUEAR) {
       await repo.bloquear(c.pessoa.id, DIAS_DE_BLOQUEIO, null);
     }
   });
@@ -255,6 +264,7 @@ export async function bloquearPessoa(deps: DepsAdmin, adminId: string, entrada: 
   const v = validar(esquemasSuporte.bloquear, entrada);
   if (!v.ok) return v;
   if (!(await deps.papeis.papelDe(v.valor.usuarioId))) return falha({ codigo: 'usuario_inexistente' });
+  await deps.auditoria.registrar(adminId, v.valor.bloquear ? 'pessoa_suspensa' : 'pessoa_liberada', v.valor.usuarioId);
   await deps.suporte.bloquear(v.valor.usuarioId, v.valor.bloquear ? DIAS_DE_BLOQUEIO : 0, adminId);
   return ok(null);
 }

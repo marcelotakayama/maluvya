@@ -5,7 +5,7 @@ import { criarRoteador, ipDoCliente, ROTAS } from '../../../../src/adaptadores/e
 import { falha, ok } from '../../../../src/dominio/compartilhado/resultado.ts';
 import { CABECALHO_IP, configTeste, lerResposta, ORIGEM, pedido } from '../../../support/conn.ts';
 import { dadosCadastro, perfil, sessao, usuario } from '../../../support/fabrica.ts';
-import { authFalso, capturarLog, depsFalsas, limitesFalsos, perfisFalsos, type DepsFalsas } from '../../../support/fakes.ts';
+import { authFalso, capturarLog, depsFalsas, limitesFalsos, papeisFalsos, perfisFalsos, type DepsFalsas } from '../../../support/fakes.ts';
 
 const api = (deps: DepsFalsas = depsFalsas(), config = configTeste()) => criarRoteador(deps, config);
 const chamar = async (req: Request, deps?: DepsFalsas) => lerResposta(await api(deps)(req));
@@ -145,7 +145,7 @@ describe('POST /contas/verificar e /contas/entrar', () => {
   for (const [rota, corpo] of Object.entries(entradas)) {
     it(`${rota} na web: perfil no corpo e tokens só em cookie HttpOnly`, async () => {
       const r = await chamar(pedido(rota, { corpo }), deps());
-      assert.deepEqual(r.corpo, { logado: true, email: s.usuario.email, perfil: perfil(), aceitePendente: false });
+      assert.deepEqual(r.corpo, { logado: true, email: s.usuario.email, perfil: perfil(), aceitePendente: false, duasEtapas: 'confirmado' });
       assert.equal(r.cookies.length, 2);
       assert.ok(r.cookies.every((c) => c.includes('HttpOnly')));
       assert.equal('sessao' in (r.corpo ?? {}), false);
@@ -194,7 +194,7 @@ describe('POST /contas/renovar (nativo)', () => {
 describe('GET /contas/sessao', () => {
   it('web com cookie válido: logado, sem regravar cookies', async () => {
     const r = await chamar(pedido('/contas/sessao', { cookies: { mlv_at: 'at' } }));
-    assert.deepEqual(r.corpo, { logado: true, email: usuario().email, perfil: perfil(), aceitePendente: false });
+    assert.deepEqual(r.corpo, { logado: true, email: usuario().email, perfil: perfil(), aceitePendente: false, duasEtapas: 'confirmado' });
     assert.deepEqual(r.cookies, []);
   });
 
@@ -352,5 +352,47 @@ describe('rotas com sessão', () => {
     assert.match(String(r.corpo?.exportadoEm), /^\d{4}-/);
     const sumiu = depsFalsas({ perfis: perfisFalsos({ exportar: async () => null }) });
     assert.equal((await chamar(pedido('/contas/dados', { cookies }), sumiu)).status, 404);
+  });
+});
+
+describe('limite geral por IP', () => {
+  it('vale para rota com sessão, conta o IP de quem pede e poupa /saude', async () => {
+    const vistos: string[] = [];
+    const deps = depsFalsas({ cabeNoLimiteGeral: (ip) => (vistos.push(ip), false) });
+    const r = await lerResposta(await criarRoteador(deps, configTeste())(pedido('/sequencias', { cookies: { mlv_at: 'at' }, ip: '10.1.1.1' })));
+    assert.deepEqual([r.status, r.corpo, vistos], [429, { erro: 'muitas_tentativas' }, ['10.1.1.1']]);
+    assert.deepEqual(deps.auth.chamadas, []);
+    assert.equal((await criarRoteador(deps, configTeste())(pedido('/saude'))).status, 200);
+  });
+});
+
+describe('verificação em duas etapas', () => {
+  const chamar = async (deps: ReturnType<typeof depsFalsas>, rota: string, corpo?: unknown) =>
+    lerResposta(await criarRoteador(deps, configTeste())(pedido(rota, { cookies: { mlv_at: 'at' }, corpo })));
+  const semFator = usuario({ fatorId: null, forte: false });
+  it('inicia, confirma (com sessão nova) e desativa', async () => {
+    const deps = depsFalsas({ auth: authFalso({ usuarioDoToken: async () => ok(semFator) }) });
+    const inicio = await chamar(deps, '/contas/duas-etapas/iniciar', { senha: 's' });
+    assert.deepEqual([inicio.status, Object.keys(inicio.corpo!)], [200, ['fatorId', 'segredo', 'uri', 'qr']]);
+    const fim = await chamar(deps, '/contas/duas-etapas/confirmar', { codigo: '123456', fatorId: inicio.corpo!.fatorId });
+    assert.deepEqual([fim.status, fim.corpo?.duasEtapas, fim.cookies.length], [200, 'confirmado', 2]);
+    assert.deepEqual((await chamar(depsFalsas(), '/contas/duas-etapas/desativar', { senha: 's', codigoFator: '123456' })).corpo, { ok: true });
+  });
+  it('a sessão diz a situação, e o admin só com a senha recebe 403', async () => {
+    const pendente = usuario({ forte: false });
+    const deps = depsFalsas({ auth: authFalso({ usuarioDoToken: async () => ok(pendente) }), papeis: papeisFalsos({ [pendente.id]: 'admin' }) });
+    assert.equal((await chamar(deps, '/contas/sessao')).corpo?.duasEtapas, 'pendente');
+    const r = await chamar(deps, '/admin/usuarios');
+    assert.deepEqual([r.status, r.corpo], [403, { erro: 'segundo_fator' }]);
+  });
+});
+
+describe('sessão renovada no meio de um pedido ruim', () => {
+  it('corpo que não é JSON ainda leva os cookies novos', async () => {
+    const auth = authFalso({ usuarioDoToken: async () => falha({ status: 401 }) });
+    const req = pedido('/sequencias/salvar', { cookies: { mlv_at: 'velho', mlv_rt: 'rt' }, corpo: {} });
+    const ruim = new Request(req, { body: 'isto não é json' });
+    const r = await lerResposta(await criarRoteador(depsFalsas({ auth }), configTeste())(ruim));
+    assert.deepEqual([r.status, r.cookies.length], [400, 2]);
   });
 });

@@ -3,13 +3,15 @@ import { describe, it } from 'node:test';
 import * as s from '../../../src/aplicacao/suporte/index.ts';
 import type { ChamadoAberto } from '../../../src/aplicacao/suporte/index.ts';
 import { anexo, chamado, chamadoAdmin, pedidoChamado, situacao } from '../../support/fabrica.ts';
-import { armazemFalso, capturarLog, papeisFalsos, suporteFalso } from '../../support/fakes.ts';
+import { armazemFalso, auditoriaFalsa, capturarLog, papeisFalsos, suporteFalso } from '../../support/fakes.ts';
 
 const EU = 'eu';
 const deps = (repo: Parameters<typeof suporteFalso>[0] = {}, arq: Parameters<typeof armazemFalso>[0] = {}) => ({
   suporte: suporteFalso(repo),
   armazem: armazemFalso(arq),
   papeis: papeisFalsos({ adm: 'admin' }),
+  segundoFator: true,
+  auditoria: auditoriaFalsa(),
 });
 type Deps = ReturnType<typeof deps>;
 const codigo = (r: { ok: boolean; erro?: { codigo: string } }) => (r.ok ? 'ok' : r.erro?.codigo);
@@ -202,12 +204,12 @@ describe('atenderChamado/3', () => {
   it('resposta avisa, espera a pessoa e assume o chamado sem dono', async () => {
     const d = deps();
     await s.atenderChamado(d, 'adm', resposta({ interna: false }));
-    assert.deepEqual(chamou(d, 'alterar')[0]?.[2], { status: 'aguardando', suspeito: false, novidade: true, mexeu: true, responsavelId: 'adm' });
+    assert.deepEqual(chamou(d, 'alterar')[0]?.[2], { status: 'aguardando', suspeito: false, novidade: true, mexeu: true, assumeId: 'adm' });
   });
-  it('com situação escolhida e responsável definido, respeita os dois', async () => {
+  it('respeita a situação escolhida; quem já é responsável, só o banco sabe na hora', async () => {
     const d = deps({ lerComoAdmin: async () => chamadoAdmin({ responsavel: 'Outra' }) });
     await s.atenderChamado(d, 'adm', resposta({ interna: false, status: 'resolvido' }));
-    assert.deepEqual(chamou(d, 'alterar')[0]?.[2], { status: 'resolvido', suspeito: false, novidade: true, mexeu: true });
+    assert.deepEqual(chamou(d, 'alterar')[0]?.[2], { status: 'resolvido', suspeito: false, novidade: true, mexeu: true, assumeId: 'adm' });
   });
   it('repetida ou com anexo ruim não entra', async () => {
     const m = { ...msg(), interna: false, autor: null };
@@ -288,5 +290,46 @@ describe('limparArquivos/1', () => {
     await s.limparArquivos(d);
     assert.deepEqual(d.armazem.chamadas, []);
     await s.limparArquivos({ ...d, armazem: null });
+  });
+});
+
+describe('registro do que o admin faz', () => {
+  const acoes = (d: Deps) => d.auditoria.chamadas.map(([, quem, acao, alvo, detalhe]) => [quem, acao, alvo, detalhe]);
+  it('abrir, anotar, responder, alterar, suspender e liberar ficam registrados', async () => {
+    const d = deps({ lerComoAdmin: async () => chamadoAdmin({ id, mensagens: [{ ...msg({ anexos: [anexo()] }), interna: false, autor: null }] }) });
+    await s.lerNoAtendimento(d, 'adm', { id });
+    await s.atenderChamado(d, 'adm', resposta({ interna: true }));
+    await s.atenderChamado(d, 'adm', resposta({ interna: false }));
+    await s.alterarChamado(d, 'adm', { id, status: 'resolvido', responsavel: 'eu' });
+    await s.bloquearPessoa(d, 'adm', { usuarioId: id, bloquear: true });
+    await s.bloquearPessoa(d, 'adm', { usuarioId: id, bloquear: false });
+    assert.deepEqual(acoes(d), [
+      ['adm', 'chamado_aberto', id, { anexos: 1 }],
+      ['adm', 'chamado_anotado', id, undefined],
+      ['adm', 'chamado_respondido', id, undefined],
+      ['adm', 'chamado_alterado', id, { status: 'resolvido', responsavel: 'eu' }],
+      ['adm', 'pessoa_suspensa', id, undefined],
+      ['adm', 'pessoa_liberada', id, undefined],
+    ]);
+  });
+  it('sem conseguir registrar, o admin não vê o chamado', async () => {
+    const d = { ...deps(), auditoria: { registrar: () => Promise.reject(new Error('banco')) } };
+    await assert.rejects(s.lerNoAtendimento(d, 'adm', { id }));
+  });
+  it('chamado que não existe não deixa registro', async () => {
+    const d = deps({ lerComoAdmin: async () => null });
+    assert.equal(codigo(await s.lerNoAtendimento(d, 'adm', { id })), 'inexistente');
+    assert.deepEqual(acoes(d), []);
+  });
+});
+
+describe('dois admins ao mesmo tempo', () => {
+  it('conta os spams de dentro da fila, e não os de quando a tela abriu', async () => {
+    const pessoa = chamadoAdmin().pessoa;
+    // Na primeira leitura havia 1 spam; na fila, outro admin já marcou o segundo.
+    let leituras = 0;
+    const d = deps({ lerComoAdmin: async () => chamadoAdmin({ id, pessoa: { ...pessoa, spam: leituras++ ? 2 : 1 } }) });
+    await s.alterarChamado(d, 'adm', { id, status: 'spam' });
+    assert.equal(chamou(d, 'bloquear').length, 1);
   });
 });

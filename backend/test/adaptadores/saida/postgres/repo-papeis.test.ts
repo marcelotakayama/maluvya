@@ -76,3 +76,15 @@ describe('criarRepoPapeis/1 · listar e porEmail', () => {
     assert.equal(await repo.porEmail('ninguem-aqui@example.com'), null);
   });
 });
+
+describe('criarRepoPapeis/1 · removerDuasEtapas', () => {
+  itComBanco('apaga o autenticador e as sessões da conta', async (tx) => {
+    const ana = await criarUsuario(tx);
+    await tx`insert into auth.sessions (id, user_id) values (gen_random_uuid(), ${ana.id})`;
+    await tx`insert into auth.mfa_factors (id, user_id, factor_type, status, created_at, updated_at) values (gen_random_uuid(), ${ana.id}, 'totp', 'verified', now(), now())`;
+    assert.equal(await criarRepoPapeis(tx).removerDuasEtapas(ana.email.toUpperCase()), true);
+    const [l] = await tx`select (select count(*) from auth.mfa_factors where user_id = ${ana.id})::int as fatores, (select count(*) from auth.sessions where user_id = ${ana.id})::int as sessoes`;
+    assert.deepEqual({ ...l }, { fatores: 0, sessoes: 0 });
+  });
+  itComBanco('conta inexistente', async (tx) => assert.equal(await criarRepoPapeis(tx).removerDuasEtapas(emailNovo()), false));
+});

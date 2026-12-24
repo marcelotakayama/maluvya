@@ -1,6 +1,6 @@
 // Fábrica de dados de teste, como o ExMachina: `criarUsuario(tx, { nome: 'Bia' })`.
 import type postgres from 'postgres';
-import type { Perfil, Sessao, Usuario } from '../../src/aplicacao/contas/index.ts';
+import type { NovoFator, Perfil, Sessao, Usuario } from '../../src/aplicacao/contas/index.ts';
 import type { DadosSequencia, Sequencia } from '../../src/aplicacao/sequencias/index.ts';
 import type { DadosPublicacao, Publicacao } from '../../src/aplicacao/publicacoes/index.ts';
 import type { AnexoGuardado, ChamadoAberto, ChamadoAdminAberto } from '../../src/aplicacao/suporte/index.ts';
@@ -25,14 +25,19 @@ export async function criarUsuario(
     insert into auth.users (id, email, raw_user_meta_data)
     values (gen_random_uuid(), ${email}, ${tx.json(meta)})
     returning id`;
-  return { id: u!.id, email, nome };
+  return { id: u!.id, email, nome, fatorId: null, forte: false };
 }
 
+/** Por padrão, com as duas etapas feitas: só os testes delas mudam isso. */
 export const usuario = (attrs: Partial<Usuario> = {}): Usuario => ({
   id: '00000000-0000-4000-8000-000000000001',
   email: 'ana@example.com',
+  fatorId: '00000000-0000-4000-8000-0000000000fa',
+  forte: true,
   ...attrs,
 });
+
+export const novoFator = (): NovoFator => ({ fatorId: '00000000-0000-4000-8000-0000000000fb', segredo: 'ABC', uri: 'otpauth://totp/x', qr: '<svg/>' });
 
 export const sessao = (attrs: Partial<Sessao> = {}): Sessao => ({
   acesso: `acesso-${unico()}`,

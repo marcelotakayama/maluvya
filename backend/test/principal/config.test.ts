@@ -19,6 +19,7 @@ describe('lerConfig/1', () => {
       caminhoCookie: '/',
       cabecalhoIp: CABECALHO_IP_REMOTO,
       limiteIp: 60,
+      limiteGeral: 300,
       limiteEmail: 5,
       janelaLimite: 900,
     });

@@ -1,5 +1,6 @@
 // Dublês das dependências dos contextos. Cada um grava as chamadas para o teste conferir.
-import type { DepsApi } from '../../src/adaptadores/entrada/http/contas.ts';
+import type { DepsApi } from '../../src/adaptadores/entrada/http/sessao.ts';
+import type { Auditoria } from '../../src/aplicacao/auditoria/portas.ts';
 import type { Limites, TipoLimite } from '../../src/aplicacao/limites/index.ts';
 import type { DepsContas, PortaAuth, RepoPerfis, VerificadorSenha } from '../../src/aplicacao/contas/index.ts';
 import { ok } from '../../src/dominio/compartilhado/resultado.ts';
@@ -8,7 +9,7 @@ import type { DepsPapeis, Papel, RepoPapeis } from '../../src/aplicacao/papeis/i
 import type { RepoSequencias, Sequencia } from '../../src/aplicacao/sequencias/index.ts';
 import type { RepoPublicacoes } from '../../src/aplicacao/publicacoes/index.ts';
 import type { Armazem, RepoSuporte } from '../../src/aplicacao/suporte/index.ts';
-import { chamado, chamadoAdmin, perfil, PNG, publicacao, sequencia, sessao, situacao, usuario, usuarioListado } from './fabrica.ts';
+import { chamado, chamadoAdmin, novoFator, perfil, PNG, publicacao, sequencia, sessao, situacao, usuario, usuarioListado } from './fabrica.ts';
 
 export type Chamada = [metodo: string, ...args: unknown[]];
 
@@ -39,6 +40,9 @@ export function authFalso(sobre: Partial<PortaAuth> = {}): PortaAuth & { chamada
     renovar: async () => ok(sessao()),
     usuarioDoToken: async () => ok(usuario()),
     definirSenha: async () => ok(null),
+    iniciarFator: async () => ok(novoFator()),
+    verificarFator: async () => ok(sessao()),
+    removerFator: async () => ok(null),
     encerrarSessoes: async () => ok(null),
   };
   return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
@@ -68,6 +72,7 @@ export function papeisFalsos(
     listar: async () => [usuarioListado()],
     porEmail: async (email) => usuarioListado({ email }),
     resumo: async () => ({ total: 3, aluno: 1, professor: 1, admin: 1, novos7Dias: 2, pendentes: 4 }),
+    removerDuasEtapas: async () => true,
     trocar: async (_por, alvo) => papeis[alvo] ?? 'aluno',
   };
   return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
@@ -75,7 +80,13 @@ export function papeisFalsos(
 
 export const depsPapeisFalsas = (papeis: Record<string, Papel> = {}, sobre: Partial<RepoPapeis> = {}): DepsPapeis & { papeis: ReturnType<typeof papeisFalsos> } => ({
   papeis: papeisFalsos(papeis, sobre),
+  segundoFator: true,
 });
+
+export function auditoriaFalsa(): Auditoria & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  return Object.assign(gravando<Auditoria>({ registrar: async () => {} }, chamadas), { chamadas });
+}
 
 /** Sequências em memória, de uma pessoa só. */
 export function sequenciasFalsas(iniciais: Sequencia[] = [], sobre: Partial<RepoSequencias> = {}): RepoSequencias & { chamadas: Chamada[] } {
@@ -181,6 +192,8 @@ export const senhasFalsas = (vazadas: string[] = []): VerificadorSenha => ({ vaz
 export type DepsFalsas = DepsContas & {
   bancoNoAr: () => Promise<boolean>;
   papeis: ReturnType<typeof papeisFalsos>;
+  auditoria: ReturnType<typeof auditoriaFalsa>;
+  cabeNoLimiteGeral: (ip: string) => boolean;
   sequencias: ReturnType<typeof sequenciasFalsas>;
   publicacoes: ReturnType<typeof publicacoesFalsas>;
   suporte: ReturnType<typeof suporteFalso>;
@@ -193,6 +206,8 @@ export type DepsFalsas = DepsContas & {
 export function depsFalsas(sobre: Partial<DepsApi> = {}): DepsFalsas {
   return {
     bancoNoAr: async () => true,
+    cabeNoLimiteGeral: () => true,
+    auditoria: auditoriaFalsa(),
     papeis: papeisFalsos(),
     sequencias: sequenciasFalsas(),
     publicacoes: publicacoesFalsas(),

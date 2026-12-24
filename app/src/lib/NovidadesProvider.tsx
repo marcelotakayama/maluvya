@@ -9,7 +9,7 @@ const Contexto = createContext<Novidades | null>(null);
 /** Respostas do atendimento ainda não vistas e, para admin, o que espera no painel. Falha é ignorada: é só um aviso. */
 export function NovidadesProvider({ children }: { children: ReactNode }) {
   const { estado, chamar } = useConta();
-  const admin = estado.status === 'logado' && estado.perfil?.papel === 'admin';
+  const admin = estado.status === 'logado' && estado.perfil?.papel === 'admin' && estado.duasEtapas === 'confirmado';
   const [respostas, setRespostas] = useState(0);
   const [pendencias, setPendencias] = useState<RespostaPendencias | null>(null);
 
