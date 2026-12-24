@@ -225,7 +225,7 @@ export async function atenderChamado(deps: DepsAdmin, adminId: string, entrada: 
       suspeito: false,
       novidade: true,
       mexeu: true,
-      ...(c.responsavel === null && { responsavelId: adminId }),
+      assumeId: adminId,
     });
   });
   return noAtendimento(deps, chamadoId);
@@ -241,15 +241,17 @@ export async function alterarChamado(deps: DepsAdmin, adminId: string, entrada: 
   const c = await deps.suporte.lerComoAdmin(id);
   if (!c) return falha({ codigo: 'inexistente' });
   await deps.auditoria.registrar(adminId, 'chamado_alterado', id, { ...mudancas, ...(responsavel && { responsavel }) });
-  const mudouStatus = mudancas.status !== undefined && mudancas.status !== c.status;
   await deps.suporte.emFila(c.pessoa.id, async (repo) => {
+    // Lido de novo dentro da fila: outro admin pode ter acabado de marcar outro spam da pessoa.
+    const antes = (await repo.lerComoAdmin(id)) ?? c;
+    const mudouStatus = mudancas.status !== undefined && mudancas.status !== antes.status;
     await repo.alterar(id, {
       ...mudancas,
       ...(responsavel && { responsavelId: responsavel === 'eu' ? adminId : null }),
       // A pessoa é avisada quando o chamado anda, menos quando é marcado como spam.
       ...(mudouStatus && { mexeu: true, novidade: mudancas.status !== 'spam' }),
     });
-    if (mudouStatus && mudancas.status === 'spam' && c.pessoa.spam + 1 >= SPAM_PARA_BLOQUEAR) {
+    if (mudouStatus && mudancas.status === 'spam' && antes.pessoa.spam + 1 >= SPAM_PARA_BLOQUEAR) {
       await repo.bloquear(c.pessoa.id, DIAS_DE_BLOQUEIO, null);
     }
   });

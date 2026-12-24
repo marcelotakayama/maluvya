@@ -18,6 +18,7 @@ A API e o build do app **se recusam a subir** com configuração de desenvolvime
 - [ ] Copie os 5 modelos de e-mail e os 2 avisos de `supabase/templates/`, com os mesmos assuntos. O de reautenticação e o de troca de e-mail precisam ser **iguais** (é o que evita revelar se um e-mail tem conta). Nenhum modelo pode ter link.
 - [ ] SMTP próprio, e limite de e-mails por hora compatível com os cadastros esperados.
 - [ ] Ligue o repasse de IP do Auth ([IP address forwarding](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding)). Sem ele, todo mundo divide os limites por IP do Auth, e o login trava com pouco uso.
+- [ ] Limites do Auth por IP (Authentication > Rate Limits): **não copie os do `config.jsonc`**, que são altos só para o desenvolvimento. Use 30 cadastros e logins e 30 verificações a cada 5 minutos. A chave publicável é pública, então dá para chamar o Auth sem passar pelos limites da nossa API.
 - [ ] Storage: a migration cria o bucket privado `anexos` (50 MB por arquivo). Confira que ele **não** está público, e que o limite global de upload do projeto é de pelo menos 50 MB (no plano gratuito, 50 MB é o máximo). Os backups do banco não incluem os arquivos.
 - [ ] Data API: se nada mais usar, desligue. O app só fala com a nossa API.
 

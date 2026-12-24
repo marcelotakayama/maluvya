@@ -386,3 +386,13 @@ describe('verificação em duas etapas', () => {
     assert.deepEqual([r.status, r.corpo], [403, { erro: 'segundo_fator' }]);
   });
 });
+
+describe('sessão renovada no meio de um pedido ruim', () => {
+  it('corpo que não é JSON ainda leva os cookies novos', async () => {
+    const auth = authFalso({ usuarioDoToken: async () => falha({ status: 401 }) });
+    const req = pedido('/sequencias/salvar', { cookies: { mlv_at: 'velho', mlv_rt: 'rt' }, corpo: {} });
+    const ruim = new Request(req, { body: 'isto não é json' });
+    const r = await lerResposta(await criarRoteador(depsFalsas({ auth }), configTeste())(ruim));
+    assert.deepEqual([r.status, r.cookies.length], [400, 2]);
+  });
+});

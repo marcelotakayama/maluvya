@@ -107,7 +107,7 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
           prioridade = coalesce(${m.prioridade ?? null}, prioridade),
           suspeito = coalesce(${m.suspeito ?? null}::boolean, suspeito),
           novidade = coalesce(${m.novidade ?? null}::boolean, novidade),
-          responsavel_id = case when ${m.responsavelId !== undefined} then ${m.responsavelId ?? null}::uuid else responsavel_id end,
+          responsavel_id = case when ${m.responsavelId !== undefined} then ${m.responsavelId ?? null}::uuid else coalesce(responsavel_id, ${m.assumeId ?? null}::uuid) end,
           atualizado_em = case when ${m.mexeu === true} then clock_timestamp() else atualizado_em end
         where id = ${id}`);
     },

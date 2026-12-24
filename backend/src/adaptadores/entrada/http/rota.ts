@@ -7,23 +7,23 @@ import { quemPede, type Ator, type Contexto, type DepsLogado } from './sessao.ts
 
 export const responderFalha = (c: Contexto, f: FalhaConta, cookies: string[] = []) => c.responder(statusDoErro(f.codigo), corpoDoErro(f), cookies);
 
-/** Lê o JSON e chama o caso de uso; corpo ruim vira `dados_invalidos` (400 ou 413). */
-export async function comCorpo<T>(c: Contexto, fazer: (entrada: unknown) => Promise<T>, max?: number): Promise<T | Response> {
+/** Lê o JSON e chama o caso de uso; corpo ruim vira `dados_invalidos` (400 ou 413), com os `cookies` da sessão. */
+export async function comCorpo<T>(c: Contexto, fazer: (entrada: unknown) => Promise<T>, max?: number, cookies: string[] = []): Promise<T | Response> {
   const corpo = await lerJson(c.req, max);
-  if (!corpo.ok) return c.responder(corpo.erro === 'grande' ? 413 : 400, { erro: 'dados_invalidos' });
+  if (!corpo.ok) return c.responder(corpo.erro === 'grande' ? 413 : 400, { erro: 'dados_invalidos' }, cookies);
   return await fazer(corpo.valor);
 }
 
 /**
  * Rota com sessão e corpo. Se a sessão renovou no caminho, os cookies novos vão junto mesmo
- * quando a regra recusa.
+ * quando o corpo não serve ou a regra recusa: o token de renovação antigo já foi gasto.
  */
 export const comSessao =
   <T>(fazer: (ator: Ator, entrada: unknown) => Promise<ResultadoConta<T>>, responder: (c: Contexto, ator: Ator, valor: T) => Response, max?: number) =>
   async (c: Contexto): Promise<Response> => {
     const q = await quemPede(c);
     if (!q.ok) return responderFalha(c, q.erro);
-    const r = await comCorpo(c, (e) => fazer(q.valor, e), max);
+    const r = await comCorpo(c, (e) => fazer(q.valor, e), max, q.valor.cookies);
     if (r instanceof Response) return r;
     return r.ok ? responder(c, q.valor, r.valor) : responderFalha(c, r.erro, q.valor.cookies);
   };

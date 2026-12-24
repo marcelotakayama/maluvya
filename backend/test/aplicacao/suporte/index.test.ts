@@ -204,12 +204,12 @@ describe('atenderChamado/3', () => {
   it('resposta avisa, espera a pessoa e assume o chamado sem dono', async () => {
     const d = deps();
     await s.atenderChamado(d, 'adm', resposta({ interna: false }));
-    assert.deepEqual(chamou(d, 'alterar')[0]?.[2], { status: 'aguardando', suspeito: false, novidade: true, mexeu: true, responsavelId: 'adm' });
+    assert.deepEqual(chamou(d, 'alterar')[0]?.[2], { status: 'aguardando', suspeito: false, novidade: true, mexeu: true, assumeId: 'adm' });
   });
-  it('com situação escolhida e responsável definido, respeita os dois', async () => {
+  it('respeita a situação escolhida; quem já é responsável, só o banco sabe na hora', async () => {
     const d = deps({ lerComoAdmin: async () => chamadoAdmin({ responsavel: 'Outra' }) });
     await s.atenderChamado(d, 'adm', resposta({ interna: false, status: 'resolvido' }));
-    assert.deepEqual(chamou(d, 'alterar')[0]?.[2], { status: 'resolvido', suspeito: false, novidade: true, mexeu: true });
+    assert.deepEqual(chamou(d, 'alterar')[0]?.[2], { status: 'resolvido', suspeito: false, novidade: true, mexeu: true, assumeId: 'adm' });
   });
   it('repetida ou com anexo ruim não entra', async () => {
     const m = { ...msg(), interna: false, autor: null };
@@ -320,5 +320,16 @@ describe('registro do que o admin faz', () => {
     const d = deps({ lerComoAdmin: async () => null });
     assert.equal(codigo(await s.lerNoAtendimento(d, 'adm', { id })), 'inexistente');
     assert.deepEqual(acoes(d), []);
+  });
+});
+
+describe('dois admins ao mesmo tempo', () => {
+  it('conta os spams de dentro da fila, e não os de quando a tela abriu', async () => {
+    const pessoa = chamadoAdmin().pessoa;
+    // Na primeira leitura havia 1 spam; na fila, outro admin já marcou o segundo.
+    let leituras = 0;
+    const d = deps({ lerComoAdmin: async () => chamadoAdmin({ id, pessoa: { ...pessoa, spam: leituras++ ? 2 : 1 } }) });
+    await s.alterarChamado(d, 'adm', { id, status: 'spam' });
+    assert.equal(chamou(d, 'bloquear').length, 1);
   });
 });
