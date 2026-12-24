@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
 import { ComRecurso } from '@/components/ComRecurso';
 import { Aviso, Botao, Campo } from '@/components/conta/Formulario';
-import { CartaoSequencia } from '@/components/sequencias/CartaoSequencia';
+import { CartaoPronta } from '@/components/sequencias/CartaoPronta';
 import { poseDoSlug } from '@/lib/catalogo';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useProntas } from '@/lib/sequencias/ProntasProvider';
@@ -96,14 +96,7 @@ function Lista({ prontas }: { prontas: Pronta[] }) {
         </>
       )}
       {achadas.map((s) => (
-        <CartaoSequencia
-          key={s.id}
-          testID="cartao-pronta"
-          sequencia={s}
-          detalhe={`Por ${s.autor ?? 'Maluvya'}`}
-          abrir={() => router.push({ pathname: '/pronta', params: { id: s.id } })}
-          iniciar={() => router.push({ pathname: '/sequencia/praticar', params: { pronta: s.id } })}
-        />
+        <CartaoPronta key={s.id} pronta={s} />
       ))}
     </>
   );

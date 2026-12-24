@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 import { chamarApi, type RespostaApi } from './api';
 import { armazenamentoSeguro } from './armazenamento';
 import type { RespostaRenovar } from '@maluvya/contrato';
-import { apagarCopia } from '@/lib/sequencias/copiaLocal';
+import { apagarCopias } from '@/lib/copiaLocal';
 import type { Perfil, SituacaoDuasEtapas, Tokens } from './tipos';
 
 /**
@@ -27,7 +27,7 @@ export const gravarSessao = (s: SessaoGuardada): Promise<void> => armazenamentoS
 
 /** Sai da conta neste aparelho: apaga os tokens e a cópia das sequências. */
 export async function apagarSessao(): Promise<void> {
-  apagarCopia();
+  apagarCopias();
   await armazenamentoSeguro.removeItem(CHAVE);
 }
 

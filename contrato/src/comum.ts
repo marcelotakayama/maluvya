@@ -24,6 +24,8 @@ export type CodigoErro =
   | 'ultimo_admin'
   /** A conta já tem o máximo de sequências (409). */
   | 'limite_sequencias'
+  /** A conta já tem o máximo de favoritos (409). */
+  | 'limite_favoritos'
   /** O item pedido não existe ou não é de quem pede (404). */
   | 'inexistente'
   /** Mudou depois que a tela carregou: recarregue antes de decidir (409). */

@@ -176,6 +176,19 @@ export function IconePronta({ tamanho = 22, corTraco = cor.contorno }: Props) {
   );
 }
 
+/** Coração: favoritos. */
+export function IconeCoracao({ tamanho = 24, corTraco = cor.contorno, cheio }: Props & { cheio?: boolean }) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path
+        d="M12 20S4 15.3 4 9.6A4.3 4.3 0 0 1 12 7.4a4.3 4.3 0 0 1 8 2.2C20 15.3 12 20 12 20Z"
+        {...trc(corTraco)}
+        fill={cheio ? cor.bochecha : 'none'}
+      />
+    </Svg>
+  );
+}
+
 export function IconeAnexo({ tamanho = 20, corTraco = cor.contorno }: Props) {
   return (
     <Svg {...base(tamanho)}>

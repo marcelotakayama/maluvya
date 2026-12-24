@@ -30,6 +30,10 @@
  *   POST /sequencias/salvar   PedidoSequencia   -> RespostaSequencia  (cria ou altera, conforme o id)
  *   POST /sequencias/excluir  PedidoExcluirSequencia -> RespostaOk
  *
+ * Favoritos de quem está logado (posturas e sequências prontas):
+ *   GET  /favoritos                             -> RespostaFavoritos
+ *   POST /favoritos/salvar    PedidoFavorito    -> RespostaOk         (marca ou desmarca)
+ *
  * Sequências prontas (leitura: todos; envio: professor e admin):
  *   GET  /publicacoes                             -> RespostaProntas       (as que estão no ar)
  *   GET  /publicacoes/minhas                      -> RespostaPublicacoes   (as próprias; admin: também as oficiais)
@@ -73,5 +77,6 @@ export type * from './comum.ts';
 export type * from './contas.ts';
 export type * from './admin.ts';
 export type * from './sequencias.ts';
+export type * from './favoritos.ts';
 export type * from './publicacoes.ts';
 export type * from './suporte.ts';

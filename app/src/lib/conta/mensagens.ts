@@ -15,6 +15,7 @@ export const MENSAGEM_ERRO: Record<CodigoErro, string> = {
   proprio_papel: 'Ninguém pode mudar o próprio papel.',
   usuario_inexistente: 'Essa conta não existe mais.',
   ultimo_admin: 'Você é o único admin. Passe o papel para outra pessoa antes de excluir a conta.',
+  limite_favoritos: 'Você chegou ao limite de favoritos. Tire algum para marcar outro.',
   limite_sequencias: 'Você chegou ao limite de sequências. Exclua uma que não usa mais para criar outra.',
   inexistente: 'Não encontramos esse item. Ele pode ter sido excluído.',
   desatualizado: 'Isso mudou depois que você abriu a tela. Confira de novo antes de decidir.',

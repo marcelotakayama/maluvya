@@ -3,6 +3,7 @@ import type { DepsContas, ResultadoConta, Usuario } from '../../../aplicacao/con
 import type { DepsAuditoria } from '../../../aplicacao/auditoria/portas.ts';
 import type { DepsPapeis } from '../../../aplicacao/papeis/index.ts';
 import type { DepsPublicacoes } from '../../../aplicacao/publicacoes/index.ts';
+import type { DepsFavoritos } from '../../../aplicacao/favoritos/index.ts';
 import type { DepsSequencias } from '../../../aplicacao/sequencias/index.ts';
 import type { DepsSuporte } from '../../../aplicacao/suporte/index.ts';
 import { falha, ok } from '../../../dominio/compartilhado/resultado.ts';
@@ -21,6 +22,7 @@ export type DepsApi = DepsContas &
   Omit<DepsPapeis, 'segundoFator'> &
   DepsAuditoria &
   DepsSequencias &
+  DepsFavoritos &
   DepsPublicacoes &
   DepsSuporte & {
     /** Porta de Auth que repassa o IP de quem pediu. Ausente = usa `auth`. */

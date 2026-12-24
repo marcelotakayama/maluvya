@@ -1,9 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconePosicao, IconePronta, IconeSequencia } from '@/components/Icones';
+import { IconeCoracao, IconePosicao, IconePronta, IconeSequencia } from '@/components/Icones';
 import { cor, fonte, tam, traco } from '@/theme/tokens';
 
-/** As partes do app: a biblioteca de posturas, as sequências da pessoa e as prontas, para todos. */
+/** As partes do app: a biblioteca de posturas, as sequências da pessoa, as prontas, para todos, e os favoritos. */
 export default function LayoutAbas() {
   const { bottom } = useSafeAreaInsets();
   return (
@@ -34,6 +34,10 @@ export default function LayoutAbas() {
       <Tabs.Screen
         name="prontas"
         options={{ title: 'Prontas', tabBarIcon: ({ color }) => <IconePronta tamanho={24} corTraco={color as string} /> }}
+      />
+      <Tabs.Screen
+        name="favoritos"
+        options={{ title: 'Favoritos', tabBarIcon: ({ color }) => <IconeCoracao tamanho={24} corTraco={color as string} /> }}
       />
     </Tabs>
   );

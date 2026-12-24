@@ -8,6 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLargura } from '@/lib/useLargura';
 import { Adesivo } from '@/components/Adesivo';
+import { BotaoFavorito } from '@/components/BotaoFavorito';
 import { Chip } from '@/components/Chip';
 import { IconePosicao, IconeSeguir, IconeVoltar } from '@/components/Icones';
 import { TilePose } from '@/components/TilePose';
@@ -55,15 +56,18 @@ export default function DetalhePose() {
       </Head>
       <ScrollView style={styles.tela} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48 }}>
         <View style={styles.coluna}>
-          <Pressable
-            testID="voltar"
-            onPress={voltar}
-            style={styles.voltar}
-            accessibilityRole="button"
-            accessibilityLabel="Voltar para a lista"
-          >
-            <IconeVoltar />
-          </Pressable>
+          <View style={styles.topo}>
+            <Pressable
+              testID="voltar"
+              onPress={voltar}
+              style={styles.voltar}
+              accessibilityRole="button"
+              accessibilityLabel="Voltar para a lista"
+            >
+              <IconeVoltar />
+            </Pressable>
+            <BotaoFavorito tipo="postura" id={pose.slug} nome={pose.nome} style={styles.favorito} />
+          </View>
 
           <Adesivo raio={28} style={styles.arteWrap} face={{ backgroundColor: tom }}>
             <View style={styles.arte}>
@@ -232,8 +236,9 @@ const styles = StyleSheet.create({
     backgroundColor: cor.branco,
     alignItems: 'center',
     justifyContent: 'center',
-    marginBottom: 12,
   },
+  topo: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 12 },
+  favorito: { width: alvo, height: alvo, borderRadius: alvo / 2 },
   arteWrap: { alignSelf: 'center', width: '100%', maxWidth: 444 },
   arte: { aspectRatio: 1, padding: 10 },
   img: { flex: 1 },

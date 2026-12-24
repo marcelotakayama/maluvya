@@ -6,3 +6,4 @@ export * from './busca.ts';
 export * from './legal.ts';
 export * from './pratica.ts';
 export * from './prontas.ts';
+export * from './favoritos.ts';

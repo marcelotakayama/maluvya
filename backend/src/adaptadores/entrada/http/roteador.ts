@@ -1,8 +1,18 @@
 import { nomeDoErro } from '../../../aplicacao/log.ts';
-import type { RespostaSaude, RotaAdmin, RotaContas, RotaPublicacoes, RotaSequencias, RotaSistema, RotaSuporte } from '@maluvya/contrato';
+import type {
+  RespostaSaude,
+  RotaAdmin,
+  RotaContas,
+  RotaFavoritos,
+  RotaPublicacoes,
+  RotaSequencias,
+  RotaSistema,
+  RotaSuporte,
+} from '@maluvya/contrato';
 import * as admin from './admin.ts';
 import * as contas from './contas.ts';
 import type { Contexto, DepsApi, Modo } from './sessao.ts';
+import * as favoritos from './favoritos.ts';
 import * as publicacoes from './publicacoes.ts';
 import * as sequencias from './sequencias.ts';
 import * as suporte from './suporte.ts';
@@ -37,7 +47,7 @@ async function saude(c: Contexto): Promise<Response> {
   return c.responder(ok ? 200 : 503, { ok } satisfies RespostaSaude);
 }
 
-export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaPublicacoes | RotaSuporte | RotaSistema, Rota> = {
+export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaFavoritos | RotaPublicacoes | RotaSuporte | RotaSistema, Rota> = {
   '/saude': { metodo: 'GET', modos: AMBOS, fazer: saude },
   '/contas/cadastro': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.cadastro },
   '/contas/reenviar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.reenviar },
@@ -63,6 +73,8 @@ export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaPublica
   '/sequencias': { metodo: 'GET', modos: AMBOS, fazer: sequencias.listar },
   '/sequencias/salvar': { metodo: 'POST', modos: AMBOS, fazer: sequencias.salvar },
   '/sequencias/excluir': { metodo: 'POST', modos: AMBOS, fazer: sequencias.excluir },
+  '/favoritos': { metodo: 'GET', modos: AMBOS, fazer: favoritos.listar },
+  '/favoritos/salvar': { metodo: 'POST', modos: AMBOS, fazer: favoritos.salvar },
   '/publicacoes': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.prontas },
   '/publicacoes/minhas': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.minhas },
   '/publicacoes/enviar': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.enviar },

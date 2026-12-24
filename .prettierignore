@@ -3,6 +3,7 @@ content/generated
 **/dist
 **/dist-teste
 **/.expo
+app/expo-env.d.ts
 package-lock.json
 .agents
 .claude

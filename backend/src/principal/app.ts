@@ -6,6 +6,7 @@ import { criarRepoPapeis } from '../adaptadores/saida/postgres/repo-papeis.ts';
 import { criarRepoLimites } from '../adaptadores/saida/postgres/repo-limites.ts';
 import { criarRepoPerfis } from '../adaptadores/saida/postgres/repo-perfis.ts';
 import { criarRepoSequencias } from '../adaptadores/saida/postgres/repo-sequencias.ts';
+import { criarRepoFavoritos } from '../adaptadores/saida/postgres/repo-favoritos.ts';
 import { criarRepoPublicacoes } from '../adaptadores/saida/postgres/repo-publicacoes.ts';
 import { criarRepoSuporte } from '../adaptadores/saida/postgres/repo-suporte.ts';
 import { criarArmazem } from '../adaptadores/saida/storage.ts';
@@ -45,6 +46,7 @@ export function criarApi(config: Config, externos: Externos): (req: Request) => 
     limiteEmail: config.limiteEmail,
     papeis: criarRepoPapeis(externos.sql),
     sequencias: criarRepoSequencias(externos.sql),
+    favoritos: criarRepoFavoritos(externos.sql),
     publicacoes: criarRepoPublicacoes(externos.sql),
     suporte: criarRepoSuporte(externos.sql),
     armazem: armazemDe(config, externos),

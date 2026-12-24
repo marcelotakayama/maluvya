@@ -3,6 +3,7 @@ import type { ItemSequencia } from '@maluvya/contrato';
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Adesivo } from '@/components/Adesivo';
+import { BotaoFavorito } from '@/components/BotaoFavorito';
 import { IconeTocar } from '@/components/Icones';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { cor, fonte, raio, sombra, tam, traco } from '@/theme/tokens';
@@ -14,12 +15,14 @@ interface Props {
   /** Selos no topo do cartão. */
   topo?: ReactNode;
   abrir: () => void;
+  /** Id da sequência pronta, para mostrar o coração. */
+  favorito?: string;
   /** Sem isso, o cartão não tem o botão de iniciar. */
   iniciar?: () => void;
   testID: string;
 }
 
-export function CartaoSequencia({ sequencia: s, detalhe, topo, abrir, iniciar, testID }: Props) {
+export function CartaoSequencia({ sequencia: s, detalhe, topo, favorito, abrir, iniciar, testID }: Props) {
   const resumo = resumoDaSequencia(s.itens, s.descanso);
   const resto = s.itens.length - 4;
   return (
@@ -33,7 +36,7 @@ export function CartaoSequencia({ sequencia: s, detalhe, topo, abrir, iniciar, t
         accessibilityHint="Abre a sequência"
       >
         {topo}
-        <Text style={styles.nome} numberOfLines={2}>
+        <Text style={[styles.nome, favorito !== undefined && styles.comCoracao]} numberOfLines={2}>
           {s.nome}
         </Text>
         <Text style={styles.resumo}>{resumo}</Text>
@@ -50,6 +53,7 @@ export function CartaoSequencia({ sequencia: s, detalhe, topo, abrir, iniciar, t
         </View>
       </Adesivo>
       {/* Irmão do cartão, não filho: botão dentro de botão quebra o leitor de tela e a web. */}
+      {favorito !== undefined && <BotaoFavorito tipo="pronta" id={favorito} nome={s.nome} style={styles.favorito} />}
       {iniciar && (
         <Pressable
           testID="iniciar-direto"
@@ -72,6 +76,8 @@ const styles = StyleSheet.create({
   detalhe: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.contorno },
   miniaturas: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 10 },
   resto: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.tinta2, marginLeft: 4 },
+  comCoracao: { paddingRight: 48, minHeight: 34 },
+  favorito: { position: 'absolute', top: 10, right: 10 + sombra },
   tocar: {
     position: 'absolute',
     right: 16 + sombra,

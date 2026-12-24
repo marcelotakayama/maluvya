@@ -6,6 +6,7 @@ import type { DepsContas, PortaAuth, RepoPerfis, VerificadorSenha } from '../../
 import { ok } from '../../src/dominio/compartilhado/resultado.ts';
 import { DOCUMENTOS_VIGENTES } from '../../src/dominio/contas/regras.ts';
 import type { DepsPapeis, Papel, RepoPapeis } from '../../src/aplicacao/papeis/index.ts';
+import type { Favoritos, RepoFavoritos } from '../../src/aplicacao/favoritos/index.ts';
 import type { RepoSequencias, Sequencia } from '../../src/aplicacao/sequencias/index.ts';
 import type { RepoPublicacoes } from '../../src/aplicacao/publicacoes/index.ts';
 import type { Armazem, RepoSuporte } from '../../src/aplicacao/suporte/index.ts';
@@ -121,6 +122,22 @@ export function sequenciasFalsas(
   return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
+/** Favoritos de uma pessoa só; por padrão, nenhum, e toda sequência pronta está no ar. */
+export function favoritosFalsos(
+  iniciais: Partial<Favoritos> = {},
+  sobre: Partial<RepoFavoritos> = {},
+): RepoFavoritos & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const padrao: RepoFavoritos = {
+    listar: async () => ({ posturas: [], prontas: [], ...iniciais }),
+    quantos: async () => 0,
+    prontaNoAr: async () => true,
+    marcar: async () => {},
+    desmarcar: async () => {},
+  };
+  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
 /** Publicações: por padrão, nenhuma existe ainda. */
 export function publicacoesFalsas(sobre: Partial<RepoPublicacoes> = {}): RepoPublicacoes & { chamadas: Chamada[] } {
   const chamadas: Chamada[] = [];
@@ -210,6 +227,7 @@ export type DepsFalsas = DepsContas & {
   auditoria: ReturnType<typeof auditoriaFalsa>;
   cabeNoLimiteGeral: (ip: string) => boolean;
   sequencias: ReturnType<typeof sequenciasFalsas>;
+  favoritos: ReturnType<typeof favoritosFalsos>;
   publicacoes: ReturnType<typeof publicacoesFalsas>;
   suporte: ReturnType<typeof suporteFalso>;
   armazem: ReturnType<typeof armazemFalso>;
@@ -225,6 +243,7 @@ export function depsFalsas(sobre: Partial<DepsApi> = {}): DepsFalsas {
     auditoria: auditoriaFalsa(),
     papeis: papeisFalsos(),
     sequencias: sequenciasFalsas(),
+    favoritos: favoritosFalsos(),
     publicacoes: publicacoesFalsas(),
     suporte: suporteFalso(),
     armazem: armazemFalso(),

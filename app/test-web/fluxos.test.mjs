@@ -60,6 +60,24 @@ describe('aluno', () => {
     await cadastrar(p, 'Aluna');
     await acessivel(p, 'biblioteca');
 
+    await p.clicar('favorito-aguia');
+    await p.pagina.getByRole('button', { name: 'Tirar Águia dos favoritos' }).waitFor();
+    await p.abrir('/pose/gato');
+    await p.clicar('favorito-gato');
+    await p.pagina.getByRole('button', { name: /^Tirar .* dos favoritos$/ }).waitFor();
+    await p.pagina.waitForLoadState('networkidle'); // o coração muda antes de a API responder
+    await p.abrir('/favoritos');
+    await p.ver('tile-aguia');
+    await p.ver('tile-gato');
+    await acessivel(p, 'favoritos');
+    await p.clicar('favorito-gato');
+    await p.el('tile-gato').waitFor({ state: 'detached' });
+    await p.pagina.route('**/favoritos/salvar', (r) => r.abort());
+    await p.clicar('favorito-aguia');
+    await p.ver('aviso-favorito');
+    await p.ver('tile-aguia'); // não salvou: continua na lista
+    await p.pagina.unroute('**/favoritos/salvar');
+
     await p.abrir('/sequencias');
     await p.clicar('nova-sequencia');
     await p.escrever('nome', 'Minha manhã');
@@ -130,6 +148,16 @@ describe('professor e admin', () => {
     await prof.pagina.getByText(nome).filter({ visible: true }).first().click();
     await prof.ver('pronta-resumo');
     await acessivel(prof, 'sequência pronta');
+    await prof.pagina
+      .getByRole('button', { name: `Favoritar ${nome}` })
+      .filter({ visible: true })
+      .last()
+      .click();
+    await prof.pagina.waitForLoadState('networkidle');
+    await prof.abrir('/favoritos');
+    await prof.ver('favoritos-prontas');
+    await prof.pagina.getByText(nome).filter({ visible: true }).first().waitFor();
+    await acessivel(prof, 'favoritos com sequência');
 
     await adm.abrir('/admin');
     await adm.escrever('admin-busca', prof.email);
@@ -172,6 +200,7 @@ describe('acessibilidade', () => {
       '/pose/gato',
       '/sequencias',
       '/prontas',
+      '/favoritos',
       '/sequencia/editar',
       '/suporte',
       '/suporte/novo',

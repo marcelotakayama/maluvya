@@ -3,6 +3,7 @@ import type { Pronta } from '@maluvya/contrato';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { StyleSheet, Text } from 'react-native';
+import { BotaoFavorito } from '@/components/BotaoFavorito';
 import { Aviso, Botao, TelaConta } from '@/components/conta/Formulario';
 import { ComPronta } from '@/components/sequencias/ComPronta';
 import { ListaItens } from '@/components/sequencias/ListaItens';
@@ -23,7 +24,7 @@ function Detalhe({ pronta: s }: { pronta: Pronta }) {
   const [salva, setSalva] = useState(false);
   const erro = aviso ?? Object.values(erros)[0];
   return (
-    <TelaConta titulo={s.nome} apoio={s.descricao}>
+    <TelaConta titulo={s.nome} apoio={s.descricao} acao={<BotaoFavorito tipo="pronta" id={s.id} nome={s.nome} />}>
       <Text testID="pronta-resumo" style={styles.resumo}>
         {`Por ${s.autor ?? 'Maluvya'} · ${resumoDaSequencia(s.itens, s.descanso)}`}
         {s.descanso !== null && s.itens.length > 1 ? ` · descanso de ${formatarDuracao(s.descanso)}` : ''}
