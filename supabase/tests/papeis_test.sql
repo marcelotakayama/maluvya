@@ -75,7 +75,7 @@ select ok(
   public.trocar_papel(null, gen_random_uuid(), 'admin') is null,
   'usuário inexistente devolve null');
 select results_eq(
-  $$select email from public.listar_usuarios('ALUNA', 10, 0)$$,
+  $$select email from public.listar_usuarios('ALUNA@EX', 10, 0)$$,
   array['Aluna@Example.com'], 'a busca ignora maiúsculas');
 select results_eq(
   $$select papel::text from public.usuario_por_email(' ALUNA@example.com ')$$,
