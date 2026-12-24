@@ -21,7 +21,7 @@ export default function MeuChamado() {
   const recurso = useRecurso<RespostaChamado>(`/suporte/chamado?id=${encodeURIComponent(id)}`, ATUALIZAR);
   const c = recurso.dados?.chamado;
   return (
-    <TelaConta titulo={c?.assunto ?? 'Chamado'}>
+    <TelaConta pagina="Chamado" titulo={c?.assunto ?? 'Chamado'}>
       <ComRecurso recurso={recurso}>{({ chamado }) => <Detalhe chamado={chamado} definir={recurso.definir} />}</ComRecurso>
     </TelaConta>
   );

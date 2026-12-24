@@ -85,6 +85,7 @@ describe('aluno', () => {
     await p.clicar('enviar-chamado');
     await p.ver('mensagem');
     await acessivel(p, 'chamado');
+    assert.equal(await p.pagina.title(), 'Chamado · Maluvya'); // o assunto pode ser íntimo
     semErros(p);
   });
 });
