@@ -37,7 +37,7 @@ async function comPapel(nome, papel) {
   const email = await cadastrar(p, nome);
   t.papel(email, papel);
   await entrar(p, email);
-  return p;
+  return { ...p, email };
 }
 
 async function escolherPosturas(p, quantas) {
@@ -129,6 +129,13 @@ describe('professor e admin', () => {
     await prof.pagina.getByText(nome).filter({ visible: true }).first().click();
     await prof.ver('pronta-resumo');
     await acessivel(prof, 'sequência pronta');
+
+    await adm.abrir('/admin');
+    await adm.escrever('admin-busca', prof.email);
+    await adm.clicar('admin-buscar');
+    await adm.clicar(`papel-${prof.email}-aluno`);
+    await adm.clicar('confirmar-papel');
+    await adm.pagina.getByText('Professora agora é aluno').waitFor();
     semErros(prof);
     semErros(adm);
   });

@@ -63,5 +63,5 @@ const styles = StyleSheet.create({
   rotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   nota: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2 },
-  erro: { fontFamily: fonte.semi, fontSize: tam.peq, color: '#B3261E' },
+  erro: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.erro },
 });

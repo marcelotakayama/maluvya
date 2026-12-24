@@ -38,5 +38,5 @@ const styles = StyleSheet.create({
   anexar: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8, minHeight: alvo, borderRadius: raio.bloco, borderWidth: traco, borderStyle: 'dashed', borderColor: cor.contorno },
   nome: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   dica: { fontFamily: fonte.texto, fontSize: tam.mini, lineHeight: 19, color: cor.tinta2 },
-  erro: { fontFamily: fonte.semi, fontSize: tam.mini, lineHeight: 19, color: '#B3261E' },
+  erro: { fontFamily: fonte.semi, fontSize: tam.mini, lineHeight: 19, color: cor.erro },
 });

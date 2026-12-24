@@ -24,8 +24,8 @@ export const ROTULO_STATUS_ADMIN: Record<StatusChamado, string> = { ...ROTULO_ST
 
 export const FUNDO_STATUS: Record<StatusChamado, string> = {
   aberto: cor.pele,
-  em_atendimento: '#D6DCF3',
-  aguardando: '#E7DFF6',
+  em_atendimento: cor.azulClaro,
+  aguardando: cor.lilas,
   resolvido: cor.regata,
   encerrado: cor.branco,
   spam: cor.bochecha,

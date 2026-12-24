@@ -201,7 +201,7 @@ const styles = StyleSheet.create({
   detalhe: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2 },
   grupo: { fontFamily: fonte.semi, fontSize: tam.peq, lineHeight: 22, color: cor.contorno },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  alerta: { gap: 8, padding: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: '#FBE1DE' },
+  alerta: { gap: 8, padding: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.fundoErro },
   escrever: { gap: 14, padding: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.papel },
   escreverInterna: { backgroundColor: cor.pele, borderStyle: 'dashed' },
 });

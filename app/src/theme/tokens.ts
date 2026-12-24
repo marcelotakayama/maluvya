@@ -15,14 +15,20 @@ export const cor = {
   calca: '#3F55A8',
   pele: '#FAD9C0',
   bochecha: '#F4A8A0',
+  /** Texto e borda de erro: 6,5:1 sobre o branco. */
+  erro: '#B3261E',
+  fundoErro: '#FBE1DE',
+  /** Fundos claros, sempre com texto escuro. */
+  azulClaro: '#D6DCF3',
+  lilas: '#E7DFF6',
 } as const;
 
 /** Fundo do tile conforme o primeiro tipo da pose. Sempre com texto escuro. */
 export const tomDoTipo: Record<Tipo, string> = {
   alongamento: '#C9F1E9',
-  forca: '#D6DCF3',
+  forca: cor.azulClaro,
   mobilidade: '#FCE3D1',
-  equilibrio: '#E7DFF6',
+  equilibrio: cor.lilas,
 };
 
 export const fonte = {

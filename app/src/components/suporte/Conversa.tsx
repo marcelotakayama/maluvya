@@ -59,7 +59,7 @@ function AnexoDaMensagem({ anexo: a }: { anexo: Anexo }) {
 const styles = StyleSheet.create({
   lista: { gap: 12 },
   balao: { maxWidth: '92%', padding: 14, gap: 8, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
-  minha: { alignSelf: 'flex-end', backgroundColor: '#D6DCF3' },
+  minha: { alignSelf: 'flex-end', backgroundColor: cor.azulClaro },
   outra: { alignSelf: 'flex-start' },
   interna: { backgroundColor: cor.pele, borderStyle: 'dashed' },
   quem: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },

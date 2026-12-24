@@ -203,8 +203,8 @@ const styles = StyleSheet.create({
     fontSize: tam.corpo,
     color: cor.contorno,
   },
-  inputErro: { borderColor: '#B3261E' },
-  erroCampo: { fontFamily: fonte.semi, fontSize: tam.peq, color: '#B3261E' },
+  inputErro: { borderColor: cor.erro },
+  erroCampo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.erro },
   dica: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2 },
   caixaLinha: { flexDirection: 'row', alignItems: 'flex-start', gap: 12, minHeight: alvo, paddingVertical: 4 },
   caixa: {
@@ -234,7 +234,7 @@ const styles = StyleSheet.create({
   botaoSecTxt: { color: cor.contorno },
   linkArea: { alignSelf: 'center', paddingVertical: 6 },
   link: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.calca, textDecorationLine: 'underline', textAlign: 'center' },
-  aviso: { padding: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: '#FBE1DE' },
+  aviso: { padding: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.fundoErro },
   avisoInfo: { backgroundColor: cor.pele },
   avisoTxt: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.contorno },
 });
