@@ -1,6 +1,6 @@
 # Maluvya — app
 
-Biblioteca aberta e gratuita de posturas de yoga, alongamento e mobilidade. Conta **opcional** (serviço Node próprio em `backend/`, com Postgres e Auth do Supabase): a biblioteca nunca exige login e continua offline; a conta só guarda perfil e, no futuro, favoritos e histórico. Só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
+Biblioteca gratuita de posturas de yoga, alongamento e mobilidade. Conta **obrigatória** e gratuita (serviço Node próprio em `backend/`, com Postgres e Auth do Supabase): sem login só abrem as telas de entrada, `/termos`, `/privacidade` e `/excluir-conta`. No celular, quem já entrou continua usando a biblioteca offline. Só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
 
 ## Arquitetura
 
@@ -9,7 +9,7 @@ Monorepo com npm workspaces. Node ≥ 22.13 (exigência do Expo SDK 58).
 | Pasta | Pacote | O que é |
 |---|---|---|
 | `app/` | `@maluvya/app` | Expo SDK 58 + Expo Router (rotas em `app/src/app/`), TypeScript strict. Leia `app/AGENTS.md` antes de mexer em API do Expo. |
-| `content/` | `@maluvya/content` | `src/schema.ts` (Zod, fonte única do schema), `src/vocabulario.ts` (termos aceitos e rótulos pt-BR), `src/filtros.ts` e `src/busca.ts` (filtros e busca em linguagem natural, puros e testáveis sem RN), `generated/` (saída do sync, **commitada**, nunca editar à mão). |
+| `content/` | `@maluvya/content` | `src/schema.ts` (Zod, fonte única do schema), `src/vocabulario.ts` (termos aceitos e rótulos pt-BR), `src/filtros.ts` e `src/busca.ts` (filtros e busca em linguagem natural) e `src/pratica.ts` (andamento de uma sequência), puros e testáveis sem RN, `generated/` (saída do sync, **commitada**, nunca editar à mão). |
 | `backend/` | `@maluvya/backend` | **Serviço da API, dono de todas as regras de negócio.** Node com `node:http`, arquitetura limpa em camadas (ver "Backend"). Dev: `npm run backend` (porta 4000, lê `backend/.env`; copie de `.env.example`). |
 | `contrato/` | `@maluvya/contrato` | Contrato da API: só tipos de pedido, resposta e erro, sem código que rode. O backend implementa, o app consome (sempre `import type`). |
 | `supabase/` | (CLI do Supabase, `npx supabase`) | Só infraestrutura de dados: Postgres e Auth locais, `config.jsonc`, `migrations/` (SQL versionado), `templates/` (e-mails) e `tests/` (pgTAP). Sem Edge Functions. |
@@ -27,29 +27,61 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - `dominio/<contexto>/`: tipos e regras puras (validação com mensagens, tradução de erros, versões dos Termos). Não importa nada de fora do domínio, nem `postgres`, `node:*` ou o contrato.
 - `aplicacao/<contexto>/`: casos de uso (`index.ts`, a API pública do contexto) e portas (`portas.ts`: Auth, repositórios, verificador de senha). Importa só o domínio. Dependências chegam por parâmetro (`deps`), nunca por import global.
 - `adaptadores/entrada/http/`: `servidor.ts` (node:http <-> Request/Response), roteador, rotas, cookies, corpo (até 8 KB, só JSON) e status. Chama casos de uso; nunca a saída direto. Nenhuma regra mora aqui.
-- `adaptadores/saida/`: Postgres (`postgres/`, com `comoPapel()`), GoTrue por REST (`gotrue.ts`, sem SDK) e HIBP (`hibp.ts`). Implementam as portas.
+- `adaptadores/saida/`: Postgres (`postgres/`, com `comoPapel()`), GoTrue por REST (`gotrue.ts`, sem SDK), Storage por REST (`storage.ts`) e HIBP (`hibp.ts`). Implementam as portas.
 - `principal/`: `config.ts` (ambiente), `app.ts` (raiz de composição: liga cada porta ao adaptador) e `main.ts` (sobe o servidor).
 - **Resultado, não exceção**: caso de uso devolve `{ ok: true, valor } | { ok: false, erro }` (`dominio/compartilhado/resultado.ts`). `throw` só para o inesperado (banco fora do ar, bug), que vira 500.
 - **Banco**: o serviço conecta direto no Postgres (`MALUVYA_DB_URL`) e cada consulta troca de papel com `comoPapel()` (`authenticated` com `auth.uid()` do usuário, ou `service_role`): a RLS continua valendo.
-- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `sessao` (GET), `sair` e `renovar` (só nativo); `/admin/resumo` e `/admin/usuarios` (GET) e `/admin/usuarios/papel` (só admin). Formatos em `contrato/src/index.ts`.
+- Rotas: `/contas/cadastro`, `reenviar`, `verificar`, `entrar`, `recuperar`, `redefinir`, `sessao` (GET), `sair` e `renovar` (só nativo); com sessão, `/contas/senha`, `email`, `email/confirmar`, `perfil`, `aceite`, `dados` (GET) e `excluir`; `/saude` (GET, para a hospedagem); `/sequencias` (GET), `/sequencias/salvar` e `/sequencias/excluir`; `/admin/resumo` e `/admin/usuarios` (GET) e `/admin/usuarios/papel` (só admin); `/publicacoes*`, `/suporte/*` e as de revisão e atendimento em `/admin/*` (lista completa no topo do contrato). Formatos em `contrato/src/index.ts`.
 - Contexto novo: `dominio/<nome>/` + `aplicacao/<nome>/` (casos de uso e portas) + adaptadores de saída + rotas em `adaptadores/entrada/http/` + ligação em `principal/app.ts` + tipos no `contrato`. Cada arquivo com seu teste espelhado.
+- **Produção**: passo a passo em `docs/producao.md`; imagem em `backend/Dockerfile`. Com `NODE_ENV=production`, `lerConfig` recusa subir com configuração de dev (origem ou Supabase sem https, sem chave secreta, sem cabeçalho de IP, sem certificado do banco). O build de produção do app faz o mesmo (`app/producao.js`).
 - Hospedagem de produção ainda não escolhida (ex.: Cloud Run ou Fly.io). Atrás dela, configure `MALUVYA_CABECALHO_IP` com o cabeçalho de IP que ela garante (ex.: `fly-client-ip`); sem isso, o limite por IP usa o endereço da conexão.
 
-### Contas (opcionais)
+### Contas (obrigatórias)
 
-- Telas: `app/src/app/conta.tsx` e `app/src/app/conta/` (`entrar`, `cadastro`, `verificar`). Estado e ações: `useConta()` de `app/src/lib/conta/ContaProvider.tsx`; telas nunca falam com a API direto.
+- Telas: grupo `(entrada)` (`/conta/entrar`, `cadastro`, `verificar`, `recuperar`) e grupo `(privado)` (biblioteca, `/pose/<slug>`, `/admin`, `/conta` e `/conta/nome`, `email`, `senha`, `excluir`). **Tela nova que exige login vai em `(privado)/`**: o `_layout.tsx` do grupo é o portão. O de `(entrada)` leva sozinho para a página pedida assim que a conta entra. O portão é de tela: `poses.json` vai no bundle e não é segredo. Estado e ações: `useConta()` de `app/src/lib/conta/ContaProvider.tsx`; telas nunca falam com a API direto.
 - **Web nunca guarda token**: sessão em cookies `HttpOnly; Secure; SameSite=Lax` com `Path=/` (a API tem endereço próprio), com checagem de `Origin`. **Nativo** (pedido sem `Origin`): os tokens vêm no corpo, ficam no SecureStore em pedaços (`sessaoNativa.ts`, `armazenamento.ts`) e voltam em `Authorization: Bearer`; 401 em `/sessao` = renovar com `/renovar`. Sem `Origin`, cookies são ignorados. O app não usa supabase-js.
-- Sem `EXPO_PUBLIC_CONTA_API` (nativo) ou `EXPO_PUBLIC_CONTA_API_WEB` (web) no `app/.env.local`, a conta fica `indisponivel` e o botão some: a biblioteca não depende dela.
+- Sem `EXPO_PUBLIC_CONTA_API` (nativo) ou `EXPO_PUBLIC_CONTA_API_WEB` (web) no `app/.env.local`, o app só mostra um aviso (`indisponivel`).
+- **Falha do servidor nunca desloga**: só `nao_autenticado` apaga a sessão. Auth fora do ar vira `falha` (`authIndisponivel`), e a web sem resposta mostra "Sem conexão" (`sem_servidor`).
+- **Ação sensível pede a senha de novo** (`confirmarSenha`: trocar senha, trocar e-mail, excluir). Trocar senha ou e-mail abre uma sessão nova e derruba as outras.
+- Troca de e-mail exige um código de cada endereço. Se o novo já tem conta, a resposta é a mesma e o endereço atual recebe um código sem uso; por isso `troca-email.html` e `reautenticacao.html` precisam ser iguais, com o mesmo assunto.
+- **Termos e Política**: textos em `content/src/legal.ts`, versão também em `dominio/contas/regras.ts` (um teste confere). Versão nova = todo mundo aceita de novo no próximo acesso (`aceitePendente`).
+- Exclusão (`excluir_conta`) apaga tudo em cascata; o último admin não pode sair. Tabela nova com dado de usuário: FK em cascata para `auth.users` **e** entrada em `exportar_dados()`.
+- `limpar_expirados()` roda todo dia pelo pg_cron: apaga cadastros sem confirmação há 7 dias e tentativas de mais de 1 dia. Prazo mudou? Atualize a Política.
 - Banco: RLS por `auth.uid()` e grants por coluna; um trigger em `auth.users` cria o perfil e recusa cadastro sem nome, 18+ ou aceite (vale mesmo para quem chama o Auth direto com a chave pública). Mensagens de erro nunca revelam se um e-mail existe.
 - Dev: `npm run db:start`, `npm run backend` e o Metro. Web em `http://localhost:8081` com `EXPO_PUBLIC_CONTA_API_WEB=http://localhost:4000` (mesmo site, o cookie vale); Android com `EXPO_PUBLIC_CONTA_API=http://<ip-do-pc>:4000`. O próprio serviço responde o CORS, sem proxy.
-- **Limite de tentativas** (o Auth só limita por IP, e pela API todos chegam com o IP do serviço): 60 pedidos por IP a cada 15 min em `cadastro`, `reenviar`, `verificar` e `entrar` (IP do cabeçalho `MALUVYA_CABECALHO_IP` ou da conexão), e 5 tentativas erradas de senha ou código por e-mail (login ou código certos zeram). Tabela `limites_auth` com chave em SHA-256, só para a service role; se o limite não puder ser conferido, o pedido é recusado. Ajuste com `MALUVYA_LIMITE_IP`, `MALUVYA_LIMITE_EMAIL` e `MALUVYA_JANELA_LIMITE` em `backend/.env`.
+- **Limite de tentativas** (o Auth só limita por IP, e pela API todos chegam com o IP do serviço): 60 pedidos por IP a cada 15 min em `cadastro`, `reenviar`, `verificar` e `entrar` (IP do cabeçalho `MALUVYA_CABECALHO_IP` ou da conexão), e 5 tentativas erradas de senha ou código por e-mail (login ou código certos zeram). A recuperação de senha tem contagem própria, para quem travou o login ainda poder redefinir a senha. Com `SUPABASE_SECRET_KEY`, a API repassa ao Auth o IP de cada pessoa (`Sb-Forwarded-For`). Tabela `limites_auth` com chave em SHA-256, só para a service role; se o limite não puder ser conferido, o pedido é recusado. Ajuste com `MALUVYA_LIMITE_IP`, `MALUVYA_LIMITE_EMAIL` e `MALUVYA_JANELA_LIMITE` em `backend/.env`.
 - **Quem confirma o código define a senha**: `verificar` recebe `{ email, codigo, senha, nome? }` e, depois do código, troca a senha e o nome pelos de quem confirmou e encerra as outras sessões. Assim, cadastrar antes o e-mail de outra pessoa não dá acesso à conta que ela confirmar.
+### Sequências
+
+- A pessoa monta sequências com as posturas da biblioteca: tempo por postura e descanso entre elas, os dois opcionais. O descanso é um só para a sequência inteira. Tabela `sequencias` (itens em `jsonb`, RLS por dono, entra em `exportar_dados()`); regras em `dominio/sequencias/regras.ts` (até 200 posturas por sequência, 200 sequências por pessoa, tempos de 5 s a 30 min).
+- Rotas: `GET /sequencias`, `POST /sequencias/salvar` (cria ou altera pelo `id`, que nasce no app: repetir o pedido não duplica) e `POST /sequencias/excluir`.
+- Telas: abas em `(privado)/(abas)/` (Posturas, Sequências e Prontas) e `/sequencia?id=`, `/sequencia/editar[?id=]` e `/sequencia/praticar?id=`. O id vai na query, não no caminho, porque a web é estática.
+- Estado em `useSequencias()` (`app/src/lib/sequencias/SequenciasProvider.tsx`). No celular há uma cópia no aparelho (`copiaLocal.native.ts`), marcada com o e-mail da conta e apagada ao sair: dá para praticar sem internet, mas criar, alterar e excluir precisam da API.
+- **Prática**: toda a regra (etapas, avanço automático, pausa, resumo) está em `content/src/pratica.ts`, com o tempo passado por parâmetro; `usePratica` só bate o relógio. Sair do app pausa. O histórico de práticas não é guardado (a Política diz isso: mudou, atualize).
+- Ordem por arrasto em `ListaArrastavel.tsx` (linhas de altura fixa, só a alça arrasta). A folha do item tem "Mover para cima/baixo" para quem não usa o gesto: mantenha as duas formas.
+
+### Sequências prontas
+
+- Tabela `publicacoes`, só para a `service_role`. As colunas são a **última versão enviada**; `publicada` (jsonb) é a cópia que está **no ar**. Versão nova em análise ou rejeitada não derruba a que já foi aprovada.
+- Professor envia e espera; admin publica na hora, como oficial (`autor_id` nulo = "Maluvya", editável por qualquer admin). Ninguém edita a de outro professor. `decidir` leva a `versao` que o admin leu: se o professor mandou outra, responde `desatualizado`. Rejeitar e retirar exigem mensagem.
+- App: aba `/prontas`, `/pronta?id=`, `/sequencia/praticar?pronta=`, `/publicacoes` (as próprias) e `/admin/publicacoes`. O `Editor` (`components/sequencias/Editor.tsx`) é o mesmo das sequências pessoais. Busca e região em `content/src/prontas.ts`. Precisam de internet (sem cópia no aparelho).
+
+### Central de atendimento
+
+- Tabelas `chamados`, `mensagens_chamado` (`interna` = nota só dos admins), `anexos`, `suporte_bloqueios`, `filtros_atendimento`. O dono só lê as próprias linhas, sem notas internas nem sinais de abuso (RLS e grants por coluna); **toda escrita passa pela API**. A pessoa vê "Atendimento Maluvya", nunca o nome do admin, e vê spam como encerrado.
+- **Contra abuso** (limites em `dominio/suporte/regras.ts`): texto com conteúdo de verdade, 5 chamados em andamento, 5 por dia, 20 mensagens por hora, 20 arquivos por dia e chamado igual recusado. Os limites são conferidos em `emFila` (trava por pessoa), para rajada em paralelo não furar. Sinais de abuso **marcam** o chamado como suspeito, nunca recusam: quem decide é o admin. Três spams em 90 dias suspendem o atendimento por 30 dias.
+- **Anexos**: bucket privado `anexos`. `/suporte/anexos` reserva e devolve um endereço de envio (PUT direto ao Storage, uma vez só); ao usar, a API confere tamanho e primeiros bytes. Leitura por link de 10 minutos. Sem HTML nem SVG. Sem `SUPABASE_SECRET_KEY`, respondem `anexos_indisponiveis`. Não há antivírus.
+- Apagar a linha de `anexos` põe o caminho em `arquivos_a_apagar`; o serviço apaga do Storage a cada 10 minutos (`limparArquivos`).
+- Avisos só dentro do app (`useNovidades()`: ponto no botão da conta). Sem e-mail nem push. `limpar_expirados()` encerra chamado parado há 14 dias.
+- No Android em dev, os anexos precisam de `MALUVYA_ARQUIVOS_URL=http://<ip-do-pc>:54321` em `backend/.env`.
+- Dados de tela que vêm da API: `useRecurso(rota)` com `<ComRecurso>`, e `useAcao()` para enviar (`app/src/lib/useRecurso.ts`).
+
 ### Papéis de usuário
 
-- `aluno` (padrão de todo cadastro), `professor` e `admin`, em hierarquia: cada papel pode tudo o que os de baixo podem (`temPapel` em `dominio/papeis/regras.ts`). As funções de cada papel ainda não existem; rota nova que dependa de papel usa `exigirPapel(deps, usuarioId, minimo)` de `aplicacao/papeis/`.
+- `aluno` (padrão de todo cadastro), `professor` e `admin`, em hierarquia: cada papel pode tudo o que os de baixo podem (`temPapel` em `dominio/papeis/regras.ts`). Professor publica sequências com aprovação; admin aprova, atende chamados e gerencia papéis. Rota nova que dependa de papel usa `exigirPapel(deps, usuarioId, minimo)` de `aplicacao/papeis/`.
 - O papel é lido do banco a cada pedido, nunca do token nem do cliente. Vai na sessão (`perfil.papel`) só para o app decidir o que mostrar.
 - Ninguém escolhe nem muda o próprio papel: o cadastro ignora `papel` nos metadados, o dono não tem grant de update na coluna e o admin não troca o próprio papel (o sistema nunca fica sem admin). Só a service role troca, por `public.trocar_papel()`, que grava `trocas_papel` (quem, de, para, quando) e encerra as sessões do alvo.
-- **Painel de administração**: `app/src/app/admin.tsx` (botão na tela da conta, só para admin), com o transporte em `app/src/lib/conta/admin.ts`. Mostra o resumo das contas, as funções do admin (as que ainda não existem aparecem como "Em breve") e a lista de usuários com busca, paginação e troca de papel com confirmação. O app chama a API com o caminho inteiro (`chamarApi('/contas/...')`, `chamarApi('/admin/...')`).
+- **Painel de administração**: `app/src/app/(privado)/admin.tsx` e `(privado)/admin/` (botão na tela da conta, só para admin), com o transporte em `app/src/lib/conta/admin.ts`. Mostra o resumo das contas, as funções do admin (as que ainda não existem aparecem como "Em breve") e a lista de usuários com busca, paginação e troca de papel com confirmação. O app chama a API com o caminho inteiro (`chamarApi('/contas/...')`, `chamarApi('/admin/...')`).
 - Primeiro admin (ou qualquer troca com acesso ao servidor): `npm run papel -- <email> <aluno|professor|admin>`.
 - Contas de teste locais (`supabase/seed.sql`, carregadas no `db:reset`): `aluno@example.com` / `aluno-maluvya-teste` e `professor@example.com` / `professor-maluvya-teste`. Nunca ponha e-mail real na seed.
 
@@ -68,7 +100,7 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - **HTTP**: `pedido()` de `test/support/conn.ts` monta um `Request` em memória para o roteador, como o `Phoenix.ConnTest`; o servidor node:http é testado numa porta livre.
 - **Cobertura no backend**: 100% de linhas e de funções e 95% de ramos, senão `npm test` falha. Callback que nunca roda (ex.: `.catch(() => {})`) conta como função sem teste: use `try/catch`.
 - **Banco**: RLS, grants e triggers em pgTAP (`supabase/tests/*.sql`, `npm run db:test`). **Ponta a ponta**: `backend/e2e/` sobe o serviço de verdade (`main.ts`) numa porta livre contra o Supabase local (`npm run test:e2e`).
-- `content/` também tem testes (`content/test/`). O app (React Native) não tem lógica própria além de tela e transporte; o que for regra vai para o backend ou para `content/`, onde é testado.
+- `content/` também tem testes (`content/test/`), e `app/test/` confere a trava do build de produção. O app (React Native) não tem lógica própria além de tela e transporte; o que for regra vai para o backend ou para `content/`, onde é testado.
 
 ## Obsidian é a fonte da verdade
 
@@ -120,7 +152,7 @@ npm run sync                         # gera content/generated (só revisado: tru
 npm run revisar                      # atualiza Maluvya/Poses a revisar (atalho de cada pose com ilustração não revisada)
 npm run servir-imagens               # serve content/generated/images por HTTP (teste do modo servidor)
 npm run db:start                     # Supabase local (precisa do Docker Desktop aberto); db:stop, db:status, db:reset
-npm test                             # testes de content e do backend (backend com cobertura mínima; banco local no ar)
+npm test                             # testes do app (config), de content e do backend (backend com cobertura mínima; banco local no ar)
 npm run db:test                      # pgTAP: RLS, grants e triggers (supabase/tests/*.sql)
 npm run test:e2e                     # ponta a ponta: sobe o serviço e usa o Supabase local
 npm run precommit                    # typecheck + lint + test + db:test + test:e2e (o pre-push e o CI rodam este)
