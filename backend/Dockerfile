@@ -1,6 +1,6 @@
 # Imagem de produção da API. Montar na raiz do repositório:
 #   docker build -f backend/Dockerfile -t maluvya-api .
-FROM node:22-slim AS deps
+FROM node:26-slim AS deps
 WORKDIR /app
 COPY package.json package-lock.json ./
 COPY app/package.json app/
@@ -11,7 +11,7 @@ COPY scripts/package.json scripts/
 # --ignore-scripts: o "prepare" da raiz mexe no git, que não existe aqui.
 RUN npm ci --omit=dev --ignore-scripts --workspace @maluvya/backend
 
-FROM node:22-slim
+FROM node:26-slim
 ENV NODE_ENV=production PORT=4000
 WORKDIR /app
 COPY --from=deps /app/node_modules node_modules
