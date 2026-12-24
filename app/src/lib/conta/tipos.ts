@@ -1,6 +1,6 @@
-import type { CodigoErro as CodigoErroApi, Papel, Perfil, PedidoCadastro, RespostaSessao, Tokens } from '@maluvya/contrato';
+import type { CodigoErro as CodigoErroApi, Papel, Perfil, PedidoCadastro, RespostaSessao, SituacaoDuasEtapas, Tokens } from '@maluvya/contrato';
 
-export type { Papel, Perfil, RespostaSessao, Tokens };
+export type { Papel, Perfil, RespostaSessao, SituacaoDuasEtapas, Tokens };
 
 export type EstadoConta =
   /** Endereço da API não configurado (.env): sem ele ninguém entra. */
@@ -10,7 +10,7 @@ export type EstadoConta =
   | { status: 'sem_servidor' }
   /** `saiu`: estava logado e saiu agora, então não há página pedida para voltar. */
   | { status: 'anonimo'; saiu?: boolean }
-  | { status: 'logado'; email: string; perfil: Perfil | null; aceitePendente: boolean };
+  | { status: 'logado'; email: string; perfil: Perfil | null; aceitePendente: boolean; duasEtapas: SituacaoDuasEtapas };
 
 /** Códigos do contrato da API, mais `sem_conexao`, do próprio app (a API nem respondeu). */
 export type CodigoErro = CodigoErroApi | 'sem_conexao';

@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { CampoFator } from '@/components/conta/CampoFator';
 import { Aviso, Botao, Campo, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
@@ -7,11 +8,12 @@ export default function TrocarSenha() {
   const { trocarSenha } = useConta();
   const [senhaAtual, setSenhaAtual] = useState('');
   const [senhaNova, setSenhaNova] = useState('');
+  const [codigoFator, setCodigoFator] = useState('');
   const [pronto, setPronto] = useState(false);
   const { erros, aviso, ocupado, enviar } = useEnvio();
 
   async function salvar() {
-    if (await enviar(() => trocarSenha({ senhaAtual, senhaNova }))) setPronto(true);
+    if (await enviar(() => trocarSenha({ senhaAtual, senhaNova, codigoFator }))) setPronto(true);
   }
 
   if (pronto) return <TelaConta titulo="Senha trocada" apoio="Suas outras sessões foram encerradas. Use a senha nova para entrar nos outros aparelhos." />;
@@ -34,6 +36,7 @@ export default function TrocarSenha() {
         returnKeyType="go"
         onSubmitEditing={salvar}
       />
+      <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
       <Botao testID="salvar-senha" rotulo="Trocar a senha" onPress={salvar} ocupado={ocupado} />
     </TelaConta>
   );

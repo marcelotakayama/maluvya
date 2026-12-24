@@ -2,6 +2,7 @@ import type { RespostaPublicacao, RespostaPublicacoes } from '@maluvya/contrato'
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { ComRecurso } from '@/components/ComRecurso';
+import { ComDuasEtapas } from '@/components/conta/ComDuasEtapas';
 import { Botao, TelaConta } from '@/components/conta/Formulario';
 import { Editor, type Rascunho } from '@/components/sequencias/Editor';
 import { ComSequencia } from '@/components/sequencias/TelaSequencia';
@@ -11,7 +12,16 @@ import { useRecurso } from '@/lib/useRecurso';
 
 /** `id`: editar uma publicação. `de`: começar de uma sequência da pessoa. Sem nada: do zero. */
 export default function EditarPublicacao() {
+  const { estado } = useConta();
+  const semFator = estado.status === 'logado' && estado.perfil?.papel === 'admin' && estado.duasEtapas !== 'confirmado';
   const { id, de } = useLocalSearchParams<{ id?: string; de?: string }>();
+  if (semFator) {
+    return (
+      <TelaConta titulo="Publicação">
+        <ComDuasEtapas>{() => null}</ComDuasEtapas>
+      </TelaConta>
+    );
+  }
   if (id) return <Existente id={id} />;
   if (de) return <ComSequencia id={de}>{(s) => <Formulario key={s.id} original={s} />}</ComSequencia>;
   return <Formulario />;

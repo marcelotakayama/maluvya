@@ -66,6 +66,7 @@ export const PRIVACIDADE: DocumentoLegal = {
         'Do uso: as sequências que você cria (nome, posturas e tempos). Não registramos quando nem se você pratica.',
         'Do atendimento: os chamados que você abre, com mensagens, arquivos anexados, versão do app e tipo de aparelho. Usamos também esses dados para reconhecer spam. Não envie senhas, dados de saúde nem documentos.',
         'Se você é professor e publica sequências: o conteúdo delas e o seu nome, que aparecem para todas as pessoas com conta.',
+        'De quem administra o Maluvya: o que fez no painel (como abrir um chamado ou aprovar uma sequência) e a chave do aplicativo de verificação em duas etapas.',
         'De segurança: endereço IP, tipo de aparelho ou navegador e horário dos acessos à conta. Para barrar tentativas repetidas de senha, guardamos também um código derivado do e-mail e do IP.',
         'Não pedimos dados de saúde, não mostramos anúncios e não rastreamos você em outros sites ou apps.',
       ],
@@ -88,7 +89,7 @@ export const PRIVACIDADE: DocumentoLegal = {
       paragrafos: [
         'Enquanto a conta existir. Ao excluir a conta, os dados dela saem do banco na hora, e as cópias de segurança são apagadas conforme vencem.',
         'Os arquivos anexados aos chamados são apagados logo depois da conta, em geral em minutos. Arquivo enviado e não usado sai em cerca de 1 dia. Chamado parado há 14 dias esperando você, ou já resolvido, é encerrado, mas continua no seu histórico.',
-        'Cadastros que não confirmam o e-mail são apagados depois de 7 dias. Os registros de tentativas de acesso são apagados depois de 1 dia.',
+        'Cadastros que não confirmam o e-mail são apagados depois de 7 dias. Os registros de tentativas de acesso são apagados depois de 1 dia. O registro do que os administradores fazem no painel é apagado depois de 1 ano.',
       ],
     },
     {

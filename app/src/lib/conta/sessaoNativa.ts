@@ -3,14 +3,14 @@ import { chamarApi, type RespostaApi } from './api';
 import { armazenamentoSeguro } from './armazenamento';
 import type { RespostaRenovar } from '@maluvya/contrato';
 import { apagarCopia } from '@/lib/sequencias/copiaLocal';
-import type { Perfil, Tokens } from './tipos';
+import type { Perfil, SituacaoDuasEtapas, Tokens } from './tipos';
 
 /**
  * Sessão do app nativo, guardada no SecureStore (Keystore no Android): os tokens e,
  * para abrir offline já com o nome, o último e-mail e perfil conhecidos.
  * A web não usa nada daqui: lá a sessão é cookie HttpOnly.
  */
-export type SessaoGuardada = Tokens & { email: string; perfil: Perfil | null; aceitePendente?: boolean };
+export type SessaoGuardada = Tokens & { email: string; perfil: Perfil | null; aceitePendente?: boolean; duasEtapas?: SituacaoDuasEtapas };
 
 const CHAVE = 'maluvya.sessao';
 
