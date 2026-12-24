@@ -52,7 +52,8 @@ as $$
         'criada_em', s.criado_em, 'atualizada_em', s.atualizado_em) order by s.criado_em)
       from public.sequencias s where s.usuario_id = u.id), '[]'::jsonb),
     'favoritos', coalesce((
-      select jsonb_agg(jsonb_build_object('postura', f.pose, 'sequencia_pronta', s.publicada ->> 'nome', 'marcado_em', f.criado_em) order by f.id)
+      select jsonb_agg(jsonb_build_object('postura', f.pose, 'sequencia_pronta', s.publicada ->> 'nome',
+        'sequencia_pronta_id', f.pronta_id, 'marcado_em', f.criado_em) order by f.id)
       from public.favoritos f left join public.publicacoes s on s.id = f.pronta_id where f.usuario_id = u.id), '[]'::jsonb),
     'publicacoes', coalesce((
       select jsonb_agg(jsonb_build_object('nome', s.nome, 'descricao', s.descricao, 'itens', s.itens, 'descanso', s.descanso,

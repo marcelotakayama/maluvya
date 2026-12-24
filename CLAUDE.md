@@ -70,7 +70,7 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 
 - Tabela `publicacoes`, só para a `service_role`. As colunas são a **última versão enviada**; `publicada` (jsonb) é a cópia que está **no ar**. Versão nova em análise ou rejeitada não derruba a que já foi aprovada.
 - Professor envia e espera; admin publica na hora, como oficial (`autor_id` nulo = "Maluvya", editável por qualquer admin). Ninguém edita a de outro professor. `decidir` leva a `versao` que o admin leu: se o professor mandou outra, responde `desatualizado`. Rejeitar e retirar exigem mensagem.
-- App: aba `/prontas`, `/pronta?id=`, `/sequencia/praticar?pronta=`, `/publicacoes` (as próprias) e `/admin/publicacoes`. O `Editor` (`components/sequencias/Editor.tsx`) é o mesmo das sequências pessoais. Busca e região em `content/src/prontas.ts`. Precisam de internet (sem cópia no aparelho).
+- App: aba `/prontas`, `/pronta?id=`, `/sequencia/praticar?pronta=`, `/publicacoes` (as próprias) e `/admin/publicacoes`. O `Editor` (`components/sequencias/Editor.tsx`) é o mesmo das sequências pessoais. Busca e região em `content/src/prontas.ts`. No celular, a última lista fica no aparelho para ver e praticar sem internet; publicar e revisar precisam da API.
 
 ### Favoritos
 

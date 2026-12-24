@@ -30,7 +30,7 @@ export default function LayoutPrivado() {
   if (estado.aceitePendente) return <NovoAceite />;
   return (
     <SequenciasProvider key={estado.email} email={estado.email}>
-      <ProntasProvider>
+      <ProntasProvider email={estado.email}>
         <NovidadesProvider>
           <FavoritosProvider email={estado.email}>
             <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />

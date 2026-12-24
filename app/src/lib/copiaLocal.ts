@@ -1,6 +1,6 @@
-import type { Favoritos, Sequencia } from '@maluvya/contrato';
+import type { Favoritos, Pronta, Sequencia } from '@maluvya/contrato';
 
-export type Copias = { sequencias: Sequencia[]; favoritos: Favoritos };
+export type Copias = { sequencias: Sequencia[]; favoritos: Favoritos; prontas: Pronta[] };
 
 /** Web: sem cópia no aparelho (sem servidor não há nem sessão). A do celular está em copiaLocal.native.ts. */
 export const lerCopia = async <N extends keyof Copias>(_nome: N, _email: string): Promise<Copias[N] | null> => null;
