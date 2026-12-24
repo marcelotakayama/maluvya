@@ -2,7 +2,7 @@ import type { PedidoSequencia, RespostaOk, RespostaSequencia, RespostaSequencias
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useConta } from '@/lib/conta/ContaProvider';
 import type { Resultado } from '@/lib/conta/tipos';
-import { gravarCopia, lerCopia } from './copiaLocal';
+import { gravarCopia, lerCopia } from '@/lib/copiaLocal';
 
 type Estado = { status: 'carregando' } | { status: 'erro' } | { status: 'pronto'; lista: Sequencia[] };
 
@@ -53,7 +53,7 @@ export function SequenciasProvider({ email, children }: { email: string; childre
   useEffect(() => {
     let vivo = true;
     void (async () => {
-      const copia = await lerCopia(email);
+      const copia = await lerCopia('sequencias', email);
       if (!vivo) return;
       if (copia) setEstado({ status: 'pronto', lista: copia });
       await recarregar();
@@ -64,7 +64,7 @@ export function SequenciasProvider({ email, children }: { email: string; childre
   }, [email, recarregar]);
 
   useEffect(() => {
-    if (estado.status === 'pronto') void gravarCopia(email, estado.lista);
+    if (estado.status === 'pronto') void gravarCopia('sequencias', email, estado.lista);
   }, [email, estado]);
 
   const salvar = useCallback(

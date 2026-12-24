@@ -80,7 +80,7 @@ describe('criarRoteador/2 · porta de entrada', () => {
 
   it('toda rota declarada tem método, modos e ação', () => {
     for (const [caminho, rota] of Object.entries(ROTAS)) {
-      assert.match(caminho, /^\/((saude|sequencias|publicacoes)$|(contas|admin|sequencias|publicacoes|suporte)\/)/);
+      assert.match(caminho, /^\/((saude|sequencias|favoritos|publicacoes)$|(contas|admin|sequencias|favoritos|publicacoes|suporte)\/)/);
       assert.ok(rota.modos.length > 0 && typeof rota.fazer === 'function', caminho);
     }
   });

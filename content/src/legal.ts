@@ -63,7 +63,7 @@ export const PRIVACIDADE: DocumentoLegal = {
       paragrafos: [
         'Da conta: nome, e-mail e senha. A senha fica guardada só como hash, um código que não permite lê-la de volta.',
         'Dos seus aceites: a confirmação de que você tem 18 anos ou mais e as versões dos Termos e desta Política que você aceitou, com a data. Não pedimos sua data de nascimento.',
-        'Do uso: as sequências que você cria (nome, posturas e tempos). Não registramos quando nem se você pratica.',
+        'Do uso: as sequências que você cria (nome, posturas e tempos) e as posturas e sequências que você marca como favoritas. Não registramos quando nem se você pratica.',
         'Do atendimento: os chamados que você abre, com mensagens, arquivos anexados, versão do app e tipo de aparelho. Usamos também esses dados para reconhecer spam. Não envie senhas, dados de saúde nem documentos.',
         'Se você é professor e publica sequências: o conteúdo delas e o seu nome, que aparecem para todas as pessoas com conta.',
         'De quem administra o Maluvya: o que fez no painel (como abrir um chamado ou aprovar uma sequência) e a chave do aplicativo de verificação em duas etapas.',
@@ -101,7 +101,7 @@ export const PRIVACIDADE: DocumentoLegal = {
     {
       titulo: 'No seu aparelho',
       paragrafos: [
-        'Na web, usamos apenas os cookies necessários para manter você na conta. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências também fica nele, para funcionar sem internet. A cópia é apagada quando você sai da conta.',
+        'Na web, usamos apenas os cookies necessários para manter você na conta. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências e dos seus favoritos também fica nele, para funcionar sem internet. A cópia é apagada quando você sai da conta.',
       ],
     },
     {

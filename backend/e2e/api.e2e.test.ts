@@ -108,7 +108,7 @@ async function chamar(rota: string, corpo?: unknown, o: Opcoes = {}) {
   if (corpo !== undefined) h['Content-Type'] = 'application/json';
   if (o.bearer) h.Authorization = `Bearer ${o.bearer}`;
   if (o.jarro?.mapa.size) h.Cookie = o.jarro.cabecalho();
-  const r = await fetch((/^\/(admin|saude|sequencias|publicacoes|suporte)/.test(rota) ? RAIZ : API) + rota, {
+  const r = await fetch((/^\/(admin|saude|sequencias|favoritos|publicacoes|suporte)/.test(rota) ? RAIZ : API) + rota, {
     method: corpo === undefined ? 'GET' : 'POST',
     headers: h,
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
@@ -715,6 +715,22 @@ describe('sequências', () => {
 
   it('sem sessão: 401', async () => {
     assert.equal((await chamar('/sequencias', undefined, { jarro: new Jarro() })).status, 401);
+  });
+});
+
+describe('favoritos', () => {
+  it('marca, repete sem duplicar, exporta e desmarca; cada um vê só os seus', async () => {
+    const [ana, bia] = [await entrarNaWeb(await contaConfirmada()), await entrarNaWeb(await contaConfirmada())];
+    const salvar = async (favorito: boolean, id = 'gato', tipo = 'postura') =>
+      (await chamar('/favoritos/salvar', { tipo, id, favorito }, { jarro: ana })).status;
+    const lista = async (jarro: Jarro) => (await chamar('/favoritos', undefined, { jarro })).corpo?.favoritos;
+    assert.deepEqual([await salvar(true), await salvar(true)], [200, 200]);
+    assert.deepEqual(await lista(ana), { posturas: ['gato'], prontas: [] });
+    assert.deepEqual(await lista(bia), { posturas: [], prontas: [] });
+    assert.match(JSON.stringify((await chamar('/dados', undefined, { jarro: ana })).corpo), /"postura":"gato"/);
+    assert.equal(await salvar(true, crypto.randomUUID(), 'pronta'), 404);
+    assert.equal(await salvar(false), 200);
+    assert.deepEqual(await lista(ana), { posturas: [], prontas: [] });
   });
 });
 

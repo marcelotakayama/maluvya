@@ -1,0 +1,42 @@
+import type { TipoFavorito } from '@maluvya/contrato';
+import { Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { IconeCoracao } from '@/components/Icones';
+import { useFavoritos } from '@/lib/favoritos/FavoritosProvider';
+import { toqueSelecao } from '@/lib/haptics';
+import { cor, traco } from '@/theme/tokens';
+
+const LADO = 44;
+
+/** Coração que marca e desmarca. Num cartão que já é botão, entra como irmão dele, nunca dentro. */
+export function BotaoFavorito({ tipo, id, nome, style }: { tipo: TipoFavorito; id: string; nome: string; style?: StyleProp<ViewStyle> }) {
+  const { favorito, mudar } = useFavoritos();
+  const marcado = favorito(tipo, id);
+  return (
+    <Pressable
+      testID={`favorito-${id}`}
+      onPress={() => {
+        toqueSelecao();
+        mudar({ tipo, id, favorito: !marcado });
+      }}
+      hitSlop={4}
+      style={({ pressed }) => [styles.botao, pressed && { opacity: 0.8 }, style]}
+      accessibilityRole="button"
+      accessibilityLabel={marcado ? `Tirar ${nome} dos favoritos` : `Favoritar ${nome}`}
+    >
+      <IconeCoracao cheio={marcado} />
+    </Pressable>
+  );
+}
+
+const styles = StyleSheet.create({
+  botao: {
+    width: LADO,
+    height: LADO,
+    borderRadius: LADO / 2,
+    borderWidth: traco,
+    borderColor: cor.contorno,
+    backgroundColor: cor.branco,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});

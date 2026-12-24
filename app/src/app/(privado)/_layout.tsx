@@ -5,6 +5,8 @@ import { Carregando, SemServidor } from '@/components/conta/Espera';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { esquecerDestino, guardarDestino } from '@/lib/conta/destino';
 import { NovidadesProvider } from '@/lib/NovidadesProvider';
+import { AvisoFavorito } from '@/components/AvisoFavorito';
+import { FavoritosProvider } from '@/lib/favoritos/FavoritosProvider';
 import { ProntasProvider } from '@/lib/sequencias/ProntasProvider';
 import { SequenciasProvider } from '@/lib/sequencias/SequenciasProvider';
 import { cor } from '@/theme/tokens';
@@ -30,7 +32,10 @@ export default function LayoutPrivado() {
     <SequenciasProvider key={estado.email} email={estado.email}>
       <ProntasProvider>
         <NovidadesProvider>
-          <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
+          <FavoritosProvider email={estado.email}>
+            <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
+            <AvisoFavorito />
+          </FavoritosProvider>
         </NovidadesProvider>
       </ProntasProvider>
     </SequenciasProvider>

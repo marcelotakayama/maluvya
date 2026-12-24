@@ -6,7 +6,13 @@ import type { Recurso } from '@/lib/useRecurso';
 import { cor } from '@/theme/tokens';
 
 /** Espera, erro com "tentar de novo" ou o conteúdo. Com dados na tela, uma falha ao atualizar não apaga nada. */
-export function ComRecurso<T>({ recurso, children }: { recurso: Recurso<T>; children: (dados: T) => ReactNode }) {
+export function ComRecurso<T>({
+  recurso,
+  children,
+}: {
+  recurso: Pick<Recurso<T>, 'dados' | 'erro' | 'recarregar'>;
+  children: (dados: T) => ReactNode;
+}) {
   const [ocupado, setOcupado] = useState(false);
   if (recurso.dados) return children(recurso.dados);
   if (!recurso.erro)

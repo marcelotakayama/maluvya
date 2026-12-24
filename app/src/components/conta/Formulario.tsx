@@ -31,6 +31,7 @@ export function TelaConta({
   apoio,
   semVoltar,
   largo,
+  acao,
   children,
 }: {
   titulo: string;
@@ -38,6 +39,7 @@ export function TelaConta({
   apoio?: string;
   semVoltar?: boolean;
   largo?: boolean;
+  /** No alto, do outro lado do voltar. */ acao?: ReactNode;
   children?: ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -52,9 +54,12 @@ export function TelaConta({
       >
         <View style={[styles.coluna, largo && { maxWidth: 960 }]}>
           {semVoltar ? null : (
-            <Pressable onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar">
-              <IconeVoltar />
-            </Pressable>
+            <View style={styles.topo}>
+              <Pressable onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar">
+                <IconeVoltar />
+              </Pressable>
+              {acao}
+            </View>
           )}
           <Text style={styles.titulo} accessibilityRole="header">
             {titulo}
@@ -196,6 +201,7 @@ export function Aviso({ texto, tipo = 'erro' }: { texto: string; tipo?: 'erro' |
 const styles = StyleSheet.create({
   tela: { flex: 1, backgroundColor: cor.papel },
   coluna: { width: '100%', maxWidth: LARGURA_FORM, alignSelf: 'center', paddingHorizontal: 20 },
+  topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   voltar: { width: alvo, height: alvo, marginLeft: -12, alignItems: 'center', justifyContent: 'center' },
   titulo: { fontFamily: fonte.nome, fontSize: tam.display, lineHeight: 42, color: cor.contorno, marginTop: 8 },
   apoio: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2, marginTop: 6 },

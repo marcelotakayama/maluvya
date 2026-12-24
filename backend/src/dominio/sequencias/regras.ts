@@ -22,14 +22,13 @@ const tempo = z
   .max(TEMPO_MAX, TEMPO_INVALIDO)
   .nullable();
 
-// O catálogo de posturas vive no app; aqui só se confere o formato do slug.
-const item = z.object({
-  pose: z
-    .string({ error: 'Postura inválida.' })
-    .max(100, 'Postura inválida.')
-    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Postura inválida.'),
-  duracao: tempo,
-});
+/** O catálogo de posturas vive no app; aqui só se confere o formato do slug. */
+export const slugDePostura = z
+  .string({ error: 'Postura inválida.' })
+  .max(100, 'Postura inválida.')
+  .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Postura inválida.');
+
+const item = z.object({ pose: slugDePostura, duracao: tempo });
 
 export const esquemasSequencias = {
   salvar: z.object({
