@@ -1,10 +1,18 @@
 import { z } from 'zod';
 import { falha, ok } from '../compartilhado/resultado.ts';
-import type { CodigoErro, ErroAuth, ResultadoConta } from './tipos.ts';
+import type { CodigoErro, Consentimento, ErroAuth, ResultadoConta } from './tipos.ts';
 
-/** Versão vigente dos Termos e da Política de Privacidade (AAAA-MM-DD). */
-export const VERSAO_TERMOS = '2026-12-20';
-export const VERSAO_PRIVACIDADE = '2026-12-20';
+/**
+ * Versão vigente dos Termos e da Política de Privacidade (AAAA-MM-DD). Os textos ficam em
+ * content/src/legal.ts, e um teste confere que as versões batem. Mudar aqui pede novo aceite.
+ */
+export const VERSAO_TERMOS = '2026-12-24';
+export const VERSAO_PRIVACIDADE = '2026-12-24';
+
+export const DOCUMENTOS_VIGENTES: Consentimento[] = [
+  { documento: 'termos', versao: VERSAO_TERMOS },
+  { documento: 'privacidade', versao: VERSAO_PRIVACIDADE },
+];
 
 // ---------------------------------------------------------------------------
 // Entradas. As mensagens vão para a tela, campo a campo.
@@ -21,6 +29,8 @@ const nome = z.string({ error: 'Informe seu nome.' }).trim().min(1, 'Informe seu
 const senhaNova = z.string({ error: 'Informe a senha.' }).min(8, 'Use pelo menos 8 caracteres.').max(72, 'Use até 72 caracteres.');
 const senhaInformada = z.string({ error: 'Informe a senha.' }).min(1, 'Informe a senha.').max(72, 'Use até 72 caracteres.');
 
+const codigo = z.string({ error: 'Informe o código.' }).trim().regex(/^\d{6}$/, 'O código tem 6 números.');
+
 export const esquemas = {
   cadastro: z.object({
     nome,
@@ -34,12 +44,20 @@ export const esquemas = {
   // fica com os dados de quem provou ter o e-mail, não de quem se cadastrou primeiro.
   verificar: z.object({
     email,
-    codigo: z.string({ error: 'Informe o código.' }).trim().regex(/^\d{6}$/, 'O código tem 6 números.'),
+    codigo,
     senha: senhaInformada,
     nome: nome.optional(),
   }),
   entrar: z.object({ email, senha: senhaInformada }),
   renovar: z.object({ renovacao: z.string().min(1).max(4096) }),
+  recuperar: z.object({ email }),
+  redefinir: z.object({ email, codigo, senha: senhaNova }),
+  trocarSenha: z.object({ senhaAtual: senhaInformada, senhaNova }),
+  trocarEmail: z.object({ novoEmail: email, senha: senhaInformada }),
+  confirmarEmail: z.object({ novoEmail: email, codigoAtual: codigo, codigoNovo: codigo }),
+  perfil: z.object({ nome }),
+  aceite: z.object({ aceite: z.literal(true, { error: 'Para continuar, aceite os Termos e a Política de Privacidade.' }) }),
+  excluir: z.object({ senha: senhaInformada }),
 };
 
 /** Valida uma entrada; a falha traz a primeira mensagem de cada campo. */
@@ -75,6 +93,12 @@ export function traduzirErroAuth(e: ErroAuth): CodigoErro {
   return e.status === 429 ? 'muitas_tentativas' : 'falha';
 }
 
+/**
+ * O Auth não respondeu direito (rede, limite ou erro interno): não diz nada sobre a sessão.
+ * Tratar isso como "deslogado" expulsaria todo mundo numa queda do Auth.
+ */
+export const authIndisponivel = (e: ErroAuth): boolean => !e.status || e.status === 429 || e.status >= 500;
+
 /** Erros que só acontecem com e-mail já cadastrado: respondidos como sucesso, para não revelar a conta. */
 const NAO_REVELAR = new Set(['user_already_exists', 'email_exists', 'over_email_send_rate_limit']);
 export const deveOcultar = (e: ErroAuth): boolean => NAO_REVELAR.has(e.codigo ?? '');
@@ -85,6 +109,10 @@ export const eraAMesmaSenha = (e: ErroAuth): boolean => e.codigo === 'same_passw
 // ---------------------------------------------------------------------------
 // Cadastro
 // ---------------------------------------------------------------------------
+/** true se falta aceitar a versão vigente de algum documento. */
+export const faltaAceite = (aceitos: Consentimento[]): boolean =>
+  !DOCUMENTOS_VIGENTES.every((d) => aceitos.some((a) => a.documento === d.documento && a.versao === d.versao));
+
 /** Metadados que o trigger `criar_perfil_no_cadastro` exige para criar o perfil e os consentimentos. */
 export const metadadosDoCadastro = (nomeLimpo: string) => ({
   nome: nomeLimpo,

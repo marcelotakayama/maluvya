@@ -1,8 +1,9 @@
+import type { PedidoConfirmarEmail, PedidoRedefinir, PedidoTrocarEmail, PedidoTrocarSenha, RespostaDados, RespostaOk } from '@maluvya/contrato';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
 import { chamarApi, type RespostaApi } from './api';
 import { contaDisponivel } from './config';
-import { apagarSessao, chamarAutenticado, gravarSessao, lerSessao } from './sessaoNativa';
+import { apagarSessao, chamarComSessao, gravarSessao, lerSessao } from './sessaoNativa';
 import type { DadosCadastro, EstadoConta, RespostaSessao, Resultado } from './tipos';
 
 type Conta = {
@@ -15,7 +16,22 @@ type Conta = {
   entrar: (email: string, senha: string) => Promise<Resultado>;
   /** Na web só sai de verdade se o servidor apagou os cookies; senão devolve o erro. */
   sair: () => Promise<Resultado>;
+  /** Pergunta de novo à API se há sessão (depois de uma falha de conexão). */
+  conferirSessao: () => Promise<void>;
+  recuperar: (email: string) => Promise<Resultado>;
+  redefinir: (p: PedidoRedefinir) => Promise<Resultado>;
+  trocarSenha: (p: PedidoTrocarSenha) => Promise<Resultado>;
+  trocarEmail: (p: PedidoTrocarEmail) => Promise<Resultado>;
+  confirmarEmail: (p: PedidoConfirmarEmail) => Promise<Resultado>;
+  mudarNome: (nome: string) => Promise<Resultado>;
+  aceitarDocumentos: (aceite: boolean) => Promise<Resultado>;
+  exportarDados: () => Promise<RespostaApi<RespostaDados>>;
+  excluirConta: (senha: string) => Promise<Resultado>;
+  /** Chamada à API em nome de quem está logado (sequências). Sessão encerrada volta para o login. */
+  chamar: <T>(rota: string, corpo?: unknown) => Promise<RespostaApi<T>>;
 };
+
+const web = Platform.OS === 'web';
 
 const ContaContexto = createContext<Conta | null>(null);
 
@@ -26,15 +42,22 @@ export function useConta(): Conta {
 }
 
 const estadoDaResposta = (r: RespostaSessao): EstadoConta =>
-  r.logado ? { status: 'logado', email: r.email, perfil: r.perfil } : { status: 'anonimo' };
+  r.logado ? { status: 'logado', email: r.email, perfil: r.perfil, aceitePendente: r.aceitePendente } : { status: 'anonimo' };
 
 const OK: Resultado = { ok: true };
 
+/** Nativo: guarda os tokens novos, se vieram, e os dados que o app mostra offline. */
+async function guardarDados(d: Extract<RespostaSessao, { logado: true }>): Promise<void> {
+  if (web) return;
+  const { email, perfil, aceitePendente } = d;
+  const tokens = d.sessao ?? (await lerSessao());
+  if (tokens) await gravarSessao({ acesso: tokens.acesso, renovacao: tokens.renovacao, expiraEm: tokens.expiraEm, email, perfil, aceitePendente });
+}
+
 type Pendente = { email: string; senha: string; nome?: string };
-const web = Platform.OS === 'web';
 
 /**
- * Conta opcional. Toda regra mora na API (serviço em backend/); aqui só
+ * Conta, obrigatória para usar o app. Toda regra mora na API (serviço em backend/); aqui só
  * há estado de tela e transporte:
  * - web: cookie HttpOnly, o JS nunca vê token;
  * - nativo: os tokens vêm no corpo e ficam no SecureStore (sessaoNativa.ts).
@@ -48,47 +71,41 @@ export function ContaProvider({ children }: { children: ReactNode }) {
   const [pendente, setPendente] = useState<Pendente | null>(null);
   const emailPendente = pendente?.email ?? null;
   const montado = useRef(true);
+  const mudar = useCallback((e: EstadoConta) => {
+    if (montado.current) setEstado(e);
+  }, []);
+
+  /** Só a API dizendo que a sessão não vale apaga a sessão; qualquer outra falha a mantém. */
+  const conferirSessao = useCallback(async () => {
+    const guardada = web ? null : await lerSessao();
+    if (!web && !guardada) return mudar({ status: 'anonimo' });
+    // Nativo: abre com o último perfil conhecido (funciona offline) e confirma com a API.
+    if (guardada) mudar({ status: 'logado', email: guardada.email, perfil: guardada.perfil, aceitePendente: guardada.aceitePendente ?? false });
+    const r = await chamarComSessao<RespostaSessao>('/contas/sessao');
+    if (r.ok) {
+      if (r.dados.logado) await guardarDados(r.dados);
+      else if (!web) await apagarSessao();
+      return mudar(estadoDaResposta(r.dados));
+    }
+    if (r.erro === 'nao_autenticado') {
+      if (!web) await apagarSessao();
+      return mudar({ status: 'anonimo' });
+    }
+    if (!guardada) mudar({ status: 'sem_servidor' });
+  }, [mudar]);
 
   useEffect(() => {
     montado.current = true;
-    if (!contaDisponivel) return;
-    (async () => {
-      if (web) {
-        const r = await chamarApi<RespostaSessao>('/contas/sessao');
-        if (montado.current) setEstado(r.ok ? estadoDaResposta(r.dados) : { status: 'anonimo' });
-        return;
-      }
-      const guardada = await lerSessao();
-      if (!guardada) {
-        if (montado.current) setEstado({ status: 'anonimo' });
-        return;
-      }
-      // Abre com o último perfil conhecido (funciona offline) e confirma com a API.
-      if (montado.current) setEstado({ status: 'logado', email: guardada.email, perfil: guardada.perfil });
-      const r = await chamarAutenticado<RespostaSessao>('/contas/sessao');
-      if (!montado.current) return;
-      if (r.ok && r.dados.logado) {
-        const s = await lerSessao();
-        if (s) await gravarSessao({ ...s, email: r.dados.email, perfil: r.dados.perfil });
-        setEstado(estadoDaResposta(r.dados));
-      } else if (!r.ok && r.erro === 'sem_conexao') {
-        // Sem rede: continua com o perfil guardado.
-      } else {
-        await apagarSessao();
-        setEstado({ status: 'anonimo' });
-      }
-    })();
+    if (contaDisponivel) void conferirSessao();
     return () => {
       montado.current = false;
     };
-  }, []);
+  }, [conferirSessao]);
 
-  /** Depois de /entrar ou /verificar: no nativo guarda os tokens; nas duas, atualiza a tela. */
+  /** Resposta com os dados da conta: no nativo guarda tokens e dados; nas duas, atualiza a tela. */
   const aplicarLogin = useCallback(async (r: RespostaApi<RespostaSessao>): Promise<Resultado> => {
     if (!r.ok) return r;
-    if (!web && r.dados.logado && r.dados.sessao) {
-      await gravarSessao({ ...r.dados.sessao, email: r.dados.email, perfil: r.dados.perfil });
-    }
+    if (r.dados.logado) await guardarDados(r.dados);
     setEstado(estadoDaResposta(r.dados));
     return OK;
   }, []);
@@ -143,13 +160,50 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       await apagarSessao();
       if (s) await chamarApi('/contas/sair', {}, s.acesso);
     }
-    setEstado({ status: 'anonimo' });
+    setEstado({ status: 'anonimo', saiu: true });
     return OK;
   }, []);
 
+  /** Chamada de quem está logado; se a sessão acabou no meio, volta para o login. */
+  const comSessao = useCallback(async <T,>(rota: string, corpo?: unknown): Promise<RespostaApi<T>> => {
+    const r = await chamarComSessao<T>(rota, corpo);
+    if (!r.ok && r.erro === 'nao_autenticado') {
+      if (!web) await apagarSessao();
+      setEstado({ status: 'anonimo' });
+    }
+    return r;
+  }, []);
+
+  const acoes = useMemo(
+    () => ({
+      recuperar: async (email: string): Promise<Resultado> => {
+        const r = await chamarApi<RespostaOk>('/contas/recuperar', { email });
+        return r.ok ? OK : r;
+      },
+      redefinir: async (p: PedidoRedefinir) => aplicarLogin(await chamarApi<RespostaSessao>('/contas/redefinir', p)),
+      trocarSenha: async (p: PedidoTrocarSenha) => aplicarLogin(await comSessao<RespostaSessao>('/contas/senha', p)),
+      trocarEmail: async (p: PedidoTrocarEmail): Promise<Resultado> => {
+        const r = await comSessao<RespostaOk>('/contas/email', p);
+        return r.ok ? OK : r;
+      },
+      confirmarEmail: async (p: PedidoConfirmarEmail) => aplicarLogin(await comSessao<RespostaSessao>('/contas/email/confirmar', p)),
+      mudarNome: async (nome: string) => aplicarLogin(await comSessao<RespostaSessao>('/contas/perfil', { nome })),
+      aceitarDocumentos: async (aceite: boolean) => aplicarLogin(await comSessao<RespostaSessao>('/contas/aceite', { aceite })),
+      exportarDados: () => comSessao<RespostaDados>('/contas/dados'),
+      excluirConta: async (senha: string): Promise<Resultado> => {
+        const r = await comSessao<RespostaOk>('/contas/excluir', { senha });
+        if (!r.ok) return r;
+        if (!web) await apagarSessao();
+        setEstado({ status: 'anonimo', saiu: true });
+        return OK;
+      },
+    }),
+    [aplicarLogin, comSessao],
+  );
+
   const valor = useMemo(
-    () => ({ estado, emailPendente, cadastrar, verificar, reenviar, entrar, sair }),
-    [estado, emailPendente, cadastrar, verificar, reenviar, entrar, sair],
+    () => ({ estado, emailPendente, cadastrar, verificar, reenviar, entrar, sair, conferirSessao, chamar: comSessao, ...acoes }),
+    [estado, emailPendente, cadastrar, verificar, reenviar, entrar, sair, conferirSessao, comSessao, acoes],
   );
 
   return <ContaContexto.Provider value={valor}>{children}</ContaContexto.Provider>;

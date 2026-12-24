@@ -1,0 +1,113 @@
+/**
+ * Termos de Uso e Política de Privacidade. RASCUNHO: precisa de revisão jurídica antes de publicar.
+ * Mudou o texto? Mude a versão aqui e em backend/src/dominio/contas/regras.ts (um teste confere):
+ * todo mundo aceita de novo no próximo acesso. `{contato}` vira o e-mail de contato na tela.
+ */
+export type SecaoLegal = { titulo: string; paragrafos: string[] };
+export type DocumentoLegal = { titulo: string; versao: string; secoes: SecaoLegal[] };
+
+export const TERMOS: DocumentoLegal = {
+  titulo: 'Termos de Uso',
+  versao: '2026-12-24',
+  secoes: [
+    {
+      titulo: 'O que é o Maluvya',
+      paragrafos: [
+        'O Maluvya é uma biblioteca gratuita de posturas de yoga, alongamento e mobilidade, com passo a passo, músculos trabalhados e cuidados.',
+      ],
+    },
+    {
+      titulo: 'Sua saúde vem primeiro',
+      paragrafos: [
+        'O conteúdo é educativo. Ele não é consulta, diagnóstico nem tratamento, e não substitui a orientação de profissionais de saúde ou de educação física.',
+        'Leia os cuidados de cada postura. Se você tem alguma lesão ou condição de saúde, está grávida ou se recupera de cirurgia, converse com um profissional antes de praticar. Pare se sentir dor, tontura ou falta de ar.',
+      ],
+    },
+    {
+      titulo: 'Sua conta',
+      paragrafos: [
+        'Para usar o Maluvya é preciso ter uma conta e 18 anos ou mais. Use um e-mail seu, mantenha a senha em segredo e não use a conta de outra pessoa.',
+        'Você pode excluir a conta quando quiser, no próprio app. Podemos suspender contas usadas para atacar o serviço ou prejudicar outras pessoas.',
+      ],
+    },
+    {
+      titulo: 'Uso do conteúdo',
+      paragrafos: [
+        'Você pode usar os textos e as ilustrações para praticar e para dar aulas. Copiar a biblioteca, ou vender o conteúdo ou o personagem, precisa de autorização.',
+      ],
+    },
+    {
+      titulo: 'Sequências publicadas e atendimento',
+      paragrafos: [
+        'Professores podem enviar sequências para aparecer para todos, com o nome deles. O Maluvya aprova cada uma antes, e pode rejeitar ou tirar do ar. Publique só o que é seu. Quem salvar uma cópia continua com ela mesmo que a original saia do ar.',
+        'Use o atendimento para falar do Maluvya. Não envie propaganda, ameaças nem arquivos que não tenham relação com o chamado. Quem abusa pode ter o atendimento suspenso por um tempo.',
+      ],
+    },
+    {
+      titulo: 'Disponibilidade e mudanças',
+      paragrafos: [
+        'O serviço é gratuito e pode ficar fora do ar ou mudar. Nada nestes Termos afasta direitos que a lei garante a você.',
+        'Se os Termos mudarem, o app mostra a nova versão e pede seu aceite antes de continuar.',
+      ],
+    },
+    { titulo: 'Contato', paragrafos: ['Dúvidas sobre estes Termos: {contato}.'] },
+  ],
+};
+
+export const PRIVACIDADE: DocumentoLegal = {
+  titulo: 'Política de Privacidade',
+  versao: '2026-12-24',
+  secoes: [
+    {
+      titulo: 'Quais dados guardamos',
+      paragrafos: [
+        'Da conta: nome, e-mail e senha. A senha fica guardada só como hash, um código que não permite lê-la de volta.',
+        'Dos seus aceites: a confirmação de que você tem 18 anos ou mais e as versões dos Termos e desta Política que você aceitou, com a data. Não pedimos sua data de nascimento.',
+        'Do uso: as sequências que você cria (nome, posturas e tempos). Não registramos quando nem se você pratica.',
+        'Do atendimento: os chamados que você abre, com mensagens, arquivos anexados, versão do app e tipo de aparelho. Usamos também esses dados para reconhecer spam. Não envie senhas, dados de saúde nem documentos.',
+        'Se você é professor e publica sequências: o conteúdo delas e o seu nome, que aparecem para todas as pessoas com conta.',
+        'De segurança: endereço IP, tipo de aparelho ou navegador e horário dos acessos à conta. Para barrar tentativas repetidas de senha, guardamos também um código derivado do e-mail e do IP.',
+        'Não pedimos dados de saúde, não mostramos anúncios e não rastreamos você em outros sites ou apps.',
+      ],
+    },
+    {
+      titulo: 'Para que usamos',
+      paragrafos: [
+        'Para responder seus chamados, criar e manter sua conta e enviar códigos e avisos de segurança por e-mail (execução do contrato), para proteger as contas contra invasão (legítimo interesse) e para cumprir obrigações legais.',
+      ],
+    },
+    {
+      titulo: 'Com quem compartilhamos',
+      paragrafos: [
+        'Não vendemos seus dados. Eles passam só pelos serviços que fazem o Maluvya funcionar: banco de dados, arquivos e login, hospedagem e envio de e-mails. Esses serviços podem guardar dados fora do Brasil, com as garantias que a lei exige.',
+        'Ao criar ou trocar uma senha, conferimos se ela já apareceu em vazamentos usando o serviço Have I Been Pwned. Ele recebe só um pedaço de um código da senha, nunca a senha nem o seu e-mail.',
+      ],
+    },
+    {
+      titulo: 'Por quanto tempo',
+      paragrafos: [
+        'Enquanto a conta existir. Ao excluir a conta, os dados dela saem do banco na hora, e as cópias de segurança são apagadas conforme vencem.',
+        'Os arquivos anexados aos chamados são apagados logo depois da conta, em geral em minutos. Arquivo enviado e não usado sai em cerca de 1 dia. Chamado parado há 14 dias esperando você, ou já resolvido, é encerrado, mas continua no seu histórico.',
+        'Cadastros que não confirmam o e-mail são apagados depois de 7 dias. Os registros de tentativas de acesso são apagados depois de 1 dia.',
+      ],
+    },
+    {
+      titulo: 'Seus direitos',
+      paragrafos: [
+        'No app, em Sua conta, você pode corrigir seu nome e seu e-mail, baixar uma cópia dos seus dados e excluir a conta. Para outros pedidos previstos na LGPD, como informações sobre o uso dos dados, escreva para {contato}. Você também pode reclamar à Autoridade Nacional de Proteção de Dados (ANPD).',
+      ],
+    },
+    {
+      titulo: 'No seu aparelho',
+      paragrafos: [
+        'Na web, usamos apenas os cookies necessários para manter você na conta. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências também fica nele, para funcionar sem internet. A cópia é apagada quando você sai da conta.',
+      ],
+    },
+    {
+      titulo: 'Contato e mudanças',
+      paragrafos: [
+        'Responsável pelos dados: Maluvya, {contato}. Se esta Política mudar, o app mostra a nova versão e pede seu aceite antes de continuar.',
+      ],
+    },
+  ],
+};

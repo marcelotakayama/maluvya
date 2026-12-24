@@ -25,6 +25,9 @@ jobs:
 
       - run: npm ci
 
+      - name: Imagem de produção da API
+        run: docker build -f backend/Dockerfile -t maluvya-api .
+
       - name: Supabase local
         run: npx supabase start
 

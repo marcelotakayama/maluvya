@@ -1,9 +1,14 @@
 // Dublês das dependências dos contextos. Cada um grava as chamadas para o teste conferir.
+import type { DepsApi } from '../../src/adaptadores/entrada/http/contas.ts';
 import type { Limites, TipoLimite } from '../../src/aplicacao/limites/index.ts';
 import type { DepsContas, PortaAuth, RepoPerfis, VerificadorSenha } from '../../src/aplicacao/contas/index.ts';
 import { ok } from '../../src/dominio/compartilhado/resultado.ts';
+import { DOCUMENTOS_VIGENTES } from '../../src/dominio/contas/regras.ts';
 import type { DepsPapeis, Papel, RepoPapeis } from '../../src/aplicacao/papeis/index.ts';
-import { perfil, sessao, usuario, usuarioListado } from './fabrica.ts';
+import type { RepoSequencias, Sequencia } from '../../src/aplicacao/sequencias/index.ts';
+import type { RepoPublicacoes } from '../../src/aplicacao/publicacoes/index.ts';
+import type { Armazem, RepoSuporte } from '../../src/aplicacao/suporte/index.ts';
+import { chamado, chamadoAdmin, perfil, PNG, publicacao, sequencia, sessao, situacao, usuario, usuarioListado } from './fabrica.ts';
 
 export type Chamada = [metodo: string, ...args: unknown[]];
 
@@ -25,6 +30,11 @@ export function authFalso(sobre: Partial<PortaAuth> = {}): PortaAuth & { chamada
     cadastrar: async () => ok(null),
     reenviarCodigo: async () => ok(null),
     verificarCodigo: async () => ok(sessao()),
+    recuperarSenha: async () => ok(null),
+    verificarRecuperacao: async () => ok(sessao()),
+    pedirTrocaEmail: async () => ok(null),
+    enviarCodigoIsca: async () => ok(null),
+    confirmarTrocaEmail: async () => ok(sessao()),
     entrarComSenha: async () => ok(sessao()),
     renovar: async () => ok(sessao()),
     usuarioDoToken: async () => ok(usuario()),
@@ -36,7 +46,14 @@ export function authFalso(sobre: Partial<PortaAuth> = {}): PortaAuth & { chamada
 
 export function perfisFalsos(sobre: Partial<RepoPerfis> = {}): RepoPerfis & { chamadas: Chamada[] } {
   const chamadas: Chamada[] = [];
-  const padrao: RepoPerfis = { ler: async () => perfil(), atualizarNome: async () => {} };
+  const padrao: RepoPerfis = {
+    ler: async () => perfil(),
+    atualizarNome: async () => {},
+    consentimentos: async () => DOCUMENTOS_VIGENTES,
+    registrarAceite: async () => {},
+    exportar: async () => ({ conta: { email: 'ana@example.com' } }),
+    excluir: async () => 'excluida',
+  };
   return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
@@ -60,6 +77,86 @@ export const depsPapeisFalsas = (papeis: Record<string, Papel> = {}, sobre: Part
   papeis: papeisFalsos(papeis, sobre),
 });
 
+/** Sequências em memória, de uma pessoa só. */
+export function sequenciasFalsas(iniciais: Sequencia[] = [], sobre: Partial<RepoSequencias> = {}): RepoSequencias & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const lista = new Map(iniciais.map((s) => [s.id, s]));
+  const guardar: RepoSequencias['criar'] = async (_u, d) => {
+    lista.set(d.id, sequencia(d));
+    return sequencia(d);
+  };
+  const padrao: RepoSequencias = {
+    listar: async () => [...lista.values()],
+    alterar: async (u, d) => (lista.has(d.id) ? guardar(u, d) : null),
+    criar: guardar,
+    quantas: async () => lista.size,
+    excluir: async (_u, id) => void lista.delete(id),
+  };
+  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
+/** Publicações: por padrão, nenhuma existe ainda. */
+export function publicacoesFalsas(sobre: Partial<RepoPublicacoes> = {}): RepoPublicacoes & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const padrao: RepoPublicacoes = {
+    prontas: async () => [],
+    minhas: async () => [publicacao()],
+    paraRevisao: async () => [publicacao()],
+    donoDe: async () => undefined,
+    quantas: async () => 0,
+    emAnalise: async () => 2,
+    enviar: async (d, q) => publicacao({ ...d, status: q.noAr ? 'publicada' : 'em_analise', noAr: q.noAr }),
+    decidir: async (d) => publicacao({ id: d.id, status: d.aprovar ? 'publicada' : 'rejeitada', mensagem: d.mensagem }),
+    retirar: async (id, mensagem) => publicacao({ id, mensagem, status: 'retirada' }),
+    excluir: async () => {},
+  };
+  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
+/** Chamados: por padrão a pessoa tem o chamado pedido, aberto, e pode tudo. */
+export function suporteFalso(sobre: Partial<RepoSuporte> = {}): RepoSuporte & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const repo = {} as RepoSuporte & { chamadas: Chamada[] };
+  const padrao: RepoSuporte = {
+    emFila: (_u, fn) => fn(repo),
+    listar: async () => [chamado()],
+    ler: async (_u, id) => chamado({ id }),
+    marcarVisto: async () => {},
+    donoDe: async () => null,
+    situacao: async () => situacao(),
+    mensagensNaHora: async () => 0,
+    criar: async () => {},
+    acrescentar: async () => true,
+    alterar: async () => {},
+    anexosNoDia: async () => 0,
+    guardarAnexo: async () => {},
+    anexosLivres: async () => [],
+    arquivosParaApagar: async () => [],
+    arquivosApagados: async () => {},
+    pendentes: async () => ({ chamados: 3, suspeitos: 1 }),
+    atendimento: async () => [],
+    contagem: async () => ({ aberto: 1, em_atendimento: 0, aguardando: 0, resolvido: 0, encerrado: 0, spam: 0 }),
+    lerComoAdmin: async (id) => chamadoAdmin({ id }),
+    bloquear: async () => {},
+    filtros: async () => [],
+    salvarFiltro: async () => true,
+    excluirFiltro: async () => {},
+  };
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
+/** Storage: todo arquivo chegou e é um PNG de 20 bytes. */
+export function armazemFalso(sobre: Partial<Armazem> = {}): Armazem & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const padrao: Armazem = {
+    linkDeEnvio: async (c) => `http://arquivos.teste/envio/${c}`,
+    conferir: async () => ({ tamanho: 20, comeco: PNG }),
+    links: async (caminhos) => caminhos.map((c) => `http://arquivos.teste/${c}`),
+    apagar: async () => true,
+  };
+  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
 /** Limites em memória: `limite` tentativas por chave, sem janela de tempo. */
 export function limitesFalsos(sobre: Partial<Limites> = {}): Limites & { chamadas: Chamada[]; contagem: Map<string, number> } {
   const chamadas: Chamada[] = [];
@@ -82,15 +179,25 @@ export function limitesFalsos(sobre: Partial<Limites> = {}): Limites & { chamada
 export const senhasFalsas = (vazadas: string[] = []): VerificadorSenha => ({ vazada: async (s) => vazadas.includes(s) });
 
 export type DepsFalsas = DepsContas & {
+  bancoNoAr: () => Promise<boolean>;
   papeis: ReturnType<typeof papeisFalsos>;
+  sequencias: ReturnType<typeof sequenciasFalsas>;
+  publicacoes: ReturnType<typeof publicacoesFalsas>;
+  suporte: ReturnType<typeof suporteFalso>;
+  armazem: ReturnType<typeof armazemFalso>;
   auth: ReturnType<typeof authFalso>;
   perfis: ReturnType<typeof perfisFalsos>;
   limites: ReturnType<typeof limitesFalsos>;
 };
 
-export function depsFalsas(sobre: Partial<DepsContas & DepsPapeis> = {}): DepsFalsas {
+export function depsFalsas(sobre: Partial<DepsApi> = {}): DepsFalsas {
   return {
+    bancoNoAr: async () => true,
     papeis: papeisFalsos(),
+    sequencias: sequenciasFalsas(),
+    publicacoes: publicacoesFalsas(),
+    suporte: suporteFalso(),
+    armazem: armazemFalso(),
     auth: authFalso(),
     perfis: perfisFalsos(),
     limites: limitesFalsos(),

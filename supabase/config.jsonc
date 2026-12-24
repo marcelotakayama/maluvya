@@ -236,11 +236,13 @@
       // Number of anonymous sign-ins that can be made per hour per IP address. Requires enable_anonymous_sign_ins = true.
       "anonymous_users": 30,
       // Number of sessions that can be refreshed in a 5 minute interval per IP address.
-      "token_refresh": 150,
+      // Maluvya: os três limites abaixo são por IP, e em dev todos chegam com o IP da API. Quem limita
+      // de verdade é a API (limites_auth). Em produção a API repassa o IP real (Sb-Forwarded-For).
+      "token_refresh": 1800,
       // Number of sign up and sign-in requests that can be made in a 5 minute interval per IP address (excludes anonymous users).
-      "sign_in_sign_ups": 30,
+      "sign_in_sign_ups": 600,
       // Number of OTP / Magic link verifications that can be made in a 5 minute interval per IP address.
-      "token_verifications": 30,
+      "token_verifications": 600,
       // Number of Web3 logins that can be made in a 5 minute interval per IP address.
       "web3": 30
     },
@@ -299,17 +301,32 @@
         "magic_link": {
           "subject": "Seu código de acesso ao Maluvya",
           "content_path": "./supabase/templates/codigo-acesso.html"
+        },
+        "email_change": {
+          "subject": "Seu código para trocar o e-mail do Maluvya",
+          "content_path": "./supabase/templates/troca-email.html"
+        },
+        // Mesmo assunto e texto da troca de e-mail, de propósito: a API manda este quando o e-mail
+        // novo já tem conta, para quem pediu não descobrir isso pela falta do código.
+        "reauthentication": {
+          "subject": "Seu código para trocar o e-mail do Maluvya",
+          "content_path": "./supabase/templates/reautenticacao.html"
+        }
+      },
+      // Avisos de segurança, sem link.
+      "notification": {
+        "password_changed": {
+          "enabled": true,
+          "subject": "A senha do seu Maluvya foi trocada",
+          "content_path": "./supabase/templates/aviso-senha.html"
+        },
+        "email_changed": {
+          "enabled": true,
+          "subject": "O e-mail do seu Maluvya foi trocado",
+          "content_path": "./supabase/templates/aviso-email.html"
         }
       },
 
-      // Uncomment to customize notification email template
-      // "notification": {
-      //   "password_changed": {
-      //     "enabled": true,
-      //     "subject": "Your password has been changed",
-      //     "content_path": "./supabase/templates/password_changed_notification.html"
-      //   }
-      // },
     },
 
     "sms": {

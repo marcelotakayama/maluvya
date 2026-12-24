@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
 import { useRef, useState } from 'react';
+import { AceiteDocumentos } from '@/components/conta/AceiteDocumentos';
 import { Aviso, Botao, Caixa, Campo, Link, TelaConta, type CampoRef } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
@@ -81,11 +82,9 @@ export default function Cadastro() {
         <Caixa testID="maior-de-idade" marcada={maiorDeIdade} onAlternar={() => setMaiorDeIdade((m) => !m)} erro={erros.maiorDeIdade}>
           Tenho 18 anos ou mais.
         </Caixa>
-        <Caixa testID="aceite" marcada={aceite} onAlternar={() => setAceite((a) => !a)} erro={erros.aceite}>
-          Li e aceito os Termos de Uso e a Política de Privacidade.
-        </Caixa>
+        <AceiteDocumentos marcada={aceite} onAlternar={() => setAceite((a) => !a)} erro={erros.aceite} />
         <Botao testID="criar-conta" rotulo="Criar conta" onPress={enviar} ocupado={ocupado} />
-        <Link rotulo="Já tenho conta" onPress={() => router.replace('/conta/entrar')} />
+        <Link rotulo="Já tenho conta" onPress={() => router.dismissTo('/conta/entrar')} />
       </TelaConta>
     </>
   );

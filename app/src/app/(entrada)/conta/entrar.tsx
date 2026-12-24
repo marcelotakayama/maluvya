@@ -20,7 +20,7 @@ export default function Entrar() {
     setOcupado(true);
     const r = await entrar(email, senha);
     setOcupado(false);
-    if (r.ok) return router.dismissTo('/conta');
+    if (r.ok) return; // o layout leva para o app
     if (r.erro === 'email_nao_confirmado') return router.push('/conta/verificar');
     if (r.campos && Object.keys(r.campos).length) return setErros(r.campos);
     setAviso(MENSAGEM_ERRO[r.erro]);
@@ -32,7 +32,7 @@ export default function Entrar() {
         <title>Entrar · Maluvya</title>
         <meta name="robots" content="noindex" />
       </Head>
-      <TelaConta titulo="Entrar">
+      <TelaConta semVoltar titulo="Entrar no Maluvya" apoio="Posturas de yoga, alongamento e mobilidade, explicadas passo a passo.">
         {aviso ? <Aviso texto={aviso} /> : null}
         <Campo
           testID="email"
@@ -63,7 +63,8 @@ export default function Entrar() {
           onSubmitEditing={enviar}
         />
         <Botao testID="entrar" rotulo="Entrar" onPress={enviar} ocupado={ocupado} />
-        <Link rotulo="Ainda não tenho conta" onPress={() => router.replace('/conta/cadastro')} />
+        <Link testID="esqueci" rotulo="Esqueci minha senha" onPress={() => router.push('/conta/recuperar')} />
+        <Botao testID="ir-cadastro" secundario rotulo="Criar conta grátis" onPress={() => router.push('/conta/cadastro')} />
       </TelaConta>
     </>
   );

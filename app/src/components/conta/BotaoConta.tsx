@@ -1,16 +1,18 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text } from 'react-native';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { toqueSelecao } from '@/lib/haptics';
+import { useNovidades } from '@/lib/NovidadesProvider';
 import { alvo, cor, fonte, tam, traco } from '@/theme/tokens';
 
-/** Entrada da conta no topo da lista. Some quando o servidor de contas não está configurado. */
+/** Botão da conta no topo da lista, com o primeiro nome de quem está logado. */
 export function BotaoConta() {
   const { estado } = useConta();
-  if (estado.status === 'indisponivel') return null;
 
   const primeiroNome = estado.status === 'logado' ? estado.perfil?.nome.split(/\s+/)[0] : undefined;
-  const rotulo = estado.status === 'anonimo' ? 'Entrar' : (primeiroNome ?? 'Conta');
+  const rotulo = primeiroNome ?? 'Conta';
+  const { respostas, painel } = useNovidades();
+  const temNovidade = respostas + painel > 0;
 
   return (
     <Pressable
@@ -21,11 +23,12 @@ export function BotaoConta() {
       }}
       style={styles.botao}
       accessibilityRole="button"
-      accessibilityLabel={estado.status === 'logado' ? `Sua conta, ${primeiroNome ?? ''}` : 'Entrar ou criar conta'}
+      accessibilityLabel={`Sua conta${primeiroNome ? `, ${primeiroNome}` : ''}${temNovidade ? ', com novidades' : ''}`}
     >
       <Text style={styles.txt} numberOfLines={1}>
         {rotulo}
       </Text>
+      {temNovidade && <View testID="conta-novidade" style={styles.ponto} />}
     </Pressable>
   );
 }
@@ -42,5 +45,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
+  ponto: { position: 'absolute', top: -2, right: 6, width: 16, height: 16, borderRadius: 8, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.bochecha },
   txt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
 });

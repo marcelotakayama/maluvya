@@ -1,8 +1,11 @@
 import { nomeDoErro } from '../../../aplicacao/log.ts';
-import type { RotaAdmin, RotaContas } from '@maluvya/contrato';
+import type { RespostaSaude, RotaAdmin, RotaContas, RotaPublicacoes, RotaSequencias, RotaSistema, RotaSuporte } from '@maluvya/contrato';
 import * as admin from './admin.ts';
 import * as contas from './contas.ts';
 import type { Contexto, DepsApi, Modo } from './contas.ts';
+import * as publicacoes from './publicacoes.ts';
+import * as sequencias from './sequencias.ts';
+import * as suporte from './suporte.ts';
 import { cabecalhosCors, json } from './resposta.ts';
 
 /** O que a porta HTTP precisa saber (vem da configuração, montada em principal/). */
@@ -28,7 +31,14 @@ type Rota = {
 
 const AMBOS: Modo[] = ['web', 'nativo'];
 
-export const ROTAS: Record<RotaContas | RotaAdmin, Rota> = {
+/** Para a hospedagem saber se manda tráfego para cá: 503 se o banco não responde. */
+async function saude(c: Contexto): Promise<Response> {
+  const ok = await c.deps.bancoNoAr();
+  return c.responder(ok ? 200 : 503, { ok } satisfies RespostaSaude);
+}
+
+export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaPublicacoes | RotaSuporte | RotaSistema, Rota> = {
+  '/saude': { metodo: 'GET', modos: AMBOS, fazer: saude },
   '/contas/cadastro': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.cadastro },
   '/contas/reenviar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.reenviar },
   '/contas/verificar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.verificar },
@@ -36,10 +46,45 @@ export const ROTAS: Record<RotaContas | RotaAdmin, Rota> = {
   '/contas/renovar': { metodo: 'POST', modos: ['nativo'], fazer: contas.renovar },
   '/contas/sessao': { metodo: 'GET', modos: AMBOS, fazer: contas.sessao },
   '/contas/sair': { metodo: 'POST', modos: AMBOS, fazer: contas.sair },
+  '/contas/recuperar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.recuperar },
+  '/contas/redefinir': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.redefinir },
+  // Com sessão: quem pede sai do cookie ou do Bearer.
+  '/contas/senha': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.trocarSenha },
+  '/contas/email': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.trocarEmail },
+  '/contas/email/confirmar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.confirmarEmail },
+  '/contas/perfil': { metodo: 'POST', modos: AMBOS, fazer: contas.atualizarPerfil },
+  '/contas/aceite': { metodo: 'POST', modos: AMBOS, fazer: contas.aceitarDocumentos },
+  '/contas/dados': { metodo: 'GET', modos: AMBOS, fazer: contas.dados },
+  '/contas/excluir': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.excluirConta },
+  '/sequencias': { metodo: 'GET', modos: AMBOS, fazer: sequencias.listar },
+  '/sequencias/salvar': { metodo: 'POST', modos: AMBOS, fazer: sequencias.salvar },
+  '/sequencias/excluir': { metodo: 'POST', modos: AMBOS, fazer: sequencias.excluir },
+  '/publicacoes': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.prontas },
+  '/publicacoes/minhas': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.minhas },
+  '/publicacoes/enviar': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.enviar },
+  '/publicacoes/excluir': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.excluir },
+  '/suporte/chamados': { metodo: 'GET', modos: AMBOS, fazer: suporte.meus },
+  '/suporte/chamado': { metodo: 'GET', modos: AMBOS, fazer: suporte.meu },
+  '/suporte/anexos': { metodo: 'POST', modos: AMBOS, fazer: suporte.anexar },
+  '/suporte/abrir': { metodo: 'POST', modos: AMBOS, fazer: suporte.abrir },
+  '/suporte/responder': { metodo: 'POST', modos: AMBOS, fazer: suporte.responder },
+  '/suporte/resolver': { metodo: 'POST', modos: AMBOS, fazer: suporte.resolver },
   // Só admin: o papel é conferido no caso de uso, lido do banco a cada pedido.
   '/admin/resumo': { metodo: 'GET', modos: AMBOS, fazer: admin.resumo },
   '/admin/usuarios': { metodo: 'GET', modos: AMBOS, fazer: admin.usuarios },
   '/admin/usuarios/papel': { metodo: 'POST', modos: AMBOS, fazer: admin.trocarPapel },
+  '/admin/pendencias': { metodo: 'GET', modos: AMBOS, fazer: admin.pendencias },
+  '/admin/publicacoes': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.revisao },
+  '/admin/publicacoes/decidir': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.decidir },
+  '/admin/publicacoes/retirar': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.retirar },
+  '/admin/chamados': { metodo: 'GET', modos: AMBOS, fazer: suporte.atendimento },
+  '/admin/chamado': { metodo: 'GET', modos: AMBOS, fazer: suporte.chamadoAdmin },
+  '/admin/chamados/responder': { metodo: 'POST', modos: AMBOS, fazer: suporte.atender },
+  '/admin/chamados/alterar': { metodo: 'POST', modos: AMBOS, fazer: suporte.alterar },
+  '/admin/chamados/bloquear': { metodo: 'POST', modos: AMBOS, fazer: suporte.bloquear },
+  '/admin/filtros': { metodo: 'GET', modos: AMBOS, fazer: suporte.filtros },
+  '/admin/filtros/salvar': { metodo: 'POST', modos: AMBOS, fazer: suporte.salvarFiltro },
+  '/admin/filtros/excluir': { metodo: 'POST', modos: AMBOS, fazer: suporte.excluirFiltro },
 };
 
 const rotaDe = (caminho: string): Rota | undefined =>
@@ -76,10 +121,11 @@ export function criarRoteador(deps: DepsApi, config: ConfigHttp): (req: Request)
     if (!rota.modos.includes(modo)) return responder(403, { erro: 'origem' });
 
     try {
-      if (rota.limitada && !(await deps.limites.consumir('ip', ipDoCliente(req, config.cabecalhoIp), config.limiteIp))) {
+      const ip = ipDoCliente(req, config.cabecalhoIp);
+      if (rota.limitada && !(await deps.limites.consumir('ip', ip, config.limiteIp))) {
         return responder(429, { erro: 'muitas_tentativas' });
       }
-      return await rota.fazer({ req, modo, deps, caminhoCookie: config.caminhoCookie, responder });
+      return await rota.fazer({ req, modo, deps: deps.authDoIp ? { ...deps, auth: deps.authDoIp(ip) } : deps, caminhoCookie: config.caminhoCookie, responder });
     } catch (e) {
       console.error('api: erro inesperado', nomeDoErro(e));
       return responder(500, { erro: 'falha' });

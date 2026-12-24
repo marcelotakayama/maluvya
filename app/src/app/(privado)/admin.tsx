@@ -7,22 +7,22 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
 import { Aviso, Botao } from '@/components/conta/Formulario';
 import { IconeVoltar } from '@/components/Icones';
+import { Selo } from '@/components/Selo';
 import { catalogo } from '@/lib/catalogo';
 import { buscarUsuarios, carregarResumo, mudarPapel } from '@/lib/conta/admin';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO, ROTULO_PAPEL } from '@/lib/conta/mensagens';
 import type { CodigoErro } from '@/lib/conta/tipos';
+import { useNovidades } from '@/lib/NovidadesProvider';
 import { alvo, cor, fonte, raio, sombra, tam, traco } from '@/theme/tokens';
 
 const PAPEIS: Papel[] = ['aluno', 'professor', 'admin'];
 const LARGURA = 960;
 
-/** O que um admin pode fazer. Só a primeira já existe; as outras aparecem para dar a visão do que vem. */
-const FUNCOES: { titulo: string; texto: string; pronta: boolean }[] = [
-  { titulo: 'Gerenciar usuários', texto: 'Buscar contas por e-mail e trocar o papel entre aluno, professor e admin.', pronta: true },
-  { titulo: 'Biblioteca de posturas', texto: 'Editar e retirar posturas pelo app. Hoje elas são publicadas pelo Obsidian.', pronta: false },
-  { titulo: 'Sequências dos professores', texto: 'Ver e moderar as sequências que os professores publicarem.', pronta: false },
-  { titulo: 'Sugestões de ajuste', texto: 'Revisar o que os professores sugerirem mudar nas posturas.', pronta: false },
+/** Ainda não existem; aparecem para dar a visão do que vem. */
+const EM_BREVE: { titulo: string; texto: string }[] = [
+  { titulo: 'Biblioteca de posturas', texto: 'Editar e retirar posturas pelo app. Hoje elas são publicadas pelo Obsidian.' },
+  { titulo: 'Sugestões de ajuste', texto: 'Revisar o que os professores sugerirem mudar nas posturas.' },
 ];
 
 function voltar() {
@@ -69,6 +69,7 @@ export default function PainelAdmin() {
 
 function Conteudo({ meuEmail }: { meuEmail: string }) {
   const [resumo, setResumo] = useState<RespostaResumo | null>(null);
+  const { pendencias } = useNovidades();
   const [erroResumo, setErroResumo] = useState<CodigoErro | null>(null);
 
   const recarregarResumo = useCallback(async () => {
@@ -105,11 +106,12 @@ function Conteudo({ meuEmail }: { meuEmail: string }) {
 
       <Secao titulo="O que você pode fazer">
         <View style={styles.grade}>
-          {FUNCOES.map((f) => (
-            <View key={f.titulo} style={[styles.funcao, !f.pronta && styles.funcaoEmBreve]}>
-              <View style={[styles.selo, f.pronta ? styles.seloPronto : styles.seloBreve]}>
-                <Text style={styles.seloTxt}>{f.pronta ? 'Disponível' : 'Em breve'}</Text>
-              </View>
+          <Atalho testID="ir-atendimento" titulo="Atendimento" texto="Chamados de alunos e professores: responder, anotar e acompanhar." espera={pendencias?.chamados} rotuloEspera="para atender" onPress={() => router.push('/admin/atendimento')} />
+          <Atalho testID="ir-publicacoes" titulo="Sequências prontas" texto="Aprovar o que os professores enviam e retirar do ar o que precisar." espera={pendencias?.publicacoes} rotuloEspera="para aprovar" onPress={() => router.push('/admin/publicacoes')} />
+          <Atalho testID="ir-minhas-publicacoes" titulo="Publicar uma sequência" texto="Criar e editar as sequências prontas do Maluvya. Entram no ar na hora." onPress={() => router.push('/publicacoes')} />
+          {EM_BREVE.map((f) => (
+            <View key={f.titulo} style={[styles.funcao, styles.funcaoEmBreve]}>
+              <Selo rotulo="Em breve" fundo={cor.pele} />
               <Text style={styles.funcaoTitulo}>{f.titulo}</Text>
               <Text style={styles.funcaoTexto}>{f.texto}</Text>
             </View>
@@ -121,6 +123,16 @@ function Conteudo({ meuEmail }: { meuEmail: string }) {
         <Usuarios meuEmail={meuEmail} aoMudar={recarregarResumo} />
       </Secao>
     </>
+  );
+}
+
+function Atalho({ titulo, texto, espera, rotuloEspera, onPress, testID }: { titulo: string; texto: string; espera?: number; rotuloEspera?: string; onPress: () => void; testID: string }) {
+  return (
+    <Pressable testID={testID} onPress={onPress} style={({ pressed }) => [styles.funcao, pressed && { opacity: 0.85 }]} accessibilityRole="button">
+      {espera ? <Selo rotulo={`${espera} ${rotuloEspera}`} fundo={cor.bochecha} /> : null}
+      <Text style={styles.funcaoTitulo}>{titulo}</Text>
+      <Text style={styles.funcaoTexto}>{texto}</Text>
+    </Pressable>
   );
 }
 
@@ -320,10 +332,6 @@ const styles = StyleSheet.create({
   funcaoEmBreve: { backgroundColor: cor.papel, boxShadow: 'none', borderStyle: 'dashed' },
   funcaoTitulo: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.contorno },
   funcaoTexto: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2 },
-  selo: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: raio.chip, borderWidth: traco, borderColor: cor.contorno },
-  seloPronto: { backgroundColor: cor.regata },
-  seloBreve: { backgroundColor: cor.pele },
-  seloTxt: { fontFamily: fonte.semi, fontSize: tam.mini, color: cor.contorno },
   linhaBusca: { flexDirection: 'row', gap: 10 },
   input: {
     flex: 1,

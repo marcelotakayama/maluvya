@@ -3,6 +3,21 @@ import type postgres from 'postgres';
 /** Conexão do pool ou uma transação já aberta (os testes rodam tudo dentro de uma). */
 export type Banco = postgres.Sql | postgres.TransactionSql;
 
+/** true se o banco responde a uma consulta em até `prazoMs`. */
+export async function bancoNoAr(sql: Banco, prazoMs = 3000): Promise<boolean> {
+  let timer: NodeJS.Timeout | undefined;
+  const prazo = new Promise<boolean>((resolver) => {
+    timer = setTimeout(() => resolver(false), prazoMs);
+  });
+  try {
+    return await Promise.race([sql`select 1`.then(() => true), prazo]);
+  } catch {
+    return false;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Papel do Postgres (não confundir com o papel do usuário no app). */
 export type PapelBanco = 'authenticated' | 'service_role';
 

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe } from 'node:test';
 import { criarRepoPerfis } from '../../../../src/adaptadores/saida/postgres/repo-perfis.ts';
+import { DOCUMENTOS_VIGENTES } from '../../../../src/dominio/contas/regras.ts';
 import { itComBanco } from '../../../support/banco.ts';
 import { criarUsuario } from '../../../support/fabrica.ts';
 
@@ -38,5 +39,44 @@ describe('criarRepoPerfis/1 · RLS', () => {
     await tx`update public.perfis set nome = 'Invadido' where id = ${bia.id}`;
     await tx`reset role`;
     assert.equal((await criarRepoPerfis(tx).ler(bia.id))?.nome, 'Bia');
+  });
+});
+
+describe('criarRepoPerfis/1 · consentimentos e registrarAceite', () => {
+  itComBanco('o cadastro já traz os vigentes; aceitar de novo não duplica nem falha', async (tx) => {
+    const ana = await criarUsuario(tx);
+    const repo = criarRepoPerfis(tx);
+    await repo.registrarAceite(ana.id, DOCUMENTOS_VIGENTES);
+    assert.deepEqual(await repo.consentimentos(ana.id), DOCUMENTOS_VIGENTES);
+  });
+
+  itComBanco('grava uma versão nova só para quem aceitou', async (tx) => {
+    const ana = await criarUsuario(tx);
+    const bia = await criarUsuario(tx);
+    const repo = criarRepoPerfis(tx);
+    await repo.registrarAceite(ana.id, [{ documento: 'termos', versao: '2099-01-01' }]);
+    assert.equal((await repo.consentimentos(ana.id)).length, 3);
+    assert.equal((await repo.consentimentos(bia.id)).length, 2);
+  });
+});
+
+describe('criarRepoPerfis/1 · exportar', () => {
+  itComBanco('traz a conta, o perfil e os consentimentos da própria pessoa', async (tx) => {
+    const ana = await criarUsuario(tx, { nome: 'Ana' });
+    const d = (await criarRepoPerfis(tx).exportar(ana.id)) as { conta: { email: string }; perfil: { nome: string }; consentimentos: unknown[] };
+    assert.deepEqual([d.conta.email, d.perfil.nome, d.consentimentos.length], [ana.email, 'Ana', 2]);
+  });
+  itComBanco('sem conta: null', async (tx) => {
+    assert.equal(await criarRepoPerfis(tx).exportar('00000000-0000-4000-8000-00000000dead'), null);
+  });
+});
+
+describe('criarRepoPerfis/1 · excluir', () => {
+  itComBanco('apaga a conta; de novo, já não existe', async (tx) => {
+    const ana = await criarUsuario(tx);
+    const repo = criarRepoPerfis(tx);
+    assert.equal(await repo.excluir(ana.id), 'excluida');
+    assert.equal(await repo.ler(ana.id), null);
+    assert.equal(await repo.excluir(ana.id), 'inexistente');
   });
 });

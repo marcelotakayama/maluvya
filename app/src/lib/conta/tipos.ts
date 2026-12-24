@@ -3,11 +3,14 @@ import type { CodigoErro as CodigoErroApi, Papel, Perfil, PedidoCadastro, Respos
 export type { Papel, Perfil, RespostaSessao, Tokens };
 
 export type EstadoConta =
-  /** Servidor de contas não configurado (.env): a biblioteca segue normal, sem botão de conta. */
+  /** Endereço da API não configurado (.env): sem ele ninguém entra. */
   | { status: 'indisponivel' }
   | { status: 'carregando' }
-  | { status: 'anonimo' }
-  | { status: 'logado'; email: string; perfil: Perfil | null };
+  /** A API não respondeu: não dá para saber se há sessão. */
+  | { status: 'sem_servidor' }
+  /** `saiu`: estava logado e saiu agora, então não há página pedida para voltar. */
+  | { status: 'anonimo'; saiu?: boolean }
+  | { status: 'logado'; email: string; perfil: Perfil | null; aceitePendente: boolean };
 
 /** Códigos do contrato da API, mais `sem_conexao`, do próprio app (a API nem respondeu). */
 export type CodigoErro = CodigoErroApi | 'sem_conexao';

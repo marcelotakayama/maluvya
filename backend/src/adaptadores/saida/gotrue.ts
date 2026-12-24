@@ -1,8 +1,17 @@
 import type { PortaAuth } from '../../aplicacao/contas/portas.ts';
 import { falha, ok, type Resultado } from '../../dominio/compartilhado/resultado.ts';
-import type { ErroAuth, Sessao, Usuario } from '../../dominio/contas/tipos.ts';
+import type { ErroAuth, Sessao, TipoCodigo, Usuario } from '../../dominio/contas/tipos.ts';
 
-type Opcoes = { url: string; chave: string; fetch: typeof fetch };
+type Opcoes = {
+  url: string;
+  chave: string;
+  fetch: typeof fetch;
+  /**
+   * IP de quem fez o pedido, para os limites por IP do Auth. Ele só confia no cabeçalho com a
+   * chave secreta e com o repasse ligado no projeto (sem isso, todos contam como o IP da API).
+   */
+  ip?: string;
+};
 
 type Pedido = { metodo: 'GET' | 'POST' | 'PUT'; token?: string; corpo?: unknown };
 
@@ -33,9 +42,10 @@ function sessaoDe(corpo: CorpoAuth | null): Sessao | null {
 }
 
 /** Adaptador da porta de Auth para a API REST do GoTrue (`/auth/v1`), sem SDK. */
-export function criarAuthGotrue({ url, chave, fetch }: Opcoes): PortaAuth {
+export function criarAuthGotrue({ url, chave, fetch, ip }: Opcoes): PortaAuth {
   async function chamar(caminho: string, p: Pedido): Promise<Resultado<CorpoAuth | null, ErroAuth>> {
     const cabecalhos: Record<string, string> = { apikey: chave, Authorization: `Bearer ${p.token ?? chave}` };
+    if (ip) cabecalhos['Sb-Forwarded-For'] = ip;
     if (p.corpo !== undefined) cabecalhos['Content-Type'] = 'application/json';
     let r: Response;
     try {
@@ -67,7 +77,15 @@ export function criarAuthGotrue({ url, chave, fetch }: Opcoes): PortaAuth {
   return {
     cadastrar: (email, password, data) => vazio('/signup', { metodo: 'POST', corpo: { email, password, data } }),
     reenviarCodigo: (email) => vazio('/resend', { metodo: 'POST', corpo: { type: 'signup', email } }),
-    verificarCodigo: (email, token) => comSessao('/verify', { type: 'email', email, token }),
+    verificarCodigo: (email, token) => comSessao('/verify', { type: 'email' satisfies TipoCodigo, email, token }),
+    recuperarSenha: (email) => vazio('/recover', { metodo: 'POST', corpo: { email } }),
+    verificarRecuperacao: (email, token) => comSessao('/verify', { type: 'recovery' satisfies TipoCodigo, email, token }),
+    pedirTrocaEmail: (token, email) => vazio('/user', { metodo: 'PUT', token, corpo: { email } }),
+    enviarCodigoIsca: (token) => vazio('/reauthenticate', { metodo: 'GET', token }),
+    async confirmarTrocaEmail(email, token) {
+      const r = await chamar('/verify', { metodo: 'POST', corpo: { type: 'email_change' satisfies TipoCodigo, email, token } });
+      return r.ok ? ok(sessaoDe(r.valor)) : r;
+    },
     entrarComSenha: (email, password) => comSessao('/token?grant_type=password', { email, password }),
     renovar: (refresh_token) => comSessao('/token?grant_type=refresh_token', { refresh_token }),
     async usuarioDoToken(token) {
@@ -76,7 +94,8 @@ export function criarAuthGotrue({ url, chave, fetch }: Opcoes): PortaAuth {
       const u = usuarioDe(r.valor ?? undefined);
       return u ? ok(u) : falha({ status: 200, codigo: 'sem_usuario' });
     },
-    definirSenha: (token, password) => vazio('/user', { metodo: 'PUT', token, corpo: { password } }),
+    definirSenha: (token, password, atual) =>
+      vazio('/user', { metodo: 'PUT', token, corpo: atual === undefined ? { password } : { password, current_password: atual } }),
     encerrarSessoes: (token, escopo) => vazio(`/logout?scope=${escopo}`, { metodo: 'POST', token }),
   };
 }

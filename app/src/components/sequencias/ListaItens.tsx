@@ -1,0 +1,49 @@
+import { formatarDuracao } from '@maluvya/content';
+import type { ItemSequencia } from '@maluvya/contrato';
+import { router } from 'expo-router';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { IconeSeguir } from '@/components/Icones';
+import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
+import { poseDoSlug } from '@/lib/catalogo';
+import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
+
+/** As posturas de uma sequência, na ordem. Tocar abre o passo a passo. */
+export function ListaItens({ itens }: { itens: ItemSequencia[] }) {
+  return (
+    <View style={styles.lista}>
+      {itens.map((item, n) => {
+        const pose = poseDoSlug(item.pose);
+        return (
+          <Pressable
+            key={n}
+            testID={`item-${n}`}
+            disabled={!pose}
+            onPress={() => router.push({ pathname: '/pose/[slug]', params: { slug: item.pose } })}
+            style={styles.item}
+            accessibilityRole="link"
+            accessibilityHint="Abre o passo a passo"
+          >
+            <Text style={styles.numero}>{n + 1}</Text>
+            <MiniaturaPose slug={item.pose} tamanho={56} />
+            <View style={styles.itemTexto}>
+              <Text style={styles.nome} numberOfLines={2}>
+                {pose?.nome ?? 'Postura indisponível nesta versão do app'}
+              </Text>
+              {item.duracao !== null && <Text style={styles.tempo}>{formatarDuracao(item.duracao)}</Text>}
+            </View>
+            {pose && <IconeSeguir />}
+          </Pressable>
+        );
+      })}
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  lista: { marginVertical: 22, gap: 10 },
+  item: { flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 72, padding: 8, paddingRight: 12, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  numero: { minWidth: 24, fontFamily: fonte.nome, fontSize: tam.corpo, color: cor.tinta2, textAlign: 'center' },
+  itemTexto: { flex: 1, gap: 2 },
+  nome: { fontFamily: fonte.semi, fontSize: tam.corpo, lineHeight: 22, color: cor.contorno },
+  tempo: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2 },
+});

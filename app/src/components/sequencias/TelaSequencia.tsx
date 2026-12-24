@@ -1,0 +1,30 @@
+import { router } from 'expo-router';
+import type { ReactNode } from 'react';
+import type { Sequencia } from '@maluvya/contrato';
+import { Botao, TelaConta } from '@/components/conta/Formulario';
+import { Carregando } from '@/components/conta/Espera';
+import { useSequencia, useSequencias } from '@/lib/sequencias/SequenciasProvider';
+
+export function irParaSequencias() {
+  router.dismissTo('/sequencias');
+}
+
+/** Espera a sequência carregar e trata o link de uma que não existe (ou que é de outra conta). */
+export function ComSequencia({ id, children }: { id: string | undefined; children: (s: Sequencia) => ReactNode }) {
+  const { estado, recarregar } = useSequencias();
+  const sequencia = useSequencia(id);
+  if (sequencia) return children(sequencia);
+  if (estado.status === 'carregando') return <Carregando />;
+  if (estado.status === 'erro') {
+    return (
+      <TelaConta titulo="Sem conexão" apoio="Não foi possível carregar a sequência. Confira a internet e tente de novo.">
+        <Botao rotulo="Tentar de novo" onPress={() => void recarregar()} />
+      </TelaConta>
+    );
+  }
+  return (
+    <TelaConta titulo="Sequência não encontrada" apoio="Ela pode ter sido excluída.">
+      <Botao rotulo="Ver suas sequências" onPress={irParaSequencias} />
+    </TelaConta>
+  );
+}

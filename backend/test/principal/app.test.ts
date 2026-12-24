@@ -1,7 +1,7 @@
 // A API montada com as peças reais: banco local de verdade e fetch falso no lugar do Auth.
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { criarApi } from '../../src/principal/app.ts';
+import { criarApi, criarLimpeza } from '../../src/principal/app.ts';
 import { lerConfig } from '../../src/principal/config.ts';
 import { chaveDoLimite } from '../../src/dominio/limites/regras.ts';
 import { conectar } from '../support/banco.ts';
@@ -41,4 +41,24 @@ describe('criarApi/2', () => {
     );
   });
 
+  it('com a chave secreta, repassa ao Auth o IP de quem pediu', async () => {
+    const f = fetchFalso(() => respostaJson(401, {}));
+    const api = criarApi(config({ SUPABASE_SECRET_KEY: 'sb_secret_x' }), { sql: conectar(), fetch: f });
+    await api(pedido('/contas/sessao', { origem: null, bearer: 'x', ip: '10.0.0.8' }));
+    const h = f.pedidos[0]?.init.headers as Record<string, string>;
+    assert.deepEqual([h.apikey, h['Sb-Forwarded-For']], ['sb_secret_x', '10.0.0.8']);
+  });
+
+  it('/saude confere o banco de verdade', async () => {
+    const api = criarApi(config(), { sql: conectar(), fetch: fetchFalso(() => respostaJson(200, {})) });
+    assert.equal((await api(pedido('/saude', { origem: null }))).status, 200);
+  });
+});
+
+describe('criarLimpeza/2', () => {
+  it('sem a chave secreta, não toca em nada', async () => {
+    const f = fetchFalso(() => respostaJson(200, []));
+    await criarLimpeza(config(), { sql: conectar(), fetch: f })();
+    assert.deepEqual(f.pedidos, []);
+  });
 });

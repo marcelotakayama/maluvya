@@ -12,3 +12,8 @@ export function toqueSelecao() {
 export function toqueAcao() {
   if (nativo) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light).catch(() => {});
 }
+
+/** Vibração forte: troca de postura durante a prática, para seguir sem olhar para a tela. */
+export function toqueAviso() {
+  if (nativo) Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
+}

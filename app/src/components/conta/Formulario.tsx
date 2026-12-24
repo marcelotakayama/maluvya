@@ -24,7 +24,7 @@ function voltar() {
 }
 
 /** Moldura das telas de conta: voltar, título, texto de apoio e rolagem com teclado. */
-export function TelaConta({ titulo, apoio, children }: { titulo: string; apoio?: string; children?: ReactNode }) {
+export function TelaConta({ titulo, apoio, semVoltar, largo, children }: { titulo: string; apoio?: string; semVoltar?: boolean; largo?: boolean; children?: ReactNode }) {
   const insets = useSafeAreaInsets();
   return (
     <KeyboardAvoidingView style={styles.tela} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
@@ -32,10 +32,12 @@ export function TelaConta({ titulo, apoio, children }: { titulo: string; apoio?:
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48 }}
       >
-        <View style={styles.coluna}>
-          <Pressable onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar">
-            <IconeVoltar />
-          </Pressable>
+        <View style={[styles.coluna, largo && { maxWidth: 960 }]}>
+          {semVoltar ? null : (
+            <Pressable onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar">
+              <IconeVoltar />
+            </Pressable>
+          )}
           <Text style={styles.titulo} accessibilityRole="header">
             {titulo}
           </Text>
@@ -70,6 +72,24 @@ export function Campo({ rotulo, erro, dica, style, ref, ...resto }: CampoProps) 
         <Text style={styles.dica}>{dica}</Text>
       ) : null}
     </View>
+  );
+}
+
+/** Campo de várias linhas. */
+export const CampoTexto = ({ style, ...resto }: CampoProps) => <Campo multiline textAlignVertical="top" style={[{ minHeight: 120, paddingVertical: 14, lineHeight: 24 }, style]} {...resto} />;
+
+/** Código de 6 números que chega por e-mail. */
+export function CampoCodigo({ onChangeText, ...resto }: Omit<CampoProps, 'onChangeText'> & { onChangeText: (codigo: string) => void }) {
+  return (
+    <Campo
+      onChangeText={(t) => onChangeText(t.replace(/\D/g, '').slice(0, 6))}
+      keyboardType="number-pad"
+      autoComplete="one-time-code"
+      textContentType="oneTimeCode"
+      maxLength={6}
+      style={{ fontSize: 26, letterSpacing: 8 }}
+      {...resto}
+    />
   );
 }
 
