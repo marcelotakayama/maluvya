@@ -16,6 +16,7 @@ import { usePapel } from '@/lib/conta/usePapel';
 import { useSequencias } from '@/lib/sequencias/SequenciasProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { alvo, cor, fonte, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 export default function VerSequencia() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -45,18 +46,18 @@ function Detalhe({ sequencia: s }: { sequencia: Sequencia }) {
             onPress={irParaSequencias}
             style={styles.voltar}
             accessibilityRole="button"
-            accessibilityLabel="Voltar para suas sequências"
+            accessibilityLabel={t('Voltar para suas sequências')}
           >
             <IconeVoltar />
           </Pressable>
-          <Link testID="editar" rotulo="Editar" onPress={() => router.push({ pathname: '/sequencia/editar', params: { id: s.id } })} />
+          <Link testID="editar" rotulo={t('Editar')} onPress={() => router.push({ pathname: '/sequencia/editar', params: { id: s.id } })} />
         </View>
         <Text testID="nome-sequencia" style={styles.titulo} accessibilityRole="header">
           {s.nome}
         </Text>
         <Text style={styles.resumo}>
-          {resumoDaSequencia(s.itens, s.descanso)}
-          {s.descanso !== null && s.itens.length > 1 ? ` · descanso de ${formatarDuracao(s.descanso)}` : ''}
+          {resumoDaSequencia(s.itens, s.descanso, t)}
+          {s.descanso !== null && s.itens.length > 1 ? t(' · descanso de {tempo}', { tempo: formatarDuracao(s.descanso) }) : ''}
         </Text>
         <ListaItens itens={s.itens} />
         <LinkDaSequencia sequencia={s} />
@@ -64,24 +65,28 @@ function Detalhe({ sequencia: s }: { sequencia: Sequencia }) {
         {ensina && (
           <Link
             testID="publicar"
-            rotulo="Publicar para todos"
+            rotulo={t('Publicar para todos')}
             onPress={() => router.push({ pathname: '/publicacoes/editar', params: { de: s.id } })}
           />
         )}
-        <Link testID="excluir" rotulo="Excluir sequência" onPress={() => setConfirmar(true)} />
+        <Link testID="excluir" rotulo={t('Excluir sequência')} onPress={() => setConfirmar(true)} />
       </ScrollView>
       <View style={[styles.rodape, { paddingBottom: insets.bottom + 12 }]}>
         <View style={styles.rodapeColuna}>
-          <Botao testID="iniciar" rotulo="Iniciar" onPress={() => router.push({ pathname: '/sequencia/praticar', params: { id: s.id } })} />
+          <Botao
+            testID="iniciar"
+            rotulo={t('Iniciar')}
+            onPress={() => router.push({ pathname: '/sequencia/praticar', params: { id: s.id } })}
+          />
         </View>
       </View>
       {confirmar && (
         <Dialogo
-          titulo="Excluir esta sequência?"
-          texto={`"${s.nome}" será apagada. Não dá para desfazer.`}
-          ficar="Manter"
+          titulo={t('Excluir esta sequência?')}
+          texto={t('"{nome}" será apagada. Não dá para desfazer.', { nome: s.nome })}
+          ficar={t('Manter')}
           onFicar={() => setConfirmar(false)}
-          seguir="Excluir"
+          seguir={t('Excluir')}
           onSeguir={apagar}
           ocupado={ocupado}
           erro={aviso}

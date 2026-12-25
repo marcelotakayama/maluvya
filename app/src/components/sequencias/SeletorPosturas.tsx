@@ -11,6 +11,7 @@ import { toqueSelecao } from '@/lib/haptics';
 import { fonteImagem } from '@/lib/imagens';
 import { useLargura } from '@/lib/useLargura';
 import { alvo, cor, fonte, raio, tam, tomDoTipo, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 interface Props {
   /** Posturas que já estão na sequência (podem entrar de novo). */
@@ -48,14 +49,14 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
         <View style={styles.coluna}>
           <View style={styles.topo}>
             <Text style={styles.titulo} accessibilityRole="header">
-              Escolha as posturas
+              {t('Escolha as posturas')}
             </Text>
             <Pressable
               testID="seletor-fechar"
               onPress={onFechar}
               style={styles.fechar}
               accessibilityRole="button"
-              accessibilityLabel="Fechar sem adicionar"
+              accessibilityLabel={t('Fechar sem adicionar')}
             >
               <IconeFechar tamanho={22} />
             </Pressable>
@@ -66,11 +67,11 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
               testID="seletor-busca"
               value={q}
               onChangeText={setQ}
-              placeholder="Ex.: alongar posterior de coxa"
+              placeholder={t('Ex.: alongar posterior de coxa')}
               placeholderTextColor={cor.tinta2}
               autoCorrect={false}
               returnKeyType="search"
-              accessibilityLabel="Buscar postura"
+              accessibilityLabel={t('Buscar postura')}
               style={styles.input}
             />
           </View>
@@ -86,7 +87,7 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
               <Chip
                 key={r}
                 testID={`regiao-${r}`}
-                rotulo={REGIOES[r]}
+                rotulo={t(REGIOES[r])}
                 selecionado={regiao === r}
                 onPress={() => setRegiao(regiao === r ? null : r)}
               />
@@ -111,18 +112,18 @@ export function SeletorPosturas({ jaNaSequencia, onAdicionar, onFechar }: Props)
               onPress={() => alternar(item.slug)}
             />
           )}
-          ListEmptyComponent={<Text style={styles.vazio}>Nenhuma postura encontrada. Tente outro nome ou tire o filtro.</Text>}
+          ListEmptyComponent={<Text style={styles.vazio}>{t('Nenhuma postura encontrada. Tente outro nome ou tire o filtro.')}</Text>}
         />
         <View style={[styles.rodape, { paddingBottom: insets.bottom + 12 }]}>
           <View style={styles.coluna}>
             {n > 0 ? (
               <Botao
                 testID="seletor-adicionar"
-                rotulo={n === 1 ? 'Adicionar 1 postura' : `Adicionar ${n} posturas`}
+                rotulo={n === 1 ? t('Adicionar 1 postura') : t('Adicionar {n} posturas', { n })}
                 onPress={() => onAdicionar(escolhidas)}
               />
             ) : (
-              <Text style={styles.dica}>Toque nas posturas, na ordem em que quer fazer.</Text>
+              <Text style={styles.dica}>{t('Toque nas posturas, na ordem em que quer fazer.')}</Text>
             )}
           </View>
         </View>
@@ -154,7 +155,7 @@ function Opcao({
         style={[styles.opcao, marcada && styles.opcaoMarcada]}
         accessibilityRole="checkbox"
         aria-checked={marcada}
-        accessibilityLabel={`${pose.nome}${jaTem ? ', já está na sequência' : ''}`}
+        accessibilityLabel={`${pose.nome}${jaTem ? t(', já está na sequência') : ''}`}
       >
         <View style={[styles.arte, { backgroundColor: tomDoTipo[pose.tipo[0] ?? 'alongamento'] }]}>
           {img && <Image source={img} style={styles.img} contentFit="contain" accessible={false} accessibilityLabel="" />}
@@ -167,7 +168,7 @@ function Opcao({
         <Text style={styles.nome} numberOfLines={2}>
           {pose.nome}
         </Text>
-        <Text style={styles.jaTem}>{jaTem ? 'Já na sequência' : '\u00A0'}</Text>
+        <Text style={styles.jaTem}>{jaTem ? t('Já na sequência') : '\u00A0'}</Text>
       </Pressable>
     </View>
   );

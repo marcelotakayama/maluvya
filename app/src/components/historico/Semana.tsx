@@ -1,17 +1,25 @@
 import { semanaDe, semanasSeguidas } from '@maluvya/content';
 import { Text, View } from 'react-native';
 import { IconeCheck } from '@/components/Icones';
+import { usePreferencias } from '@/lib/conta/usePreferencias';
 import { cor, criarEstilos, fonte, raio, tam, traco } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
-const LETRAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+/** Iniciais dos dias, de segunda a domingo. */
+export const letrasDosDias = (): string[] => t('S T Q Q S S D').split(' ');
 
 export const rotuloDasSemanas = (n: number) =>
-  n === 0 ? 'Pratique uma vez nesta semana para começar a contar.' : n === 1 ? '1 semana com prática' : `${n} semanas seguidas com prática`;
+  n === 0
+    ? t('Pratique uma vez nesta semana para começar a contar.')
+    : n === 1
+      ? t('1 semana com prática')
+      : t('{n} semanas seguidas com prática', { n });
 
 /** Os dias da semana em que a pessoa praticou e há quantas semanas ela vem praticando. */
 export function Semana({ dias, hoje }: { dias: readonly string[]; hoje: string }) {
   const semana = semanaDe(dias, hoje);
   const feitos = semana.filter((d) => d.praticou).length;
+  const { meta } = usePreferencias();
   return (
     <View style={styles.bloco}>
       <Text testID="semanas-seguidas" style={styles.titulo}>
@@ -21,20 +29,30 @@ export function Semana({ dias, hoje }: { dias: readonly string[]; hoje: string }
         style={styles.linha}
         accessible
         accessibilityRole="image"
-        accessibilityLabel={`Nesta semana, você praticou em ${feitos} ${feitos === 1 ? 'dia' : 'dias'}`}
+        accessibilityLabel={
+          feitos === 1 ? t('Nesta semana, você praticou em 1 dia') : t('Nesta semana, você praticou em {n} dias', { n: feitos })
+        }
       >
         {semana.map((d, i) => (
           <View key={d.dia} style={styles.dia}>
-            <Text style={[styles.letra, d.hoje && styles.letraHoje]}>{LETRAS[i]}</Text>
+            <Text style={[styles.letra, d.hoje && styles.letraHoje]}>{letrasDosDias()[i]}</Text>
             <View style={[styles.bola, d.praticou && styles.praticou]}>{d.praticou ? <IconeCheck /> : null}</View>
           </View>
         ))}
       </View>
+      {meta ? (
+        <Text testID="meta-da-semana" style={styles.meta}>
+          {feitos >= meta
+            ? t('Meta da semana alcançada: {n} de {meta}', { n: feitos, meta })
+            : t('Meta da semana: {n} de {meta}', { n: feitos, meta })}
+        </Text>
+      ) : null}
     </View>
   );
 }
 
 const styles = criarEstilos(() => ({
+  meta: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.tinta2 },
   bloco: { gap: 12 },
   titulo: { fontFamily: fonte.nome, fontSize: tam.sub, lineHeight: 28, color: cor.contorno },
   linha: { flexDirection: 'row', justifyContent: 'space-between', maxWidth: 420 },

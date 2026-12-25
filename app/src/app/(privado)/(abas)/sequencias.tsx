@@ -6,6 +6,7 @@ import { Segmentos } from '@/components/Segmentos';
 import { MinhasSequencias } from '@/components/sequencias/MinhasSequencias';
 import { SequenciasProntas } from '@/components/sequencias/SequenciasProntas';
 import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const PARTES = [
   { chave: 'minhas', rotulo: 'Minhas' },
@@ -20,7 +21,7 @@ export default function Sequencias() {
   return (
     <>
       <Head>
-        <title>{parte === 'prontas' ? 'Sequências prontas · Maluvya' : 'Suas sequências · Maluvya'}</title>
+        <title>{parte === 'prontas' ? t('Sequências prontas · Maluvya') : t('Suas sequências · Maluvya')}</title>
       </Head>
       <ScrollView
         style={styles.tela}
@@ -28,9 +29,13 @@ export default function Sequencias() {
         contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 20 }]}
       >
         <Text style={styles.titulo} accessibilityRole="header">
-          Sequências
+          {t('Sequências')}
         </Text>
-        <Segmentos opcoes={PARTES} atual={parte} onMudar={(p) => router.setParams({ ver: p === 'prontas' ? p : undefined })} />
+        <Segmentos
+          opcoes={PARTES.map((p) => ({ ...p, rotulo: t(p.rotulo) }))}
+          atual={parte}
+          onMudar={(p) => router.setParams({ ver: p === 'prontas' ? p : undefined })}
+        />
         {parte === 'prontas' ? <SequenciasProntas /> : <MinhasSequencias />}
       </ScrollView>
     </>

@@ -8,6 +8,7 @@ import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { poseDoSlug } from '@/lib/catalogo';
 import { rotuloDoTempo } from '@/lib/sequencias/rotulos';
 import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const TEMPOS = [15, 30, 45, 60, 90, 120];
 
@@ -25,11 +26,11 @@ export function AntesDeComecar({ nome, itens, descanso, onItem, onComecar }: Pro
   const poses = useMemo(() => [...new Set(itens.map((i) => i.pose))].flatMap((s) => poseDoSlug(s) ?? []), [itens]);
   const avulso = itens[0]!;
   return (
-    <TelaConta titulo={nome} apoio={resumoDaSequencia(itens, descanso)}>
+    <TelaConta titulo={nome} apoio={resumoDaSequencia(itens, descanso, t)}>
       {onItem && (
         <View style={styles.tempo}>
           <Text style={styles.titulo} accessibilityRole="header">
-            Quanto tempo?
+            {t('Quanto tempo?')}
           </Text>
           <View style={styles.opcoes}>
             {TEMPOS.map((t) => (
@@ -43,23 +44,23 @@ export function AntesDeComecar({ nome, itens, descanso, onItem, onComecar }: Pro
             ))}
             <Chip
               testID="tempo-vazio"
-              rotulo="Sem tempo"
+              rotulo={t('Sem tempo')}
               selecionado={avulso.duracao === null}
               onPress={() => onItem({ ...avulso, duracao: null })}
             />
           </View>
           <Caixa testID="item-lados" marcada={Boolean(avulso.lados)} onAlternar={() => onItem({ ...avulso, lados: !avulso.lados })}>
-            Fazer dos dois lados, com esse tempo em cada um
+            {t('Fazer dos dois lados, com esse tempo em cada um')}
           </Caixa>
         </View>
       )}
-      <Botao testID="comecar" rotulo="Começar" onPress={onComecar} />
+      <Botao testID="comecar" rotulo={t('Começar')} onPress={onComecar} />
       <View style={styles.cuidados}>
         <Text style={styles.titulo} accessibilityRole="header">
-          Antes de começar
+          {t('Antes de começar')}
         </Text>
         <Text style={styles.texto}>
-          Pule ou adapte a postura se algum destes for o seu caso. Pare se sentir dor, tontura ou falta de ar.
+          {t('Pule ou adapte a postura se algum destes for o seu caso. Pare se sentir dor, tontura ou falta de ar.')}
         </Text>
         {poses.map((p) => (
           <View key={p.slug} style={styles.linha}>

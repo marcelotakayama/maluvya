@@ -4,6 +4,7 @@ import { CampoFator } from '@/components/conta/CampoFator';
 import { Aviso, Botao, Campo, CampoCodigo, Link, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
+import { t } from '@/lib/idioma';
 
 export default function TrocarEmail() {
   const { estado, trocarEmail, confirmarEmail } = useConta();
@@ -25,34 +26,34 @@ export default function TrocarEmail() {
 
   if (pedido) {
     return (
-      <TelaConta titulo="Confirme os dois e-mails" apoio="Mandamos um código para cada endereço. Eles valem por 15 minutos.">
+      <TelaConta titulo={t('Confirme os dois e-mails')} apoio={t('Mandamos um código para cada endereço. Eles valem por 15 minutos.')}>
         {aviso ? <Aviso texto={aviso} /> : null}
         <CampoCodigo
           testID="codigo-atual"
-          rotulo={`Código enviado para ${atual}`}
+          rotulo={t('Código enviado para {atual}', { atual })}
           value={codigoAtual}
           onChangeText={setCodigoAtual}
           erro={erros.codigoAtual}
         />
         <CampoCodigo
           testID="codigo-novo"
-          rotulo={`Código enviado para ${novoEmail.trim()}`}
+          rotulo={t('Código enviado para {email}', { email: novoEmail.trim() })}
           value={codigoNovo}
           onChangeText={setCodigoNovo}
           erro={erros.codigoNovo}
         />
-        <Botao testID="confirmar-email" rotulo="Confirmar" onPress={confirmar} ocupado={ocupado} />
-        <Link rotulo="Começar de novo" onPress={() => setPedido(false)} />
+        <Botao testID="confirmar-email" rotulo={t('Confirmar')} onPress={confirmar} ocupado={ocupado} />
+        <Link rotulo={t('Começar de novo')} onPress={() => setPedido(false)} />
       </TelaConta>
     );
   }
 
   return (
-    <TelaConta titulo="Trocar o e-mail" apoio={`Hoje sua conta usa ${atual}. Você vai precisar abrir os dois e-mails.`}>
+    <TelaConta titulo={t('Trocar o e-mail')} apoio={t('Hoje sua conta usa {atual}. Você vai precisar abrir os dois e-mails.', { atual })}>
       {aviso ? <Aviso texto={aviso} /> : null}
       <Campo
         testID="novo-email"
-        rotulo="E-mail novo"
+        rotulo={t('E-mail novo')}
         value={novoEmail}
         onChangeText={setNovoEmail}
         erro={erros.novoEmail}
@@ -64,7 +65,7 @@ export default function TrocarEmail() {
       />
       <Campo
         testID="senha"
-        rotulo="Senha"
+        rotulo={t('Senha')}
         value={senha}
         onChangeText={setSenha}
         erro={erros.senha}
@@ -76,7 +77,7 @@ export default function TrocarEmail() {
         onSubmitEditing={pedir}
       />
       <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
-      <Botao testID="pedir-troca" rotulo="Enviar os códigos" onPress={pedir} ocupado={ocupado} />
+      <Botao testID="pedir-troca" rotulo={t('Enviar os códigos')} onPress={pedir} ocupado={ocupado} />
     </TelaConta>
   );
 }

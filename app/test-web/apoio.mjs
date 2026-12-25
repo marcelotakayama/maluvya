@@ -62,10 +62,10 @@ export async function ligar() {
 }
 
 /** Uma pessoa num celular, com o próprio navegador. */
-export async function pessoa(navegador, { largura = 390, tema = 'light' } = {}) {
+export async function pessoa(navegador, { largura = 390, tema = 'light', idioma = 'pt-BR' } = {}) {
   const contexto = await navegador.newContext({
     viewport: { width: largura, height: 844 },
-    locale: 'pt-BR',
+    locale: idioma,
     baseURL: SITE,
     colorScheme: tema,
   });

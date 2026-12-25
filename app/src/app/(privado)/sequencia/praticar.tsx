@@ -5,6 +5,7 @@ import {
   formatarRelogio,
   REGIOES,
   resumir,
+  semanasSeguidas,
   trocaDeLado,
   type Etapa,
   type Pose,
@@ -23,12 +24,15 @@ import { ImagemPose } from '@/components/ImagemPose';
 import { AntesDeComecar } from '@/components/sequencias/AntesDeComecar';
 import { Dialogo } from '@/components/sequencias/Dialogo';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
-import { Semana } from '@/components/historico/Semana';
+import { rotuloDasSemanas, Semana } from '@/components/historico/Semana';
 import { ComCompartilhada } from '@/components/sequencias/ComCompartilhada';
 import { useHistorico } from '@/lib/HistoricoProvider';
 import { novoId } from '@/lib/novoId';
 import { ComPronta } from '@/components/sequencias/ComPronta';
 import { ComSequencia, irParaSequencias } from '@/components/sequencias/TelaSequencia';
+import { useAnotacoes } from '@/lib/AnotacoesProvider';
+import { AjudouAPratica } from '@/components/historico/AjudouAPratica';
+import { CompartilharPratica } from '@/components/cartao/CompartilharPratica';
 import { poseDoSlug } from '@/lib/catalogo';
 import { toqueAviso, toqueSelecao } from '@/lib/haptics';
 import { prepararSons, tocar } from '@/lib/sons';
@@ -36,6 +40,7 @@ import { useSom } from '@/lib/useSom';
 import { useSegurarTema } from '@/theme/tema';
 import { usePratica } from '@/lib/sequencias/usePratica';
 import { alvo, cor, fonte, raio, tam, tomDoTipo, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 export default function Praticar() {
   const { id, pronta, pose, codigo } = useLocalSearchParams<{ id?: string; pronta?: string; pose?: string; codigo?: string }>();
@@ -75,8 +80,8 @@ function Sessao({ sequencia, origem }: { sequencia: Praticavel; origem: Origem }
   if (itens.length === 0) {
     return (
       <TelaConta
-        titulo="Nada para praticar"
-        apoio="As posturas desta sequência não estão disponíveis nesta versão do app. Atualize o app e tente de novo."
+        titulo={t('Nada para praticar')}
+        apoio={t('As posturas desta sequência não estão disponíveis nesta versão do app. Atualize o app e tente de novo.')}
       />
     );
   }
@@ -136,12 +141,13 @@ function Guia({ nome, itens, descanso, origem }: Praticavel & { origem: Origem }
   const primeiroLado = etapa.lado === 1;
   const ultima = naPostura && !primeiroLado && etapa.indice === itens.length - 1;
   const seguinte = itens[etapa.indice + 1];
+  const fase = FASE[etapa.tipo];
   const lado = Math.min(360, height * 0.38);
 
   return (
     <View style={[styles.tela, { backgroundColor: naPostura ? tomDoTipo[pose.tipo[0] ?? 'alongamento'] : cor.papel }]}>
       <Head>
-        <title>{`Praticando: ${nome} · Maluvya`}</title>
+        <title>{t('Praticando: {nome} · Maluvya', { nome })}</title>
       </Head>
       <View style={[styles.topo, { paddingTop: insets.top + 8 }]}>
         <Pressable
@@ -152,14 +158,14 @@ function Guia({ nome, itens, descanso, origem }: Praticavel & { origem: Origem }
           }}
           style={styles.fechar}
           accessibilityRole="button"
-          accessibilityLabel="Encerrar a prática"
+          accessibilityLabel={t('Encerrar a prática')}
         >
           <IconeFechar tamanho={24} />
         </Pressable>
         <View
           style={styles.progresso}
           accessibilityRole="progressbar"
-          accessibilityLabel="Progresso da sequência"
+          accessibilityLabel={t('Progresso da sequência')}
           aria-valuemin={0}
           aria-valuemax={itens.length}
           aria-valuenow={etapa.indice + 1}
@@ -172,16 +178,18 @@ function Guia({ nome, itens, descanso, origem }: Praticavel & { origem: Origem }
           style={styles.fechar}
           accessibilityRole="switch"
           aria-checked={som}
-          accessibilityLabel="Sons da prática"
+          accessibilityLabel={t('Sons da prática')}
         >
           <IconeSom ligado={som} />
         </Pressable>
-        <Text testID="posicao" style={styles.posicao}>{`${etapa.indice + 1} de ${itens.length}`}</Text>
+        <Text testID="posicao" style={styles.posicao}>
+          {t('{n} de {total}', { n: etapa.indice + 1, total: itens.length })}
+        </Text>
       </View>
 
       <ScrollView key={etapa.indice} tabIndex={0} contentContainerStyle={styles.centro}>
         <Text testID="fase" style={styles.fase}>
-          {FASE[etapa.tipo] ?? (!andando ? 'Pausado' : etapa.lado ? `${etapa.lado}º lado` : 'Agora')}
+          {fase ? t(fase) : !andando ? t('Pausado') : etapa.lado ? t('{lado}º lado', { lado: etapa.lado }) : t('Agora')}
         </Text>
         <View style={{ width: lado, height: lado }}>
           <ImagemPose
@@ -195,14 +203,20 @@ function Guia({ nome, itens, descanso, origem }: Praticavel & { origem: Origem }
           />
         </View>
         <Text testID="nome-pratica" style={styles.nome} accessibilityRole="header" accessibilityLiveRegion="polite">
-          {naPostura ? pose.nome : etapa.tipo === 'troca' ? `Outro lado: ${pose.nome}` : `A seguir: ${pose.nome}`}
+          {naPostura
+            ? pose.nome
+            : etapa.tipo === 'troca'
+              ? t('Outro lado: {nome}', { nome: pose.nome })
+              : t('A seguir: {nome}', { nome: pose.nome })}
         </Text>
         {restantes !== null ? (
           <Text testID="relogio" style={styles.relogio} accessibilityRole="timer">
             {formatarRelogio(restantes)}
           </Text>
         ) : (
-          <Text testID="sem-tempo" style={styles.semTempo}>{`No seu tempo · ${formatarRelogio(g.decorridos)}`}</Text>
+          <Text testID="sem-tempo" style={styles.semTempo}>
+            {t('No seu tempo · {tempo}', { tempo: formatarRelogio(g.decorridos) })}
+          </Text>
         )}
         <ComoFazer pose={pose} />
       </ScrollView>
@@ -214,26 +228,30 @@ function Guia({ nome, itens, descanso, origem }: Praticavel & { origem: Origem }
             onPress={g.anterior}
             style={styles.redondo}
             accessibilityRole="button"
-            accessibilityLabel={pratica.etapa <= 1 ? 'Recomeçar a postura' : etapa.lado === 2 ? 'Voltar ao 1º lado' : 'Postura anterior'}
+            accessibilityLabel={
+              pratica.etapa <= 1 ? t('Recomeçar a postura') : etapa.lado === 2 ? t('Voltar ao 1º lado') : t('Postura anterior')
+            }
           >
             <IconeVoltar />
           </Pressable>
           {etapa.duracao === null ? (
             <Pressable testID="proxima" onPress={g.proxima} style={styles.principal} accessibilityRole="button">
-              <Text style={styles.principalTxt}>{primeiroLado ? 'Trocar de lado' : ultima ? 'Concluir' : 'Próxima'}</Text>
+              <Text style={styles.principalTxt}>{primeiroLado ? t('Trocar de lado') : ultima ? t('Concluir') : t('Próxima')}</Text>
             </Pressable>
           ) : (
             <>
               <Pressable testID="pausar" onPress={andando ? g.pausar : g.continuar} style={styles.principal} accessibilityRole="button">
                 {andando ? <IconePausar corTraco={cor.inverso} /> : <IconeTocar corTraco={cor.inverso} />}
-                <Text style={styles.principalTxt}>{andando ? 'Pausar' : 'Continuar'}</Text>
+                <Text style={styles.principalTxt}>{andando ? t('Pausar') : t('Continuar')}</Text>
               </Pressable>
               <Pressable
                 testID="proxima"
                 onPress={g.proxima}
                 style={styles.redondo}
                 accessibilityRole="button"
-                accessibilityLabel={!naPostura ? 'Começar já' : primeiroLado ? 'Trocar de lado' : ultima ? 'Concluir' : 'Próxima postura'}
+                accessibilityLabel={
+                  !naPostura ? t('Começar já') : primeiroLado ? t('Trocar de lado') : ultima ? t('Concluir') : t('Próxima postura')
+                }
               >
                 <IconeSeguir tamanho={26} />
               </Pressable>
@@ -242,25 +260,25 @@ function Guia({ nome, itens, descanso, origem }: Praticavel & { origem: Origem }
         </View>
         <Text style={styles.seguinte} numberOfLines={1}>
           {!naPostura
-            ? 'Toque na seta para começar já'
+            ? t('Toque na seta para começar já')
             : primeiroLado
-              ? 'Depois: troque de lado'
+              ? t('Depois: troque de lado')
               : seguinte
-                ? `Depois: ${poseDoSlug(seguinte.pose)?.nome}`
-                : 'Última postura'}
+                ? t('Depois: {nome}', { nome: poseDoSlug(seguinte.pose)?.nome })
+                : t('Última postura')}
         </Text>
       </View>
 
       {saindo && (
         <Dialogo
-          titulo="Encerrar a prática?"
-          texto="Ela está pausada. Você pode continuar de onde parou."
-          ficar="Continuar praticando"
+          titulo={t('Encerrar a prática?')}
+          texto={t('Ela está pausada. Você pode continuar de onde parou.')}
+          ficar={t('Continuar praticando')}
           onFicar={() => {
             setSaindo(false);
             g.continuar();
           }}
-          seguir="Encerrar"
+          seguir={t('Encerrar')}
           onSeguir={() => {
             setSaindo(false);
             g.encerrar();
@@ -274,15 +292,21 @@ function Guia({ nome, itens, descanso, origem }: Praticavel & { origem: Origem }
 const FASE: Partial<Record<Etapa['tipo'], string>> = { preparo: 'Prepare-se', descanso: 'Descanso', troca: 'Troque de lado' };
 
 function ComoFazer({ pose }: { pose: Pose }) {
+  const nota = useAnotacoes().anotacao(pose.slug);
   return (
     <View style={styles.comoFazer}>
       <Text style={styles.comoTitulo} accessibilityRole="header">
-        Como fazer
+        {t('Como fazer')}
       </Text>
       {pose.passos.map((p, i) => (
         <Text key={p} style={styles.passo}>{`${i + 1}. ${p}`}</Text>
       ))}
-      {pose.cuidados && <Text style={styles.cuidados}>{`Cuidados: ${pose.cuidados}`}</Text>}
+      {nota ? (
+        <Text testID="nota-na-pratica" style={styles.cuidados}>
+          {t('Sua anotação: {nota}', { nota })}
+        </Text>
+      ) : null}
+      {pose.cuidados && <Text style={styles.cuidados}>{t('Cuidados: {cuidados}', { cuidados: pose.cuidados })}</Text>}
     </View>
   );
 }
@@ -296,7 +320,7 @@ function useGuardar(pratica: Omit<PraticaFeita, 'id' | 'dia'>, valeu: boolean) {
   useEffect(() => {
     if (ligado && valeu) guardar();
   }, [ligado, valeu]);
-  return ligado;
+  return ligado && valeu ? id : null;
 }
 
 interface PropsResumo {
@@ -310,32 +334,39 @@ interface PropsResumo {
 function Resumo({ nome, itens, pratica, origem, onDeNovo }: PropsResumo) {
   const r = resumir(pratica, itens.length);
   const valeu = contaComoPratica(r.posturasMs);
-  const historico = useGuardar(
+  // null: não foi para o histórico (desligado, ou curta demais).
+  const guardada = useGuardar(
     { ...origem, nome, segundos: Math.max(1, Math.round(r.totalMs / 1000)), posturas: r.feitas },
     valeu && r.feitas > 0,
   );
-  const { recurso } = useHistorico();
+  const { ligado, recurso } = useHistorico();
+  const hoje = diaDe(new Date());
+  const dias = recurso.dados?.dias ?? [];
+  const semanas = semanasSeguidas(dias, hoje);
   const feitas = pratica.feitas.map((i) => itens[i]!.pose);
   const regioes = [...new Set(feitas.flatMap((s) => poseDoSlug(s)?.regiao ?? []))];
   const completa = r.feitas === r.total;
   return (
     <TelaConta
       semVoltar
-      titulo={completa ? (r.total === 1 ? 'Prática concluída!' : 'Sequência concluída!') : 'Prática encerrada'}
+      titulo={completa ? (r.total === 1 ? t('Prática concluída!') : t('Sequência concluída!')) : t('Prática encerrada')}
       apoio={nome}
     >
       <View style={styles.numeros}>
-        <Numero testID="resumo-tempo" valor={formatarDuracao(r.totalMs / 1000)} rotulo="de prática" />
+        <Numero testID="resumo-tempo" valor={formatarDuracao(r.totalMs / 1000)} rotulo={t('de prática')} />
         <Numero
           testID="resumo-posturas"
-          valor={completa ? String(r.total) : `${r.feitas} de ${r.total}`}
-          rotulo={r.total === 1 ? 'postura' : 'posturas'}
+          valor={completa ? String(r.total) : t('{n} de {total}', { n: r.feitas, total: r.total })}
+          rotulo={r.total === 1 ? t('postura') : t('posturas')}
         />
       </View>
       {r.descansoMs >= 1000 && (
-        <Text
-          style={styles.detalhe}
-        >{`${formatarDuracao(r.posturasMs / 1000)} nas posturas e ${formatarDuracao(r.descansoMs / 1000)} entre elas.`}</Text>
+        <Text style={styles.detalhe}>
+          {t('{tempo} nas posturas e {descanso} entre elas.', {
+            tempo: formatarDuracao(r.posturasMs / 1000),
+            descanso: formatarDuracao(r.descansoMs / 1000),
+          })}
+        </Text>
       )}
       {feitas.length > 0 && (
         <>
@@ -344,19 +375,30 @@ function Resumo({ nome, itens, pratica, origem, onDeNovo }: PropsResumo) {
               <MiniaturaPose key={n} slug={s} tamanho={52} />
             ))}
           </View>
-          <Text
-            testID="resumo-regioes"
-            style={styles.detalhe}
-          >{`Você trabalhou: ${regioes.map((x) => REGIOES[x].toLowerCase()).join(', ')}.`}</Text>
+          <Text testID="resumo-regioes" style={styles.detalhe}>
+            {t('Você trabalhou: {regioes}.', { regioes: regioes.map((x) => t(REGIOES[x]).toLowerCase()).join(', ') })}
+          </Text>
         </>
       )}
-      {historico && (
+      {guardada && <AjudouAPratica id={guardada} />}
+      {ligado && (
         <View style={styles.semana}>
-          <Semana dias={recurso.dados?.dias ?? []} hoje={diaDe(new Date())} />
+          <Semana dias={dias} hoje={hoje} />
         </View>
       )}
-      <Botao testID="concluir" rotulo="Fechar" onPress={sair} />
-      <Botao testID="de-novo" secundario rotulo="Fazer de novo" onPress={onDeNovo} />
+      {valeu && feitas[0] && (
+        <CompartilharPratica
+          slug={feitas[0]}
+          chamada={t('Pratiquei hoje')}
+          titulo={nome}
+          linhas={[
+            `${r.feitas === 1 ? t('1 postura') : t('{n} posturas', { n: r.feitas })} · ${formatarDuracao(r.totalMs / 1000)}`,
+            ...(ligado && semanas > 0 ? [rotuloDasSemanas(semanas)] : []),
+          ]}
+        />
+      )}
+      <Botao testID="concluir" rotulo={t('Fechar')} onPress={sair} />
+      <Botao testID="de-novo" secundario rotulo={t('Fazer de novo')} onPress={onDeNovo} />
     </TelaConta>
   );
 }

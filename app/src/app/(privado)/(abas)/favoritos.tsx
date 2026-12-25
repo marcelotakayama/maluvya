@@ -15,6 +15,7 @@ import { useProntas } from '@/lib/sequencias/ProntasProvider';
 import { useLargura } from '@/lib/useLargura';
 import { useRecarregarAoFocar } from '@/lib/useRecurso';
 import { cor, fonte, larguraMax, tam, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const VAO = 16;
 
@@ -25,11 +26,11 @@ export default function Favoritos() {
   return (
     <>
       <Head>
-        <title>Favoritos · Maluvya</title>
+        <title>{t('Favoritos · Maluvya')}</title>
       </Head>
       <ScrollView style={styles.tela} contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 20 }]}>
         <Text style={styles.titulo} accessibilityRole="header">
-          Favoritos
+          {t('Favoritos')}
         </Text>
         <ComRecurso recurso={recurso}>
           {(f) => (f.posturas.length + f.prontas.length === 0 ? <Vazio /> : <Marcados favoritos={f} />)}
@@ -49,7 +50,7 @@ function Marcados({ favoritos }: { favoritos: Lista }) {
       {poses.length > 0 && (
         <View style={styles.secao} testID="favoritos-posturas">
           <Text style={styles.subtitulo} accessibilityRole="header">
-            Posturas
+            {t('Posturas')}
           </Text>
           <View style={styles.grade}>
             {poses.map((p) => (
@@ -70,7 +71,7 @@ function Prontas({ ids }: { ids: string[] }) {
   return (
     <View style={[styles.secao, styles.sequencias]} testID="favoritos-prontas">
       <Text style={styles.subtitulo} accessibilityRole="header">
-        Sequências prontas
+        {t('Sequências prontas')}
       </Text>
       <ComRecurso recurso={prontas}>
         {(d) => {
@@ -84,8 +85,8 @@ function Prontas({ ids }: { ids: string[] }) {
               {fora > 0 && (
                 <Text style={styles.texto}>
                   {fora === 1
-                    ? 'Uma sequência favorita saiu do ar. Se ela voltar, aparece aqui de novo.'
-                    : `${fora} sequências favoritas saíram do ar. Se voltarem, aparecem aqui de novo.`}
+                    ? t('Uma sequência favorita saiu do ar. Se ela voltar, aparece aqui de novo.')
+                    : t('{fora} sequências favoritas saíram do ar. Se voltarem, aparecem aqui de novo.', { fora })}
                 </Text>
               )}
             </>
@@ -100,14 +101,14 @@ function Vazio() {
   return (
     <View style={styles.vazio} testID="favoritos-vazio">
       <IconeCoracao tamanho={72} cheio />
-      <Text style={styles.vazioTitulo}>Guarde o que você mais usa</Text>
+      <Text style={styles.vazioTitulo}>{t('Guarde o que você mais usa')}</Text>
       <Text style={[styles.texto, { textAlign: 'center' }]}>
-        Toque no coração de uma postura ou de uma sequência pronta para encontrar aqui depois.
+        {t('Toque no coração de uma postura ou de uma sequência pronta para encontrar aqui depois.')}
       </Text>
-      <Botao rotulo="Ver as posturas" onPress={() => router.navigate('/posturas')} />
+      <Botao rotulo={t('Ver as posturas')} onPress={() => router.navigate('/posturas')} />
       <Botao
         secundario
-        rotulo="Ver as sequências prontas"
+        rotulo={t('Ver as sequências prontas')}
         onPress={() => router.navigate({ pathname: '/sequencias', params: { ver: 'prontas' } })}
       />
     </View>

@@ -15,6 +15,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ContaProvider } from '@/lib/conta/ContaProvider';
 import { useTemaAtual } from '@/theme/tema';
 import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
+import { t, useIdiomaDaPagina } from '@/lib/idioma';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -32,6 +33,7 @@ export default function RootLayout() {
   });
 
   const tema = useTemaAtual();
+  const idioma = useIdiomaDaPagina();
   useEffect(() => {
     if (carregadas || erro) SplashScreen.hideAsync().catch(() => {});
   }, [carregadas, erro]);
@@ -43,7 +45,7 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ContaProvider>
         <StatusBar style={tema === 'escuro' ? 'light' : 'dark'} />
-        <Stack key={tema} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
+        <Stack key={`${tema}-${idioma}`} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
       </ContaProvider>
     </GestureHandlerRootView>
   );
@@ -58,8 +60,8 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   return (
     <View style={styles.erro}>
       <StatusBar style={tema === 'escuro' ? 'light' : 'dark'} />
-      <Text style={styles.erroTitulo}>Algo deu errado nesta tela</Text>
-      <Text style={styles.erroTexto}>Volte para o início: todas as posturas continuam lá.</Text>
+      <Text style={styles.erroTitulo}>{t('Algo deu errado nesta tela')}</Text>
+      <Text style={styles.erroTexto}>{t('Volte para o início: todas as posturas continuam lá.')}</Text>
       <Pressable
         testID="erro-inicio"
         accessibilityRole="button"
@@ -69,7 +71,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
           retry();
         }}
       >
-        <Text style={styles.erroBotaoTxt}>Voltar ao início</Text>
+        <Text style={styles.erroBotaoTxt}>{t('Voltar ao início')}</Text>
       </Pressable>
     </View>
   );

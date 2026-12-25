@@ -18,12 +18,13 @@ import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
 import { BotaoConta } from '@/components/conta/BotaoConta';
-import { Botao } from '@/components/conta/Formulario';
+import { Botao, Link } from '@/components/conta/Formulario';
 import { Semana } from '@/components/historico/Semana';
 import { IconeSeguir, IconeTocar } from '@/components/Icones';
 import { PrimeiroAcesso } from '@/components/inicio/PrimeiroAcesso';
 import { CartaoPronta } from '@/components/sequencias/CartaoPronta';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
+import { SigaOMaluvya } from '@/components/SigaOMaluvya';
 import { TilePose } from '@/components/TilePose';
 import { catalogo, poseDoSlug } from '@/lib/catalogo';
 import { usePreferencias } from '@/lib/conta/usePreferencias';
@@ -33,6 +34,7 @@ import { useProntas } from '@/lib/sequencias/ProntasProvider';
 import { useSequencias } from '@/lib/sequencias/SequenciasProvider';
 import { useLargura } from '@/lib/useLargura';
 import { cor, criarEstilos, fonte, larguraMax, raio, tam, traco } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const MARGEM = 20;
 
@@ -45,7 +47,7 @@ export default function Inicio() {
   return (
     <>
       <Head>
-        <title>Início · Maluvya</title>
+        <title>{t('Início · Maluvya')}</title>
       </Head>
       <ScrollView
         style={styles.tela}
@@ -61,14 +63,14 @@ export default function Inicio() {
         {preferencias.perguntas ? (
           <View style={styles.secao}>
             <Text style={styles.titulo} accessibilityRole="header">
-              O que você quer hoje?
+              {t('O que você quer hoje?')}
             </Text>
             <View style={styles.opcoes}>
               {objetivosEmOrdem(preferencias).map((o) => (
                 <Chip
                   key={o}
                   testID={`quero-${o}`}
-                  rotulo={OBJETIVOS[o].rotulo}
+                  rotulo={t(OBJETIVOS[o].rotulo)}
                   selecionado={objetivo === o}
                   onPress={() => setObjetivo(objetivo === o ? null : o)}
                 />
@@ -83,6 +85,7 @@ export default function Inicio() {
         <Continuar />
         <MinhaSemana hoje={hoje} />
         <PosturaDeHoje hoje={hoje} objetivos={preferencias.objetivos} />
+        <SigaOMaluvya />
       </ScrollView>
     </>
   );
@@ -105,7 +108,7 @@ function ParaObjetivo({ objetivo, minutos }: { objetivo: Objetivo; minutos: numb
       <Botao
         testID="ver-todas"
         secundario
-        rotulo={poses.length === 1 ? 'Ver na lista de posturas' : `Ver as ${poses.length} posturas`}
+        rotulo={poses.length === 1 ? t('Ver na lista de posturas') : t('Ver as {n} posturas', { n: poses.length })}
         onPress={() => router.navigate({ pathname: '/posturas', params: paramsDosFiltros(filtroDoObjetivo(objetivo), '') })}
       />
     </View>
@@ -143,21 +146,21 @@ function Continuar() {
   return (
     <View style={styles.secao}>
       <Text style={styles.titulo} accessibilityRole="header">
-        Sua última sequência
+        {t('Sua última sequência')}
       </Text>
       <Pressable
         testID="retomar"
         onPress={() => router.push(s.praticar)}
         style={({ pressed }) => [styles.cartao, styles.linha, pressed && { opacity: 0.85 }]}
         accessibilityRole="button"
-        accessibilityLabel={`Praticar ${s.nome}`}
+        accessibilityLabel={t('Praticar {nome}', { nome: s.nome })}
       >
         <MiniaturaPose slug={s.itens[0]?.pose ?? ''} tamanho={56} />
         <View style={{ flex: 1 }}>
           <Text style={styles.nome} numberOfLines={2}>
             {s.nome}
           </Text>
-          <Text style={styles.apoio}>{resumoDaSequencia(s.itens, s.descanso)}</Text>
+          <Text style={styles.apoio}>{resumoDaSequencia(s.itens, s.descanso, t)}</Text>
         </View>
         <View style={styles.tocar}>
           <IconeTocar corTraco={cor.inverso} />
@@ -169,21 +172,27 @@ function Continuar() {
 
 function MinhaSemana({ hoje }: { hoje: string }) {
   const { ligado, recurso } = useHistorico();
+  const { meta } = usePreferencias();
   if (!ligado) return null;
   return (
-    <Pressable
-      testID="ir-historico"
-      onPress={() => router.push('/historico')}
-      style={({ pressed }) => [styles.cartao, pressed && { opacity: 0.85 }]}
-      accessibilityRole="button"
-      accessibilityHint="Abre o calendário das suas práticas"
-    >
-      <Semana dias={recurso.dados?.dias ?? []} hoje={hoje} />
-      <View style={styles.linha}>
-        <Text style={styles.link}>Ver o calendário</Text>
-        <IconeSeguir corTraco={cor.acao} />
-      </View>
-    </Pressable>
+    <View style={styles.cartao}>
+      <Pressable
+        testID="ir-historico"
+        onPress={() => router.push('/historico')}
+        style={({ pressed }) => [{ gap: 12 }, pressed && { opacity: 0.85 }]}
+        accessibilityRole="button"
+        accessibilityHint={t('Abre o calendário das suas práticas')}
+      >
+        <Semana dias={recurso.dados?.dias ?? []} hoje={hoje} />
+        <View style={styles.linha}>
+          <Text style={styles.link}>{t('Ver o calendário')}</Text>
+          <IconeSeguir corTraco={cor.acao} />
+        </View>
+      </Pressable>
+      {meta ? null : (
+        <Link testID="definir-meta" alinhado rotulo={t('Definir uma meta da semana')} onPress={() => router.push('/conta/preferencias')} />
+      )}
+    </View>
   );
 }
 
@@ -194,7 +203,7 @@ function PosturaDeHoje({ hoje, objetivos }: { hoje: string; objetivos?: Objetivo
   return (
     <View style={styles.secao}>
       <Text style={styles.titulo} accessibilityRole="header">
-        Uma postura para hoje
+        {t('Uma postura para hoje')}
       </Text>
       <TilePose pose={pose} largura={largura < 420 ? '100%' : 340} />
     </View>

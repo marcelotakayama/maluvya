@@ -5,6 +5,7 @@ import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
 import { novoId } from '@/lib/novoId';
 import { enviarArquivo } from './enviarArquivo';
+import { t } from '@/lib/idioma';
 
 export type AnexoEscolhido = {
   chave: string;
@@ -24,9 +25,9 @@ export function useAnexos() {
   async function subir(chave: string, a: DocumentPickerAsset) {
     const tipo = a.mimeType ?? '';
     const r = await chamar<RespostaAnexo>('/suporte/anexos', { nome: a.name, tipo, tamanho: a.size ?? 0 });
-    if (!r.ok) return mudar(chave, { status: 'erro', erro: r.campos ? Object.values(r.campos)[0] : MENSAGEM_ERRO[r.erro] });
+    if (!r.ok) return mudar(chave, { status: 'erro', erro: r.campos ? Object.values(r.campos)[0] : t(MENSAGEM_ERRO[r.erro]) });
     if (await enviarArquivo(a, tipo, r.dados.url)) mudar(chave, { status: 'pronto', id: r.dados.id });
-    else mudar(chave, { status: 'erro', erro: 'O envio falhou. Remova e tente de novo.' });
+    else mudar(chave, { status: 'erro', erro: t('O envio falhou. Remova e tente de novo.') });
   }
 
   async function escolher() {

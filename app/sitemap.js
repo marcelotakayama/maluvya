@@ -1,7 +1,9 @@
-/** O que os buscadores podem ler sem conta: a biblioteca e os textos legais. */
+/** O que os buscadores podem ler sem conta: a biblioteca, em cada idioma, e os textos legais. */
 function enderecosAbertos(paginas) {
-  const poses = paginas.map((p) => p.replaceAll('\\', '/').match(/^pose\/([a-z0-9-]+)\.html$/)?.[1]).filter(Boolean);
-  return ['/posturas', ...poses.sort().map((slug) => `/pose/${slug}`), '/termos', '/privacidade'];
+  const abertas = paginas
+    .map((p) => p.replaceAll('\\', '/').match(/^(?:(?:en|es)\/)?(?:posturas|pose\/[a-z0-9-]+)(?=\.html$)/)?.[0])
+    .filter(Boolean);
+  return [...abertas.sort().map((p) => `/${p}`), '/termos', '/privacidade'];
 }
 
 /** `site` é o endereço público, sem barra no fim. */

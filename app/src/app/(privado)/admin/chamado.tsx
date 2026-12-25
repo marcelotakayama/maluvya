@@ -24,6 +24,7 @@ import {
 import { useAnexos } from '@/lib/suporte/useAnexos';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
 import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { localeDaTela, t } from '@/lib/idioma';
 
 type Chamado = RespostaChamadoAdmin['chamado'];
 type Definir = (r: RespostaChamadoAdmin) => void;
@@ -36,7 +37,7 @@ const DEPOIS: { [K in StatusChamado]?: string } = {
 
 export default function AtenderChamado() {
   const { id = '' } = useLocalSearchParams<{ id?: string }>();
-  return <TelaAdmin titulo="Chamado">{() => <Carregar id={id} />}</TelaAdmin>;
+  return <TelaAdmin titulo={t('Chamado')}>{() => <Carregar id={id} />}</TelaAdmin>;
 }
 
 function Carregar({ id }: { id: string }) {
@@ -60,18 +61,28 @@ function Carregar({ id }: { id: string }) {
 function Cabecalho({ chamado: c }: { chamado: Chamado }) {
   return (
     <View style={{ gap: 6 }}>
-      <Selo testID="status" rotulo={ROTULO_STATUS_ADMIN[c.status]} fundo={fundoDoStatus(c.status)} />
+      <Selo testID="status" rotulo={t(ROTULO_STATUS_ADMIN[c.status])} fundo={fundoDoStatus(c.status)} />
       <Text testID="assunto" style={styles.assunto} accessibilityRole="header">
         {c.assunto}
       </Text>
-      <Text style={styles.detalhe}>{`#${c.numero} · ${ROTULO_CATEGORIA[c.categoria]} · aberto em ${quando(c.criadoEm)}`}</Text>
-      <Text
-        style={styles.detalhe}
-        selectable
-      >{`${c.nome} · ${c.email} · ${ROTULO_PAPEL[c.papel]} desde ${new Date(c.pessoa.desde).toLocaleDateString('pt-BR')} · ${c.pessoa.chamados === 1 ? '1 chamado' : `${c.pessoa.chamados} chamados`}`}</Text>
+      <Text style={styles.detalhe}>
+        {t('#{numero} · {tipo} · aberto em {quando}', {
+          numero: c.numero,
+          tipo: t(ROTULO_CATEGORIA[c.categoria]),
+          quando: quando(c.criadoEm),
+        })}
+      </Text>
+      <Text style={styles.detalhe} selectable>
+        {[
+          c.nome,
+          c.email,
+          t('{papel} desde {data}', { papel: t(ROTULO_PAPEL[c.papel]), data: new Date(c.pessoa.desde).toLocaleDateString(localeDaTela()) }),
+          c.pessoa.chamados === 1 ? t('1 chamado') : t('{n} chamados', { n: c.pessoa.chamados }),
+        ].join(' · ')}
+      </Text>
       {c.contexto ? <Text style={styles.detalhe}>{c.contexto}</Text> : null}
       <Text testID="responsavel" style={styles.detalhe}>
-        {c.responsavel ? `Com ${c.responsavel}` : 'Sem responsável'}
+        {c.responsavel ? t('Com {responsavel}', { responsavel: c.responsavel }) : t('Sem responsável')}
       </Text>
     </View>
   );
@@ -90,35 +101,43 @@ function Verificacao({ chamado: c, definir, recarregar }: { chamado: Chamado; de
     <>
       {c.suspeito && (
         <View testID="suspeito" style={styles.alerta}>
-          <Text style={styles.grupo}>Este chamado parece abuso. Confira antes de responder.</Text>
+          <Text style={styles.grupo}>{t('Este chamado parece abuso. Confira antes de responder.')}</Text>
           {c.sinais.map((s) => (
-            <Text key={s} style={styles.detalhe}>{`• ${TEXTO_SINAL[s]}`}</Text>
+            <Text key={s} style={styles.detalhe}>{`• ${t(TEXTO_SINAL[s])}`}</Text>
           ))}
-          <Botao testID="nao-e-abuso" secundario rotulo="Está tudo certo" ocupado={ocupado} onPress={() => alterar({ suspeito: false })} />
+          <Botao
+            testID="nao-e-abuso"
+            secundario
+            rotulo={t('Está tudo certo')}
+            ocupado={ocupado}
+            onPress={() => alterar({ suspeito: false })}
+          />
         </View>
       )}
       {bloqueadaAte && (
         <View style={styles.alerta}>
-          <Text
-            style={styles.grupo}
-          >{`Atendimento suspenso para esta pessoa até ${new Date(bloqueadaAte).toLocaleDateString('pt-BR')}.`}</Text>
-          <Botao testID="desbloquear" secundario rotulo="Liberar" ocupado={ocupado} onPress={() => bloquear(false)} />
+          <Text style={styles.grupo}>
+            {t('Atendimento suspenso para esta pessoa até {data}.', { data: new Date(bloqueadaAte).toLocaleDateString(localeDaTela()) })}
+          </Text>
+          <Botao testID="desbloquear" secundario rotulo={t('Liberar')} ocupado={ocupado} onPress={() => bloquear(false)} />
         </View>
       )}
       {aviso && !spam ? <Aviso texto={aviso} /> : null}
       <View style={styles.chips}>
-        {c.status !== 'spam' && <Chip testID="marcar-spam" rotulo="Marcar como spam" onPress={() => setSpam(true)} />}
+        {c.status !== 'spam' && <Chip testID="marcar-spam" rotulo={t('Marcar como spam')} onPress={() => setSpam(true)} />}
         {!bloqueadaAte && (
-          <Chip testID="bloquear" rotulo="Suspender a pessoa por 30 dias" desativado={ocupado} onPress={() => bloquear(true)} />
+          <Chip testID="bloquear" rotulo={t('Suspender a pessoa por 30 dias')} desativado={ocupado} onPress={() => bloquear(true)} />
         )}
       </View>
       {spam && (
         <Dialogo
-          titulo="Marcar como spam?"
-          texto={`O chamado é encerrado sem aviso.${c.pessoa.spam >= 2 ? ' É o terceiro desta pessoa: o atendimento dela fica suspenso por 30 dias.' : ''}`}
-          ficar="Voltar"
+          titulo={t('Marcar como spam?')}
+          texto={t('O chamado é encerrado sem aviso.{depois}', {
+            depois: c.pessoa.spam >= 2 ? t(' É o terceiro desta pessoa: o atendimento dela fica suspenso por 30 dias.') : '',
+          })}
+          ficar={t('Voltar')}
           onFicar={() => setSpam(false)}
-          seguir="Marcar como spam"
+          seguir={t('Marcar como spam')}
           onSeguir={async () => {
             if (await alterar({ status: 'spam' })) setSpam(false);
           }}
@@ -150,13 +169,13 @@ function Escrever({ chamado: c, definir }: { chamado: Chamado; definir: Definir 
   return (
     <View style={[styles.escrever, interna && styles.escreverInterna]}>
       <View style={styles.chips}>
-        <Chip testID="modo-resposta" rotulo="Resposta para a pessoa" selecionado={!interna} onPress={() => setInterna(false)} />
-        <Chip testID="modo-interna" rotulo="Nota interna" selecionado={interna} onPress={() => setInterna(true)} />
+        <Chip testID="modo-resposta" rotulo={t('Resposta para a pessoa')} selecionado={!interna} onPress={() => setInterna(false)} />
+        <Chip testID="modo-interna" rotulo={t('Nota interna')} selecionado={interna} onPress={() => setInterna(true)} />
       </View>
       <CampoTexto
         testID="texto-atendimento"
-        rotulo={interna ? 'Nota interna' : 'Resposta'}
-        dica={interna ? 'Só os admins veem. A pessoa não é avisada.' : 'A pessoa vê como "Atendimento Maluvya", sem o seu nome.'}
+        rotulo={interna ? t('Nota interna') : t('Resposta')}
+        dica={interna ? t('Só os admins veem. A pessoa não é avisada.') : t('A pessoa vê como "Atendimento Maluvya", sem o seu nome.')}
         value={texto}
         onChangeText={(t) => {
           setTexto(t);
@@ -168,10 +187,10 @@ function Escrever({ chamado: c, definir }: { chamado: Chamado; definir: Definir 
       <EscolherAnexos anexos={anexos} erro={erros.anexos} />
       {!interna && (
         <View style={{ gap: 8 }}>
-          <Text style={styles.grupo}>Depois de enviar</Text>
+          <Text style={styles.grupo}>{t('Depois de enviar')}</Text>
           <View style={styles.chips}>
             {(Object.keys(DEPOIS) as (keyof typeof DEPOIS)[]).map((s) => (
-              <Chip key={s} testID={`depois-${s}`} rotulo={DEPOIS[s]!} selecionado={status === s} onPress={() => setStatus(s)} />
+              <Chip key={s} testID={`depois-${s}`} rotulo={t(DEPOIS[s]!)} selecionado={status === s} onPress={() => setStatus(s)} />
             ))}
           </View>
         </View>
@@ -179,7 +198,7 @@ function Escrever({ chamado: c, definir }: { chamado: Chamado; definir: Definir 
       {aviso ? <Aviso texto={aviso} /> : null}
       <Botao
         testID="enviar-atendimento"
-        rotulo={interna ? 'Salvar nota interna' : 'Enviar resposta'}
+        rotulo={interna ? t('Salvar nota interna') : t('Enviar resposta')}
         ocupado={ocupado || anexos.enviando}
         onPress={enviar}
       />
@@ -195,46 +214,51 @@ function Organizar({ chamado: c, definir }: { chamado: Chamado; definir: Definir
   return (
     <View style={{ gap: 16 }}>
       {aviso ? <Aviso texto={aviso} /> : null}
-      <Grupo titulo="Situação">
+      <Grupo titulo={t('Situação')}>
         {situacoes.map((s) => (
           <Chip
             key={s}
             testID={`status-${s}`}
-            rotulo={ROTULO_STATUS_ADMIN[s]}
+            rotulo={t(ROTULO_STATUS_ADMIN[s])}
             selecionado={c.status === s}
             desativado={ocupado}
             onPress={() => c.status !== s && alterar({ status: s })}
           />
         ))}
       </Grupo>
-      <Grupo titulo="Prioridade">
+      <Grupo titulo={t('Prioridade')}>
         {chavesDe(ROTULO_PRIORIDADE).map((p) => (
           <Chip
             key={p}
             testID={`prioridade-${p}`}
-            rotulo={ROTULO_PRIORIDADE[p]}
+            rotulo={t(ROTULO_PRIORIDADE[p])}
             selecionado={c.prioridade === p}
             desativado={ocupado}
             onPress={() => alterar({ prioridade: p })}
           />
         ))}
       </Grupo>
-      <Grupo titulo="Tipo">
+      <Grupo titulo={t('Tipo')}>
         {chavesDe(ROTULO_CATEGORIA).map((k) => (
           <Chip
             key={k}
             testID={`tipo-${k}`}
-            rotulo={ROTULO_CATEGORIA[k]}
+            rotulo={t(ROTULO_CATEGORIA[k])}
             selecionado={c.categoria === k}
             desativado={ocupado}
             onPress={() => alterar({ categoria: k })}
           />
         ))}
       </Grupo>
-      <Grupo titulo="Responsável">
-        <Chip testID="assumir" rotulo="Assumir" desativado={ocupado} onPress={() => alterar({ responsavel: 'eu' })} />
+      <Grupo titulo={t('Responsável')}>
+        <Chip testID="assumir" rotulo={t('Assumir')} desativado={ocupado} onPress={() => alterar({ responsavel: 'eu' })} />
         {c.responsavel && (
-          <Chip testID="soltar" rotulo="Deixar sem responsável" desativado={ocupado} onPress={() => alterar({ responsavel: 'ninguem' })} />
+          <Chip
+            testID="soltar"
+            rotulo={t('Deixar sem responsável')}
+            desativado={ocupado}
+            onPress={() => alterar({ responsavel: 'ninguem' })}
+          />
         )}
       </Grupo>
     </View>

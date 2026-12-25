@@ -57,7 +57,8 @@
           "enableBackgroundPlayback": false
         }
       ],
-      "expo-notifications"
+      "expo-notifications",
+      ["expo-localization", { "supportedLocales": ["pt-BR", "en-US", "es"] }]
     ],
     "experiments": {
       "typedRoutes": true

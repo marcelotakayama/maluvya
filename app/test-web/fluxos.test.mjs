@@ -8,7 +8,7 @@ let t;
 before(async () => (t = await ligar()));
 after(() => t?.desligar());
 
-async function cadastrar(p, nome) {
+async function cadastrar(p, nome, assunto) {
   const email = emailNovo(nome.toLowerCase());
   await p.abrir('/conta/cadastro');
   await p.escrever('nome', nome);
@@ -17,7 +17,7 @@ async function cadastrar(p, nome) {
   await p.clicar('maior-de-idade');
   await p.clicar('aceite');
   await p.clicar('criar-conta');
-  await p.escrever('codigo', await codigoDoEmail(email));
+  await p.escrever('codigo', await codigoDoEmail(email, assunto));
   await p.clicar('confirmar');
   await p.ver('botao-conta');
   return email;
@@ -139,6 +139,22 @@ describe('fluxos', { concurrency: 3 }, () => {
       assert.match(await p.texto('relogio'), /^0:1[45]$/);
       await p.el('resumo-posturas').waitFor({ timeout: 25_000 });
       assert.equal(await p.texto('semanas-seguidas'), '1 semana com prática');
+      const [avaliada] = await Promise.all([
+        p.pagina.waitForResponse((r) => r.url().endsWith('/praticas/avaliar') && r.request().method() === 'POST'),
+        p.clicar('ajudou-sim'),
+      ]);
+      assert.equal(avaliada.status(), 200);
+      assert.equal(await p.el('ajudou-sim').getAttribute('aria-checked'), 'true');
+      await acessivel(p, 'resumo com a pergunta');
+      await p.clicar('criar-imagem');
+      await p.pagina.locator('[data-testid=cartao-da-pratica][data-pronto=sim]').waitFor();
+      await acessivel(p, 'imagem para compartilhar');
+      // No Windows e no celular o navegador abre a janela de compartilhar; sem ela, a imagem é baixada.
+      await p.pagina.evaluate(() => (navigator.canShare = () => false));
+      const [baixada] = await Promise.all([p.pagina.waitForEvent('download'), p.clicar('compartilhar-imagem')]);
+      assert.equal(baixada.suggestedFilename(), 'maluvya.png');
+      await baixada.path();
+      await p.clicar('fechar-imagem');
       await p.pagina.waitForLoadState('networkidle');
       await p.abrir('/historico');
       assert.equal(await p.texto('dias-no-mes'), '1 dia com prática');
@@ -151,9 +167,24 @@ describe('fluxos', { concurrency: 3 }, () => {
       assert.equal(await p.texto('dias-no-mes'), '0 dias com prática');
 
       await p.abrir('/pose/gato');
-      await p.clicar('sugerir-ajuste');
-      await p.ver('assunto');
-      assert.match(await p.el('assunto').inputValue(), /^Ajuste na postura /);
+      await p.clicar('anotar');
+      await p.escrever('campo-anotacao', 'Dobrar mais os joelhos.');
+      await acessivel(p, 'anotação na postura');
+      await p.clicar('salvar-anotacao');
+      assert.equal(await p.texto('texto-anotado'), 'Dobrar mais os joelhos.');
+      assert.equal(await p.el('relatar-ajuste').count(), 0); // só professor e admin
+      await p.clicar('praticar-postura');
+      await p.clicar('comecar');
+      assert.match(await p.texto('nota-na-pratica'), /Dobrar mais os joelhos/);
+      await p.abrir('/pose/gato');
+      await p.clicar('anotar');
+      await p.clicar('apagar-anotacao');
+      await p.el('texto-anotado').waitFor({ state: 'detached' });
+
+      await p.abrir('/conta/preferencias');
+      await p.clicar('meta-1');
+      await acessivel(p, 'meta da semana');
+      await p.pagina.waitForLoadState('networkidle');
 
       await p.abrir('/suporte/novo');
       await p.clicar('categoria-duvida');
@@ -205,6 +236,14 @@ describe('fluxos', { concurrency: 3 }, () => {
       await acessivel(adm, 'revisão');
       await adm.clicar('aprovar');
       await adm.pagina.waitForURL(/\/admin\/publicacoes$/);
+
+      await prof.abrir('/pose/gato');
+      await prof.clicar('abrir-ajuste');
+      await prof.escrever('texto-do-ajuste', 'O passo 2 fala da mão errada: é a direita.');
+      await acessivel(prof, 'relatar um ajuste');
+      await prof.clicar('enviar-ajuste');
+      await prof.clicar('ver-chamado-do-ajuste');
+      await prof.pagina.getByText('Ajuste na postura: Gato').filter({ visible: true }).first().waitFor();
 
       await prof.abrir('/conta/perfil');
       await prof.escrever('perfil-apresentacao', 'Dou aulas de yoga para iniciantes e gosto de práticas curtas.');
@@ -320,6 +359,75 @@ describe('fluxos', { concurrency: 3 }, () => {
         await p.ver('entrar');
       }
       semErros(p);
+    });
+  });
+
+  describe('idiomas', () => {
+    it('o HTML de cada endereço já sai no idioma dele', async () => {
+      const p = await pessoa(t.navegador);
+      for (const [rota, lang, texto] of [
+        ['/pose/gato', 'pt-BR', 'Passo a passo'],
+        ['/en/pose/gato', 'en-US', 'Step by step'],
+        ['/es/pose/gato', 'es', 'Paso a paso'],
+        ['/en/posturas', 'en-US', 'Follow Maluvya'],
+        ['/es/posturas', 'es', 'Sigue a Maluvya'],
+      ]) {
+        const html = await (await p.pagina.request.get(rota)).text();
+        assert.match(html, new RegExp(`<html lang="${lang}"`), rota);
+        assert.ok(html.includes(texto), `${rota}: ${texto}`);
+        assert.match(html, /hreflang="en-US"/);
+      }
+    });
+    it('troca pelo rodapé, os links seguem no idioma, e a escolha vale no login e na conta', async () => {
+      const p = await pessoa(t.navegador);
+      await p.abrir('/pose/gato');
+      await acessivel(p, 'postura com rodapé');
+      await p.clicar('pagina-en');
+      await p.pagina.waitForURL(/\/en\/pose\/gato$/);
+      await p.pagina.getByRole('heading', { name: 'Step by step' }).filter({ visible: true }).waitFor();
+      await acessivel(p, 'postura em inglês');
+      await p.abrir('/en/posturas');
+      await p.clicar('tile-gato');
+      await p.pagina.waitForURL(/\/en\/pose\/gato$/);
+      await p.abrir('/conta/entrar');
+      await p.pagina.getByRole('button', { name: 'Create a free account' }).filter({ visible: true }).waitFor();
+      await p.clicar('idioma-es');
+      await p.pagina.getByRole('button', { name: 'Crear cuenta gratis' }).filter({ visible: true }).waitFor();
+      assert.equal(await p.pagina.evaluate(() => document.documentElement.lang), 'es');
+      await p.clicar('idioma-pt');
+      await p.pagina.getByRole('button', { name: 'Criar conta grátis' }).filter({ visible: true }).waitFor();
+      semErros(p);
+    });
+    it('aparelho em inglês: login, e-mail, erros e conta em inglês, e a escolha vai para outro aparelho', async () => {
+      const p = await pessoa(t.navegador, { idioma: 'en-GB' });
+      await p.abrir('/conta/entrar');
+      await p.pagina.getByRole('button', { name: 'Create a free account' }).filter({ visible: true }).waitFor();
+      const email = await cadastrar(p, 'Emily', 'Your Maluvya code');
+      for (const rota of [
+        '/',
+        '/sequencias',
+        '/sequencias?ver=prontas',
+        '/historico',
+        '/conta',
+        '/conta/preferencias',
+        '/suporte',
+        '/termos',
+      ]) {
+        await p.abrir(rota);
+        await p.pagina.getByRole('heading').filter({ visible: true }).first().waitFor();
+        await acessivel(p, `${rota} em inglês`);
+        const texto = await p.pagina.evaluate(() => document.body.innerText);
+        assert.doesNotMatch(texto, /\b(você|não|sequências|posturas|sua|para)\b/i, rota);
+      }
+      await p.abrir('/conta');
+      await p.clicar('idioma-es');
+      await p.pagina.waitForLoadState('networkidle');
+      const outro = await pessoa(t.navegador);
+      await entrar(outro, email);
+      await outro.abrir('/conta');
+      await outro.pagina.getByText('Cerrar sesión').filter({ visible: true }).first().waitFor();
+      semErros(p);
+      semErros(outro);
     });
   });
 

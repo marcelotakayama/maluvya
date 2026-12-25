@@ -4,6 +4,7 @@ import { Text, View } from 'react-native';
 import { Chip } from '@/components/Chip';
 import { chavesDe } from '@/lib/suporte/rotulos';
 import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 export type Pergunta = 'objetivos' | 'lugar' | 'tempo';
 export const PERGUNTAS: readonly Pergunta[] = ['objetivos', 'lugar', 'tempo'];
@@ -28,7 +29,7 @@ export function Responder({
   return (
     <View style={styles.bloco}>
       <Text style={styles.titulo} accessibilityRole="header">
-        {TITULO[pergunta]}
+        {t(TITULO[pergunta])}
       </Text>
       <View style={styles.opcoes}>
         {pergunta === 'objetivos' &&
@@ -36,7 +37,7 @@ export function Responder({
             <Chip
               key={o}
               testID={`objetivo-${o}`}
-              rotulo={OBJETIVOS[o].rotulo}
+              rotulo={t(OBJETIVOS[o].rotulo)}
               selecionado={escolhidos.includes(o)}
               onPress={() => onMudar({ objetivos: escolhidos.includes(o) ? escolhidos.filter((x) => x !== o) : [...escolhidos, o] })}
             />
@@ -46,19 +47,19 @@ export function Responder({
             <Chip
               key={l}
               testID={`lugar-${l}`}
-              rotulo={LUGARES[l]}
+              rotulo={t(LUGARES[l])}
               selecionado={r.lugar === l}
               onPress={() => onMudar({ lugar: r.lugar === l ? null : l })}
             />
           ))}
         {pergunta === 'tempo' &&
-          TEMPOS_DE_PRATICA.map((t) => (
+          TEMPOS_DE_PRATICA.map((n) => (
             <Chip
-              key={t}
-              testID={`minutos-${t}`}
-              rotulo={`Até ${t} min`}
-              selecionado={r.tempo === t}
-              onPress={() => onMudar({ tempo: r.tempo === t ? null : t })}
+              key={n}
+              testID={`minutos-${n}`}
+              rotulo={t('Até {n} min', { n })}
+              selecionado={r.tempo === n}
+              onPress={() => onMudar({ tempo: r.tempo === n ? null : n })}
             />
           ))}
       </View>

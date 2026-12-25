@@ -1,5 +1,6 @@
 import type { CategoriaChamado, PrioridadeChamado, SinalChamado, StatusChamado } from '@maluvya/contrato';
 import { cor } from '@/theme/tokens';
+import { localeDaTela, t } from '@/lib/idioma';
 
 export const ROTULO_CATEGORIA: Record<CategoriaChamado, string> = {
   erro: 'Erro no app',
@@ -53,7 +54,9 @@ export const TEXTO_SINAL: Record<SinalChamado, string> = {
 export const chavesDe = <K extends string>(rotulos: Record<K, string>) => Object.keys(rotulos) as K[];
 
 export const quando = (iso: string) =>
-  new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+  new Date(iso).toLocaleString(localeDaTela(), { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
 
 export const tamanhoLegivel = (bytes: number) =>
-  bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / 1024 / 1024).toFixed(1).replace('.', ',')} MB`;
+  bytes < 1024 * 1024
+    ? t('{n} KB', { n: Math.max(1, Math.round(bytes / 1024)) })
+    : t('{n} MB', { n: (bytes / 1024 / 1024).toLocaleString(localeDaTela(), { maximumFractionDigits: 1 }) });

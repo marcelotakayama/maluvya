@@ -1,5 +1,5 @@
 import { juntarPraticas, tirarPratica } from '@maluvya/content';
-import type { Pratica, RespostaOk, RespostaPratica, RespostaPraticas } from '@maluvya/contrato';
+import type { Ajudou, Pratica, RespostaOk, RespostaPratica, RespostaPraticas } from '@maluvya/contrato';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useConta } from '@/lib/conta/ContaProvider';
 import type { CodigoErro, Resultado } from '@/lib/conta/tipos';
@@ -15,6 +15,8 @@ type Historico = {
   recurso: Pick<Recurso<RespostaPraticas>, 'dados' | 'erro' | 'recarregar'>;
   /** Guarda uma prática. Sem internet, ela espera no aparelho. Repetir a mesma não duplica. */
   registrar: (p: Pratica) => void;
+  /** "Esta prática ajudou?" */
+  avaliar: (id: string, ajudou: Ajudou) => Promise<Resultado>;
   excluir: (id: string) => Promise<Resultado>;
   limpar: () => Promise<Resultado>;
 };
@@ -35,7 +37,7 @@ export function HistoricoProvider({ email, children }: { email: string | null; c
   const [pendentes, setPendentes] = useState<Pratica[]>([]);
   const [erro, setErro] = useState<CodigoErro | null>(null);
   const fila = useRef<Pratica[]>([]);
-  const enviando = useRef(false);
+  const enviando = useRef<Promise<void> | null>(null);
 
   const mudarFila = useCallback(
     (nova: Pratica[]) => {
@@ -46,9 +48,7 @@ export function HistoricoProvider({ email, children }: { email: string | null; c
     [email],
   );
 
-  const enviar = useCallback(async () => {
-    if (enviando.current) return;
-    enviando.current = true;
+  const esvaziar = useCallback(async () => {
     while (fila.current[0]) {
       const p = fila.current[0];
       const r = await chamar<RespostaPratica>('/praticas/registrar', p);
@@ -57,8 +57,9 @@ export function HistoricoProvider({ email, children }: { email: string | null; c
       mudarFila(fila.current.filter((x) => x.id !== p.id));
       if (r.ok && r.dados.guardada) setSalvas((s) => juntarPraticas(s ?? VAZIO, [p]));
     }
-    enviando.current = false;
   }, [chamar, mudarFila]);
+  /** Um envio por vez; quem chama no meio espera o que já começou. */
+  const enviar = useCallback(() => (enviando.current ??= esvaziar().finally(() => (enviando.current = null))), [esvaziar]);
 
   const recarregar = useCallback(async () => {
     if (!email || !ligado) return;
@@ -97,6 +98,20 @@ export function HistoricoProvider({ email, children }: { email: string | null; c
     [enviar, mudarFila],
   );
 
+  const avaliar = useCallback(
+    async (id: string, ajudou: Ajudou): Promise<Resultado> => {
+      await enviar();
+      // Sem internet, a resposta vai junto com a prática que espera no aparelho.
+      if (fila.current.some((p) => p.id === id)) {
+        mudarFila(fila.current.map((p) => (p.id === id ? { ...p, ajudou } : p)));
+        return { ok: true };
+      }
+      const r = await chamar<RespostaOk>('/praticas/avaliar', { id, ajudou });
+      return r.ok ? { ok: true } : r;
+    },
+    [chamar, enviar, mudarFila],
+  );
+
   const excluir = useCallback(
     async (id: string): Promise<Resultado> => {
       const r = await chamar<RespostaOk>('/praticas/excluir', { id });
@@ -118,7 +133,7 @@ export function HistoricoProvider({ email, children }: { email: string | null; c
 
   const valor = useMemo(() => {
     const dados = salvas || pendentes.length ? juntarPraticas(salvas ?? VAZIO, pendentes) : null;
-    return { ligado, recurso: { dados, erro, recarregar }, registrar, excluir, limpar };
-  }, [ligado, salvas, pendentes, erro, recarregar, registrar, excluir, limpar]);
+    return { ligado, recurso: { dados, erro, recarregar }, registrar, avaliar, excluir, limpar };
+  }, [ligado, salvas, pendentes, erro, recarregar, registrar, avaliar, excluir, limpar]);
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

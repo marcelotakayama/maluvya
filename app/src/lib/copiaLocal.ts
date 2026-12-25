@@ -1,4 +1,4 @@
-import type { Favoritos, Pratica, Pronta, RespostaPraticas, Sequencia } from '@maluvya/contrato';
+import type { Anotacao, Favoritos, Pratica, Pronta, RespostaPraticas, Sequencia } from '@maluvya/contrato';
 
 export type Copias = {
   sequencias: Sequencia[];
@@ -7,6 +7,7 @@ export type Copias = {
   praticas: RespostaPraticas;
   /** Práticas que a API ainda não recebeu. */
   praticasPendentes: Pratica[];
+  anotacoes: Anotacao[];
 };
 
 /** Web: sem cópia no aparelho (sem servidor não há nem sessão). A do celular está em copiaLocal.native.ts. */

@@ -10,6 +10,7 @@ import { ListaItens } from '@/components/sequencias/ListaItens';
 import { SalvarCopia } from '@/components/sequencias/SalvarCopia';
 import { VerLembrete } from '@/components/sequencias/VerLembrete';
 import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 export default function VerPronta() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -21,12 +22,16 @@ function Detalhe({ pronta: s }: { pronta: Pronta }) {
     <TelaConta titulo={s.nome} apoio={s.descricao} acao={<BotaoFavorito tipo="pronta" id={s.id} nome={s.nome} />}>
       <View>
         <Text testID="pronta-resumo" style={styles.resumo}>
-          {resumoDaSequencia(s.itens, s.descanso)}
-          {s.descanso !== null && s.itens.length > 1 ? ` · descanso de ${formatarDuracao(s.descanso)}` : ''}
+          {resumoDaSequencia(s.itens, s.descanso, t)}
+          {s.descanso !== null && s.itens.length > 1 ? t(' · descanso de {tempo}', { tempo: formatarDuracao(s.descanso) }) : ''}
         </Text>
         <Autor nome={s.autor} perfil={s.autorPerfil} />
       </View>
-      <Botao testID="iniciar" rotulo="Iniciar" onPress={() => router.push({ pathname: '/sequencia/praticar', params: { pronta: s.id } })} />
+      <Botao
+        testID="iniciar"
+        rotulo={t('Iniciar')}
+        onPress={() => router.push({ pathname: '/sequencia/praticar', params: { pronta: s.id } })}
+      />
       <SalvarCopia sequencia={s} />
       <VerLembrete alvo={{ tipo: 'pronta', id: s.id }} />
       <ListaItens itens={s.itens} />

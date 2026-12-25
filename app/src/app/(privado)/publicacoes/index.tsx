@@ -11,6 +11,7 @@ import { SelosPublicacao } from '@/components/sequencias/StatusPublicacao';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
 import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const editar = (id?: string) => router.push({ pathname: '/publicacoes/editar', params: id ? { id } : {} });
 
@@ -19,11 +20,11 @@ export default function MinhasPublicacoes() {
   const admin = estado.status === 'logado' && estado.perfil?.papel === 'admin';
   return (
     <TelaConta
-      titulo={admin ? 'Publicações do Maluvya' : 'Minhas publicações'}
+      titulo={admin ? t('Publicações do Maluvya') : t('Minhas publicações')}
       apoio={
         admin
-          ? 'O que você publicar aqui entra no ar na hora, em nome do Maluvya.'
-          : 'Cada sequência passa pela aprovação do Maluvya antes de aparecer para todos, com o seu nome.'
+          ? t('O que você publicar aqui entra no ar na hora, em nome do Maluvya.')
+          : t('Cada sequência passa pela aprovação do Maluvya antes de aparecer para todos, com o seu nome.')
       }
     >
       <ComDuasEtapas>{() => <Publicacoes />}</ComDuasEtapas>
@@ -48,27 +49,29 @@ function Publicacoes() {
       <ComRecurso recurso={minhas}>
         {({ publicacoes }) => (
           <>
-            <Botao testID="nova-publicacao" rotulo="Criar publicação" onPress={() => editar()} />
+            <Botao testID="nova-publicacao" rotulo={t('Criar publicação')} onPress={() => editar()} />
             {publicacoes.length === 0 && (
-              <Text style={styles.texto}>Você ainda não publicou nada. Também dá para publicar uma sequência sua, pela tela dela.</Text>
+              <Text style={styles.texto}>
+                {t('Você ainda não publicou nada. Também dá para publicar uma sequência sua, pela tela dela.')}
+              </Text>
             )}
             {publicacoes.map((p) => (
               <View key={p.id} style={styles.item}>
                 <CartaoSequencia
                   testID="cartao-publicacao"
                   sequencia={p}
-                  detalhe={p.autor ? undefined : 'Por Maluvya'}
+                  detalhe={p.autor ? undefined : t('Por Maluvya')}
                   topo={<SelosPublicacao publicacao={p} />}
                   abrir={() => editar(p.id)}
                 />
-                {p.mensagem ? <Aviso tipo="info" texto={`Mensagem do Maluvya: ${p.mensagem}`} /> : null}
+                {p.mensagem ? <Aviso tipo="info" texto={t('Mensagem do Maluvya: {mensagem}', { mensagem: p.mensagem })} /> : null}
                 <View style={styles.acoes}>
                   <Link
                     testID="editar-publicacao"
-                    rotulo={p.status === 'rejeitada' || p.status === 'retirada' ? 'Ajustar e enviar de novo' : 'Editar'}
+                    rotulo={p.status === 'rejeitada' || p.status === 'retirada' ? t('Ajustar e enviar de novo') : t('Editar')}
                     onPress={() => editar(p.id)}
                   />
-                  <Link testID="excluir-publicacao" rotulo="Excluir" onPress={() => setExcluindo(p)} />
+                  <Link testID="excluir-publicacao" rotulo={t('Excluir')} onPress={() => setExcluindo(p)} />
                 </View>
               </View>
             ))}
@@ -77,11 +80,11 @@ function Publicacoes() {
       </ComRecurso>
       {excluindo && (
         <Dialogo
-          titulo="Excluir esta publicação?"
-          texto={`"${excluindo.nome}" sai do ar e é apagada. Quem já salvou uma cópia continua com ela.`}
-          ficar="Manter"
+          titulo={t('Excluir esta publicação?')}
+          texto={t('"{nome}" sai do ar e é apagada. Quem já salvou uma cópia continua com ela.', { nome: excluindo.nome })}
+          ficar={t('Manter')}
           onFicar={() => setExcluindo(null)}
-          seguir="Excluir"
+          seguir={t('Excluir')}
           onSeguir={() => excluir(excluindo)}
           ocupado={ocupado}
           erro={aviso}

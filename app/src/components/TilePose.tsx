@@ -1,11 +1,12 @@
 import { TIPOS, type Pose } from '@maluvya/content';
 import { fonteImagem } from '@/lib/imagens';
 import { Image } from 'expo-image';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Text, View, type DimensionValue } from 'react-native';
 import { Adesivo } from '@/components/Adesivo';
 import { BotaoFavorito } from '@/components/BotaoFavorito';
 import { cor, fonte, raio, sombra, tam, tomDoTipo, traco, criarEstilos } from '@/theme/tokens';
+import { noIdioma, t } from '@/lib/idioma';
 
 interface Props {
   pose: Pose;
@@ -17,17 +18,17 @@ interface Props {
 export function TilePose({ pose, largura, compacto }: Props) {
   const img = fonteImagem(pose.slug, 'card');
   const tom = tomDoTipo[pose.tipo[0] ?? 'alongamento'];
-  const tipos = pose.tipo.map((t) => TIPOS[t]).join(' e ');
+  const tipos = pose.tipo.map((x) => t(TIPOS[x])).join(t(' e '));
 
   return (
     <View style={{ width: largura }}>
       <Adesivo
         testID={`tile-${pose.slug}`}
         raio={raio.tile}
-        onPress={() => router.push({ pathname: '/pose/[slug]', params: { slug: pose.slug } })}
+        onPress={() => router.push(noIdioma(`/pose/${pose.slug}`) as Href)}
         accessibilityRole="link"
         accessibilityLabel={[pose.nome, !compacto && pose.sanscrito, tipos].filter(Boolean).join('. ')}
-        accessibilityHint="Abre o passo a passo"
+        accessibilityHint={t('Abre o passo a passo')}
       >
         <View style={[styles.arte, { backgroundColor: tom }]}>
           {img && <Image source={img} style={styles.img} contentFit="contain" transition={120} accessible={false} accessibilityLabel="" />}

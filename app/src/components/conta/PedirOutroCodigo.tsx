@@ -4,6 +4,7 @@ import { Aviso, Link } from '@/components/conta/Formulario';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
 import type { Resultado } from '@/lib/conta/tipos';
 import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** Mesmo intervalo do max_frequency do Auth (supabase/config.jsonc). */
 const ESPERA = 60;
@@ -24,8 +25,8 @@ export function PedirOutroCodigo({ pedir }: { pedir: () => Promise<Resultado> })
     const r = await pedir();
     setAviso(
       r.ok
-        ? { texto: 'Pedido feito. Se o e-mail estiver certo, um novo código chega em instantes.', tipo: 'info' }
-        : { texto: MENSAGEM_ERRO[r.erro], tipo: 'erro' },
+        ? { texto: t('Pedido feito. Se o e-mail estiver certo, um novo código chega em instantes.'), tipo: 'info' }
+        : { texto: t(MENSAGEM_ERRO[r.erro]), tipo: 'erro' },
     );
   }
 
@@ -33,9 +34,9 @@ export function PedirOutroCodigo({ pedir }: { pedir: () => Promise<Resultado> })
     <View style={styles.bloco}>
       {aviso ? <Aviso texto={aviso.texto} tipo={aviso.tipo} /> : null}
       {espera > 0 ? (
-        <Text style={styles.espera}>{`Pedir outro código em ${espera} s`}</Text>
+        <Text style={styles.espera}>{t('Pedir outro código em {espera} s', { espera })}</Text>
       ) : (
-        <Link testID="reenviar" rotulo="Pedir outro código" onPress={enviar} />
+        <Link testID="reenviar" rotulo={t('Pedir outro código')} onPress={enviar} />
       )}
     </View>
   );

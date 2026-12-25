@@ -12,6 +12,7 @@ import { usePapel } from '@/lib/conta/usePapel';
 import { useProntas } from '@/lib/sequencias/ProntasProvider';
 import { useRecurso } from '@/lib/useRecurso';
 import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** As sequências do Maluvya e dos professores, para todos. */
 export function SequenciasProntas() {
@@ -19,7 +20,7 @@ export function SequenciasProntas() {
   const { ensina } = usePapel();
   return (
     <>
-      <Text style={styles.texto}>Escolha uma, veja as posturas e comece.</Text>
+      <Text style={styles.texto}>{t('Escolha uma, veja as posturas e comece.')}</Text>
       {ensina && <Publicar />}
       <ComRecurso recurso={prontas}>{(d) => <Lista prontas={d.prontas} />}</ComRecurso>
     </>
@@ -40,17 +41,17 @@ function Lista({ prontas }: { prontas: Pronta[] }) {
   if (prontas.length === 0)
     return (
       <Text testID="prontas-vazia" style={styles.texto}>
-        As primeiras sequências estão sendo preparadas. Volte em breve.
+        {t('As primeiras sequências estão sendo preparadas. Volte em breve.')}
       </Text>
     );
   return (
     <>
       <Campo
         testID="busca-prontas"
-        rotulo="Buscar"
+        rotulo={t('Buscar')}
         value={texto}
         onChangeText={setTexto}
-        placeholder="Ex.: cadeira, posterior de coxa"
+        placeholder={t('Ex.: cadeira, posterior de coxa')}
         autoCorrect={false}
         returnKeyType="search"
       />
@@ -60,7 +61,7 @@ function Lista({ prontas }: { prontas: Pronta[] }) {
             <Chip
               key={r}
               testID={`regiao-${r}`}
-              rotulo={REGIOES[r]}
+              rotulo={t(REGIOES[r])}
               selecionado={ativa === r}
               onPress={() => setRegiao(ativa === r ? null : r)}
             />
@@ -69,10 +70,10 @@ function Lista({ prontas }: { prontas: Pronta[] }) {
       )}
       {achadas.length === 0 && (
         <>
-          <Text style={styles.texto}>Nenhuma sequência com esse filtro.</Text>
+          <Text style={styles.texto}>{t('Nenhuma sequência com esse filtro.')}</Text>
           <Botao
             secundario
-            rotulo="Limpar a busca"
+            rotulo={t('Limpar a busca')}
             onPress={() => {
               setTexto('');
               setRegiao(null);
@@ -96,13 +97,15 @@ function Publicar() {
       {ajustar > 0 && (
         <Aviso
           tipo="info"
-          texto={ajustar === 1 ? 'Uma publicação sua precisa de ajustes.' : `${ajustar} publicações suas precisam de ajustes.`}
+          texto={
+            ajustar === 1 ? t('Uma publicação sua precisa de ajustes.') : t('{ajustar} publicações suas precisam de ajustes.', { ajustar })
+          }
         />
       )}
       <Botao
         testID="minhas-publicacoes"
         secundario
-        rotulo="Publicar e ver minhas publicações"
+        rotulo={t('Publicar e ver minhas publicações')}
         onPress={() => router.push('/publicacoes')}
       />
     </>

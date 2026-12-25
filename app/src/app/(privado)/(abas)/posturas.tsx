@@ -1,4 +1,4 @@
-import { FACETAS, rotuloDe, type Faceta } from '@maluvya/content';
+import { FACETAS, rotuloDe, type Faceta, type Idioma } from '@maluvya/content';
 import { fonteImagem } from '@/lib/imagens';
 import { Image } from 'expo-image';
 import Head from 'expo-router/head';
@@ -12,26 +12,28 @@ import { useLargura } from '@/lib/useLargura';
 import { Chip } from '@/components/Chip';
 import { FiltroSheet, ICONE_FACETA, TITULO_FACETA } from '@/components/FiltroSheet';
 import { IconeAbrir, IconeBusca, IconeFechar } from '@/components/Icones';
+import { RodapeAberto } from '@/components/RodapeAberto';
 import { TilePose } from '@/components/TilePose';
 import { BotaoConta } from '@/components/conta/BotaoConta';
 import { catalogo } from '@/lib/catalogo';
 import { toqueAcao, toqueSelecao } from '@/lib/haptics';
 import { useBusca } from '@/lib/useBusca';
 import { alvo, cor, fonte, larguraMax, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t, traduzirPara } from '@/lib/idioma';
 
 const MARGEM = 20;
 const VAO = 16;
 
-const plural = (n: number) => (n === 1 ? 'postura' : 'posturas');
-
 const TITULO = 'Posturas de yoga, alongamento e mobilidade | Maluvya';
 
-export const generateMetadata = (): Metadata =>
+export const cabecalhoDasPosturas = (idioma: Idioma): Metadata =>
   cabecalho({
-    titulo: TITULO,
-    descricao: 'Biblioteca gratuita de posturas ilustradas, com passo a passo, músculos trabalhados e cuidados.',
+    titulo: traduzirPara(idioma, TITULO),
+    descricao: traduzirPara(idioma, 'Biblioteca gratuita de posturas ilustradas, com passo a passo, músculos trabalhados e cuidados.'),
     caminho: '/posturas',
+    idioma,
   });
+export const generateMetadata = (): Metadata => cabecalhoDasPosturas('pt');
 
 export default function Posturas() {
   const insets = useSafeAreaInsets();
@@ -51,7 +53,7 @@ export default function Posturas() {
   return (
     <>
       <Head>
-        <title>{TITULO}</title>
+        <title>{t(TITULO)}</title>
       </Head>
       <ScrollView
         keyboardShouldPersistTaps="handled"
@@ -65,7 +67,7 @@ export default function Posturas() {
             </Text>
             <BotaoConta />
           </View>
-          <Text style={styles.lema}>Posturas de yoga, alongamento e mobilidade, explicadas passo a passo.</Text>
+          <Text style={styles.lema}>{t('Posturas de yoga, alongamento e mobilidade, explicadas passo a passo.')}</Text>
 
           <View style={styles.campo}>
             <IconeBusca />
@@ -74,11 +76,11 @@ export default function Posturas() {
               value={busca.q}
               onChangeText={busca.mudarTexto}
               onSubmitEditing={busca.fixarTudo}
-              placeholder="Ex.: alongar quadril"
+              placeholder={t('Ex.: alongar quadril')}
               placeholderTextColor={cor.tinta2}
               returnKeyType="search"
               autoCorrect={false}
-              accessibilityLabel="Buscar postura por nome, região, músculo, tipo ou posição"
+              accessibilityLabel={t('Buscar postura por nome, região, músculo, tipo ou posição')}
               style={styles.input}
             />
             {busca.q.length > 0 && (
@@ -86,7 +88,7 @@ export default function Posturas() {
                 onPress={() => busca.mudarTexto('')}
                 style={styles.limparCampo}
                 accessibilityRole="button"
-                accessibilityLabel="Apagar busca"
+                accessibilityLabel={t('Apagar busca')}
               >
                 <IconeFechar />
               </Pressable>
@@ -95,9 +97,9 @@ export default function Posturas() {
 
           {busca.sugestoes.length > 0 && (
             <Animated.View entering={FadeIn.duration(150)} style={styles.sugestoes}>
-              <Text style={styles.sugestoesRotulo}>Filtrando por</Text>
-              {busca.sugestoes.map((t) => (
-                <Chip key={`${t.faceta}:${t.valor}`} sugerido rotulo={rotuloDe(t.faceta, t.valor)} onPress={() => busca.fixar(t)} />
+              <Text style={styles.sugestoesRotulo}>{t('Filtrando por')}</Text>
+              {busca.sugestoes.map((s) => (
+                <Chip key={`${s.faceta}:${s.valor}`} sugerido rotulo={t(rotuloDe(s.faceta, s.valor))} onPress={() => busca.fixar(s)} />
               ))}
             </Animated.View>
           )}
@@ -120,11 +122,11 @@ export default function Posturas() {
                   setAberta(f);
                 }}
                 accessibilityRole="button"
-                accessibilityLabel={`${TITULO_FACETA[f]}${qtd ? `, ${qtd} ${qtd === 1 ? 'selecionado' : 'selecionados'}` : ''}`}
+                accessibilityLabel={`${t(TITULO_FACETA[f])}${qtd === 0 ? '' : qtd === 1 ? t(', 1 selecionado') : t(', {n} selecionados', { n: qtd })}`}
                 style={[styles.faceta, qtd > 0 && styles.facetaAtiva]}
               >
                 {ICONE_FACETA[f]()}
-                <Text style={styles.facetaTxt}>{TITULO_FACETA[f]}</Text>
+                <Text style={styles.facetaTxt}>{t(TITULO_FACETA[f])}</Text>
                 {qtd > 0 && (
                   <View style={styles.badge}>
                     <Text style={styles.badgeTxt}>{qtd}</Text>
@@ -144,7 +146,7 @@ export default function Posturas() {
                   key={`${faceta}:${valor}`}
                   removivel
                   selecionado
-                  rotulo={rotuloDe(faceta, valor)}
+                  rotulo={t(rotuloDe(faceta, valor))}
                   onPress={() => busca.alternar(faceta, valor)}
                 />
               ))}
@@ -153,7 +155,7 @@ export default function Posturas() {
 
           <View style={styles.contagemLinha}>
             <Text style={styles.contagem} accessibilityLiveRegion="polite" testID="contagem">
-              {busca.temAlgo ? `${n} de ${total} ${plural(total)}` : `${total} ${plural(total)}`}
+              {busca.temAlgo ? t('{n} de {total} posturas', { n, total }) : t('{n} posturas', { n: total })}
             </Text>
             {busca.temAlgo && (
               <Pressable
@@ -164,7 +166,7 @@ export default function Posturas() {
                 hitSlop={12}
                 accessibilityRole="button"
               >
-                <Text style={styles.limpar}>Limpar busca e filtros</Text>
+                <Text style={styles.limpar}>{t('Limpar busca e filtros')}</Text>
               </Pressable>
             )}
           </View>
@@ -186,6 +188,7 @@ export default function Posturas() {
               ))}
             </View>
           )}
+          <RodapeAberto caminho="/posturas" />
         </View>
       </ScrollView>
 
@@ -206,8 +209,8 @@ function Vazio({ onLimpar }: { onLimpar: () => void }) {
   return (
     <Animated.View entering={FadeIn.duration(200)} style={styles.vazio} testID="vazio">
       {img && <Image source={img} style={styles.vazioImg} contentFit="contain" accessible={false} accessibilityLabel="" />}
-      <Text style={styles.vazioTitulo}>Nenhuma postura com essa combinação</Text>
-      <Text style={styles.vazioTxt}>Tire um dos filtros ou busque por outro nome.</Text>
+      <Text style={styles.vazioTitulo}>{t('Nenhuma postura com essa combinação')}</Text>
+      <Text style={styles.vazioTxt}>{t('Tire um dos filtros ou busque por outro nome.')}</Text>
       <Pressable
         onPress={() => {
           toqueAcao();
@@ -216,7 +219,7 @@ function Vazio({ onLimpar }: { onLimpar: () => void }) {
         style={styles.botao}
         accessibilityRole="button"
       >
-        <Text style={styles.botaoTxt}>Limpar busca e filtros</Text>
+        <Text style={styles.botaoTxt}>{t('Limpar busca e filtros')}</Text>
       </Pressable>
     </Animated.View>
   );

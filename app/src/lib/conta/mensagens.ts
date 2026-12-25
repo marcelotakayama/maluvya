@@ -17,6 +17,7 @@ export const MENSAGEM_ERRO: Record<CodigoErro, string> = {
   ultimo_admin: 'Você é o único admin. Passe o papel para outra pessoa antes de excluir a conta.',
   limite_favoritos: 'Você chegou ao limite de favoritos. Tire algum para marcar outro.',
   limite_sequencias: 'Você chegou ao limite de sequências. Exclua uma que não usa mais para criar outra.',
+  limite_anotacoes: 'Você chegou ao limite de anotações. Apague alguma para guardar outra.',
   inexistente: 'Não encontramos esse item. Ele pode ter sido excluído.',
   desatualizado: 'Isso mudou depois que você abriu a tela. Confira de novo antes de decidir.',
   limite_chamados: 'Você já abriu muitos chamados. Acompanhe os que estão em andamento ou tente de novo amanhã.',

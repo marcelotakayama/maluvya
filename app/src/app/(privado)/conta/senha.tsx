@@ -3,6 +3,7 @@ import { CampoFator } from '@/components/conta/CampoFator';
 import { Aviso, Botao, Campo, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
+import { t } from '@/lib/idioma';
 
 export default function TrocarSenha() {
   const { trocarSenha } = useConta();
@@ -18,15 +19,18 @@ export default function TrocarSenha() {
 
   if (pronto)
     return (
-      <TelaConta titulo="Senha trocada" apoio="Suas outras sessões foram encerradas. Use a senha nova para entrar nos outros aparelhos." />
+      <TelaConta
+        titulo={t('Senha trocada')}
+        apoio={t('Suas outras sessões foram encerradas. Use a senha nova para entrar nos outros aparelhos.')}
+      />
     );
 
   return (
-    <TelaConta titulo="Trocar a senha" apoio="Esqueceu a senha atual? Saia da conta e toque em Esqueci minha senha.">
+    <TelaConta titulo={t('Trocar a senha')} apoio={t('Esqueceu a senha atual? Saia da conta e toque em Esqueci minha senha.')}>
       {aviso ? <Aviso texto={aviso} /> : null}
       <Campo
         testID="senha-atual"
-        rotulo="Senha atual"
+        rotulo={t('Senha atual')}
         value={senhaAtual}
         onChangeText={setSenhaAtual}
         erro={erros.senhaAtual}
@@ -37,11 +41,11 @@ export default function TrocarSenha() {
       />
       <Campo
         testID="senha-nova"
-        rotulo="Senha nova"
+        rotulo={t('Senha nova')}
         value={senhaNova}
         onChangeText={setSenhaNova}
         erro={erros.senhaNova}
-        dica="Pelo menos 8 caracteres. Suas outras sessões serão encerradas."
+        dica={t('Pelo menos 8 caracteres. Suas outras sessões serão encerradas.')}
         secureTextEntry
         autoCapitalize="none"
         autoComplete="new-password"
@@ -50,7 +54,7 @@ export default function TrocarSenha() {
         onSubmitEditing={salvar}
       />
       <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
-      <Botao testID="salvar-senha" rotulo="Trocar a senha" onPress={salvar} ocupado={ocupado} />
+      <Botao testID="salvar-senha" rotulo={t('Trocar a senha')} onPress={salvar} ocupado={ocupado} />
     </TelaConta>
   );
 }

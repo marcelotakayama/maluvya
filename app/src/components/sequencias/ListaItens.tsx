@@ -1,11 +1,12 @@
 import type { ItemSequencia } from '@maluvya/contrato';
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import { Pressable, Text, View } from 'react-native';
 import { IconeSeguir } from '@/components/Icones';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { rotuloDoTempo } from '@/lib/sequencias/rotulos';
 import { poseDoSlug } from '@/lib/catalogo';
 import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { noIdioma, t } from '@/lib/idioma';
 
 /** As posturas de uma sequência, na ordem. Tocar abre o passo a passo. */
 export function ListaItens({ itens }: { itens: ItemSequencia[] }) {
@@ -18,16 +19,16 @@ export function ListaItens({ itens }: { itens: ItemSequencia[] }) {
             key={n}
             testID={`item-${n}`}
             disabled={!pose}
-            onPress={() => router.push({ pathname: '/pose/[slug]', params: { slug: item.pose } })}
+            onPress={() => router.push(noIdioma(`/pose/${item.pose}`) as Href)}
             style={styles.item}
             accessibilityRole="link"
-            accessibilityHint="Abre o passo a passo"
+            accessibilityHint={t('Abre o passo a passo')}
           >
             <Text style={styles.numero}>{n + 1}</Text>
             <MiniaturaPose slug={item.pose} tamanho={56} />
             <View style={styles.itemTexto}>
               <Text style={styles.nome} numberOfLines={2}>
-                {pose?.nome ?? 'Postura indisponível nesta versão do app'}
+                {pose?.nome ?? t('Postura indisponível nesta versão do app')}
               </Text>
               {(item.duracao !== null || item.lados) && <Text style={styles.tempo}>{rotuloDoTempo(item)}</Text>}
             </View>

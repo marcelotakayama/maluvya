@@ -6,6 +6,7 @@ import { PERGUNTAS, Responder } from '@/components/inicio/Perguntas';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { cor, criarEstilos, fonte, raio, tam, traco } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** Até três perguntas, uma por vez, todas opcionais. Aparecem só até a pessoa responder ou pular. */
 export function PrimeiroAcesso() {
@@ -17,16 +18,18 @@ export function PrimeiroAcesso() {
   const terminar = () => enviar(() => mudarPreferencias({ ...respostas, perguntas: true }));
   return (
     <View style={styles.cartao} testID="primeiro-acesso">
-      <Text style={styles.passo}>{`Para ajustar o início ao que você procura · ${n + 1} de ${PERGUNTAS.length}`}</Text>
+      <Text style={styles.passo}>
+        {t('Para ajustar o início ao que você procura · {n} de {total}', { n: n + 1, total: PERGUNTAS.length })}
+      </Text>
       <Responder pergunta={PERGUNTAS[n]!} respostas={respostas} onMudar={(p) => setRespostas((r) => ({ ...r, ...p }))} />
       {aviso ? <Aviso texto={aviso} /> : null}
       <Botao
         testID="pergunta-seguir"
-        rotulo={ultima ? 'Pronto' : 'Continuar'}
+        rotulo={ultima ? t('Pronto') : t('Continuar')}
         ocupado={ocupado}
         onPress={() => (ultima ? void terminar() : setN(n + 1))}
       />
-      <Link testID="pular-perguntas" rotulo="Pular as perguntas" onPress={() => void terminar()} />
+      <Link testID="pular-perguntas" rotulo={t('Pular as perguntas')} onPress={() => void terminar()} />
     </View>
   );
 }

@@ -15,6 +15,7 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconeCheck, IconeVoltar } from '@/components/Icones';
 import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const LARGURA_FORM = 480;
 
@@ -54,7 +55,7 @@ export function TelaConta({
         <View style={[styles.coluna, largo && { maxWidth: 960 }]}>
           {semVoltar ? null : (
             <View style={styles.topo}>
-              <Pressable onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar">
+              <Pressable onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel={t('Voltar')}>
                 <IconeVoltar />
               </Pressable>
               {acao}

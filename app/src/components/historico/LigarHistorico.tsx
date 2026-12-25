@@ -3,6 +3,7 @@ import { Aviso, Botao } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { cor, criarEstilos, fonte, raio, tam, traco } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** Para quem desligou o histórico e quer voltar a guardar. */
 export function LigarHistorico() {
@@ -11,16 +12,18 @@ export function LigarHistorico() {
   return (
     <View style={styles.cartao}>
       <Text style={styles.titulo} accessibilityRole="header">
-        O histórico está desligado
+        {t('O histórico está desligado')}
       </Text>
       <Text style={styles.texto}>
-        Um calendário mostra os dias em que você praticou e há quantas semanas vem praticando. Só você vê, e dá para apagar quando quiser.
+        {t(
+          'Um calendário mostra os dias em que você praticou e há quantas semanas vem praticando. Só você vê, e dá para apagar quando quiser.',
+        )}
       </Text>
       {aviso ? <Aviso texto={aviso} /> : null}
       <Botao
         testID="ligar-historico"
         secundario
-        rotulo="Voltar a guardar"
+        rotulo={t('Voltar a guardar')}
         ocupado={ocupado}
         onPress={() => void enviar(() => mudarPreferencias({ historico: true }))}
       />

@@ -6,6 +6,7 @@ import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
 import type { CodigoErro } from '@/lib/conta/tipos';
 import { gravarCopia, lerCopia } from '@/lib/copiaLocal';
 import type { Recurso } from '@/lib/useRecurso';
+import { t } from '@/lib/idioma';
 
 const NENHUM: Favoritos = { posturas: [], prontas: [] };
 
@@ -90,7 +91,7 @@ export function FavoritosProvider({ email, children }: { email: string | null; c
         if (r.ok && !temLista.current) await ler();
         else if (r.ok) setSalvos((s) => s && mudarFavoritos(s, [m]));
         setPendentes((p) => p.filter((x) => x !== m));
-        if (!r.ok) setAviso(r.erro === 'inexistente' ? 'Esta sequência saiu do ar.' : MENSAGEM_ERRO[r.erro]);
+        if (!r.ok) setAviso(r.erro === 'inexistente' ? t('Esta sequência saiu do ar.') : t(MENSAGEM_ERRO[r.erro]));
       });
     },
     [chamar, ler],

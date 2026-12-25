@@ -11,13 +11,14 @@ import { ComSequencia } from '@/components/sequencias/TelaSequencia';
 import { toqueSelecao } from '@/lib/haptics';
 import { apagarLembrete, lerLembrete, salvarLembrete, temLembretes, type AlvoDoLembrete, type Lembrete } from '@/lib/lembretes';
 import { cor, criarEstilos, fonte, tam, traco } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const NOVO = { dias: [2, 4, 6], horario: { hora: 7, minuto: 0 } };
 
 /** Marca uma sequência em dias e horário fixos. O celular avisa, e o aviso abre a sequência. */
 export default function TelaLembrete() {
   const { tipo, id } = useLocalSearchParams<{ tipo?: string; id?: string }>();
-  if (!temLembretes) return <TelaConta titulo="Lembrete" apoio="Os lembretes funcionam só no app do celular." />;
+  if (!temLembretes) return <TelaConta titulo={t('Lembrete')} apoio={t('Os lembretes funcionam só no app do celular.')} />;
   if (tipo === 'pronta') return <ComPronta id={id}>{(s) => <Ler alvo={{ tipo, id: s.id }} nome={s.nome} />}</ComPronta>;
   return <ComSequencia id={id}>{(s) => <Ler alvo={{ tipo: 'sequencia', id: s.id }} nome={s.nome} />}</ComSequencia>;
 }
@@ -41,9 +42,9 @@ function Marcar({ alvo, nome, atual }: { alvo: AlvoDoLembrete; nome: string; atu
     setOcupado(true);
     try {
       if (await acao()) return router.back();
-      setAviso('Para receber o lembrete, permita os avisos do Maluvya nas configurações do celular.');
+      setAviso(t('Para receber o lembrete, permita os avisos do Maluvya nas configurações do celular.'));
     } catch {
-      setAviso('Não foi possível marcar o lembrete. Tente de novo.');
+      setAviso(t('Não foi possível marcar o lembrete. Tente de novo.'));
     }
     setOcupado(false);
   }
@@ -53,41 +54,41 @@ function Marcar({ alvo, nome, atual }: { alvo: AlvoDoLembrete; nome: string; atu
   };
 
   return (
-    <TelaConta titulo="Lembrete" apoio={nome}>
+    <TelaConta titulo={t('Lembrete')} apoio={nome}>
       <Text style={styles.titulo} accessibilityRole="header">
-        Em quais dias?
+        {t('Em quais dias?')}
       </Text>
       <View style={styles.opcoes}>
         {DIAS_DA_SEMANA.map(({ dia, nome: rotulo }) => (
           <Chip
             key={dia}
             testID={`dia-${dia}`}
-            rotulo={rotulo}
+            rotulo={t(rotulo)}
             selecionado={dias.includes(dia)}
             onPress={() => setDias(dias.includes(dia) ? dias.filter((d) => d !== dia) : [...dias, dia])}
           />
         ))}
       </View>
       <Text style={styles.titulo} accessibilityRole="header">
-        A que horas?
+        {t('A que horas?')}
       </Text>
       <Text testID="horario" style={styles.horario} accessibilityLiveRegion="polite">
         {formatarHorario(horario)}
       </Text>
-      <Ajuste rotulo="Hora" menos={() => andar(-60)} mais={() => andar(60)} />
-      <Ajuste rotulo="Minutos" menos={() => andar(-5)} mais={() => andar(5)} />
+      <Ajuste rotulo={t('Hora')} menos={() => andar(-60)} mais={() => andar(60)} />
+      <Ajuste rotulo={t('Minutos')} menos={() => andar(-5)} mais={() => andar(5)} />
       {aviso ? <Aviso texto={aviso} /> : null}
-      {dias.length === 0 ? <Text style={styles.texto}>Escolha pelo menos um dia.</Text> : null}
+      {dias.length === 0 ? <Text style={styles.texto}>{t('Escolha pelo menos um dia.')}</Text> : null}
       <Botao
         testID="salvar-lembrete"
-        rotulo="Salvar o lembrete"
+        rotulo={t('Salvar o lembrete')}
         ocupado={ocupado}
         onPress={() => dias.length > 0 && void fazer(() => salvarLembrete(alvo, { nome, dias, horario }))}
       />
       {atual && (
         <Link
           testID="apagar-lembrete"
-          rotulo="Apagar o lembrete"
+          rotulo={t('Apagar o lembrete')}
           onPress={() =>
             void fazer(async () => {
               await apagarLembrete(alvo);
@@ -97,7 +98,7 @@ function Marcar({ alvo, nome, atual }: { alvo: AlvoDoLembrete; nome: string; atu
         />
       )}
       <Text style={styles.texto}>
-        O lembrete fica neste aparelho e some se você sair da conta. O celular pode atrasar o aviso em alguns minutos.
+        {t('O lembrete fica neste aparelho e some se você sair da conta. O celular pode atrasar o aviso em alguns minutos.')}
       </Text>
     </TelaConta>
   );
@@ -106,11 +107,11 @@ function Marcar({ alvo, nome, atual }: { alvo: AlvoDoLembrete; nome: string; atu
 function Ajuste({ rotulo, menos, mais }: { rotulo: string; menos: () => void; mais: () => void }) {
   return (
     <View style={styles.ajuste}>
-      <Pressable onPress={menos} style={styles.redondo} accessibilityRole="button" accessibilityLabel={`Diminuir: ${rotulo}`}>
+      <Pressable onPress={menos} style={styles.redondo} accessibilityRole="button" accessibilityLabel={t('Diminuir: {rotulo}', { rotulo })}>
         <IconeMenos />
       </Pressable>
       <Text style={styles.rotulo}>{rotulo}</Text>
-      <Pressable onPress={mais} style={styles.redondo} accessibilityRole="button" accessibilityLabel={`Aumentar: ${rotulo}`}>
+      <Pressable onPress={mais} style={styles.redondo} accessibilityRole="button" accessibilityLabel={t('Aumentar: {rotulo}', { rotulo })}>
         <IconeMais />
       </Pressable>
     </View>

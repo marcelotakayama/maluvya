@@ -10,10 +10,11 @@ import { SelosPublicacao } from '@/components/sequencias/StatusPublicacao';
 import { TelaAdmin } from '@/components/TelaAdmin';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
 import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 export default function RevisarPublicacao() {
   const { id } = useLocalSearchParams<{ id?: string }>();
-  return <TelaAdmin titulo="Revisar sequência">{() => <Carregar id={id} />}</TelaAdmin>;
+  return <TelaAdmin titulo={t('Revisar sequência')}>{() => <Carregar id={id} />}</TelaAdmin>;
 }
 
 function Carregar({ id }: { id: string | undefined }) {
@@ -26,7 +27,7 @@ function Carregar({ id }: { id: string | undefined }) {
         return p ? (
           <Revisao key={`${p.id}-${p.versao}`} publicacao={p} recarregar={recurso.recarregar} />
         ) : (
-          <Text style={styles.texto}>Esta publicação foi excluída.</Text>
+          <Text style={styles.texto}>{t('Esta publicação foi excluída.')}</Text>
         );
       }}
     </ComRecurso>
@@ -51,16 +52,16 @@ function Revisao({ publicacao: p, recarregar }: { publicacao: Publicacao; recarr
       </Text>
       <Text style={styles.texto}>{p.descricao}</Text>
       <Text style={styles.resumo}>
-        {`Por ${p.autor ?? 'Maluvya'} · ${resumoDaSequencia(p.itens, p.descanso)}`}
-        {p.descanso !== null && p.itens.length > 1 ? ` · descanso de ${formatarDuracao(p.descanso)}` : ''}
+        {t('Por {autor} · {resumo}', { autor: p.autor ?? 'Maluvya', resumo: resumoDaSequencia(p.itens, p.descanso, t) })}
+        {p.descanso !== null && p.itens.length > 1 ? t(' · descanso de {tempo}', { tempo: formatarDuracao(p.descanso) }) : ''}
       </Text>
       <ListaItens itens={p.itens} />
-      {p.mensagem ? <Aviso tipo="info" texto={`Mensagem enviada: ${p.mensagem}`} /> : null}
+      {p.mensagem ? <Aviso tipo="info" texto={t('Mensagem enviada: {mensagem}', { mensagem: p.mensagem })} /> : null}
       {(analise || p.noAr) && (
         <CampoTexto
           testID="mensagem-revisao"
-          rotulo={p.autor ? `Mensagem para ${p.autor}` : 'Motivo'}
-          dica={analise ? 'Obrigatória para rejeitar.' : 'Obrigatória para tirar do ar.'}
+          rotulo={p.autor ? t('Mensagem para {autor}', { autor: p.autor }) : t('Motivo')}
+          dica={analise ? t('Obrigatória para rejeitar.') : t('Obrigatória para tirar do ar.')}
           value={mensagem}
           onChangeText={(t) => {
             setMensagem(t);
@@ -75,14 +76,14 @@ function Revisao({ publicacao: p, recarregar }: { publicacao: Publicacao; recarr
         <>
           <Botao
             testID="aprovar"
-            rotulo="Aprovar e publicar"
+            rotulo={t('Aprovar e publicar')}
             ocupado={ocupado}
             onPress={() => agir('/admin/publicacoes/decidir', { versao: p.versao, aprovar: true })}
           />
           <Botao
             testID="rejeitar"
             secundario
-            rotulo="Rejeitar com a mensagem"
+            rotulo={t('Rejeitar com a mensagem')}
             ocupado={ocupado}
             onPress={() => agir('/admin/publicacoes/decidir', { versao: p.versao, aprovar: false })}
           />
@@ -92,7 +93,7 @@ function Revisao({ publicacao: p, recarregar }: { publicacao: Publicacao; recarr
         <Botao
           testID="retirar"
           secundario
-          rotulo={analise ? 'Tirar do ar a versão anterior' : 'Tirar do ar'}
+          rotulo={analise ? t('Tirar do ar a versão anterior') : t('Tirar do ar')}
           ocupado={ocupado}
           onPress={() => agir('/admin/publicacoes/retirar', {})}
         />

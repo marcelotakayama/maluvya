@@ -3,8 +3,10 @@ import Head from 'expo-router/head';
 import { useRef, useState } from 'react';
 import { AceiteDocumentos } from '@/components/conta/AceiteDocumentos';
 import { Aviso, Botao, Caixa, Campo, Link, TelaConta, type CampoRef } from '@/components/conta/Formulario';
+import { EscolherIdioma } from '@/components/conta/EscolherIdioma';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
+import { t } from '@/lib/idioma';
 
 export default function Cadastro() {
   const { cadastrar } = useConta();
@@ -28,8 +30,8 @@ export default function Cadastro() {
     setOcupado(false);
     if (r.ok) return router.push('/conta/verificar');
     if (r.campos && Object.keys(r.campos).length) return setErros(r.campos);
-    if (r.erro === 'senha_fraca') return setErros({ senha: MENSAGEM_ERRO[r.erro] });
-    setAviso(MENSAGEM_ERRO[r.erro]);
+    if (r.erro === 'senha_fraca') return setErros({ senha: t(MENSAGEM_ERRO[r.erro]) });
+    setAviso(t(MENSAGEM_ERRO[r.erro]));
   }
 
   return (
@@ -37,11 +39,11 @@ export default function Cadastro() {
       <Head>
         <meta name="robots" content="noindex" />
       </Head>
-      <TelaConta titulo="Criar conta" apoio="Vamos mandar um código de 8 números para confirmar seu e-mail.">
+      <TelaConta titulo={t('Criar conta')} apoio={t('Vamos mandar um código de 8 números para confirmar seu e-mail.')}>
         {aviso ? <Aviso texto={aviso} /> : null}
         <Campo
           testID="nome"
-          rotulo="Nome"
+          rotulo={t('Nome')}
           value={nome}
           onChangeText={setNome}
           erro={erros.nome}
@@ -53,7 +55,7 @@ export default function Cadastro() {
         <Campo
           ref={refEmail}
           testID="email"
-          rotulo="E-mail"
+          rotulo={t('E-mail')}
           value={email}
           onChangeText={setEmail}
           erro={erros.email}
@@ -68,22 +70,23 @@ export default function Cadastro() {
         <Campo
           ref={refSenha}
           testID="senha"
-          rotulo="Senha"
+          rotulo={t('Senha')}
           value={senha}
           onChangeText={setSenha}
           erro={erros.senha}
-          dica="Pelo menos 8 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar."
+          dica={t('Pelo menos 8 caracteres. Uma frase curta é fácil de lembrar e difícil de adivinhar.')}
           secureTextEntry
           autoCapitalize="none"
           autoComplete="new-password"
           textContentType="newPassword"
         />
         <Caixa testID="maior-de-idade" marcada={maiorDeIdade} onAlternar={() => setMaiorDeIdade((m) => !m)} erro={erros.maiorDeIdade}>
-          Tenho 18 anos ou mais.
+          {t('Tenho 18 anos ou mais.')}
         </Caixa>
         <AceiteDocumentos marcada={aceite} onAlternar={() => setAceite((a) => !a)} erro={erros.aceite} />
-        <Botao testID="criar-conta" rotulo="Criar conta" onPress={enviar} ocupado={ocupado} />
-        <Link rotulo="Já tenho conta" onPress={() => router.dismissTo('/conta/entrar')} />
+        <Botao testID="criar-conta" rotulo={t('Criar conta')} onPress={enviar} ocupado={ocupado} />
+        <Link rotulo={t('Já tenho conta')} onPress={() => router.dismissTo('/conta/entrar')} />
+        <EscolherIdioma semTitulo />
       </TelaConta>
     </>
   );

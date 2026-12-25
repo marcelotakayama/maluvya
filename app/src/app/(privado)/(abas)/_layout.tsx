@@ -2,6 +2,7 @@ import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconeCoracao, IconeInicio, IconePosicao, IconeSequencia } from '@/components/Icones';
 import { cor, fonte, tam, traco } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** As partes do app: o que fazer hoje, a biblioteca de posturas, as sequências (as da pessoa e as prontas) e os favoritos. */
 export default function LayoutAbas() {
@@ -25,19 +26,19 @@ export default function LayoutAbas() {
     >
       <Tabs.Screen
         name="index"
-        options={{ title: 'Início', tabBarIcon: ({ color }) => <IconeInicio tamanho={24} corTraco={color as string} /> }}
+        options={{ title: t('Início'), tabBarIcon: ({ color }) => <IconeInicio tamanho={24} corTraco={color as string} /> }}
       />
       <Tabs.Screen
         name="posturas"
-        options={{ title: 'Posturas', tabBarIcon: ({ color }) => <IconePosicao tamanho={24} corTraco={color as string} /> }}
+        options={{ title: t('Posturas'), tabBarIcon: ({ color }) => <IconePosicao tamanho={24} corTraco={color as string} /> }}
       />
       <Tabs.Screen
         name="sequencias"
-        options={{ title: 'Sequências', tabBarIcon: ({ color }) => <IconeSequencia tamanho={24} corTraco={color as string} /> }}
+        options={{ title: t('Sequências'), tabBarIcon: ({ color }) => <IconeSequencia tamanho={24} corTraco={color as string} /> }}
       />
       <Tabs.Screen
         name="favoritos"
-        options={{ title: 'Favoritos', tabBarIcon: ({ color }) => <IconeCoracao tamanho={24} corTraco={color as string} /> }}
+        options={{ title: t('Favoritos'), tabBarIcon: ({ color }) => <IconeCoracao tamanho={24} corTraco={color as string} /> }}
       />
     </Tabs>
   );

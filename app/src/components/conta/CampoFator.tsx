@@ -1,5 +1,6 @@
 import { CampoCodigo } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
+import { t } from '@/lib/idioma';
 
 type Props = { value: string; onChangeText: (codigo: string) => void; erro?: string };
 
@@ -13,8 +14,8 @@ export function CampoFator({ erro, ...resto }: Props) {
     <CampoCodigo
       testID="codigo-fator"
       numeros={6}
-      rotulo="Código do aplicativo autenticador"
-      dica="O código de 6 números que aparece agora no aplicativo."
+      rotulo={t('Código do aplicativo autenticador')}
+      dica={t('O código de 6 números que aparece agora no aplicativo.')}
       erro={erro}
       {...resto}
     />

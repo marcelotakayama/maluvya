@@ -3,6 +3,7 @@ import { Chip } from '@/components/Chip';
 import type { Tema } from '@/theme/paleta';
 import { useEscolhaDeTema } from '@/theme/tema';
 import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const OPCOES: { tema: Tema; rotulo: string }[] = [
   { tema: 'claro', rotulo: 'Claro' },
@@ -14,10 +15,10 @@ export function EscolherTema() {
   const [escolha, mudar] = useEscolhaDeTema();
   return (
     <View style={styles.bloco}>
-      <Text style={styles.rotulo}>Aparência</Text>
+      <Text style={styles.rotulo}>{t('Aparência')}</Text>
       <View style={styles.opcoes}>
         {OPCOES.map(({ tema, rotulo }) => (
-          <Chip key={tema} testID={`tema-${tema}`} rotulo={rotulo} selecionado={escolha === tema} onPress={() => mudar(tema)} />
+          <Chip key={tema} testID={`tema-${tema}`} rotulo={t(rotulo)} selecionado={escolha === tema} onPress={() => mudar(tema)} />
         ))}
       </View>
     </View>

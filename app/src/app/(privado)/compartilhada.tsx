@@ -9,6 +9,7 @@ import { ListaItens } from '@/components/sequencias/ListaItens';
 import { SalvarCopia } from '@/components/sequencias/SalvarCopia';
 import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
 import { foraDosBuscadores } from '@/lib/site';
+import { t } from '@/lib/idioma';
 
 export const generateMetadata = (): Metadata => foraDosBuscadores('Sequência recebida');
 
@@ -19,16 +20,20 @@ export default function VerCompartilhada() {
     <>
       <ComCompartilhada codigo={codigo}>
         {(s) => (
-          <TelaConta titulo={s.nome} pagina="Sequência recebida" apoio="Alguém que ensina no Maluvya enviou esta sequência para você.">
+          <TelaConta
+            titulo={s.nome}
+            pagina={t('Sequência recebida')}
+            apoio={t('Alguém que ensina no Maluvya enviou esta sequência para você.')}
+          >
             <View>
               <Text testID="compartilhada-resumo" style={styles.resumo}>
-                {resumoDaSequencia(s.itens, s.descanso)}
+                {resumoDaSequencia(s.itens, s.descanso, t)}
               </Text>
               <Autor nome={s.autor} perfil={s.autorPerfil} />
             </View>
             <Botao
               testID="iniciar"
-              rotulo="Iniciar"
+              rotulo={t('Iniciar')}
               onPress={() => router.push({ pathname: '/sequencia/praticar', params: { codigo: codigo ?? '' } })}
             />
             <SalvarCopia sequencia={s} />

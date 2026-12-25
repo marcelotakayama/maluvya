@@ -20,6 +20,7 @@ import {
 } from '@/lib/suporte/rotulos';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
 import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const TODOS: FiltrosChamados = {
   status: [],
@@ -52,7 +53,7 @@ const rota = (f: FiltrosChamados, pagina: number) =>
     .join('&')}`;
 
 export default function Atendimento() {
-  return <TelaAdmin titulo="Atendimento">{() => <Central />}</TelaAdmin>;
+  return <TelaAdmin titulo={t('Atendimento')}>{() => <Central />}</TelaAdmin>;
 }
 
 function Central() {
@@ -82,10 +83,13 @@ function Central() {
             onPress={() => aplicar({ ...TODOS, status: [s] })}
             style={[styles.numero, { backgroundColor: fundoDoStatus(s) }]}
             accessibilityRole="button"
-            accessibilityLabel={`${ROTULO_STATUS_ADMIN[s]}: ${recurso.dados?.contagem[s] ?? 'carregando'}. Ver só esses`}
+            accessibilityLabel={t('{situacao}: {n}. Ver só esses', {
+              situacao: t(ROTULO_STATUS_ADMIN[s]),
+              n: recurso.dados?.contagem[s] ?? t('carregando'),
+            })}
           >
             <Text style={styles.numeroValor}>{recurso.dados?.contagem[s] ?? '–'}</Text>
-            <Text style={styles.numeroRotulo}>{ROTULO_STATUS_ADMIN[s]}</Text>
+            <Text style={styles.numeroRotulo}>{t(ROTULO_STATUS_ADMIN[s])}</Text>
           </Pressable>
         ))}
       </View>
@@ -95,7 +99,7 @@ function Central() {
           <Chip
             key={v.nome}
             testID={`visao-${v.nome}`}
-            rotulo={v.nome}
+            rotulo={t(v.nome)}
             selecionado={chave(v.filtros) === chave(filtros)}
             onPress={() => aplicar(v.filtros)}
           />
@@ -113,8 +117,8 @@ function Central() {
 
       <Campo
         testID="busca-chamados"
-        rotulo="Buscar"
-        placeholder="Número, assunto, nome ou e-mail"
+        rotulo={t('Buscar')}
+        placeholder={t('Número, assunto, nome ou e-mail')}
         value={busca}
         onChangeText={setBusca}
         onSubmitEditing={() => mudar({})}
@@ -124,57 +128,57 @@ function Central() {
         returnKeyType="search"
       />
 
-      <Botao testID="abrir-filtros" secundario rotulo={aberto ? 'Fechar filtros' : 'Filtrar'} onPress={() => setAberto(!aberto)} />
+      <Botao testID="abrir-filtros" secundario rotulo={aberto ? t('Fechar filtros') : t('Filtrar')} onPress={() => setAberto(!aberto)} />
       {aberto && (
         <View style={styles.painel}>
           <Grupo
-            titulo="Situação"
+            titulo={t('Situação')}
             rotulos={ROTULO_STATUS_ADMIN}
             marcado={(k) => filtros.status.includes(k)}
             onPress={(k) => mudar({ status: alternar(filtros.status, k) })}
           />
           <Grupo
-            titulo="Tipo"
+            titulo={t('Tipo')}
             rotulos={ROTULO_CATEGORIA}
             marcado={(k) => filtros.categoria.includes(k)}
             onPress={(k) => mudar({ categoria: alternar(filtros.categoria, k) })}
           />
           <Grupo
-            titulo="Prioridade"
+            titulo={t('Prioridade')}
             rotulos={ROTULO_PRIORIDADE}
             marcado={(k) => filtros.prioridade.includes(k)}
             onPress={(k) => mudar({ prioridade: alternar(filtros.prioridade, k) })}
           />
           <Grupo
-            titulo="Responsável"
+            titulo={t('Responsável')}
             rotulos={RESPONSAVEL}
             marcado={(k) => filtros.responsavel === k}
             onPress={(k) => mudar({ responsavel: k })}
           />
           <Grupo
-            titulo="Verificação"
+            titulo={t('Verificação')}
             rotulos={{ suspeitos: 'Só suspeitos' }}
             marcado={() => filtros.suspeitos}
             onPress={() => mudar({ suspeitos: !filtros.suspeitos })}
           />
-          <Grupo titulo="Ordem" rotulos={ORDEM} marcado={(k) => filtros.ordem === k} onPress={(k) => mudar({ ordem: k })} />
+          <Grupo titulo={t('Ordem')} rotulos={ORDEM} marcado={(k) => filtros.ordem === k} onPress={(k) => mudar({ ordem: k })} />
           <SalvarFiltro filtros={filtros} salvo={salvo} aoMudar={salvos.recarregar} />
         </View>
       )}
 
-      {recurso.dados && recurso.erro ? <Aviso texto="Não foi possível atualizar a lista. Confira a internet." /> : null}
+      {recurso.dados && recurso.erro ? <Aviso texto={t('Não foi possível atualizar a lista. Confira a internet.')} /> : null}
       <ComRecurso recurso={recurso}>
         {({ chamados, temMais }) => (
           <View style={[styles.lista, recurso.desatualizado && { opacity: 0.5 }]}>
-            {chamados.length === 0 && <Text style={styles.texto}>Nenhum chamado com esses filtros.</Text>}
+            {chamados.length === 0 && <Text style={styles.texto}>{t('Nenhum chamado com esses filtros.')}</Text>}
             {chamados.map((c) => (
               <Cartao key={c.id} chamado={c} />
             ))}
             {(pagina > 1 || temMais) && (
               <View style={styles.paginas}>
-                {pagina > 1 ? <Link testID="pagina-anterior" rotulo="Anterior" onPress={() => setPagina(pagina - 1)} /> : null}
-                <Text style={styles.detalhe}>{`Página ${pagina}`}</Text>
-                {temMais ? <Link testID="pagina-proxima" rotulo="Próxima" onPress={() => setPagina(pagina + 1)} /> : null}
+                {pagina > 1 ? <Link testID="pagina-anterior" rotulo={t('Anterior')} onPress={() => setPagina(pagina - 1)} /> : null}
+                <Text style={styles.detalhe}>{t('Página {pagina}', { pagina })}</Text>
+                {temMais ? <Link testID="pagina-proxima" rotulo={t('Próxima')} onPress={() => setPagina(pagina + 1)} /> : null}
               </View>
             )}
           </View>
@@ -200,7 +204,7 @@ function Grupo<K extends string>({
       <Text style={styles.grupo}>{titulo}</Text>
       <View style={styles.chips}>
         {chavesDe(rotulos).map((k) => (
-          <Chip key={k} testID={`f-${k}`} rotulo={rotulos[k]} selecionado={marcado(k)} onPress={() => onPress(k)} />
+          <Chip key={k} testID={`f-${k}`} rotulo={t(rotulos[k])} selecionado={marcado(k)} onPress={() => onPress(k)} />
         ))}
       </View>
     </View>
@@ -225,7 +229,7 @@ function SalvarFiltro({
         <Botao
           testID="excluir-filtro"
           secundario
-          rotulo={`Excluir o filtro "${salvo.nome}"`}
+          rotulo={t('Excluir o filtro "{nome}"', { nome: salvo.nome })}
           ocupado={ocupado}
           onPress={async () => {
             if (await mandar('/admin/filtros/excluir', { id: salvo.id })) await aoMudar();
@@ -238,18 +242,18 @@ function SalvarFiltro({
     <View style={{ gap: 8 }}>
       <Campo
         testID="nome-filtro"
-        rotulo="Salvar esta seleção como"
+        rotulo={t('Salvar esta seleção como')}
         value={nome}
         onChangeText={setNome}
         erro={erros.nome}
-        placeholder="Ex.: Erros urgentes"
+        placeholder={t('Ex.: Erros urgentes')}
         maxLength={40}
       />
       {aviso ? <Aviso texto={aviso} /> : null}
       <Botao
         testID="salvar-filtro"
         secundario
-        rotulo="Salvar filtro"
+        rotulo={t('Salvar filtro')}
         ocupado={ocupado}
         onPress={async () => {
           if (!(await mandar('/admin/filtros/salvar', { id: novoId(), nome, filtros }))) return;
@@ -268,20 +272,30 @@ function Cartao({ chamado: c }: { chamado: ChamadoAdmin }) {
       raio={raio.bloco}
       face={styles.cartao}
       onPress={() => router.push({ pathname: '/admin/chamado', params: { id: c.id } })}
-      accessibilityLabel={`Chamado ${c.numero}, ${c.assunto}, de ${c.nome}. ${ROTULO_STATUS_ADMIN[c.status]}. Prioridade ${ROTULO_PRIORIDADE[c.prioridade]}.${c.suspeito ? ' Suspeito.' : ''}`}
+      accessibilityLabel={t('Chamado {numero}, {assunto}, de {nome}. {situacao}. Prioridade {prioridade}.{suspeito}', {
+        numero: c.numero,
+        assunto: c.assunto,
+        nome: c.nome,
+        situacao: t(ROTULO_STATUS_ADMIN[c.status]),
+        prioridade: t(ROTULO_PRIORIDADE[c.prioridade]),
+        suspeito: c.suspeito ? t(' Suspeito.') : '',
+      })}
     >
       <View style={styles.selos}>
-        <Selo rotulo={ROTULO_STATUS_ADMIN[c.status]} fundo={fundoDoStatus(c.status)} />
-        {c.prioridade !== 'normal' && <Selo rotulo={ROTULO_PRIORIDADE[c.prioridade]} fundo={fundoDaPrioridade(c.prioridade)} />}
-        {c.suspeito && <Selo rotulo="Suspeito" fundo={cor.bochecha} />}
+        <Selo rotulo={t(ROTULO_STATUS_ADMIN[c.status])} fundo={fundoDoStatus(c.status)} />
+        {c.prioridade !== 'normal' && <Selo rotulo={t(ROTULO_PRIORIDADE[c.prioridade])} fundo={fundoDaPrioridade(c.prioridade)} />}
+        {c.suspeito && <Selo rotulo={t('Suspeito')} fundo={cor.bochecha} />}
       </View>
       <Text style={styles.assunto} numberOfLines={2}>
         {c.assunto}
       </Text>
-      <Text style={styles.detalhe}>{`#${c.numero} · ${ROTULO_CATEGORIA[c.categoria]} · ${c.nome} (${c.email})`}</Text>
-      <Text
-        style={styles.detalhe}
-      >{`Última atividade em ${quando(c.atualizadoEm)} · ${c.responsavel ? `com ${c.responsavel}` : 'sem responsável'}`}</Text>
+      <Text style={styles.detalhe}>{`#${c.numero} · ${t(ROTULO_CATEGORIA[c.categoria])} · ${c.nome} (${c.email})`}</Text>
+      <Text style={styles.detalhe}>
+        {t('Última atividade em {quando} · {responsavel}', {
+          quando: quando(c.atualizadoEm),
+          responsavel: c.responsavel ? t('com {responsavel}', { responsavel: c.responsavel }) : t('sem responsável'),
+        })}
+      </Text>
     </Adesivo>
   );
 }

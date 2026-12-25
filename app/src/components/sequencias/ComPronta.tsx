@@ -4,6 +4,7 @@ import { useState, type ReactNode } from 'react';
 import { ComRecurso } from '@/components/ComRecurso';
 import { Botao, TelaConta } from '@/components/conta/Formulario';
 import { useProntas } from '@/lib/sequencias/ProntasProvider';
+import { t } from '@/lib/idioma';
 
 /** Espera a lista e trata o link de uma sequência que saiu do ar. */
 export function ComPronta({ id, children }: { id: string | undefined; children: (s: Pronta) => ReactNode }) {
@@ -16,13 +17,13 @@ export function ComPronta({ id, children }: { id: string | undefined; children: 
   if (s) return children(s);
   return (
     <TelaConta
-      titulo={prontas.dados ? 'Sequência não encontrada' : 'Sequência'}
-      apoio={prontas.dados ? 'Ela pode ter saído do ar.' : undefined}
+      titulo={prontas.dados ? t('Sequência não encontrada') : t('Sequência')}
+      apoio={prontas.dados ? t('Ela pode ter saído do ar.') : undefined}
     >
       <ComRecurso recurso={prontas}>
         {() => (
           <Botao
-            rotulo="Ver as sequências prontas"
+            rotulo={t('Ver as sequências prontas')}
             onPress={() => router.dismissTo({ pathname: '/sequencias', params: { ver: 'prontas' } })}
           />
         )}

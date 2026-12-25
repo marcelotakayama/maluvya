@@ -11,6 +11,7 @@ import { useEnvio } from '@/lib/conta/useEnvio';
 import { itemDaPose } from '@/lib/sequencias/rotulos';
 import { useSequencias } from '@/lib/sequencias/SequenciasProvider';
 import { cor, criarEstilos, fonte, raio, tam, traco } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** Põe a postura no fim de uma sequência da pessoa, ou começa outra com ela. */
 export function FolhaSequencias({ slug, nome, onFechar }: { slug: string; nome: string; onFechar: () => void }) {
@@ -32,30 +33,32 @@ export function FolhaSequencias({ slug, nome, onFechar }: { slug: string; nome: 
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onFechar} statusBarTranslucent>
-      <Pressable style={styles.fundo} onPress={onFechar} accessibilityRole="button" accessibilityLabel="Fechar" />
+      <Pressable style={styles.fundo} onPress={onFechar} accessibilityRole="button" accessibilityLabel={t('Fechar')} />
       <Animated.View entering={SlideInDown.duration(240)} style={styles.folha} accessibilityViewIsModal>
         <ScrollView contentContainerStyle={[styles.conteudo, { paddingBottom: insets.bottom + 20 }]}>
           <Text style={styles.titulo} accessibilityRole="header">
-            {posta ? 'Adicionada' : 'Adicionar a uma sequência'}
+            {posta ? t('Adicionada') : t('Adicionar a uma sequência')}
           </Text>
           {posta ? (
             <>
-              <Text testID="postura-adicionada" style={styles.texto}>{`${nome} entrou no fim de "${posta.nome}".`}</Text>
+              <Text testID="postura-adicionada" style={styles.texto}>
+                {t('{nome} entrou no fim de "{nome2}".', { nome, nome2: posta.nome })}
+              </Text>
               <Botao
-                rotulo="Abrir a sequência"
+                rotulo={t('Abrir a sequência')}
                 onPress={() => abrir(() => router.push({ pathname: '/sequencia', params: { id: posta.id } }))}
               />
-              <Link rotulo="Continuar aqui" onPress={onFechar} />
+              <Link rotulo={t('Continuar aqui')} onPress={onFechar} />
             </>
           ) : (
             <>
               {erro ? <Aviso texto={erro} /> : null}
               <Botao
                 testID="nova-com-postura"
-                rotulo="Nova sequência com esta postura"
+                rotulo={t('Nova sequência com esta postura')}
                 onPress={() => abrir(() => router.push({ pathname: '/sequencia/editar', params: { pose: slug } }))}
               />
-              {estado.status === 'carregando' && <ActivityIndicator color={cor.contorno} accessibilityLabel="Carregando" />}
+              {estado.status === 'carregando' && <ActivityIndicator color={cor.contorno} accessibilityLabel={t('Carregando')} />}
               {estado.status === 'pronto' &&
                 estado.lista.map((s) => (
                   <Pressable
@@ -65,13 +68,13 @@ export function FolhaSequencias({ slug, nome, onFechar }: { slug: string; nome: 
                     style={({ pressed }) => [styles.linha, (pressed || ocupado) && { opacity: 0.7 }]}
                     accessibilityRole="button"
                     aria-disabled={ocupado}
-                    accessibilityLabel={`Adicionar a ${s.nome}`}
+                    accessibilityLabel={t('Adicionar a {nome}', { nome: s.nome })}
                   >
                     <View style={{ flex: 1 }}>
                       <Text style={styles.nome} numberOfLines={2}>
                         {s.nome}
                       </Text>
-                      <Text style={styles.resumo}>{resumoDaSequencia(s.itens, s.descanso)}</Text>
+                      <Text style={styles.resumo}>{resumoDaSequencia(s.itens, s.descanso, t)}</Text>
                     </View>
                     <IconeMais />
                   </Pressable>

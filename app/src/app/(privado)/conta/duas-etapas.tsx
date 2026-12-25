@@ -11,6 +11,7 @@ import { PedirOutroCodigo } from '@/components/conta/PedirOutroCodigo';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** Liga e desliga a verificação em duas etapas. */
 export default function DuasEtapas() {
@@ -26,10 +27,12 @@ export default function DuasEtapas() {
       </Head>
       {recemAtivada ? (
         <TelaConta
-          titulo="Duas etapas ativadas"
-          apoio="Ao entrar de novo, a área de administração vai pedir o código do aplicativo. Se perder o celular, será preciso falar com quem cuida do servidor do Maluvya."
+          titulo={t('Duas etapas ativadas')}
+          apoio={t(
+            'Ao entrar de novo, a área de administração vai pedir o código do aplicativo. Se perder o celular, será preciso falar com quem cuida do servidor do Maluvya.',
+          )}
         >
-          <Botao testID="duas-etapas-pronto" rotulo="Concluir" onPress={() => router.dismissTo('/conta')} />
+          <Botao testID="duas-etapas-pronto" rotulo={t('Concluir')} onPress={() => router.dismissTo('/conta')} />
         </TelaConta>
       ) : novo ? (
         <Cadastrar fator={novo} aoAtivar={() => setRecemAtivada(true)} recomecar={() => setNovo(null)} />
@@ -56,7 +59,7 @@ function Senha({
   return (
     <Campo
       testID="senha"
-      rotulo="Senha"
+      rotulo={t('Senha')}
       value={value}
       onChangeText={onChangeText}
       erro={erro}
@@ -88,33 +91,37 @@ function Comecar({ aoCriar }: { aoCriar: (f: RespostaDuasEtapas) => void }) {
   if (enviado) {
     return (
       <TelaConta
-        titulo="Confirme que é você"
-        apoio={`Digite o código de 8 números enviado para ${estado.status === 'logado' ? estado.email : 'seu e-mail'}. Ele vale por 15 minutos.`}
+        titulo={t('Confirme que é você')}
+        apoio={t('Digite o código de 8 números enviado para {email}. Ele vale por 15 minutos.', {
+          email: estado.status === 'logado' ? estado.email : t('seu e-mail'),
+        })}
       >
         {aviso ? <Aviso texto={aviso} /> : null}
         {erros.senha ? <Aviso texto={erros.senha} /> : null}
         <CampoCodigo
           testID="codigo-email"
-          rotulo="Código"
+          rotulo={t('Código')}
           value={codigoEmail}
           onChangeText={setCodigoEmail}
           erro={erros.codigoEmail}
           returnKeyType="go"
           onSubmitEditing={comecar}
         />
-        <Botao testID="confirmar-email" rotulo="Continuar" onPress={comecar} ocupado={ocupado} />
+        <Botao testID="confirmar-email" rotulo={t('Continuar')} onPress={comecar} ocupado={ocupado} />
         <PedirOutroCodigo pedir={() => pedirCodigoDuasEtapas({ senha })} />
       </TelaConta>
     );
   }
   return (
     <TelaConta
-      titulo="Verificação em duas etapas"
-      apoio="Além da senha, você vai usar um código que muda a cada 30 segundos, num aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy ou outro)."
+      titulo={t('Verificação em duas etapas')}
+      apoio={t(
+        'Além da senha, você vai usar um código que muda a cada 30 segundos, num aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy ou outro).',
+      )}
     >
       {aviso ? <Aviso texto={aviso} /> : null}
       <Senha value={senha} onChangeText={setSenha} erro={erros.senha} enviar={pedir} />
-      <Botao testID="iniciar-duas-etapas" rotulo="Começar" onPress={pedir} ocupado={ocupado} />
+      <Botao testID="iniciar-duas-etapas" rotulo={t('Começar')} onPress={pedir} ocupado={ocupado} />
     </TelaConta>
   );
 }
@@ -129,11 +136,11 @@ function Cadastrar({ fator, aoAtivar, recomecar }: { fator: RespostaDuasEtapas; 
   };
   return (
     <TelaConta
-      titulo="Cadastre no aplicativo"
+      titulo={t('Cadastre no aplicativo')}
       apoio={
         Platform.OS === 'web'
-          ? 'Leia o código com o aplicativo autenticador do celular e digite abaixo os 6 números que ele mostrar.'
-          : 'Abra o aplicativo autenticador e digite abaixo os 6 números que ele mostrar.'
+          ? t('Leia o código com o aplicativo autenticador do celular e digite abaixo os 6 números que ele mostrar.')
+          : t('Abra o aplicativo autenticador e digite abaixo os 6 números que ele mostrar.')
       }
     >
       {aviso ? <Aviso texto={aviso} /> : null}
@@ -142,20 +149,20 @@ function Cadastrar({ fator, aoAtivar, recomecar }: { fator: RespostaDuasEtapas; 
           <Image
             source={{ uri: `data:image/svg+xml;utf8,${encodeURIComponent(fator.qr)}` }}
             style={styles.imagem}
-            accessibilityLabel="Código QR para o aplicativo autenticador"
+            accessibilityLabel={t('Código QR para o aplicativo autenticador')}
           />
         </View>
       ) : (
         <Botao
           testID="abrir-autenticador"
           secundario
-          rotulo="Abrir o aplicativo autenticador"
+          rotulo={t('Abrir o aplicativo autenticador')}
           onPress={() => Linking.openURL(fator.uri).catch(() => setSemApp(true))}
         />
       )}
-      {semApp ? <Aviso tipo="info" texto="Nenhum aplicativo autenticador respondeu. Instale um, ou cadastre a chave abaixo." /> : null}
+      {semApp ? <Aviso tipo="info" texto={t('Nenhum aplicativo autenticador respondeu. Instale um, ou cadastre a chave abaixo.')} /> : null}
       <View style={styles.chave}>
-        <Text style={styles.rotulo}>Ou digite esta chave no aplicativo</Text>
+        <Text style={styles.rotulo}>{t('Ou digite esta chave no aplicativo')}</Text>
         <Text selectable testID="chave-fator" style={styles.valor}>
           {fator.segredo.replace(/(.{4})(?=.)/g, '$1 ')}
         </Text>
@@ -163,15 +170,15 @@ function Cadastrar({ fator, aoAtivar, recomecar }: { fator: RespostaDuasEtapas; 
       <CampoCodigo
         testID="codigo-fator"
         numeros={6}
-        rotulo="Código do aplicativo"
+        rotulo={t('Código do aplicativo')}
         value={codigo}
         onChangeText={setCodigo}
         erro={erros.codigo}
         returnKeyType="go"
         onSubmitEditing={confirmar}
       />
-      <Botao testID="confirmar-fator" rotulo="Ativar" onPress={confirmar} ocupado={ocupado} />
-      <Link rotulo="Começar de novo" onPress={recomecar} />
+      <Botao testID="confirmar-fator" rotulo={t('Ativar')} onPress={confirmar} ocupado={ocupado} />
+      <Link rotulo={t('Começar de novo')} onPress={recomecar} />
     </TelaConta>
   );
 }
@@ -187,13 +194,15 @@ function Desativar() {
   };
   return (
     <TelaConta
-      titulo="Duas etapas ativadas"
-      apoio={`Vai trocar de celular? Desative aqui e ative de novo no aparelho novo.${admin ? ' Enquanto estiver desativada, a área de administração fica fechada.' : ''}`}
+      titulo={t('Duas etapas ativadas')}
+      apoio={t('Vai trocar de celular? Desative aqui e ative de novo no aparelho novo.{admin}', {
+        admin: admin ? t(' Enquanto estiver desativada, a área de administração fica fechada.') : '',
+      })}
     >
       {aviso ? <Aviso texto={aviso} /> : null}
       <Senha value={senha} onChangeText={setSenha} erro={erros.senha} />
       <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
-      <Botao testID="desativar-duas-etapas" secundario rotulo="Desativar" onPress={desativar} ocupado={ocupado} />
+      <Botao testID="desativar-duas-etapas" secundario rotulo={t('Desativar')} onPress={desativar} ocupado={ocupado} />
     </TelaConta>
   );
 }

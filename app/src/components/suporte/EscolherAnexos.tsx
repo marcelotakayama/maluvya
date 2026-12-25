@@ -3,6 +3,7 @@ import { IconeAnexo, IconeCheck, IconeFechar } from '@/components/Icones';
 import { tamanhoLegivel } from '@/lib/suporte/rotulos';
 import type { Anexos } from '@/lib/suporte/useAnexos';
 import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 export function EscolherAnexos({ anexos, erro }: { anexos: Anexos; erro?: string }) {
   return (
@@ -10,7 +11,7 @@ export function EscolherAnexos({ anexos, erro }: { anexos: Anexos; erro?: string
       {anexos.lista.map((a) => (
         <View key={a.chave} style={styles.item} testID={`anexo-${a.status}`}>
           {a.status === 'enviando' ? (
-            <ActivityIndicator color={cor.contorno} accessibilityLabel="Enviando" />
+            <ActivityIndicator color={cor.contorno} accessibilityLabel={t('Enviando')} />
           ) : a.status === 'pronto' ? (
             <IconeCheck />
           ) : null}
@@ -24,7 +25,7 @@ export function EscolherAnexos({ anexos, erro }: { anexos: Anexos; erro?: string
             onPress={() => anexos.remover(a.chave)}
             style={styles.remover}
             accessibilityRole="button"
-            accessibilityLabel={`Remover ${a.nome}`}
+            accessibilityLabel={t('Remover {nome}', { nome: a.nome })}
           >
             <IconeFechar />
           </Pressable>
@@ -33,9 +34,9 @@ export function EscolherAnexos({ anexos, erro }: { anexos: Anexos; erro?: string
       {erro ? <Text style={styles.erro}>{erro}</Text> : null}
       <Pressable testID="anexar" onPress={() => void anexos.escolher()} style={styles.anexar} accessibilityRole="button">
         <IconeAnexo />
-        <Text style={styles.nome}>Anexar arquivos</Text>
+        <Text style={styles.nome}>{t('Anexar arquivos')}</Text>
       </Pressable>
-      <Text style={styles.dica}>Opcional. Até 5: imagem ou PDF de até 10 MB, vídeo de até 50 MB.</Text>
+      <Text style={styles.dica}>{t('Opcional. Até 5: imagem ou PDF de até 10 MB, vídeo de até 50 MB.')}</Text>
     </View>
   );
 }
