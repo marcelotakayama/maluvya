@@ -51,6 +51,15 @@ describe('lerJson/2', () => {
     assert.deepEqual(await lerJson(post(emPedacos(3, 10))), ok({ a: 1 }));
   });
 
+  it('conexão que cai no meio do corpo é pedido inválido, e não erro do serviço', async () => {
+    const cortado = new ReadableStream<Uint8Array>({
+      pull(c) {
+        c.error(new Error('aborted'));
+      },
+    });
+    assert.deepEqual(await lerJson(post(cortado)), falha('invalido'));
+  });
+
   it('o limite pode ser ajustado', async () => {
     assert.deepEqual(await lerJson(post('{"a":1}'), 3), falha('grande'));
   });

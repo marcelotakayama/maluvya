@@ -18,6 +18,31 @@ export async function bancoNoAr(sql: Banco, prazoMs = 3000): Promise<boolean> {
   }
 }
 
+const filas = new Map<string, Promise<void>>();
+
+/**
+ * Roda `fn` numa transação, um pedido por vez para cada `chave` (a trava do Postgres vale entre
+ * instâncias). Quem espera nesta instância espera sem conexão: uma rajada de uma pessoa não ocupa o
+ * pool inteiro. Não chame de dentro da própria fila.
+ */
+export async function emFila<T>(sql: Banco, chave: string, fn: (tx: postgres.TransactionSql) => Promise<T>): Promise<T> {
+  const anterior = filas.get(chave) ?? Promise.resolve();
+  const minha = anterior.then(() =>
+    (sql as postgres.Sql).begin(async (tx) => {
+      await tx`select pg_advisory_xact_lock(hashtextextended(${chave}, 0))`;
+      return fn(tx);
+    }),
+  );
+  const acabou = () => {};
+  const fim = minha.then(acabou, acabou);
+  filas.set(chave, fim);
+  try {
+    return (await minha) as T;
+  } finally {
+    if (filas.get(chave) === fim) filas.delete(chave);
+  }
+}
+
 /** Papel do Postgres (não confundir com o papel do usuário no app). */
 export type PapelBanco = 'authenticated' | 'service_role';
 

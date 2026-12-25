@@ -109,16 +109,18 @@ export const CampoTexto = ({ style, ...resto }: CampoProps) => (
   <Campo multiline textAlignVertical="top" style={[{ minHeight: 120, paddingVertical: 14, lineHeight: 24 }, style]} {...resto} />
 );
 
-/** Código de 6 números que chega por e-mail. */
-export function CampoCodigo({ onChangeText, ...resto }: Omit<CampoProps, 'onChangeText'> & { onChangeText: (codigo: string) => void }) {
+type CodigoProps = Omit<CampoProps, 'onChangeText'> & { onChangeText: (codigo: string) => void; numeros?: number };
+
+/** Código que chega por e-mail (8 números) ou do aplicativo autenticador (6). */
+export function CampoCodigo({ onChangeText, numeros = 8, ...resto }: CodigoProps) {
   return (
     <Campo
-      onChangeText={(t) => onChangeText(t.replace(/\D/g, '').slice(0, 6))}
+      onChangeText={(t) => onChangeText(t.replace(/\D/g, '').slice(0, numeros))}
       keyboardType="number-pad"
       autoComplete="one-time-code"
       textContentType="oneTimeCode"
-      maxLength={6}
-      style={{ fontSize: 26, letterSpacing: 8 }}
+      maxLength={numeros}
+      style={{ fontSize: 26, letterSpacing: 6 }}
       {...resto}
     />
   );

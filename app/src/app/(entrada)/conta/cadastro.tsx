@@ -37,7 +37,7 @@ export default function Cadastro() {
       <Head>
         <meta name="robots" content="noindex" />
       </Head>
-      <TelaConta titulo="Criar conta" apoio="Vamos mandar um código de 6 números para confirmar seu e-mail.">
+      <TelaConta titulo="Criar conta" apoio="Vamos mandar um código de 8 números para confirmar seu e-mail.">
         {aviso ? <Aviso texto={aviso} /> : null}
         <Campo
           testID="nome"

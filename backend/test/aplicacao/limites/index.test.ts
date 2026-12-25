@@ -22,6 +22,12 @@ describe('criarLimites/2 · consumir', () => {
     assert.deepEqual(chamadas, [['consumir', await chaveDoLimite('email', 'ana@example.com'), 5, 900]]);
   });
 
+  it('uma chave pode ter a própria janela', async () => {
+    const { r, chamadas } = repo();
+    await criarLimites(r, 900).consumir('troca', 'u', 1, 65);
+    assert.equal(chamadas[0]?.[3], 65);
+  });
+
   it('devolve false quando o limite foi atingido', async () => {
     const { r } = repo({ consumir: async () => false });
     assert.equal(await criarLimites(r, 900).consumir('ip', '10.0.0.1', 60), false);

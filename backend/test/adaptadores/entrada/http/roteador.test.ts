@@ -135,10 +135,10 @@ describe('POST /contas/reenviar', () => {
 });
 
 describe('POST /contas/verificar e /contas/entrar', () => {
-  const s = sessao({ acesso: 'at', renovacao: 'rt', expiraEm: 900 });
+  const s = sessao({ acesso: 'at', renovacao: 'rt', expiraEm: 900, usuario: usuario({ fatorId: null, forte: false }) });
   const deps = () => depsFalsas({ auth: authFalso({ verificarCodigo: async () => ok(s), entrarComSenha: async () => ok(s) }) });
   const entradas = {
-    '/contas/verificar': { email: 'ana@example.com', codigo: '123456', senha: 'x' },
+    '/contas/verificar': { email: 'ana@example.com', codigo: '12345678', senha: 'x' },
     '/contas/entrar': { email: 'ana@example.com', senha: 'x' },
   };
 
@@ -150,7 +150,7 @@ describe('POST /contas/verificar e /contas/entrar', () => {
         email: s.usuario.email,
         perfil: perfil(),
         aceitePendente: false,
-        duasEtapas: 'confirmado',
+        duasEtapas: 'nenhum',
       });
       assert.equal(r.cookies.length, 2);
       assert.ok(r.cookies.every((c) => c.includes('HttpOnly')));
@@ -263,13 +263,44 @@ describe('POST /contas/sair', () => {
   it('nativo: revoga o token do Bearer', async () => {
     const deps = depsFalsas();
     await chamar(pedido('/contas/sair', { corpo: {}, origem: null, bearer: 'at' }), deps);
-    assert.deepEqual(deps.auth.chamadas, [['encerrarSessoes', 'at', 'local']]);
+    assert.deepEqual(deps.auth.chamadas.at(-1), ['encerrarSessoes', 'at', 'local']);
+  });
+
+  it('nativo com o token de acesso vencido: usa o de renovação que veio no corpo', async () => {
+    const deps = depsFalsas({
+      auth: authFalso({ usuarioDoToken: async () => falha({ status: 401 }), renovar: async () => ok(sessao({ acesso: 'novo' })) }),
+    });
+    const r = await chamar(pedido('/contas/sair', { corpo: { renovacao: 'rt' }, origem: null, bearer: 'velho' }), deps);
+    assert.deepEqual([r.corpo, r.cookies], [{ ok: true }, []]);
+    assert.deepEqual(deps.auth.chamadas.slice(1), [
+      ['renovar', 'rt'],
+      ['encerrarSessoes', 'novo', 'local'],
+    ]);
+  });
+
+  it('nativo com corpo ruim ainda sai', async () => {
+    for (const corpo of ['x', 'null', { renovacao: 1 }]) {
+      const deps = depsFalsas();
+      const r = await chamar(pedido('/contas/sair', { corpo, origem: null, bearer: 'at' }), deps);
+      assert.deepEqual([r.corpo, deps.auth.chamadas.at(-1)], [{ ok: true }, ['encerrarSessoes', 'at', 'local']]);
+    }
   });
 
   it('nativo sem Bearer: nada a revogar', async () => {
     const deps = depsFalsas();
     const r = await chamar(pedido('/contas/sair', { corpo: {}, origem: null }), deps);
     assert.deepEqual([r.corpo, deps.auth.chamadas], [{ ok: true }, []]);
+  });
+});
+
+describe('cookies com o prefixo __Host-', () => {
+  const app = (deps: DepsFalsas) => criarRoteador(deps, configTeste({ cookieHost: true, caminhoCookie: '/' }));
+  it('grava, lê e apaga com o prefixo, e não aceita o cookie sem ele', async () => {
+    const entrou = await lerResposta(await app(depsFalsas())(pedido('/contas/entrar', { corpo: { email: 'a@example.com', senha: 'x' } })));
+    assert.ok(entrou.cookies.length === 2 && entrou.cookies.every((c) => c.startsWith('__Host-mlv_') && c.includes('; Path=/;')));
+    const sessaoCom = async (cookies: Record<string, string>) =>
+      (await lerResposta(await app(depsFalsas())(pedido('/contas/sessao', { cookies })))).corpo?.logado;
+    assert.deepEqual([await sessaoCom({ '__Host-mlv_at': 'at' }), await sessaoCom({ mlv_at: 'at' })], [true, false]);
   });
 });
 
@@ -300,7 +331,7 @@ describe('Auth fora do ar', () => {
 });
 
 describe('POST /contas/recuperar e /contas/redefinir', () => {
-  const corpo = { email: 'a@example.com', codigo: '123456', senha: 'uma senha nova' };
+  const corpo = { email: 'a@example.com', codigo: '12345678', senha: 'uma senha nova' };
   it('recuperar: ok; e-mail inválido e JSON quebrado: 400', async () => {
     assert.deepEqual((await chamar(pedido('/contas/recuperar', { corpo }))).corpo, { ok: true });
     for (const c of [{}, '{']) assert.equal((await chamar(pedido('/contas/recuperar', { corpo: c }))).status, 400);
@@ -318,7 +349,7 @@ describe('rotas com sessão', () => {
   const corpos = {
     '/contas/senha': { senhaAtual: 'x', senhaNova: 'uma senha nova' },
     '/contas/email': { novoEmail: 'nova@example.com', senha: 'x' },
-    '/contas/email/confirmar': { novoEmail: 'nova@example.com', codigoAtual: '111111', codigoNovo: '222222' },
+    '/contas/email/confirmar': { novoEmail: 'nova@example.com', codigoAtual: '11111111', codigoNovo: '22222222' },
     '/contas/perfil': { nome: 'Bia' },
     '/contas/aceite': { aceite: true },
     '/contas/excluir': { senha: 'x' },
@@ -373,6 +404,14 @@ describe('limite geral por IP', () => {
     assert.deepEqual(deps.auth.chamadas, []);
     assert.equal((await criarRoteador(deps, configTeste())(pedido('/saude'))).status, 200);
   });
+  it('em IPv6, conta a rede /64, aqui e no limite das rotas de entrada', async () => {
+    const vistos: string[] = [];
+    const deps = depsFalsas({ cabeNoLimiteGeral: (ip) => (vistos.push(ip), true) });
+    const app = criarRoteador(deps, configTeste({ limiteIp: 1 }));
+    const pedir = (ip: string) => app(pedido('/contas/reenviar', { corpo: { email: 'a@example.com' }, ip }));
+    assert.deepEqual([(await pedir('2001:db8:1:2::1')).status, (await pedir('2001:db8:1:2:ffff::9')).status], [200, 429]);
+    assert.deepEqual([...new Set(vistos)], ['2001:db8:1:2::/64']);
+  });
 });
 
 describe('verificação em duas etapas', () => {
@@ -381,7 +420,8 @@ describe('verificação em duas etapas', () => {
   const semFator = usuario({ fatorId: null, forte: false });
   it('inicia, confirma (com sessão nova) e desativa', async () => {
     const deps = depsFalsas({ auth: authFalso({ usuarioDoToken: async () => ok(semFator) }) });
-    const inicio = await chamar(deps, '/contas/duas-etapas/iniciar', { senha: 's' });
+    assert.deepEqual((await chamar(deps, '/contas/duas-etapas/codigo', { senha: 's' })).corpo, { ok: true });
+    const inicio = await chamar(deps, '/contas/duas-etapas/iniciar', { senha: 's', codigoEmail: '12345678' });
     assert.deepEqual([inicio.status, Object.keys(inicio.corpo!)], [200, ['fatorId', 'segredo', 'uri', 'qr']]);
     const fim = await chamar(deps, '/contas/duas-etapas/confirmar', { codigo: '123456', fatorId: inicio.corpo!.fatorId });
     assert.deepEqual([fim.status, fim.corpo?.duasEtapas, fim.cookies.length], [200, 'confirmado', 2]);

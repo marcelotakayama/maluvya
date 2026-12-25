@@ -2,17 +2,23 @@ import { falha, ok } from '../../dominio/compartilhado/resultado.ts';
 import { DOCUMENTOS_VIGENTES, eraAMesmaSenha, esquemas, traduzirErroAuth, validar } from '../../dominio/contas/regras.ts';
 import type { ResultadoConta, Usuario } from '../../dominio/contas/tipos.ts';
 import {
+  acertou,
   confirmarSenha,
   dadosDaConta,
   encerrarOutras,
   falhaDoCodigo,
   logada,
   nada,
+  semPressa,
   senhaVazada,
+  tentar,
   type ContaLogada,
   type DadosDaConta,
 } from './comum.ts';
 import type { DepsContas } from './portas.ts';
+
+/** Segundos entre dois pedidos de troca de e-mail: um pouco mais que a espera do próprio Auth. */
+const ESPERA_DA_TROCA = 65;
 
 // Conta de quem está logado. `usuario` vem sempre da sessão, nunca do pedido.
 
@@ -41,7 +47,8 @@ export async function trocarSenha(deps: DepsContas, usuario: Usuario, entrada: u
 /**
  * Pede a troca de e-mail: um código vai para o endereço atual e outro para o novo. Se o novo
  * já tem conta, a resposta é a mesma e o endereço atual recebe um código sem uso: quem pediu
- * não descobre que o outro e-mail está cadastrado.
+ * não descobre que o outro e-mail está cadastrado. A espera entre pedidos é contada aqui, igual nos
+ * dois casos: no Auth são duas contas separadas, e a diferença entregaria a resposta.
  */
 export async function trocarEmail(deps: DepsContas, usuario: Usuario, entrada: unknown): Promise<ResultadoConta<null>> {
   const v = validar(esquemas.trocarEmail, entrada);
@@ -53,8 +60,14 @@ export async function trocarEmail(deps: DepsContas, usuario: Usuario, entrada: u
   const s = await confirmarSenha(deps, usuario, v.valor, 'senha');
   if (!s.ok) return s;
 
-  let r = await deps.auth.pedirTrocaEmail(s.valor.acesso, novoEmail);
-  if (!r.ok && r.erro.codigo === 'email_exists') r = await deps.auth.enviarCodigoIsca(s.valor.acesso);
+  if (!(await deps.limites.consumir('troca', usuario.id, 1, ESPERA_DA_TROCA)) || !(await tentar(deps, 'envio', novoEmail))) {
+    await deps.auth.encerrarSessoes(s.valor.acesso, 'local');
+    return falha({ codigo: 'muitas_tentativas' });
+  }
+  const r = await semPressa(deps, async () => {
+    const pedido = await deps.auth.pedirTrocaEmail(s.valor.acesso, novoEmail);
+    return !pedido.ok && pedido.erro.codigo === 'email_exists' ? deps.auth.enviarCodigoIsca(s.valor.acesso) : pedido;
+  });
   // A sessão aberta só para conferir a senha não fica para trás.
   await deps.auth.encerrarSessoes(s.valor.acesso, 'local');
   if (r.ok) return nada;
@@ -71,7 +84,7 @@ export async function confirmarEmail(deps: DepsContas, usuario: Usuario, entrada
   const v = validar(esquemas.confirmarEmail, entrada);
   if (!v.ok) return v;
   const { novoEmail, codigoAtual, codigoNovo } = v.valor;
-  if (!(await deps.limites.consumir('email', usuario.email, deps.limiteEmail))) return falha({ codigo: 'muitas_tentativas' });
+  if (!(await tentar(deps, 'codigo', usuario.email))) return falha({ codigo: 'muitas_tentativas' });
 
   const atual = await deps.auth.confirmarTrocaEmail(usuario.email, codigoAtual);
   const novo = await deps.auth.confirmarTrocaEmail(novoEmail, codigoNovo);
@@ -82,7 +95,7 @@ export async function confirmarEmail(deps: DepsContas, usuario: Usuario, entrada
     await deps.auth.encerrarSessoes(sessao.acesso, 'local');
     return falha({ codigo: 'codigo_invalido' });
   }
-  await deps.limites.limpar('email', usuario.email);
+  await acertou(deps, 'codigo', usuario.email);
   await encerrarOutras(deps, sessao.acesso, 'confirmar e-mail');
   return ok(await logada(deps, sessao));
 }

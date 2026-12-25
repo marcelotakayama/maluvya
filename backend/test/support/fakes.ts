@@ -1,5 +1,5 @@
 // Dublês das dependências dos contextos. Cada um grava as chamadas para o teste conferir.
-import type { DepsApi } from '../../src/adaptadores/entrada/http/sessao.ts';
+import type { DepsPedido } from '../../src/adaptadores/entrada/http/sessao.ts';
 import type { Auditoria } from '../../src/aplicacao/auditoria/portas.ts';
 import type { Limites, TipoLimite } from '../../src/aplicacao/limites/index.ts';
 import type { DepsContas, PortaAuth, RepoPerfis, VerificadorSenha } from '../../src/aplicacao/contas/index.ts';
@@ -43,7 +43,9 @@ export function authFalso(sobre: Partial<PortaAuth> = {}): PortaAuth & { chamada
   const padrao: PortaAuth = {
     cadastrar: async () => ok(null),
     reenviarCodigo: async () => ok(null),
-    verificarCodigo: async () => ok(sessao()),
+    enviarCodigoAcesso: async () => ok(null),
+    // Quem confirma o cadastro ainda não tem autenticador.
+    verificarCodigo: async () => ok(sessao({ usuario: usuario({ fatorId: null, forte: false }) })),
     recuperarSenha: async () => ok(null),
     verificarRecuperacao: async () => ok(sessao()),
     pedirTrocaEmail: async () => ok(null),
@@ -112,14 +114,16 @@ export function sequenciasFalsas(
     lista.set(d.id, sequencia(d));
     return sequencia(d);
   };
+  const repo = {} as RepoSequencias & { chamadas: Chamada[] };
   const padrao: RepoSequencias = {
+    emFila: (_u, fn) => fn(repo),
     listar: async () => [...lista.values()],
     alterar: async (u, d) => (lista.has(d.id) ? guardar(u, d) : null),
     criar: guardar,
     quantas: async () => lista.size,
     excluir: async (_u, id) => void lista.delete(id),
   };
-  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
 /** Favoritos de uma pessoa só; por padrão, nenhum, e toda sequência pronta está no ar. */
@@ -128,20 +132,25 @@ export function favoritosFalsos(
   sobre: Partial<RepoFavoritos> = {},
 ): RepoFavoritos & { chamadas: Chamada[] } {
   const chamadas: Chamada[] = [];
+  const repo = {} as RepoFavoritos & { chamadas: Chamada[] };
   const padrao: RepoFavoritos = {
+    emFila: (_u, fn) => fn(repo),
     listar: async () => ({ posturas: [], prontas: [], ...iniciais }),
     quantos: async () => 0,
     prontaNoAr: async () => true,
     marcar: async () => {},
     desmarcar: async () => {},
   };
-  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
 /** Publicações: por padrão, nenhuma existe ainda. */
 export function publicacoesFalsas(sobre: Partial<RepoPublicacoes> = {}): RepoPublicacoes & { chamadas: Chamada[] } {
   const chamadas: Chamada[] = [];
+  const repo = {} as RepoPublicacoes & { chamadas: Chamada[] };
   const padrao: RepoPublicacoes = {
+    emFila: (_u, fn) => fn(repo),
+    nomeDe: async () => 'Paula Prof',
     prontas: async () => [],
     minhas: async () => [publicacao()],
     paraRevisao: async () => [publicacao()],
@@ -153,7 +162,7 @@ export function publicacoesFalsas(sobre: Partial<RepoPublicacoes> = {}): RepoPub
     retirar: async (id, mensagem) => publicacao({ id, mensagem, status: 'retirada' }),
     excluir: async () => {},
   };
-  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
 /** Chamados: por padrão a pessoa tem o chamado pedido, aberto, e pode tudo. */
@@ -236,7 +245,7 @@ export type DepsFalsas = DepsContas & {
   limites: ReturnType<typeof limitesFalsos>;
 };
 
-export function depsFalsas(sobre: Partial<DepsApi> = {}): DepsFalsas {
+export function depsFalsas(sobre: Partial<DepsPedido> = {}): DepsFalsas {
   return {
     bancoNoAr: async () => true,
     cabeNoLimiteGeral: () => true,
@@ -251,7 +260,10 @@ export function depsFalsas(sobre: Partial<DepsApi> = {}): DepsFalsas {
     perfis: perfisFalsos(),
     limites: limitesFalsos(),
     senhas: senhasFalsas(),
+    ip: '10.0.0.1',
     limiteEmail: 5,
+    limiteConta: 50,
+    tempoDeEnvio: 0,
     ...sobre,
   } as DepsFalsas;
 }

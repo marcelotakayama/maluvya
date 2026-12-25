@@ -21,6 +21,7 @@ describe('criarRepoPapeis/1 · trocar', () => {
     const repo = criarRepoPapeis(tx);
     const adm = await criarUsuario(tx);
     const bia = await criarUsuario(tx);
+    await repo.trocar(null, adm.id, 'admin');
     assert.equal(await repo.trocar(adm.id, bia.id, 'professor'), 'aluno');
     assert.equal(await repo.papelDe(bia.id), 'professor');
     const [t] = await tx`select de::text, para::text, por from public.trocas_papel where usuario_id = ${bia.id}`;
@@ -31,6 +32,24 @@ describe('criarRepoPapeis/1 · trocar', () => {
     assert.equal(await criarRepoPapeis(tx).trocar(null, bia.id, 'admin'), 'aluno');
     const [t] = await tx`select por from public.trocas_papel where usuario_id = ${bia.id}`;
     assert.equal(t?.por, null);
+  });
+  itComBanco('quem deixou de ser admin enquanto esperava não troca ninguém', async (tx) => {
+    const repo = criarRepoPapeis(tx);
+    const [ex, bia] = [await criarUsuario(tx), await criarUsuario(tx)];
+    assert.equal(await repo.trocar(ex.id, bia.id, 'admin'), 'sem_permissao');
+    assert.equal(await repo.papelDe(bia.id), 'aluno');
+  });
+  itComBanco('o último admin não é rebaixado, nem pelo sistema', async (tx) => {
+    const repo = criarRepoPapeis(tx);
+    const ana = await criarUsuario(tx);
+    await repo.trocar(null, ana.id, 'admin');
+    await tx`update public.perfis set papel = 'aluno' where papel = 'admin' and id <> ${ana.id}`;
+    assert.equal(await repo.trocar(null, ana.id, 'aluno'), 'ultimo_admin');
+    assert.equal(await repo.papelDe(ana.id), 'admin');
+  });
+  itComBanco('outro erro do banco não vira regra', async (tx) => {
+    const ana = await criarUsuario(tx);
+    await assert.rejects(criarRepoPapeis(tx).trocar(ana.id, ana.id, 'admin'), /proprio_papel/);
   });
   itComBanco('usuário inexistente devolve null', async (tx) => {
     assert.equal(await criarRepoPapeis(tx).trocar(null, NINGUEM, 'admin'), null);

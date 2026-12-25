@@ -73,6 +73,11 @@ describe('prepararAnexo/3', () => {
     const guardado = chamou(d, 'guardarAnexo')[0]?.[2] as { id: string; caminho: string };
     assert.ok(r.ok && r.valor.id === guardado.id && r.valor.url.endsWith(guardado.caminho) && guardado.caminho !== guardado.id);
   });
+  it('com o atendimento suspenso, não reserva nada', async () => {
+    const d = deps({ situacao: async () => situacao({ bloqueado: true }) });
+    assert.equal(codigo(await s.prepararAnexo(d, EU, arquivo)), 'suporte_bloqueado');
+    assert.deepEqual([chamou(d, 'guardarAnexo'), d.armazem.chamadas], [[], []]);
+  });
   it('tipo proibido, limite do dia e serviço fora', async () => {
     assert.equal(codigo(await s.prepararAnexo(deps(), EU, { ...arquivo, tipo: 'text/html' })), 'dados_invalidos');
     const cheio = deps({ anexosNoDia: async () => 20 });
@@ -174,6 +179,14 @@ describe('responderChamado/3', () => {
     assert.equal(await com({ ler: async () => null }), 'inexistente');
     assert.equal(await com({}, resposta({ texto: '' })), 'dados_invalidos');
   });
+  it('reabrir um resolvido respeita o limite de chamados em andamento; responder um em andamento, não', async () => {
+    const com = (status: 'resolvido' | 'aberto') =>
+      deps({ ler: async () => chamado({ id, status }), situacao: async () => situacao({ emAndamento: 5 }) });
+    const d = com('resolvido');
+    assert.equal(codigo(await s.responderChamado(d, EU, resposta())), 'limite_chamados');
+    assert.deepEqual(chamou(d, 'acrescentar'), []);
+    assert.equal(codigo(await s.responderChamado(com('aberto'), EU, resposta())), 'ok');
+  });
   it('chamado que some enquanto a pessoa escreve: encerrado', async () => {
     let n = 0;
     assert.equal(
@@ -188,6 +201,15 @@ describe('resolverChamado/3', () => {
     const d = deps();
     assert.equal(codigo(await s.resolverChamado(d, EU, { id })), 'ok');
     assert.deepEqual(chamou(d, 'alterar'), [['alterar', id, { status: 'resolvido', mexeu: true }]]);
+  });
+  it('lê e grava dentro da fila: um spam marcado antes não vira resolvido', async () => {
+    let naFila = false;
+    const d = deps({
+      emFila: (_u, fn) => ((naFila = true), fn(d.suporte)),
+      ler: async () => chamado({ id, status: naFila ? 'spam' : 'aberto' }),
+    });
+    assert.equal(codigo(await s.resolverChamado(d, EU, { id })), 'chamado_encerrado');
+    assert.deepEqual(chamou(d, 'alterar'), []);
   });
   it('encerrado, de outra pessoa ou inválido: recusa', async () => {
     assert.equal(
@@ -380,6 +402,16 @@ describe('registro do que o admin faz', () => {
 });
 
 describe('dois admins ao mesmo tempo', () => {
+  it('responder e alterar entram na fila de quem abriu o chamado, a mesma das respostas dela', async () => {
+    const d = deps();
+    await s.atenderChamado(d, 'adm', resposta({ interna: false }));
+    await s.alterarChamado(d, 'adm', { id, status: 'resolvido' });
+    const dona = chamadoAdmin().pessoa.id;
+    assert.deepEqual(
+      chamou(d, 'emFila').map(([, u]) => u),
+      [dona, dona],
+    );
+  });
   it('conta os spams de dentro da fila, e não os de quando a tela abriu', async () => {
     const pessoa = chamadoAdmin().pessoa;
     // Na primeira leitura havia 1 spam; na fila, outro admin já marcou o segundo.

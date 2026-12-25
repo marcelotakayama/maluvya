@@ -3,7 +3,9 @@ import type {
   PedidoConfirmarDuasEtapas,
   PedidoConfirmarEmail,
   PedidoExcluir,
+  PedidoIniciarDuasEtapas,
   PedidoRedefinir,
+  PedidoSair,
   PedidoTrocarEmail,
   PedidoTrocarSenha,
   RespostaDados,
@@ -14,7 +16,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { Platform } from 'react-native';
 import { chamarApi, type RespostaApi } from './api';
 import { contaDisponivel } from './config';
-import { apagarSessao, chamarComSessao, gravarSessao, lerSessao } from './sessaoNativa';
+import { apagarSessao, chamarComSessao, gravarSessao, lerSessao, vezDaSessao } from './sessaoNativa';
 import type { DadosCadastro, EstadoConta, RespostaSessao, Resultado } from './tipos';
 
 type Conta = {
@@ -38,7 +40,9 @@ type Conta = {
   aceitarDocumentos: (aceite: boolean) => Promise<Resultado>;
   exportarDados: () => Promise<RespostaApi<RespostaDados>>;
   excluirConta: (p: PedidoExcluir) => Promise<Resultado>;
-  iniciarDuasEtapas: (p: PedidoComSenha) => Promise<RespostaApi<RespostaDuasEtapas>>;
+  /** Pede o código por e-mail que `iniciarDuasEtapas` exige. */
+  pedirCodigoDuasEtapas: (p: PedidoComSenha) => Promise<Resultado>;
+  iniciarDuasEtapas: (p: PedidoIniciarDuasEtapas) => Promise<RespostaApi<RespostaDuasEtapas>>;
   /** Ativa as duas etapas ou, já ativas, conclui a segunda etapa desta sessão. */
   confirmarDuasEtapas: (p: PedidoConfirmarDuasEtapas) => Promise<Resultado>;
   desativarDuasEtapas: (p: PedidoComSenha) => Promise<Resultado>;
@@ -66,18 +70,22 @@ const OK: Resultado = { ok: true };
 /** Nativo: guarda os tokens novos, se vieram, e os dados que o app mostra offline. */
 async function guardarDados(d: Extract<RespostaSessao, { logado: true }>): Promise<void> {
   if (web) return;
+  const vez = vezDaSessao();
   const { email, perfil, aceitePendente, duasEtapas } = d;
   const tokens = d.sessao ?? (await lerSessao());
   if (tokens)
-    await gravarSessao({
-      acesso: tokens.acesso,
-      renovacao: tokens.renovacao,
-      expiraEm: tokens.expiraEm,
-      email,
-      perfil,
-      aceitePendente,
-      duasEtapas,
-    });
+    await gravarSessao(
+      {
+        acesso: tokens.acesso,
+        renovacao: tokens.renovacao,
+        expiraEm: tokens.expiraEm,
+        email,
+        perfil,
+        aceitePendente,
+        duasEtapas,
+      },
+      vez,
+    );
 }
 
 type Pendente = { email: string; senha: string; nome?: string };
@@ -103,6 +111,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
 
   /** Só a API dizendo que a sessão não vale apaga a sessão; qualquer outra falha a mantém. */
   const conferirSessao = useCallback(async () => {
+    const vez = vezDaSessao();
     const guardada = web ? null : await lerSessao();
     if (!web && !guardada) return mudar({ status: 'anonimo' });
     // Nativo: abre com o último perfil conhecido (funciona offline) e confirma com a API.
@@ -111,9 +120,13 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       mudar({ status: 'logado', email, perfil, aceitePendente, duasEtapas });
     }
     const r = await chamarComSessao<RespostaSessao>('/contas/sessao');
+    // A pessoa saiu enquanto a resposta vinha: a tela já está certa.
+    if (vez !== vezDaSessao()) return;
     if (r.ok) {
-      if (r.dados.logado) await guardarDados(r.dados);
-      else if (!web) await apagarSessao();
+      if (r.dados.logado) {
+        await guardarDados(r.dados);
+        if (vez !== vezDaSessao()) return;
+      } else if (!web) await apagarSessao();
       return mudar(estadoDaResposta(r.dados));
     }
     if (r.erro === 'nao_autenticado') {
@@ -134,7 +147,9 @@ export function ContaProvider({ children }: { children: ReactNode }) {
   /** Resposta com os dados da conta: no nativo guarda tokens e dados; nas duas, atualiza a tela. */
   const aplicarLogin = useCallback(async (r: RespostaApi<RespostaSessao>): Promise<Resultado> => {
     if (!r.ok) return r;
+    const vez = vezDaSessao();
     if (r.dados.logado) await guardarDados(r.dados);
+    if (vez !== vezDaSessao()) return { ok: false, erro: 'sem_conexao' };
     setEstado(estadoDaResposta(r.dados));
     return OK;
   }, []);
@@ -183,13 +198,16 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       // continua no navegador, então a tela não pode dizer que saiu.
       const r = await chamarApi('/contas/sair', {});
       if (!r.ok) return r;
-    } else {
-      // Apaga a sessão local primeiro: sai mesmo offline. A revogação no servidor é melhor esforço.
-      const s = await lerSessao();
       await apagarSessao();
-      if (s) await chamarApi('/contas/sair', {}, s.acesso);
+      setEstado({ status: 'anonimo', saiu: true });
+      return OK;
     }
+    // Apaga a sessão local e troca a tela primeiro: sai mesmo offline. A revogação no servidor é melhor
+    // esforço, e leva o token de renovação porque o de acesso pode ter vencido.
+    const s = await lerSessao();
+    await apagarSessao();
     setEstado({ status: 'anonimo', saiu: true });
+    if (s) await chamarApi('/contas/sair', { renovacao: s.renovacao } satisfies PedidoSair, s.acesso);
     return OK;
   }, []);
 
@@ -218,7 +236,11 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       confirmarEmail: async (p: PedidoConfirmarEmail) => aplicarLogin(await comSessao<RespostaSessao>('/contas/email/confirmar', p)),
       mudarNome: async (nome: string) => aplicarLogin(await comSessao<RespostaSessao>('/contas/perfil', { nome })),
       aceitarDocumentos: async (aceite: boolean) => aplicarLogin(await comSessao<RespostaSessao>('/contas/aceite', { aceite })),
-      iniciarDuasEtapas: (p: PedidoComSenha) => comSessao<RespostaDuasEtapas>('/contas/duas-etapas/iniciar', p),
+      pedirCodigoDuasEtapas: async (p: PedidoComSenha): Promise<Resultado> => {
+        const r = await comSessao<RespostaOk>('/contas/duas-etapas/codigo', p);
+        return r.ok ? OK : r;
+      },
+      iniciarDuasEtapas: (p: PedidoIniciarDuasEtapas) => comSessao<RespostaDuasEtapas>('/contas/duas-etapas/iniciar', p),
       confirmarDuasEtapas: async (p: PedidoConfirmarDuasEtapas) =>
         aplicarLogin(await comSessao<RespostaSessao>('/contas/duas-etapas/confirmar', p)),
       desativarDuasEtapas: async (p: PedidoComSenha): Promise<Resultado> => {

@@ -7,8 +7,10 @@ import {
   conteudoConfere,
   DIAS_DE_BLOQUEIO,
   ehSuspeito,
+  emAndamento,
   esquemasSuporte,
   impressaoDoTexto,
+  MAX_ABERTOS,
   MAX_ANEXOS_DIA,
   MAX_FILTROS,
   MAX_MENSAGENS_HORA,
@@ -93,12 +95,13 @@ export async function prepararAnexo(
   const id = crypto.randomUUID();
   // O caminho é outro sorteio, sem nada da pessoa: o id aparece na tela, o caminho não.
   const caminho = crypto.randomUUID();
-  const cabe = await deps.suporte.emFila(usuarioId, async (repo) => {
-    if ((await repo.anexosNoDia(usuarioId)) >= MAX_ANEXOS_DIA) return false;
+  const recusa = await deps.suporte.emFila(usuarioId, async (repo) => {
+    if ((await repo.situacao(usuarioId, '')).bloqueado) return 'suporte_bloqueado' as const;
+    if ((await repo.anexosNoDia(usuarioId)) >= MAX_ANEXOS_DIA) return 'limite_anexos' as const;
     await repo.guardarAnexo(usuarioId, { id, caminho, ...v.valor });
-    return true;
+    return null;
   });
-  if (!cabe) return falha({ codigo: 'limite_anexos' });
+  if (recusa) return falha({ codigo: recusa });
   const url = await deps.armazem.linkDeEnvio(caminho);
   return url ? ok({ id, url }) : falha({ codigo: 'anexos_indisponiveis' });
 }
@@ -158,9 +161,13 @@ export async function responderChamado(deps: DepsSuporte, usuarioId: string, ent
   if (!arquivos.ok) return arquivos;
   const recusa = await deps.suporte.emFila(usuarioId, async (repo) => {
     // Lido de novo dentro da fila: o atendimento pode ter encerrado enquanto a pessoa escrevia.
-    const status = statusAposResposta((await repo.ler(usuarioId, chamadoId))?.status ?? 'encerrado');
+    const antes = (await repo.ler(usuarioId, chamadoId))?.status ?? 'encerrado';
+    const status = statusAposResposta(antes);
     if (!status) return 'chamado_encerrado' as const;
-    if ((await repo.situacao(usuarioId, '')).bloqueado) return 'suporte_bloqueado' as const;
+    const s = await repo.situacao(usuarioId, '');
+    if (s.bloqueado) return 'suporte_bloqueado' as const;
+    // Reabrir um resolvido conta como mais um em andamento.
+    if (!emAndamento(antes) && s.emAndamento >= MAX_ABERTOS) return 'limite_chamados' as const;
     if ((await repo.mensagensNaHora(usuarioId)) >= MAX_MENSAGENS_HORA) return 'muitas_tentativas' as const;
     const nova = await repo.acrescentar({ id, chamadoId, autorId: usuarioId, texto, anexos, doAtendimento: false, interna: false });
     if (nova) await repo.alterar(chamadoId, { status, mexeu: true });
@@ -173,11 +180,16 @@ export async function responderChamado(deps: DepsSuporte, usuarioId: string, ent
 export async function resolverChamado(deps: DepsSuporte, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<ChamadoDaPessoa>> {
   const v = validar(esquemasSuporte.comId, entrada);
   if (!v.ok) return v;
-  const c = await deps.suporte.ler(usuarioId, v.valor.id);
-  if (!c) return falha({ codigo: 'inexistente' });
-  if (!statusAposResposta(c.status)) return falha({ codigo: 'chamado_encerrado' });
-  await deps.suporte.alterar(c.id, { status: 'resolvido', mexeu: true });
-  return daPessoa(deps, usuarioId, c.id);
+  const { id } = v.valor;
+  // Na mesma fila do atendimento: não desfaz o que um admin acabou de decidir.
+  const recusa = await deps.suporte.emFila(usuarioId, async (repo) => {
+    const c = await repo.ler(usuarioId, id);
+    if (!c) return 'inexistente' as const;
+    if (!statusAposResposta(c.status)) return 'chamado_encerrado' as const;
+    await repo.alterar(id, { status: 'resolvido', mexeu: true });
+    return null;
+  });
+  return recusa ? falha({ codigo: recusa }) : daPessoa(deps, usuarioId, id);
 }
 
 // ---------------------------------------------------------------------------
@@ -234,7 +246,8 @@ export async function atenderChamado(deps: DepsAdmin, adminId: string, entrada: 
   const arquivos = await conferirAnexos(deps, adminId, anexos);
   if (!arquivos.ok) return arquivos;
   await deps.auditoria.registrar(adminId, interna ? 'chamado_anotado' : 'chamado_respondido', chamadoId);
-  await deps.suporte.emFila(adminId, async (repo) => {
+  // Na fila de quem abriu: a resposta dela e a do atendimento não se atropelam.
+  await deps.suporte.emFila(c.pessoa.id, async (repo) => {
     const nova = await repo.acrescentar({ id, chamadoId, autorId: adminId, texto, anexos, doAtendimento: true, interna });
     if (!nova || interna) return;
     await repo.alterar(chamadoId, {

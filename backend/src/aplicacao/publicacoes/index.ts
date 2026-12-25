@@ -1,7 +1,7 @@
 import type { ResultadoRegra } from '../../dominio/compartilhado/erros.ts';
 import { falha, ok } from '../../dominio/compartilhado/resultado.ts';
 import { validar } from '../../dominio/contas/regras.ts';
-import { esquemasPublicacoes, MAX_PUBLICACOES } from '../../dominio/publicacoes/regras.ts';
+import { esquemasPublicacoes, MAX_PUBLICACOES, pareceOficial } from '../../dominio/publicacoes/regras.ts';
 import type { DepsAuditoria } from '../auditoria/portas.ts';
 import { exigirPapel, type DepsPapeis } from '../papeis/index.ts';
 import type { DepsPublicacoes, Pronta, Publicacao } from './portas.ts';
@@ -24,7 +24,8 @@ export async function minhasPublicacoes(deps: Deps, usuarioId: string): Promise<
 
 /**
  * Envia uma sequência nova ou uma versão nova de uma que já existe. De admin, vai ao ar na hora;
- * de professor, espera a aprovação, e enquanto isso a versão aprovada antes continua no ar.
+ * de professor, espera a aprovação, e enquanto isso a versão aprovada antes continua no ar. O nome do
+ * professor vai junto: mudar o perfil depois não muda a assinatura do que o admin leu.
  */
 export async function enviarPublicacao(deps: Deps, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<Publicacao>> {
   const g = await exigirPapel(deps, usuarioId, 'professor');
@@ -32,12 +33,21 @@ export async function enviarPublicacao(deps: Deps, usuarioId: string, entrada: u
   const v = validar(esquemasPublicacoes.enviar, entrada);
   if (!v.ok) return v;
   const admin = g.valor === 'admin';
-  const dono = await deps.publicacoes.donoDe(v.valor.id);
-  if (dono === undefined) {
-    if (!admin && (await deps.publicacoes.quantas(usuarioId)) >= MAX_PUBLICACOES) return falha({ codigo: 'limite_sequencias' });
-  } else if (!podeMexer(dono, usuarioId, admin)) return falha({ codigo: 'inexistente' });
-  const autorId = dono === undefined ? (admin ? null : usuarioId) : dono;
-  return ok(await deps.publicacoes.enviar(v.valor, { autorId, porId: usuarioId, noAr: admin }));
+  return deps.publicacoes.emFila(usuarioId, async (repo) => {
+    const dono = await repo.donoDe(v.valor.id);
+    if (dono === undefined) {
+      if (!admin && (await repo.quantas(usuarioId)) >= MAX_PUBLICACOES) return falha({ codigo: 'limite_sequencias' });
+    } else if (!podeMexer(dono, usuarioId, admin)) return falha({ codigo: 'inexistente' });
+    const autorId = dono === undefined ? (admin ? null : usuarioId) : dono;
+    const autorNome = autorId && (await repo.nomeDe(autorId));
+    if (autorNome && pareceOficial(autorNome)) {
+      const nome = 'Seu nome no perfil parece o do Maluvya. Mude o nome da conta antes de publicar.';
+      return falha({ codigo: 'dados_invalidos', campos: { nome } });
+    }
+    const enviada = await repo.enviar(v.valor, { autorId, autorNome, porId: usuarioId, noAr: admin });
+    // Outro autor usou o mesmo id nesse meio tempo.
+    return enviada ? ok(enviada) : falha({ codigo: 'inexistente' });
+  });
 }
 
 /** O autor mexe na própria; as oficiais são de todos os admins. */

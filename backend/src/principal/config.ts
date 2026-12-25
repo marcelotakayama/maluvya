@@ -23,8 +23,12 @@ export type Config = ConfigHttp & {
   alertaUrl: string | undefined;
   /** Pedidos por IP, por minuto, somando todas as rotas. */
   limiteGeral: number;
-  /** Tentativas erradas de senha ou código por e-mail, por janela. */
+  /** Tentativas erradas de senha ou código por conta e rede, por janela. */
   limiteEmail: number;
+  /** As mesmas tentativas, por conta, somando todas as redes. */
+  limiteConta: number;
+  /** Duração mínima, em ms, das respostas que mandam e-mail. */
+  tempoDeEnvio: number;
   /** Janela dos limites, em segundos. */
   janelaLimite: number;
 };
@@ -61,6 +65,7 @@ function conferirProducao(env: Env, c: Config): void {
   if (!c.chaveSecreta?.startsWith('sb_secret_')) erros.push('SUPABASE_SECRET_KEY precisa ser a chave sb_secret_... do projeto');
   if (!env.MALUVYA_CABECALHO_IP) erros.push('MALUVYA_CABECALHO_IP precisa ser o cabeçalho de IP da hospedagem (ex.: fly-client-ip)');
   if (!c.dbCa) erros.push('MALUVYA_DB_CA precisa ter o certificado do banco (Supabase > Database > SSL)');
+  if (c.caminhoCookie !== '/') erros.push('MALUVYA_CAMINHO_COOKIE precisa ser / (ou ficar vazio): o cookie __Host- só vale assim');
   if (erros.length) throw new Error(`config de produção:\n- ${erros.join('\n- ')}`);
 }
 
@@ -81,11 +86,14 @@ export function lerConfig(env: Env): Config {
       .filter(Boolean),
     // A API tem endereço próprio; `/` faz o cookie valer para todas as rotas (contas, admin...).
     caminhoCookie: env.MALUVYA_CAMINHO_COOKIE ?? '/',
+    cookieHost: env.NODE_ENV === 'production',
     cabecalhoIp: (env.MALUVYA_CABECALHO_IP ?? CABECALHO_IP_REMOTO).toLowerCase(),
     limiteIp: positivo(env.MALUVYA_LIMITE_IP, 60),
     alertaUrl: env.MALUVYA_ALERTA_URL || undefined,
     limiteGeral: positivo(env.MALUVYA_LIMITE_GERAL, 300),
     limiteEmail: positivo(env.MALUVYA_LIMITE_EMAIL, 5),
+    limiteConta: positivo(env.MALUVYA_LIMITE_CONTA, 50),
+    tempoDeEnvio: positivo(env.MALUVYA_TEMPO_DE_ENVIO, 1500),
     janelaLimite: positivo(env.MALUVYA_JANELA_LIMITE, 15 * 60),
   };
   if (env.NODE_ENV === 'production') conferirProducao(env, config);

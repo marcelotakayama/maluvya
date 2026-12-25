@@ -1,6 +1,6 @@
 import type postgres from 'postgres';
 import type { RepoFavoritos } from '../../../aplicacao/favoritos/index.ts';
-import { comoPapel, type Banco } from './banco.ts';
+import { comoPapel, emFila, type Banco } from './banco.ts';
 
 type Linha = { pose: string | null; pronta_id: string | null };
 
@@ -9,6 +9,7 @@ export function criarRepoFavoritos(sql: Banco): RepoFavoritos {
   const comoDono = <T>(usuarioId: string, fn: (tx: postgres.TransactionSql) => Promise<T>) =>
     comoPapel(sql, 'authenticated', usuarioId, fn);
   return {
+    emFila: (usuarioId, fn) => emFila(sql, `maluvya:favoritos:${usuarioId}`, (tx) => fn(criarRepoFavoritos(tx))),
     async listar(usuarioId) {
       const linhas = await comoDono(
         usuarioId,

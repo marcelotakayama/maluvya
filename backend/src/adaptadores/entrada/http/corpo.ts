@@ -41,11 +41,12 @@ async function lerAteOLimite(req: Request, max: number): Promise<Uint8Array | nu
 export async function lerJson(req: Request, max = MAX_CORPO): Promise<Resultado<unknown, ErroCorpo>> {
   if (!(req.headers.get('content-type') ?? '').startsWith('application/json')) return falha('invalido');
   if (Number(req.headers.get('content-length') ?? 0) > max) return falha('grande');
-  const bytes = await lerAteOLimite(req, max);
-  if (!bytes) return falha('grande');
   try {
+    const bytes = await lerAteOLimite(req, max);
+    if (!bytes) return falha('grande');
     return ok(JSON.parse(new TextDecoder().decode(bytes)) as unknown);
   } catch {
+    // JSON ruim, ou a conexão de quem mandava caiu no meio: nenhum dos dois é erro nosso.
     return falha('invalido');
   }
 }

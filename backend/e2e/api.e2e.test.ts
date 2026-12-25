@@ -132,7 +132,7 @@ async function textoDoEmail(para: string, assunto?: string): Promise<string | nu
   return null;
 }
 
-const codigoDoEmail = async (para: string, assunto = 'código') => (await textoDoEmail(para, assunto))?.match(/\b(\d{6})\b/)?.[1] ?? '';
+const codigoDoEmail = async (para: string, assunto = 'código') => (await textoDoEmail(para, assunto))?.match(/\b(\d{8})\b/)?.[1] ?? '';
 const cadastro = (email: string, nome = 'Conta Teste', s = senha) => ({ nome, email, senha: s, maiorDeIdade: true, aceite: true });
 
 /** Conta confirmada, sem sessão aberta. IP próprio, para não gastar o limite dos outros testes. */
@@ -230,12 +230,12 @@ describe('cadastro e confirmação na web', () => {
   });
 
   it('código errado é recusado', async () => {
-    assert.equal((await chamar('/verificar', { email, codigo: '000000', senha })).corpo?.erro, 'codigo_invalido');
+    assert.equal((await chamar('/verificar', { email, codigo: '00000000', senha })).corpo?.erro, 'codigo_invalido');
   });
 
   it('código certo entra, traz o perfil e grava cookies seguros sem token no corpo', async () => {
     const codigo = await codigoDoEmail(email);
-    assert.match(codigo, /^\d{6}$/);
+    assert.match(codigo, /^\d{8}$/);
     const r = await chamar('/verificar', { email, codigo, senha, nome: 'Ana Teste' }, { jarro });
     assert.equal(r.status, 200);
     assert.equal((r.corpo?.perfil as { nome?: string })?.nome, 'Ana Teste');
@@ -346,13 +346,13 @@ describe('cadastro antecipado por terceiro', () => {
 });
 
 describe('limite de tentativas', () => {
-  it('por e-mail: a sexta tentativa recebe 429, mesmo com a senha certa e de outro IP', async () => {
+  it('por e-mail e rede: a sexta tentativa recebe 429, mesmo com a senha certa; de outro IP, a dona entra', async () => {
     const presa = await contaConfirmada();
     for (let i = 0; i < 5; i++) await chamar('/entrar', { email: presa, senha: `errada-${i}` });
     const sexta = await chamar('/entrar', { email: presa, senha });
     assert.equal(sexta.status, 429);
     assert.equal(sexta.corpo?.erro, 'muitas_tentativas');
-    assert.equal((await chamar('/entrar', { email: presa, senha }, { ip: ipAleatorio() })).status, 429);
+    assert.equal((await chamar('/entrar', { email: presa, senha }, { ip: ipAleatorio() })).status, 200);
   });
 
   it('e-mail inexistente recebe o mesmo 429 (sem enumeração)', async () => {
@@ -364,7 +364,7 @@ describe('limite de tentativas', () => {
   it('depois de 5 códigos errados, nem o código certo passa', async () => {
     const preso = emailNovo('codigo');
     await chamar('/cadastro', cadastro(preso, 'Código'));
-    for (let i = 0; i < 5; i++) await chamar('/verificar', { email: preso, codigo: `00000${i}`, senha });
+    for (let i = 0; i < 5; i++) await chamar('/verificar', { email: preso, codigo: `0000000${i}`, senha });
     assert.equal((await chamar('/verificar', { email: preso, codigo: await codigoDoEmail(preso), senha })).status, 429);
   });
 
@@ -402,7 +402,7 @@ describe('e-mails do Auth', () => {
         body: JSON.stringify(rota === '/otp' ? { email: alvo, create_user: false } : { email: alvo }),
       });
       const texto = (await textoDoEmail(alvo, assunto)) ?? '';
-      assert.match(texto, /\b\d{6}\b/);
+      assert.match(texto, /\b\d{8}\b/);
       assert.doesNotMatch(texto, /https?:|maluvya:|token=|href=/i);
     });
   }
@@ -432,25 +432,39 @@ async function entrarNaWeb(email: string): Promise<Jarro> {
   return jarro;
 }
 
-/** Código de 6 números que o aplicativo autenticador mostraria agora (TOTP, RFC 6238). */
-function codigoDoApp(segredo: string): string {
+/**
+ * Código de 6 números do aplicativo autenticador (TOTP, RFC 6238). Cada um serve uma vez só, e o Auth
+ * aceita o anterior (-1), o de agora (0) e o seguinte (1): usar nessa ordem evita esperar 30 s.
+ */
+function codigoDoApp(segredo: string, passos: -1 | 0 | 1): string {
   const bits = [...segredo.replace(/=+$/, '')]
     .map((c) => 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'.indexOf(c).toString(2).padStart(5, '0'))
     .join('');
   const chave = Buffer.from((bits.match(/.{8}/g) ?? []).map((b) => parseInt(b, 2)));
   const passo = Buffer.alloc(8);
-  passo.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000)));
+  passo.writeBigUInt64BE(BigInt(Math.floor(Date.now() / 30_000) + passos));
   const h = createHmac('sha1', chave).update(passo).digest();
   return String((h.readUInt32BE(h[19]! & 15) & 0x7fffffff) % 1_000_000).padStart(6, '0');
+}
+
+/** O Auth espera 60 s entre dois e-mails para a mesma conta; os testes não. */
+async function semEsperaDeEnvio(email: string): Promise<void> {
+  const sql = postgres(BANCO);
+  await sql`update auth.users set recovery_sent_at = now() - interval '2 minutes' where email = ${email}`;
+  await sql.end();
 }
 
 /** Ativa as duas etapas numa sessão e devolve o segredo. */
 async function ativarDuasEtapas(jarro: Jarro): Promise<string> {
   const ip = ipAleatorio();
-  const { status, corpo } = await chamar('/duas-etapas/iniciar', { senha }, { jarro, ip });
+  const { email } = (await chamar('/sessao', undefined, { jarro })).corpo as { email: string };
+  assert.deepEqual(Object.keys((await chamar('/duas-etapas/iniciar', { senha }, { jarro, ip })).corpo?.campos ?? {}), ['codigoEmail']);
+  assert.equal((await chamar('/duas-etapas/codigo', { senha }, { jarro, ip })).status, 200);
+  const codigoEmail = await codigoDoEmail(email, 'código de acesso');
+  const { status, corpo } = await chamar('/duas-etapas/iniciar', { senha, codigoEmail }, { jarro, ip });
   assert.equal(status, 200, JSON.stringify(corpo));
   const { fatorId, segredo } = corpo as { fatorId: string; segredo: string };
-  const r = await chamar('/duas-etapas/confirmar', { fatorId, codigo: codigoDoApp(segredo) }, { jarro, ip });
+  const r = await chamar('/duas-etapas/confirmar', { fatorId, codigo: codigoDoApp(segredo, -1) }, { jarro, ip });
   assert.deepEqual([r.status, r.corpo?.duasEtapas], [200, 'confirmado'], JSON.stringify(r.corpo));
   return segredo;
 }
@@ -473,16 +487,28 @@ describe('verificação em duas etapas', () => {
     assert.deepEqual(await campos('/excluir', { senha }), ['codigoFator']);
     assert.deepEqual(await campos('/senha', { senhaAtual: senha, senhaNova: nova }), ['codigoFator']);
     assert.deepEqual(await campos('/duas-etapas/confirmar', { codigo: '000000' }), ['codigo']);
-    const troca = await chamar('/senha', { senhaAtual: senha, senhaNova: nova, codigoFator: codigoDoApp(segredo) }, o);
+    const usado = codigoDoApp(segredo, 0);
+    const troca = await chamar('/senha', { senhaAtual: senha, senhaNova: nova, codigoFator: usado }, o);
     assert.deepEqual([troca.status, troca.corpo?.duasEtapas], [200, 'confirmado'], JSON.stringify(troca.corpo));
 
     // Quem tem só o e-mail da pessoa não passa por cima das duas etapas.
     const ip = ipAleatorio();
-    await chamar('/recuperar', { email }, { ip });
-    const r = await chamar('/redefinir', { email, codigo: await codigoDoEmail(email, 'senha'), senha }, { ip });
+    const pedirRecuperacao = async () => {
+      await semEsperaDeEnvio(email);
+      await chamar('/recuperar', { email }, { ip });
+      return codigoDoEmail(email, 'redefinir a senha');
+    };
+    const r = await chamar('/redefinir', { email, codigo: await pedirRecuperacao(), senha }, { ip });
     assert.deepEqual([r.status, Object.keys((r.corpo?.campos ?? {}) as object)], [400, ['codigoFator']], JSON.stringify(r.corpo));
+    // Nem pela confirmação de cadastro, onde o Auth aceitaria o mesmo código.
+    const v = await chamar('/verificar', { email, codigo: await pedirRecuperacao(), senha }, { ip });
+    assert.deepEqual([v.status, v.corpo], [400, { erro: 'codigo_invalido' }]);
+    const repetido = await chamar('/excluir', { senha: nova, codigoFator: usado }, o);
+    assert.match((repetido.corpo?.campos as { codigoFator?: string })?.codigoFator ?? '', /já foi usado/);
 
-    assert.deepEqual((await chamar('/duas-etapas/desativar', { senha: nova, codigoFator: codigoDoApp(segredo) }, o)).corpo, { ok: true });
+    assert.deepEqual((await chamar('/duas-etapas/desativar', { senha: nova, codigoFator: codigoDoApp(segredo, 1) }, o)).corpo, {
+      ok: true,
+    });
     assert.equal((await chamar('/admin/resumo', undefined, o)).status, 403, 'sem autenticador, o token antigo não administra');
   });
 
@@ -494,6 +520,23 @@ describe('verificação em duas etapas', () => {
     assert.equal(r.codigo, 0, r.saida);
     assert.equal((await chamar('/sessao', undefined, { jarro })).corpo?.logado, false);
     assert.equal((await chamar('/sessao', undefined, { jarro: await entrarNaWeb(email) })).corpo?.duasEtapas, 'nenhum');
+  });
+});
+
+describe('Data API do Supabase', () => {
+  it('fechada: nem com sessão válida dá para ler ou gravar por fora da API', async () => {
+    const email = await contaConfirmada();
+    const token = (await entrarNaWeb(email)).mapa.get('mlv_at');
+    const h = { apikey: CHAVE, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+    for (const [rota, corpo] of [
+      ['/rest/v1/chamados?select=status', undefined],
+      ['/rest/v1/sequencias', '{}'],
+      ['/graphql/v1', '{"query":"{ __typename }"}'],
+    ] as const) {
+      const r = await fetch(SUPABASE + rota, { method: corpo ? 'POST' : 'GET', headers: h, body: corpo });
+      const texto = await r.text();
+      assert.ok(r.status === 403 || r.status === 404, `${rota}: ${r.status} ${texto}`);
+    }
   });
 });
 
@@ -578,7 +621,7 @@ describe('recuperação de senha', () => {
     const codigo = await codigoDoEmail(email, 'redefinir a senha');
     const nova = `Nova-${crypto.randomUUID()}`;
     assert.equal(
-      (await chamar('/redefinir', { email, codigo: codigo === '000000' ? '000001' : '000000', senha: nova }, { ip })).corpo?.erro,
+      (await chamar('/redefinir', { email, codigo: codigo === '00000000' ? '00000001' : '00000000', senha: nova }, { ip })).corpo?.erro,
       'codigo_invalido',
     );
     const jarro = new Jarro();
@@ -630,7 +673,7 @@ describe('conta de quem está logado', () => {
     assert.equal((await chamar('/email', { novoEmail, senha }, { jarro, ip })).status, 200);
     const codigoAtual = await codigoDoEmail(email, 'trocar o e-mail');
     const codigoNovo = await codigoDoEmail(novoEmail, 'trocar o e-mail');
-    const trocado = codigoNovo === '000000' ? '000001' : '000000';
+    const trocado = codigoNovo === '00000000' ? '00000001' : '00000000';
     const meio = await chamar('/email/confirmar', { novoEmail, codigoAtual, codigoNovo: trocado }, { jarro, ip });
     assert.equal(meio.corpo?.erro, 'codigo_invalido');
     const r = await chamar('/email/confirmar', { novoEmail, codigoAtual, codigoNovo }, { jarro, ip });
@@ -646,7 +689,7 @@ describe('conta de quem está logado', () => {
     const jarro = await entrarNaWeb(email);
     const r = await chamar('/email', { novoEmail: ocupado, senha }, { jarro, ip: ipAleatorio() });
     assert.deepEqual([r.status, r.corpo], [200, { ok: true }]);
-    assert.match(await codigoDoEmail(email, 'trocar o e-mail'), /^\d{6}$/);
+    assert.match(await codigoDoEmail(email, 'trocar o e-mail'), /^\d{8}$/);
   });
 
   it('nome, aceite e cópia dos dados', async () => {
@@ -763,21 +806,23 @@ describe('sequências prontas', () => {
     assert.equal((await chamar('/publicacoes/enviar', dados('Do aluno'), { jarro: aluno })).status, 403);
     assert.equal((await chamar('/publicacoes/enviar', dados('Cadeira'), { jarro: prof })).status, 200);
     assert.equal(await noAr(), undefined, 'espera a aprovação');
-    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, { jarro: prof })).status, 403);
+    const { versao } = await minha();
+    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao, aprovar: true }, { jarro: prof })).status, 403);
 
     assert.equal(
-      (await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: false, mensagem: 'Falta o tempo.' }, { jarro: adm })).status,
+      (await chamar('/admin/publicacoes/decidir', { id, versao, aprovar: false, mensagem: 'Falta o tempo.' }, { jarro: adm })).status,
       200,
     );
     assert.deepEqual([(await minha()).status, (await minha()).mensagem], ['rejeitada', 'Falta o tempo.']);
 
     assert.equal((await chamar('/publicacoes/enviar', dados('Cadeira 2'), { jarro: prof })).status, 200);
     assert.equal(
-      (await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, { jarro: adm })).status,
+      (await chamar('/admin/publicacoes/decidir', { id, versao, aprovar: true }, { jarro: adm })).status,
       409,
       'a versão lida não é mais a atual',
     );
-    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 2, aprovar: true }, { jarro: adm })).status, 200);
+    const nova = (await minha()).versao;
+    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: nova, aprovar: true }, { jarro: adm })).status, 200);
     assert.equal(await noAr(), 'Cadeira 2');
 
     assert.equal((await chamar('/publicacoes/enviar', dados('Cadeira 3'), { jarro: prof })).status, 200);

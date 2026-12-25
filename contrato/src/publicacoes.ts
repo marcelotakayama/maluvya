@@ -3,7 +3,7 @@ import type { ItemSequencia } from './sequencias.ts';
 
 export type RotaPublicacoes = '/publicacoes' | '/publicacoes/minhas' | '/publicacoes/enviar' | '/publicacoes/excluir';
 
-/** Uma sequência pronta, no ar. `autor`: nome do professor; null = Maluvya. */
+/** Uma sequência pronta, no ar. `autor`: nome do professor na versão aprovada; null = Maluvya. */
 export type Pronta = {
   id: string;
   nome: string;

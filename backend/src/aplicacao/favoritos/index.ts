@@ -20,7 +20,9 @@ export async function salvarFavorito(deps: DepsFavoritos, usuarioId: string, ent
     return ok(null);
   }
   if (alvo.tipo === 'pronta' && !(await deps.favoritos.prontaNoAr(alvo.id))) return falha({ codigo: 'inexistente' });
-  if ((await deps.favoritos.quantos(usuarioId)) >= MAX_FAVORITOS) return falha({ codigo: 'limite_favoritos' });
-  await deps.favoritos.marcar(usuarioId, alvo);
-  return ok(null);
+  return deps.favoritos.emFila(usuarioId, async (repo) => {
+    if ((await repo.quantos(usuarioId)) >= MAX_FAVORITOS) return falha({ codigo: 'limite_favoritos' });
+    await repo.marcar(usuarioId, alvo);
+    return ok(null);
+  });
 }

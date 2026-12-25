@@ -13,6 +13,7 @@ export type RotaContas =
   | '/contas/senha'
   | '/contas/email'
   | '/contas/email/confirmar'
+  | '/contas/duas-etapas/codigo'
   | '/contas/duas-etapas/iniciar'
   | '/contas/duas-etapas/confirmar'
   | '/contas/duas-etapas/desativar'
@@ -50,6 +51,12 @@ export type PedidoAceite = { aceite: boolean };
 export type PedidoComSenha = { senha: string; codigoFator?: string };
 
 export type PedidoExcluir = PedidoComSenha;
+
+/** Ativar as duas etapas: a senha e o código que `/contas/duas-etapas/codigo` mandou por e-mail. */
+export type PedidoIniciarDuasEtapas = { senha: string; codigoEmail: string };
+
+/** Só o nativo manda o corpo: com ele, a sessão cai mesmo com o token de acesso vencido. */
+export type PedidoSair = { renovacao?: string };
 
 /** `fatorId` só ao ativar; no login, a API já sabe qual é. */
 export type PedidoConfirmarDuasEtapas = { codigo: string; fatorId?: string };

@@ -44,8 +44,15 @@ function AnexoDaMensagem({ anexo: a }: { anexo: Anexo }) {
   if (a.tipo.startsWith('image/')) {
     return (
       <Pressable testID="anexo-imagem" onPress={abrir} accessibilityRole="imagebutton" accessibilityLabel={`Abrir a imagem ${a.nome}`}>
-        {/* O endereço muda a cada carga, mas o arquivo é o mesmo. */}
-        <Image source={{ uri: url, cacheKey: a.id }} style={styles.imagem} contentFit="contain" accessibilityLabel="" recyclingKey={a.id} />
+        {/* O endereço muda a cada carga, mas o arquivo é o mesmo. Só na memória: nada fica no aparelho depois de sair. */}
+        <Image
+          source={{ uri: url, cacheKey: a.id }}
+          cachePolicy="memory"
+          style={styles.imagem}
+          contentFit="contain"
+          accessibilityLabel=""
+          recyclingKey={a.id}
+        />
       </Pressable>
     );
   }

@@ -15,13 +15,14 @@ A API e o build do app **se recusam a subir** com configuração de desenvolvime
 ## 2. Supabase
 - [ ] `npx supabase link` e `npx supabase db push` (só migrations; **nunca** rode `seed.sql` em produção).
 - [ ] Confirme em Integrations > Cron que `maluvya-limpar-expirados` está ativo.
-- [ ] Auth igual ao `supabase/config.jsonc`: confirmação de e-mail ligada, código de 6 dígitos valendo 900 s, JWT de 900 s, senha mínima 8, troca de e-mail confirmada nos dois endereços, senha atual exigida na troca, rotação do refresh token, login anônimo desligado, e verificação em duas etapas por aplicativo (TOTP) **ligada**.
+- [ ] Auth igual ao `supabase/config.jsonc`: confirmação de e-mail ligada, código de **8 dígitos** (Email OTP Length; o padrão do painel é 6 e o app só aceita 8) valendo 900 s, JWT de 900 s, senha mínima 8, troca de e-mail confirmada nos dois endereços, senha atual exigida na troca, rotação do refresh token, login anônimo desligado, e verificação em duas etapas por aplicativo (TOTP) **ligada**.
 - [ ] Copie os 5 modelos de e-mail e os 2 avisos de `supabase/templates/`, com os mesmos assuntos. O de reautenticação e o de troca de e-mail precisam ser **iguais** (é o que evita revelar se um e-mail tem conta). Nenhum modelo pode ter link.
 - [ ] SMTP próprio, e limite de e-mails por hora compatível com os cadastros esperados.
 - [ ] Ligue o repasse de IP do Auth ([IP address forwarding](https://supabase.com/docs/guides/auth/rate-limits/ip-forwarding)). Sem ele, todo mundo divide os limites por IP do Auth, e o login trava com pouco uso.
-- [ ] Limites do Auth por IP (Authentication > Rate Limits): **não copie os do `config.jsonc`**, que são altos só para o desenvolvimento. Use 30 cadastros e logins e 30 verificações a cada 5 minutos. A chave publicável é pública, então dá para chamar o Auth sem passar pelos limites da nossa API.
+- [ ] Limites do Auth por IP (Authentication > Rate Limits): **não copie os do `config.jsonc`**, que são altos só para o desenvolvimento. Use 30 cadastros e logins e 30 verificações a cada 5 minutos. Quem chama o Auth direto não passa pelos limites da nossa API: o endereço de verificação de código responde até sem chave, e só estes limites o protegem.
+- [ ] A chave publicável fica só no servidor: o app não a usa. Não a coloque no site nem no APK, e desligue as chaves antigas (`anon` e `service_role`, em API Keys).
 - [ ] Storage: a migration cria o bucket privado `anexos` (50 MB por arquivo). Confira que ele **não** está público, e que o limite global de upload do projeto é de pelo menos 50 MB (no plano gratuito, 50 MB é o máximo). Os backups do banco não incluem os arquivos.
-- [ ] Data API: se nada mais usar, desligue. O app só fala com a nossa API.
+- [ ] Data API: desligue (Integrations > Data API). O app só fala com a nossa API. A migration `correcoes_auditoria` já recusa todo pedido a ela; desligar no painel é a segunda trava. Confira: `GET https://<projeto>.supabase.co/rest/v1/perfis` com a chave publicável tem que responder erro.
 
 ## 3. API (`backend/Dockerfile`)
 ```bash
@@ -42,6 +43,10 @@ Verificação de saúde: `GET /saude` (200, ou 503 sem banco). Variáveis (as se
 | `MALUVYA_ALERTA_URL` | webhook do Slack ou Discord que recebe um aviso quando a API dá erro (no máximo um a cada 5 minutos). Opcional, mas sem ele ninguém fica sabendo |
 
 O log sai em JSON, uma linha por pedido, com rota, status, tempo e número do pedido, que também vai no cabeçalho `X-Pedido-Id`. Não leva e-mail, IP nem conteúdo.
+
+Limites de tentativa: 5 erros por conta em cada rede e 50 por conta somando todas (`MALUVYA_LIMITE_CONTA`), a cada 15 minutos. Respostas que enviam e-mail levam pelo menos 1,5 s (`MALUVYA_TEMPO_DE_ENVIO`), para o tempo não revelar se a conta existe: se o SMTP demorar mais que isso, aumente.
+
+`npm run papel` e `npm run duas-etapas:remover` recusam banco fora desta máquina sem `MALUVYA_DB_CA`.
 
 `MALUVYA_LIMITE_GERAL` (padrão 300) é o máximo de pedidos por IP por minuto, contado em cada instância. Escolas e academias dividem um IP: aumente se alguém reclamar.
 

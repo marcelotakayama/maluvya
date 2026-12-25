@@ -2,10 +2,14 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import * as contas from '../../../src/aplicacao/contas/index.ts';
+import type { DepsContas } from '../../../src/aplicacao/contas/index.ts';
 import { falha, ok } from '../../../src/dominio/compartilhado/resultado.ts';
 import { dadosCadastro, perfil, sessao, usuario } from '../../support/fabrica.ts';
 import { authFalso, capturarLog, depsFalsas, perfisFalsos, senhasFalsas } from '../../support/fakes.ts';
 
+/** Chaves das tentativas da Ana, vindas da rede dos dublês. */
+const SENHA = 'email:ana@example.com|10.0.0.1';
+const CODIGO = 'codigo:ana@example.com|10.0.0.1';
 const metodos = (chamadas: unknown[][]) => chamadas.map((c) => c[0]);
 
 describe('cadastrar/2', () => {
@@ -80,16 +84,19 @@ describe('reenviar/2', () => {
   });
 });
 
+/** Quem confirma o cadastro ainda não tem autenticador. */
+const semFator = usuario({ fatorId: null, forte: false });
+
 describe('verificar/2', () => {
-  const entrada = { email: 'ana@example.com', codigo: '123456', senha: 'senha de quem confirma', nome: 'Ana' };
+  const entrada = { email: 'ana@example.com', codigo: '12345678', senha: 'senha de quem confirma', nome: 'Ana' };
 
   it('confirma, define a senha de quem confirmou, derruba outras sessões e grava o nome', async () => {
-    const s = sessao();
+    const s = sessao({ usuario: semFator });
     const deps = depsFalsas({ auth: authFalso({ verificarCodigo: async () => ok(s) }) });
     const r = await contas.verificar(deps, entrada);
     assert.deepEqual(r, ok({ sessao: s, perfil: perfil(), aceitePendente: false }));
     assert.deepEqual(deps.auth.chamadas, [
-      ['verificarCodigo', 'ana@example.com', '123456'],
+      ['verificarCodigo', 'ana@example.com', '12345678'],
       ['definirSenha', s.acesso, 'senha de quem confirma'],
       ['encerrarSessoes', s.acesso, 'others'],
     ]);
@@ -122,7 +129,8 @@ describe('verificar/2', () => {
   it('código errado conta como tentativa e vira codigo_invalido', async () => {
     const deps = depsFalsas({ auth: authFalso({ verificarCodigo: async () => falha({ codigo: 'otp_expired', status: 403 }) }) });
     assert.deepEqual(await contas.verificar(deps, entrada), falha({ codigo: 'codigo_invalido' }));
-    assert.equal(deps.limites.contagem.get('email:ana@example.com'), 1);
+    assert.equal(deps.limites.contagem.get(CODIGO), 1);
+    assert.equal(deps.limites.contagem.has(SENHA), false, 'a senha tem contagem própria');
   });
 
   it('qualquer outro erro do Auth também vira codigo_invalido', async () => {
@@ -137,9 +145,9 @@ describe('verificar/2', () => {
 
   it('código certo zera a contagem do e-mail', async () => {
     const deps = depsFalsas();
-    deps.limites.contagem.set('email:ana@example.com', 3);
+    deps.limites.contagem.set(CODIGO, 3);
     await contas.verificar(deps, entrada);
-    assert.equal(deps.limites.contagem.has('email:ana@example.com'), false);
+    assert.equal(deps.limites.contagem.size, 0);
   });
 
   it('a mesma senha de antes não é erro (quem veio pelo login)', async () => {
@@ -147,15 +155,34 @@ describe('verificar/2', () => {
     assert.equal((await contas.verificar(deps, entrada)).ok, true);
   });
 
-  it('se não conseguir definir a senha, derruba todas as sessões e falha', async () => {
-    const s = sessao();
-    const deps = depsFalsas({
-      auth: authFalso({ verificarCodigo: async () => ok(s), definirSenha: async () => falha({ status: 500 }) }),
-    });
-    let r: unknown;
-    await capturarLog(async () => (r = await contas.verificar(deps, entrada)));
-    assert.deepEqual(r, falha({ codigo: 'falha' }));
-    assert.deepEqual(deps.auth.chamadas.at(-1), ['encerrarSessoes', s.acesso, 'global']);
+  it('se não conseguir definir a senha, sorteia outra, derruba todas as sessões e falha', async () => {
+    const s = sessao({ usuario: semFator });
+    for (const [sorteada, logs] of [
+      [ok(null), 1],
+      [falha({ status: 500 }), 2],
+    ] as const) {
+      let vez = 0;
+      const deps = depsFalsas({
+        auth: authFalso({
+          verificarCodigo: async () => ok(s),
+          definirSenha: async () => (vez++ ? sorteada : falha({ codigo: 'weak_password', status: 422 })),
+        }),
+      });
+      let r: unknown;
+      const log = await capturarLog(async () => (r = await contas.verificar(deps, entrada)));
+      assert.deepEqual([r, log.length], [falha({ codigo: 'falha' }), logs]);
+      const [, , nova] = deps.auth.chamadas.filter(([m]) => m === 'definirSenha')[1]!;
+      assert.ok(String(nova).length > 30 && nova !== entrada.senha, 'a senha de quem cadastrou antes deixa de valer');
+      assert.deepEqual(deps.auth.chamadas.at(-1), ['encerrarSessoes', s.acesso, 'global']);
+    }
+  });
+
+  it('conta com duas etapas não troca a senha por aqui, nem com um código de recuperação', async () => {
+    const s = sessao({ usuario: usuario({ forte: false }) });
+    const deps = depsFalsas({ auth: authFalso({ verificarCodigo: async () => ok(s) }) });
+    assert.deepEqual(await contas.verificar(deps, entrada), falha({ codigo: 'codigo_invalido' }));
+    assert.deepEqual(deps.auth.chamadas.slice(1), [['encerrarSessoes', s.acesso, 'local']]);
+    assert.equal(deps.limites.contagem.get(CODIGO), 1);
   });
 
   it('falha ao encerrar outras sessões só vai para o log', async () => {
@@ -199,20 +226,36 @@ describe('entrar/2', () => {
   it('senha errada conta como tentativa', async () => {
     const deps = depsFalsas({ auth: authFalso({ entrarComSenha: async () => falha({ codigo: 'invalid_credentials' }) }) });
     assert.deepEqual(await contas.entrar(deps, entrada), falha({ codigo: 'credenciais' }));
-    assert.equal(deps.limites.contagem.get('email:ana@example.com'), 1);
+    assert.equal(deps.limites.contagem.get(SENHA), 1);
   });
 
   it('senha certa de conta não confirmada não conta como tentativa', async () => {
     const deps = depsFalsas({ auth: authFalso({ entrarComSenha: async () => falha({ codigo: 'email_not_confirmed' }) }) });
     assert.deepEqual(await contas.entrar(deps, entrada), falha({ codigo: 'email_nao_confirmado' }));
-    assert.equal(deps.limites.contagem.has('email:ana@example.com'), false);
+    assert.equal(deps.limites.contagem.has(SENHA), false);
   });
 
   it('login certo zera a contagem', async () => {
     const deps = depsFalsas();
-    deps.limites.contagem.set('email:ana@example.com', 4);
+    deps.limites.contagem.set(SENHA, 4);
+    deps.limites.contagem.set(CODIGO, 4);
     await contas.entrar(deps, entrada);
-    assert.equal(deps.limites.contagem.has('email:ana@example.com'), false);
+    assert.deepEqual([...deps.limites.contagem.keys()], [CODIGO], 'saber a senha não devolve tentativas de código');
+  });
+
+  it('quem erra trava a própria rede, e não a dona da conta', async () => {
+    const errada = authFalso({ entrarComSenha: async () => falha({ codigo: 'invalid_credentials' }) });
+    const atacante = depsFalsas({ auth: errada, ip: '10.9.9.9' });
+    for (let i = 0; i < 6; i++) await contas.entrar(atacante, entrada);
+    assert.deepEqual(await contas.entrar(atacante, entrada), falha({ codigo: 'muitas_tentativas' }));
+    assert.equal((await contas.entrar(depsFalsas({ limites: atacante.limites }), entrada)).ok, true);
+  });
+
+  it('por muitas redes, o teto da conta segura a adivinhação', async () => {
+    const errada = authFalso({ entrarComSenha: async () => falha({ codigo: 'invalid_credentials' }) });
+    const { limites } = depsFalsas();
+    for (let i = 0; i < 60; i++) await contas.entrar(depsFalsas({ auth: errada, limites, ip: `10.8.0.${i}` }), entrada);
+    assert.equal(errada.chamadas.length, 50);
   });
 
   it('erro ao ler o perfil não impede a entrada', async () => {
@@ -301,28 +344,47 @@ describe('renovar/2', () => {
 describe('sair/2', () => {
   it('encerra só esta sessão', async () => {
     const deps = depsFalsas();
-    assert.deepEqual(await contas.sair(deps, 'a'), ok(null));
-    assert.deepEqual(deps.auth.chamadas, [['encerrarSessoes', 'a', 'local']]);
+    assert.deepEqual(await contas.sair(deps, { acesso: 'a' }), ok(null));
+    assert.deepEqual(deps.auth.chamadas, [
+      ['usuarioDoToken', 'a'],
+      ['encerrarSessoes', 'a', 'local'],
+    ]);
   });
 
   it('sem token, não há o que encerrar', async () => {
     const deps = depsFalsas();
-    assert.deepEqual(await contas.sair(deps, null), ok(null));
+    assert.deepEqual(await contas.sair(deps, { acesso: null }), ok(null));
     assert.deepEqual(deps.auth.chamadas, []);
   });
 
   it('sessão que já não valia (401/403) sai sem log', async () => {
     for (const status of [401, 403]) {
       const deps = depsFalsas({ auth: authFalso({ encerrarSessoes: async () => falha({ status }) }) });
-      const log = await capturarLog(() => contas.sair(deps, 'a'));
+      const log = await capturarLog(() => contas.sair(deps, { acesso: 'a' }));
       assert.deepEqual(log, []);
     }
+  });
+
+  it('com o token de acesso vencido, renova para poder encerrar', async () => {
+    const s = sessao({ acesso: 'novo' });
+    const deps = depsFalsas({ auth: authFalso({ usuarioDoToken: async () => falha({ status: 401 }), renovar: async () => ok(s) }) });
+    await contas.sair(deps, { acesso: 'velho', renovacao: 'r' });
+    assert.deepEqual(deps.auth.chamadas.slice(1), [
+      ['renovar', 'r'],
+      ['encerrarSessoes', 'novo', 'local'],
+    ]);
+  });
+
+  it('Auth fora do ar: sai mesmo assim, e o log diz que a sessão ficou', async () => {
+    const deps = depsFalsas({ auth: authFalso({ usuarioDoToken: async () => falha({ status: 500 }) }) });
+    const log = await capturarLog(async () => assert.deepEqual(await contas.sair(deps, { acesso: 'a' }), ok(null)));
+    assert.deepEqual(log, [['sair: Auth fora do ar, sessão não revogada']]);
   });
 
   it('falha ao revogar vai para o log, mas a saída dá certo', async () => {
     const deps = depsFalsas({ auth: authFalso({ encerrarSessoes: async () => falha({ status: 500 }) }) });
     let r: unknown;
-    const log = await capturarLog(async () => (r = await contas.sair(deps, 'a')));
+    const log = await capturarLog(async () => (r = await contas.sair(deps, { acesso: 'a' })));
     assert.deepEqual(r, ok(null));
     assert.deepEqual(log, [['sair: falha ao revogar', 500]]);
   });
@@ -355,16 +417,41 @@ describe('recuperar/2', () => {
   });
 });
 
+describe('envio de e-mail · cadastrar, reenviar e recuperar', () => {
+  const envios = {
+    cadastrar: (d: DepsContas) => contas.cadastrar(d, dadosCadastro()),
+    reenviar: (d: DepsContas) => contas.reenviar(d, { email: 'ana@example.com' }),
+    recuperar: (d: DepsContas) => contas.recuperar(d, { email: 'ana@example.com' }),
+  };
+  it('cada endereço recebe no máximo 10 por janela, somando as rotas e as redes', async () => {
+    const auth = authFalso();
+    const { limites } = depsFalsas();
+    const fila = Object.values(envios);
+    for (let i = 0; i < 12; i++) await fila[i % 3]!(depsFalsas({ auth, limites, ip: `10.7.0.${i}` }));
+    assert.equal(auth.chamadas.length, 10);
+  });
+  for (const [nome, pedir] of Object.entries(envios)) {
+    it(`${nome}: acima do limite, a resposta é a mesma com ou sem conta`, async () => {
+      assert.deepEqual(await pedir(depsFalsas({ limiteEmail: 0 })), falha({ codigo: 'muitas_tentativas' }));
+    });
+    it(`${nome}: a resposta não volta antes do tempo combinado`, async () => {
+      const inicio = performance.now();
+      await pedir(depsFalsas({ tempoDeEnvio: 60 }));
+      assert.ok(performance.now() - inicio >= 55);
+    });
+  }
+});
+
 describe('redefinir/2', () => {
-  const entrada = { email: 'ana@example.com', codigo: '123456', senha: 'uma senha nova' };
+  const entrada = { email: 'ana@example.com', codigo: '12345678', senha: 'uma senha nova' };
 
   it('define a senha, derruba as outras sessões, destrava o login e entra', async () => {
     const s = sessao();
     const deps = depsFalsas({ auth: authFalso({ verificarRecuperacao: async () => ok(s) }) });
-    deps.limites.contagem.set('email:ana@example.com', 5);
+    deps.limites.contagem.set(SENHA, 5);
     assert.deepEqual(await contas.redefinir(deps, entrada), ok({ sessao: s, perfil: perfil(), aceitePendente: false }));
     assert.deepEqual(deps.auth.chamadas, [
-      ['verificarRecuperacao', 'ana@example.com', '123456'],
+      ['verificarRecuperacao', 'ana@example.com', '12345678'],
       ['definirSenha', s.acesso, 'uma senha nova'],
       ['encerrarSessoes', s.acesso, 'others'],
     ]);
@@ -383,7 +470,7 @@ describe('redefinir/2', () => {
       auth: authFalso({ verificarRecuperacao: async () => falha({ codigo: 'otp_expired', status: 403 }) }),
     });
     assert.deepEqual(await contas.redefinir(deps, entrada), falha({ codigo: 'codigo_invalido' }));
-    assert.deepEqual([...deps.limites.contagem.keys()], ['recuperacao:ana@example.com']);
+    assert.deepEqual([...deps.limites.contagem.keys()], ['recuperacao:ana@example.com|10.0.0.1', 'recuperacao-conta:ana@example.com']);
     assert.deepEqual(await contas.redefinir(deps, entrada), falha({ codigo: 'muitas_tentativas' }));
   });
   it('se não conseguir definir a senha, ninguém fica logado', async () => {
@@ -397,7 +484,7 @@ describe('redefinir/2', () => {
 
 describe('redefinir/2 · conta com duas etapas', () => {
   const pendente = usuario({ forte: false });
-  const pedido = { email: pendente.email, codigo: '123456', senha: 'uma frase bem longa' };
+  const pedido = { email: pendente.email, codigo: '12345678', senha: 'uma frase bem longa' };
   it('o código do e-mail sozinho não troca a senha', async () => {
     const deps = depsFalsas({ auth: authFalso({ verificarRecuperacao: async () => ok(sessao({ usuario: pendente })) }) });
     const r = await contas.redefinir(deps, pedido);

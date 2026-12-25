@@ -30,7 +30,7 @@ export default function Recuperar() {
       {enviado ? (
         <TelaConta
           titulo="Nova senha"
-          apoio={`Se houver uma conta com ${email.trim()}, um código de 6 números chegou nesse e-mail. Ele vale por 15 minutos.`}
+          apoio={`Se houver uma conta com ${email.trim()}, um código de 8 números chegou nesse e-mail. Ele vale por 15 minutos.`}
         >
           {aviso ? <Aviso texto={aviso} /> : null}
           <CampoCodigo testID="codigo" rotulo="Código" value={codigo} onChangeText={setCodigo} erro={erros.codigo} />
@@ -54,7 +54,7 @@ export default function Recuperar() {
           <Link rotulo="Usar outro e-mail" onPress={() => setEnviado(false)} />
         </TelaConta>
       ) : (
-        <TelaConta titulo="Esqueci minha senha" apoio="Vamos mandar um código de 6 números para o e-mail da sua conta.">
+        <TelaConta titulo="Esqueci minha senha" apoio="Vamos mandar um código de 8 números para o e-mail da sua conta.">
           {aviso ? <Aviso texto={aviso} /> : null}
           <Campo
             testID="email"

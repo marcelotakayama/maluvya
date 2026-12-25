@@ -49,8 +49,18 @@ export async function trocarPapel(deps: DepsPapeis, atorId: string, entrada: unk
   const { usuarioId, papel } = v.valor;
   const pode = podeTrocar({ id: atorId, papel: g.valor }, usuarioId);
   if (!pode.ok) return pode;
-  const anterior = await deps.papeis.trocar(atorId, usuarioId, papel);
-  return anterior ? ok({ usuarioId, papel, anterior }) : falha({ codigo: 'usuario_inexistente' });
+  return trocar(deps, atorId, usuarioId, papel);
+}
+
+async function trocar(
+  deps: Pick<DepsPapeis, 'papeis'>,
+  por: string | null,
+  usuarioId: string,
+  papel: Papel,
+): Promise<ResultadoRegra<PapelTrocado>> {
+  const r = await deps.papeis.trocar(por, usuarioId, papel);
+  if (r === null) return falha({ codigo: 'usuario_inexistente' });
+  return r === 'ultimo_admin' || r === 'sem_permissao' ? falha({ codigo: r }) : ok({ usuarioId, papel, anterior: r });
 }
 
 /**
@@ -64,8 +74,8 @@ export async function definirPapelPeloSistema(
 ): Promise<ResultadoRegra<PapelTrocado & { email: string }>> {
   const u = await deps.papeis.porEmail(email);
   if (!u) return falha({ codigo: 'usuario_inexistente' });
-  const anterior = await deps.papeis.trocar(null, u.id, papel);
-  return anterior ? ok({ usuarioId: u.id, email: u.email, papel, anterior }) : falha({ codigo: 'usuario_inexistente' });
+  const r = await trocar(deps, null, u.id, papel);
+  return r.ok ? ok({ ...r.valor, email: u.email }) : r;
 }
 
 /**

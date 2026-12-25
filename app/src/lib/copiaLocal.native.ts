@@ -10,6 +10,9 @@ export type Copias = { sequencias: Sequencia[]; favoritos: Favoritos; prontas: P
  */
 const arquivo = (nome: keyof Copias) => new File(Paths.document, `${nome}.json`);
 
+/** Quantas vezes as cópias foram apagadas: uma gravação que atravessou a saída não pode sobrar. */
+let apagadas = 0;
+
 export async function lerCopia<N extends keyof Copias>(nome: N, email: string): Promise<Copias[N] | null> {
   try {
     const f = arquivo(nome);
@@ -22,14 +25,17 @@ export async function lerCopia<N extends keyof Copias>(nome: N, email: string): 
 }
 
 export async function gravarCopia<N extends keyof Copias>(nome: N, email: string, dados: Copias[N]): Promise<void> {
+  const antes = apagadas;
   try {
     await arquivo(nome).write(JSON.stringify({ email, dados }));
+    if (antes !== apagadas) arquivo(nome).delete();
   } catch {
     // Sem cópia: só o uso sem internet fica de fora.
   }
 }
 
 export function apagarCopias(): void {
+  apagadas += 1;
   for (const nome of ['sequencias', 'favoritos', 'prontas'] as const) {
     try {
       const f = arquivo(nome);

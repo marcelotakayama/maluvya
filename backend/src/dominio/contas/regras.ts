@@ -29,7 +29,13 @@ const nome = z.string({ error: 'Informe seu nome.' }).trim().min(1, 'Informe seu
 const senhaNova = z.string({ error: 'Informe a senha.' }).min(8, 'Use pelo menos 8 caracteres.').max(72, 'Use até 72 caracteres.');
 const senhaInformada = z.string({ error: 'Informe a senha.' }).min(1, 'Informe a senha.').max(72, 'Use até 72 caracteres.');
 
+/** Código por e-mail: o `otp_length` de supabase/config.jsonc. */
 const codigo = z
+  .string({ error: 'Informe o código.' })
+  .trim()
+  .regex(/^\d{8}$/, 'O código tem 8 números.');
+
+const codigoDoFator = z
   .string({ error: 'Informe o código.' })
   .trim()
   .regex(/^\d{6}$/, 'O código tem 6 números.');
@@ -69,7 +75,8 @@ export const esquemas = {
   aceite: z.object({ aceite: z.literal(true, { error: 'Para continuar, aceite os Termos e a Política de Privacidade.' }) }),
   /** Ação que pede a senha de novo: excluir a conta, ligar ou desligar as duas etapas. */
   comSenha: z.object({ senha: senhaInformada, codigoFator }),
-  confirmarDuasEtapas: z.object({ codigo, fatorId: z.uuid({ error: 'Autenticador inválido.' }).optional() }),
+  iniciarDuasEtapas: z.object({ senha: senhaInformada, codigoEmail: codigo }),
+  confirmarDuasEtapas: z.object({ codigo: codigoDoFator, fatorId: z.uuid({ error: 'Autenticador inválido.' }).optional() }),
 };
 
 /** Valida uma entrada; a falha traz a primeira mensagem de cada campo. */

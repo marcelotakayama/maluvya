@@ -15,6 +15,8 @@ import type { Limites } from '../limites/index.ts';
 export type PortaAuth = {
   cadastrar(email: string, senha: string, metadados: Record<string, unknown>): Promise<Resultado<null, ErroAuth>>;
   reenviarCodigo(email: string): Promise<Resultado<null, ErroAuth>>;
+  /** Manda um código que só prova quem lê o e-mail da conta; confere-se com `verificarCodigo`. */
+  enviarCodigoAcesso(email: string): Promise<Resultado<null, ErroAuth>>;
   verificarCodigo(email: string, codigo: string): Promise<Resultado<Sessao, ErroAuth>>;
   /** Manda o código de recuperação. */
   recuperarSenha(email: string): Promise<Resultado<null, ErroAuth>>;
@@ -61,5 +63,12 @@ export type DepsContas = {
   perfis: RepoPerfis;
   limites: Limites;
   senhas: VerificadorSenha;
+  /** Rede de quem pede (ver `redeDoIp`). */
+  ip: string;
+  /** Tentativas por conta e rede: quem erra trava só a si mesmo. */
   limiteEmail: number;
+  /** Tentativas por conta, somando todas as redes: segura a adivinhação espalhada por muitos IPs. */
+  limiteConta: number;
+  /** Duração mínima, em ms, das respostas que mandam e-mail: o tempo não conta se a conta existe. */
+  tempoDeEnvio: number;
 };

@@ -1,5 +1,5 @@
 import type { DadosSequencia, ItemSequencia, RepoSequencias, Sequencia } from '../../../aplicacao/sequencias/index.ts';
-import { comoPapel, type Banco } from './banco.ts';
+import { comoPapel, emFila, type Banco } from './banco.ts';
 
 type Linha = { id: string; nome: string; itens: ItemSequencia[]; descanso: number | null; atualizado_em: Date };
 
@@ -14,6 +14,7 @@ const paraSequencia = (l: Linha): Sequencia => ({
 /** Sequências no Postgres, sempre como o dono (`authenticated`): a RLS barra as dos outros. */
 export function criarRepoSequencias(sql: Banco): RepoSequencias {
   return {
+    emFila: (usuarioId, fn) => emFila(sql, `maluvya:sequencias:${usuarioId}`, (tx) => fn(criarRepoSequencias(tx))),
     async listar(usuarioId) {
       const linhas = await comoPapel(
         sql,

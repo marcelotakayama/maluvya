@@ -2,9 +2,10 @@ import type { RespostaDados, RespostaDuasEtapas, RespostaOk, RespostaRenovar, Re
 import * as contas from '../../../aplicacao/contas/index.ts';
 import type { ContaLogada, DadosDaConta, DepsContas, ResultadoConta, Sessao, Usuario } from '../../../aplicacao/contas/index.ts';
 import { situacaoDoFator } from '../../../dominio/contas/regras.ts';
-import { COOKIE_ACESSO, COOKIE_RENOVACAO, cookiesApagados, cookiesDaSessao, lerCookies } from './cookies.ts';
+import { cookiesApagados, cookiesDaSessao } from './cookies.ts';
+import { lerJson } from './corpo.ts';
 import { comCorpo, comSessao, responderFalha } from './rota.ts';
-import { bearer, quemPede, type Ator, type Contexto } from './sessao.ts';
+import { bearer, lerTokens, quemPede, type Ator, type Contexto } from './sessao.ts';
 
 const OK: RespostaOk = { ok: true };
 const DESLOGADO: RespostaSessao = { logado: false };
@@ -23,7 +24,7 @@ const corpoLogado = (u: Usuario, d: DadosDaConta) =>
 function responderLogado(c: Contexto, conta: ContaLogada): Response {
   const corpo = corpoLogado(conta.sessao.usuario, conta);
   return c.modo === 'web'
-    ? c.responder(200, corpo, cookiesDaSessao(conta.sessao, c.caminhoCookie))
+    ? c.responder(200, corpo, cookiesDaSessao(conta.sessao, c.cookies))
     : c.responder(200, { ...corpo, sessao: tokensDaSessao(conta.sessao) } satisfies RespostaSessao);
 }
 
@@ -56,20 +57,19 @@ export async function sessao(c: Contexto): Promise<Response> {
   }
   // Nativo: 401 manda o app renovar. Auth fora do ar: erro, sem mexer nos cookies.
   if (c.modo === 'nativo' || q.erro.codigo !== 'nao_autenticado') return responderFalha(c, q.erro);
-  const ck = lerCookies(c.req.headers.get('cookie'));
-  const tinhaCookie = Boolean(ck[COOKIE_ACESSO] || ck[COOKIE_RENOVACAO]);
-  return c.responder(200, DESLOGADO, tinhaCookie ? cookiesApagados(c.caminhoCookie) : []);
+  const { acesso, renovacao } = lerTokens(c);
+  return c.responder(200, DESLOGADO, acesso || renovacao ? cookiesApagados(c.cookies) : []);
 }
 
 export async function sair(c: Contexto): Promise<Response> {
   if (c.modo === 'nativo') {
-    await contas.sair(c.deps, bearer(c.req));
+    const corpo = await lerJson(c.req);
+    const { renovacao } = ((corpo.ok ? corpo.valor : null) as { renovacao?: unknown }) ?? {};
+    await contas.sair(c.deps, { acesso: bearer(c.req), renovacao: typeof renovacao === 'string' ? renovacao : null });
     return feito(c);
   }
-  const ck = lerCookies(c.req.headers.get('cookie'));
-  const atual = await contas.sessaoAtual(c.deps, { acesso: ck[COOKIE_ACESSO], renovacao: ck[COOKIE_RENOVACAO] });
-  await contas.sair(c.deps, atual.ok ? atual.valor.acesso : null);
-  return c.responder(200, OK, cookiesApagados(c.caminhoCookie));
+  await contas.sair(c.deps, lerTokens(c));
+  return c.responder(200, OK, cookiesApagados(c.cookies));
 }
 
 /** Caso de uso que age na conta de quem pede. */
@@ -88,10 +88,11 @@ export const confirmarEmail = comSessao(daConta(contas.confirmarEmail), comSessa
 export const atualizarPerfil = comSessao(daConta(contas.atualizarPerfil), comDados);
 export const aceitarDocumentos = comSessao(daConta(contas.aceitarDocumentos), comDados);
 export const excluirConta = comSessao(daConta(contas.excluirConta), (c) =>
-  c.responder(200, OK, c.modo === 'web' ? cookiesApagados(c.caminhoCookie) : []),
+  c.responder(200, OK, c.modo === 'web' ? cookiesApagados(c.cookies) : []),
 );
 
 // Verificação em duas etapas
+export const codigoDuasEtapas = comSessao(daConta(contas.pedirCodigoDuasEtapas), comOk);
 export const iniciarDuasEtapas = comSessao(daConta(contas.iniciarDuasEtapas), (c, ator, f) =>
   c.responder(200, f satisfies RespostaDuasEtapas, ator.cookies),
 );

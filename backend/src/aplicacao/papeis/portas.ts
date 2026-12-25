@@ -17,9 +17,10 @@ export type RepoPapeis = {
   removerDuasEtapas(email: string): Promise<boolean>;
   /**
    * Troca o papel, registra quem trocou (null = sistema) e encerra as sessões do alvo.
-   * Devolve o papel anterior, ou null se o usuário não existe.
+   * Devolve o papel anterior, null se o usuário não existe, ou o motivo da recusa: rebaixar o último
+   * admin, ou `por` ter deixado de ser admin enquanto o pedido esperava.
    */
-  trocar(por: string | null, alvoId: string, papel: Papel): Promise<Papel | null>;
+  trocar(por: string | null, alvoId: string, papel: Papel): Promise<Papel | 'ultimo_admin' | 'sem_permissao' | null>;
 };
 
 /** `segundoFator`: a sessão de quem pede passou pelas duas etapas. Os poderes de admin dependem dela. */

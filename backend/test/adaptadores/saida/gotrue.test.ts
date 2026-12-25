@@ -46,6 +46,13 @@ describe('criarAuthGotrue/1 · pedidos', () => {
     assert.deepEqual(corpo(f.pedidos[0]?.init), { type: 'signup', email: 'ana@example.com' });
   });
 
+  it('enviarCodigoAcesso: POST /otp, sem criar conta', async () => {
+    const { auth, f } = montar(() => respostaJson(200, {}));
+    assert.deepEqual(await auth.enviarCodigoAcesso('ana@example.com'), ok(null));
+    assert.equal(f.pedidos[0]?.url, `${URL_AUTH}/auth/v1/otp`);
+    assert.deepEqual(corpo(f.pedidos[0]?.init), { email: 'ana@example.com', create_user: false });
+  });
+
   it('verificarCodigo: POST /verify do tipo email e devolve a sessão', async () => {
     const { auth, f } = montar(() => respostaJson(200, corpoSessao));
     assert.deepEqual(await auth.verificarCodigo('ana@example.com', '123456'), ok(sessaoEsperada));
