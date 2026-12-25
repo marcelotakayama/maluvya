@@ -7,3 +7,5 @@ export * from './legal.ts';
 export * from './pratica.ts';
 export * from './prontas.ts';
 export * from './favoritos.ts';
+export * from './inicio.ts';
+export * from './historico.ts';

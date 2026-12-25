@@ -4,6 +4,8 @@ import type {
   RotaAdmin,
   RotaContas,
   RotaFavoritos,
+  RotaPerfis,
+  RotaPraticas,
   RotaPublicacoes,
   RotaSequencias,
   RotaSistema,
@@ -14,6 +16,8 @@ import * as contas from './contas.ts';
 import { redeDoIp } from '../../../dominio/limites/regras.ts';
 import type { Contexto, DepsApi, Modo } from './sessao.ts';
 import * as favoritos from './favoritos.ts';
+import * as perfis from './perfis.ts';
+import * as praticas from './praticas.ts';
 import * as publicacoes from './publicacoes.ts';
 import * as sequencias from './sequencias.ts';
 import * as suporte from './suporte.ts';
@@ -50,7 +54,10 @@ async function saude(c: Contexto): Promise<Response> {
   return c.responder(ok ? 200 : 503, { ok } satisfies RespostaSaude);
 }
 
-export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaFavoritos | RotaPublicacoes | RotaSuporte | RotaSistema, Rota> = {
+export const ROTAS: Record<
+  RotaContas | RotaAdmin | RotaSequencias | RotaPraticas | RotaFavoritos | RotaPublicacoes | RotaPerfis | RotaSuporte | RotaSistema,
+  Rota
+> = {
   '/saude': { metodo: 'GET', modos: AMBOS, fazer: saude },
   '/contas/cadastro': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.cadastro },
   '/contas/reenviar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.reenviar },
@@ -66,6 +73,7 @@ export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaFavorit
   '/contas/email': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.trocarEmail },
   '/contas/email/confirmar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.confirmarEmail },
   '/contas/perfil': { metodo: 'POST', modos: AMBOS, fazer: contas.atualizarPerfil },
+  '/contas/preferencias': { metodo: 'POST', modos: AMBOS, fazer: contas.mudarPreferencias },
   '/contas/aceite': { metodo: 'POST', modos: AMBOS, fazer: contas.aceitarDocumentos },
   '/contas/dados': { metodo: 'GET', modos: AMBOS, fazer: contas.dados },
   '/contas/excluir': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.excluirConta },
@@ -77,6 +85,15 @@ export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaFavorit
   '/sequencias': { metodo: 'GET', modos: AMBOS, fazer: sequencias.listar },
   '/sequencias/salvar': { metodo: 'POST', modos: AMBOS, fazer: sequencias.salvar },
   '/sequencias/excluir': { metodo: 'POST', modos: AMBOS, fazer: sequencias.excluir },
+  '/sequencias/link': { metodo: 'POST', modos: AMBOS, fazer: sequencias.link },
+  '/sequencias/compartilhada': { metodo: 'GET', modos: AMBOS, fazer: sequencias.compartilhada },
+  '/praticas': { metodo: 'GET', modos: AMBOS, fazer: praticas.listar },
+  '/praticas/registrar': { metodo: 'POST', modos: AMBOS, fazer: praticas.registrar },
+  '/praticas/excluir': { metodo: 'POST', modos: AMBOS, fazer: praticas.excluir },
+  '/praticas/limpar': { metodo: 'POST', modos: AMBOS, fazer: praticas.limpar },
+  '/perfis': { metodo: 'GET', modos: AMBOS, fazer: perfis.ler },
+  '/perfis/meu': { metodo: 'GET', modos: AMBOS, fazer: perfis.oMeu },
+  '/perfis/salvar': { metodo: 'POST', modos: AMBOS, fazer: perfis.salvar },
   '/favoritos': { metodo: 'GET', modos: AMBOS, fazer: favoritos.listar },
   '/favoritos/salvar': { metodo: 'POST', modos: AMBOS, fazer: favoritos.salvar },
   '/publicacoes': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.prontas },
@@ -93,6 +110,7 @@ export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaFavorit
   '/admin/resumo': { metodo: 'GET', modos: AMBOS, fazer: admin.resumo },
   '/admin/usuarios': { metodo: 'GET', modos: AMBOS, fazer: admin.usuarios },
   '/admin/usuarios/papel': { metodo: 'POST', modos: AMBOS, fazer: admin.trocarPapel },
+  '/admin/perfis/ocultar': { metodo: 'POST', modos: AMBOS, fazer: perfis.ocultar },
   '/admin/pendencias': { metodo: 'GET', modos: AMBOS, fazer: admin.pendencias },
   '/admin/publicacoes': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.revisao },
   '/admin/publicacoes/decidir': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.decidir },

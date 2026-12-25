@@ -107,6 +107,14 @@ export async function atualizarPerfil(deps: DepsContas, usuario: Usuario, entrad
   return ok(await dadosDaConta(deps, usuario.id));
 }
 
+/** Muda só as preferências que vieram no pedido. */
+export async function mudarPreferencias(deps: DepsContas, usuario: Usuario, entrada: unknown): Promise<ResultadoConta<DadosDaConta>> {
+  const v = validar(esquemas.preferencias, entrada);
+  if (!v.ok) return v;
+  await deps.perfis.mudarPreferencias(usuario.id, v.valor);
+  return ok(await dadosDaConta(deps, usuario.id));
+}
+
 /** Aceite da versão vigente dos Termos e da Política (a versão nunca vem do cliente). */
 export async function aceitarDocumentos(deps: DepsContas, usuario: Usuario, entrada: unknown): Promise<ResultadoConta<DadosDaConta>> {
   const v = validar(esquemas.aceite, entrada);

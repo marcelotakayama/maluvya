@@ -30,6 +30,16 @@ describe('criarRepoPerfis/1 · atualizarNome', () => {
   });
 });
 
+describe('criarRepoPerfis/1 · mudarPreferencias', () => {
+  itComBanco('muda o que veio e deixa o resto', async (tx) => {
+    const ana = await criarUsuario(tx, { nome: 'Ana' });
+    const repo = criarRepoPerfis(tx);
+    await repo.mudarPreferencias(ana.id, { objetivos: ['costas'], tempo: 10 });
+    await repo.mudarPreferencias(ana.id, { tempo: null, historico: true });
+    assert.deepEqual((await repo.ler(ana.id))?.preferencias, { versao: 1, objetivos: ['costas'], tempo: null, historico: true });
+  });
+});
+
 describe('criarRepoPerfis/1 · RLS', () => {
   itComBanco('não altera o perfil de outra pessoa', async (tx) => {
     const ana = await criarUsuario(tx, { nome: 'Ana' });

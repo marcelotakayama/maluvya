@@ -47,6 +47,12 @@ const codigoFator = z
   .regex(/^(\d{6})?$/, 'O código tem 6 números.')
   .optional();
 
+/** Respostas possíveis das preferências. As mesmas de content/src/inicio.ts (um teste confere). */
+export const OBJETIVOS = ['costas', 'quadril', 'pernas', 'pescoco-e-ombros', 'depois-do-treino', 'na-cadeira'] as const;
+export const LUGARES = ['casa', 'trabalho', 'academia'] as const;
+export const TEMPOS = [5, 10, 20] as const;
+const OPCAO_INVALIDA = { error: 'Escolha uma das opções.' };
+
 export const esquemas = {
   cadastro: z.object({
     nome,
@@ -72,6 +78,17 @@ export const esquemas = {
   trocarEmail: z.object({ novoEmail: email, senha: senhaInformada, codigoFator }),
   confirmarEmail: z.object({ novoEmail: email, codigoAtual: codigo, codigoNovo: codigo }),
   perfil: z.object({ nome }),
+  preferencias: z.object({
+    objetivos: z
+      .array(z.enum(OBJETIVOS, OPCAO_INVALIDA), OPCAO_INVALIDA)
+      .max(OBJETIVOS.length, OPCAO_INVALIDA)
+      .transform((l) => [...new Set(l)])
+      .optional(),
+    lugar: z.enum(LUGARES, OPCAO_INVALIDA).nullable().optional(),
+    tempo: z.literal(TEMPOS, OPCAO_INVALIDA).nullable().optional(),
+    historico: z.boolean(OPCAO_INVALIDA).optional(),
+    perguntas: z.literal(true, OPCAO_INVALIDA).optional(),
+  }),
   aceite: z.object({ aceite: z.literal(true, { error: 'Para continuar, aceite os Termos e a Política de Privacidade.' }) }),
   /** Ação que pede a senha de novo: excluir a conta, ligar ou desligar as duas etapas. */
   comSenha: z.object({ senha: senhaInformada, codigoFator }),

@@ -3,7 +3,12 @@ import type { DadosPublicacao, Pronta, Publicacao, RepoPublicacoes } from '../..
 import { comoPapel, emFila, type Banco } from './banco.ts';
 
 type Linha = Omit<Publicacao, 'noAr' | 'enviadaEm'> & { no_ar: boolean; enviada_em: Date };
-type LinhaPronta = { id: string; publicada: Omit<DadosPublicacao, 'id'> & { autor?: string | null }; publicada_em: Date };
+type LinhaPronta = {
+  id: string;
+  publicada: Omit<DadosPublicacao, 'id'> & { autor?: string | null };
+  publicada_em: Date;
+  autor_perfil: string | null;
+};
 
 const paraPublicacao = ({ no_ar, enviada_em, ...l }: Linha): Publicacao => ({ ...l, noAr: no_ar, enviadaEm: enviada_em.toISOString() });
 
@@ -27,13 +32,15 @@ export function criarRepoPublicacoes(sql: Banco): RepoPublicacoes {
     async prontas() {
       const linhas = await como(
         (tx) => tx<LinhaPronta[]>`
-        select p.id, p.publicada, p.publicada_em from public.publicacoes p
+        select p.id, p.publicada, p.publicada_em, q.id as autor_perfil from public.publicacoes p
+        left join public.perfis_publicos q on q.usuario_id = p.autor_id and q.visivel and q.oculto_em is null
         where p.publicada is not null order by p.publicada_em desc, p.id limit 500`,
       );
       return linhas.map((l): Pronta => ({
         id: l.id,
         ...l.publicada,
         autor: l.publicada.autor ?? null,
+        autorPerfil: l.autor_perfil,
         publicadaEm: l.publicada_em.toISOString(),
       }));
     },

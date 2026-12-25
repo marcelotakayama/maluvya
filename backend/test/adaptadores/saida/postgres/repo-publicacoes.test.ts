@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { describe } from 'node:test';
 import { criarRepoPublicacoes } from '../../../../src/adaptadores/saida/postgres/repo-publicacoes.ts';
+import { criarRepoPerfisPublicos } from '../../../../src/adaptadores/saida/postgres/repo-perfis-publicos.ts';
 import { itComBanco } from '../../../support/banco.ts';
 import { criarUsuario, dadosPublicacao } from '../../../support/fabrica.ts';
 
@@ -28,7 +29,7 @@ describe('criarRepoPublicacoes/1', () => {
     const ok = await repo.decidir({ id: d.id, versao, aprovar: true, mensagem: null, porId: adm.id });
     assert.deepEqual([ok?.status, ok?.noAr], ['publicada', true]);
     const pronta = (await noAr())!;
-    assert.deepEqual(pronta, { ...d, autor: 'Paula', publicadaEm: pronta.publicadaEm });
+    assert.deepEqual(pronta, { ...d, autor: 'Paula', autorPerfil: null, publicadaEm: pronta.publicadaEm });
     assert.equal(await repo.decidir({ id: d.id, versao, aprovar: false, mensagem: 'x', porId: adm.id }), null);
   });
   itComBanco('versão nova rejeitada não tira do ar a que já valia', async (tx) => {
@@ -95,6 +96,19 @@ describe('criarRepoPublicacoes/1', () => {
       assert.equal(await repo.enviar({ ...d, nome: 'X' }, { autorId, autorNome: null, porId: bia.id, noAr: true }), null);
     }
     assert.deepEqual([(await repo.minhas(ana.id, false))[0]?.nome, await repo.donoDe(d.id)], ['Da Ana', ana.id]);
+  });
+  itComBanco('a pronta leva ao perfil público do professor, se ele está à vista', async (tx) => {
+    const repo = criarRepoPublicacoes(tx);
+    const prof = await criarUsuario(tx);
+    const d = dadosPublicacao();
+    await repo.enviar(d, { autorId: prof.id, autorNome: 'Ana', porId: prof.id, noAr: true });
+    const perfil = async () => (await repo.prontas()).find((p) => p.id === d.id)?.autorPerfil;
+    assert.equal(await perfil(), null);
+    const perfis = criarRepoPerfisPublicos(tx);
+    const { id } = await perfis.salvar(prof.id, { nome: 'Ana', apresentacao: '', visivel: true });
+    assert.equal(await perfil(), id);
+    await perfis.ocultar(id, true);
+    assert.equal(await perfil(), null);
   });
   itComBanco('trocar o nome do perfil não muda a assinatura do que foi aprovado', async (tx) => {
     const repo = criarRepoPublicacoes(tx);

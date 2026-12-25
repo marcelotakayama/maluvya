@@ -20,6 +20,14 @@ export function criarRepoPerfis(sql: Banco): RepoPerfis {
     async atualizarNome(usuarioId, nome) {
       await comoPapel(sql, 'authenticated', usuarioId, (tx) => tx`update public.perfis set nome = ${nome} where id = ${usuarioId}`);
     },
+    async mudarPreferencias(usuarioId, novas) {
+      await comoPapel(
+        sql,
+        'authenticated',
+        usuarioId,
+        (tx) => tx`update public.perfis set preferencias = preferencias || ${tx.json(novas)} where id = ${usuarioId}`,
+      );
+    },
     async consentimentos(usuarioId) {
       const linhas = await comoPapel(
         sql,

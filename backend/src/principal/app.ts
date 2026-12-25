@@ -11,6 +11,8 @@ import { criarRepoPublicacoes } from '../adaptadores/saida/postgres/repo-publica
 import { criarRepoSuporte } from '../adaptadores/saida/postgres/repo-suporte.ts';
 import { criarArmazem } from '../adaptadores/saida/storage.ts';
 import type { DepsApi } from '../adaptadores/entrada/http/sessao.ts';
+import { criarRepoPraticas } from '../adaptadores/saida/postgres/repo-praticas.ts';
+import { criarRepoPerfisPublicos } from '../adaptadores/saida/postgres/repo-perfis-publicos.ts';
 import { criarRepoAuditoria } from '../adaptadores/saida/postgres/repo-auditoria.ts';
 import { criarLimiteGeral } from '../aplicacao/limites/geral.ts';
 import { reaproveitar } from '../aplicacao/reaproveitar.ts';
@@ -51,6 +53,8 @@ export function criarApi(config: Config, externos: Externos): (req: Request) => 
     papeis: criarRepoPapeis(externos.sql),
     sequencias: criarRepoSequencias(externos.sql),
     favoritos: criarRepoFavoritos(externos.sql),
+    praticas: criarRepoPraticas(externos.sql),
+    perfisPublicos: criarRepoPerfisPublicos(externos.sql),
     publicacoes: criarRepoPublicacoes(externos.sql),
     suporte: criarRepoSuporte(externos.sql),
     armazem: armazemDe(config, externos),

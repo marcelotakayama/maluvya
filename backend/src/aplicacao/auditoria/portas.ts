@@ -8,7 +8,9 @@ export type AcaoAdmin =
   | 'pessoa_liberada'
   | 'publicacao_aprovada'
   | 'publicacao_rejeitada'
-  | 'publicacao_retirada';
+  | 'publicacao_retirada'
+  | 'perfil_ocultado'
+  | 'perfil_mostrado';
 
 /** Porta do registro de ações. Se não der para registrar, a ação falha: nada acontece sem rastro. */
 export type Auditoria = {

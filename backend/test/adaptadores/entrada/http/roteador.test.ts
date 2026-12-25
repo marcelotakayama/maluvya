@@ -80,7 +80,10 @@ describe('criarRoteador/2 · porta de entrada', () => {
 
   it('toda rota declarada tem método, modos e ação', () => {
     for (const [caminho, rota] of Object.entries(ROTAS)) {
-      assert.match(caminho, /^\/((saude|sequencias|favoritos|publicacoes)$|(contas|admin|sequencias|favoritos|publicacoes|suporte)\/)/);
+      assert.match(
+        caminho,
+        /^\/((saude|sequencias|favoritos|publicacoes|praticas|perfis)$|(contas|admin|sequencias|favoritos|publicacoes|praticas|perfis|suporte)\/)/,
+      );
       assert.ok(rota.modos.length > 0 && typeof rota.fazer === 'function', caminho);
     }
   });
@@ -373,6 +376,13 @@ describe('rotas com sessão', () => {
     });
   }
 
+  it('/contas/preferencias: 401 sem sessão, a conta com sessão, 400 com opção inválida', async () => {
+    const corpo = { historico: true };
+    assert.equal((await chamar(pedido('/contas/preferencias', { corpo }), semSessao())).status, 401);
+    const r = await chamar(pedido('/contas/preferencias', { corpo, cookies }));
+    assert.deepEqual([r.status, r.corpo?.logado], [200, true]);
+    assert.equal((await chamar(pedido('/contas/preferencias', { corpo: { tempo: 7 }, cookies }))).status, 400);
+  });
   it('/contas/senha e /contas/email/confirmar devolvem a sessão nova ao nativo', async () => {
     for (const rota of ['/contas/senha', '/contas/email/confirmar'] as const) {
       assert.ok((await chamar(pedido(rota, { corpo: corpos[rota], origem: null, bearer: 'at' }))).corpo?.sessao, rota);

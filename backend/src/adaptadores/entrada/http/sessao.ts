@@ -2,6 +2,8 @@ import * as contas from '../../../aplicacao/contas/index.ts';
 import type { DepsContas, ResultadoConta, Usuario } from '../../../aplicacao/contas/index.ts';
 import type { DepsAuditoria } from '../../../aplicacao/auditoria/portas.ts';
 import type { DepsPapeis } from '../../../aplicacao/papeis/index.ts';
+import type { DepsPerfis } from '../../../aplicacao/perfis/index.ts';
+import type { DepsPraticas } from '../../../aplicacao/praticas/index.ts';
 import type { DepsPublicacoes } from '../../../aplicacao/publicacoes/index.ts';
 import type { DepsFavoritos } from '../../../aplicacao/favoritos/index.ts';
 import type { DepsSequencias } from '../../../aplicacao/sequencias/index.ts';
@@ -24,6 +26,8 @@ export type DepsApi = Omit<DepsContas, 'ip'> &
   DepsSequencias &
   DepsFavoritos &
   DepsPublicacoes &
+  DepsPraticas &
+  DepsPerfis &
   DepsSuporte & {
     /** Porta de Auth que repassa o IP de quem pediu. Ausente = usa `auth`. */
     authDoIp?: (ip: string) => DepsContas['auth'];

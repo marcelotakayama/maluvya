@@ -5,6 +5,7 @@ export type RotaAdmin =
   | '/admin/resumo'
   | '/admin/usuarios'
   | '/admin/usuarios/papel'
+  | '/admin/perfis/ocultar'
   | '/admin/pendencias'
   | '/admin/publicacoes'
   | '/admin/publicacoes/decidir'

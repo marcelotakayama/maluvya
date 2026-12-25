@@ -45,4 +45,6 @@ export const esquemasSequencias = {
     descanso: tempo,
   }),
   excluir: z.object({ id: z.uuid({ error: 'Sequência inválida.' }) }),
+  link: z.object({ id: z.uuid({ error: 'Sequência inválida.' }), ativo: z.boolean({ error: 'Ligue ou desligue o link.' }) }),
+  compartilhada: z.object({ codigo: z.uuid({ error: 'Link inválido.' }) }),
 };

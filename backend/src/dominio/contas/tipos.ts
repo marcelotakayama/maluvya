@@ -25,7 +25,24 @@ export type Sessao = {
   usuario: Usuario;
 };
 
-export type Perfil = { nome: string; preferencias: Record<string, unknown>; papel: Papel };
+export type Objetivo = 'costas' | 'quadril' | 'pernas' | 'pescoco-e-ombros' | 'depois-do-treino' | 'na-cadeira';
+export type Lugar = 'casa' | 'trabalho' | 'academia';
+
+/** O que a pessoa escolheu; o que falta ainda não foi respondido. */
+export type Preferencias = {
+  /** Marca do formato, posta pelo banco. O app não manda. */
+  versao?: number;
+  objetivos?: Objetivo[];
+  lugar?: Lugar | null;
+  /** Minutos por prática. */
+  tempo?: 5 | 10 | 20 | null;
+  /** Guarda o histórico de práticas. */
+  historico?: boolean;
+  /** Já viu (ou pulou) as perguntas do primeiro acesso. */
+  perguntas?: true;
+};
+
+export type Perfil = { nome: string; preferencias: Preferencias; papel: Papel };
 
 /** Erro cru do serviço de autenticação (código e status HTTP), antes de virar regra. */
 export type ErroAuth = { codigo?: string; status?: number };

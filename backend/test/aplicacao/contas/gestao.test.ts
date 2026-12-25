@@ -212,6 +212,13 @@ describe('atualizarPerfil/3 e aceitarDocumentos/3', () => {
     const r = await contas.atualizarPerfil(depsFalsas(), usuario(), { nome: ' ' });
     assert.ok(!r.ok && r.erro.campos?.nome);
   });
+  it('as preferências mudam só o que veio; opção inválida é recusada', async () => {
+    const deps = depsFalsas();
+    assert.equal((await contas.mudarPreferencias(deps, usuario(), { historico: true })).ok, true);
+    assert.deepEqual(deps.perfis.chamadas[0], ['mudarPreferencias', usuario().id, { historico: true }]);
+    const r = await contas.mudarPreferencias(deps, usuario(), { tempo: 7 });
+    assert.ok(!r.ok && r.erro.campos?.tempo);
+  });
   it('o aceite grava as versões vigentes, nunca uma versão do pedido', async () => {
     const deps = depsFalsas();
     assert.equal((await contas.aceitarDocumentos(deps, usuario(), { aceite: true, versao: '1999-01-01' })).ok, true);
