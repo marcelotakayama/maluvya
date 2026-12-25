@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { Platform, StyleSheet, Text, View } from 'react-native';
 import { CampoFator } from '@/components/conta/CampoFator';
 import { Aviso, Botao, Campo, CampoCodigo, Link, TelaConta } from '@/components/conta/Formulario';
+import { PedirOutroCodigo } from '@/components/conta/PedirOutroCodigo';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
@@ -70,23 +71,50 @@ function Senha({
 }
 
 function Comecar({ aoCriar }: { aoCriar: (f: RespostaDuasEtapas) => void }) {
-  const { iniciarDuasEtapas } = useConta();
+  const { estado, pedirCodigoDuasEtapas, iniciarDuasEtapas } = useConta();
   const [senha, setSenha] = useState('');
+  const [codigoEmail, setCodigoEmail] = useState('');
+  const [enviado, setEnviado] = useState(false);
   const { erros, aviso, ocupado, enviar } = useEnvio();
+  const pedir = async () => {
+    if (await enviar(() => pedirCodigoDuasEtapas({ senha }))) setEnviado(true);
+  };
   const comecar = () =>
     void enviar(async () => {
-      const r = await iniciarDuasEtapas({ senha });
+      const r = await iniciarDuasEtapas({ senha, codigoEmail });
       if (r.ok) aoCriar(r.dados);
       return r;
     });
+  if (enviado) {
+    return (
+      <TelaConta
+        titulo="Confirme que é você"
+        apoio={`Digite o código de 8 números enviado para ${estado.status === 'logado' ? estado.email : 'seu e-mail'}. Ele vale por 15 minutos.`}
+      >
+        {aviso ? <Aviso texto={aviso} /> : null}
+        {erros.senha ? <Aviso texto={erros.senha} /> : null}
+        <CampoCodigo
+          testID="codigo-email"
+          rotulo="Código"
+          value={codigoEmail}
+          onChangeText={setCodigoEmail}
+          erro={erros.codigoEmail}
+          returnKeyType="go"
+          onSubmitEditing={comecar}
+        />
+        <Botao testID="confirmar-email" rotulo="Continuar" onPress={comecar} ocupado={ocupado} />
+        <PedirOutroCodigo pedir={() => pedirCodigoDuasEtapas({ senha })} />
+      </TelaConta>
+    );
+  }
   return (
     <TelaConta
       titulo="Verificação em duas etapas"
       apoio="Além da senha, você vai usar um código que muda a cada 30 segundos, num aplicativo autenticador (Google Authenticator, Microsoft Authenticator, Authy ou outro)."
     >
       {aviso ? <Aviso texto={aviso} /> : null}
-      <Senha value={senha} onChangeText={setSenha} erro={erros.senha} enviar={comecar} />
-      <Botao testID="iniciar-duas-etapas" rotulo="Começar" onPress={comecar} ocupado={ocupado} />
+      <Senha value={senha} onChangeText={setSenha} erro={erros.senha} enviar={pedir} />
+      <Botao testID="iniciar-duas-etapas" rotulo="Começar" onPress={pedir} ocupado={ocupado} />
     </TelaConta>
   );
 }
@@ -134,6 +162,7 @@ function Cadastrar({ fator, aoAtivar, recomecar }: { fator: RespostaDuasEtapas; 
       </View>
       <CampoCodigo
         testID="codigo-fator"
+        numeros={6}
         rotulo="Código do aplicativo"
         value={codigo}
         onChangeText={setCodigo}

@@ -12,6 +12,7 @@ export function CampoFator({ erro, ...resto }: Props) {
   return (
     <CampoCodigo
       testID="codigo-fator"
+      numeros={6}
       rotulo="Código do aplicativo autenticador"
       dica="O código de 6 números que aparece agora no aplicativo."
       erro={erro}

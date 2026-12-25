@@ -39,7 +39,7 @@ export default function Verificar() {
       <Head>
         <meta name="robots" content="noindex" />
       </Head>
-      <TelaConta titulo="Confirmar e-mail" apoio={`Digite o código de 6 números enviado para ${emailPendente}. Ele vale por 15 minutos.`}>
+      <TelaConta titulo="Confirmar e-mail" apoio={`Digite o código de 8 números enviado para ${emailPendente}. Ele vale por 15 minutos.`}>
         {aviso ? <Aviso texto={aviso} /> : null}
         <CampoCodigo
           testID="codigo"

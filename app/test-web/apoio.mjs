@@ -95,12 +95,14 @@ export function emailNovo(nome) {
   return email;
 }
 
-export async function codigoDoEmail(email) {
+export async function codigoDoEmail(email, assunto = 'código') {
   for (let i = 0; i < 40; i++) {
-    const { messages } = await (await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}"`)}`)).json();
+    const { messages } = await (
+      await fetch(`${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:"${email}" subject:"${assunto}"`)}`)
+    ).json();
     if (messages?.[0]) {
       const m = await (await fetch(`${MAILPIT}/api/v1/message/${messages[0].ID}`)).json();
-      return m.Text.match(/\b\d{6}\b/)[0];
+      return m.Text.match(/\b\d{8}\b/)[0];
     }
     await new Promise((ok) => setTimeout(ok, 250));
   }

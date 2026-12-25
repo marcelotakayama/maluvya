@@ -124,6 +124,9 @@ describe('professor e admin', () => {
     await adm.clicar('ativar-duas-etapas');
     await adm.escrever('senha', SENHA);
     await adm.clicar('iniciar-duas-etapas');
+    await adm.escrever('codigo-email', await codigoDoEmail(adm.email, 'código de acesso'));
+    await acessivel(adm, 'código das duas etapas');
+    await adm.clicar('confirmar-email');
     const segredo = await adm.texto('chave-fator');
     await acessivel(adm, 'cadastro do autenticador');
     await adm.escrever('codigo-fator', codigoDoApp(segredo));

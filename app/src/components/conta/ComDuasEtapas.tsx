@@ -40,6 +40,7 @@ function InformarCodigo() {
       {aviso ? <Aviso texto={aviso} /> : null}
       <CampoCodigo
         testID="codigo-fator"
+        numeros={6}
         rotulo="Código do aplicativo"
         value={codigo}
         onChangeText={setCodigo}
