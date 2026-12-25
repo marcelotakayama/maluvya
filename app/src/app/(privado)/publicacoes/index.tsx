@@ -1,7 +1,7 @@
 import type { Publicacao, RespostaOk, RespostaPublicacoes } from '@maluvya/contrato';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { ComRecurso } from '@/components/ComRecurso';
 import { ComDuasEtapas } from '@/components/conta/ComDuasEtapas';
 import { Aviso, Botao, Link, TelaConta } from '@/components/conta/Formulario';
@@ -10,7 +10,7 @@ import { Dialogo } from '@/components/sequencias/Dialogo';
 import { SelosPublicacao } from '@/components/sequencias/StatusPublicacao';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 const editar = (id?: string) => router.push({ pathname: '/publicacoes/editar', params: id ? { id } : {} });
 
@@ -91,8 +91,8 @@ function Publicacoes() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
   item: { gap: 10 },
   acoes: { flexDirection: 'row', gap: 24 },
-});
+}));

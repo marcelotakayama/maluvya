@@ -4,13 +4,13 @@ import * as Linking from 'expo-linking';
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { CampoFator } from '@/components/conta/CampoFator';
 import { Aviso, Botao, Campo, CampoCodigo, Link, TelaConta } from '@/components/conta/Formulario';
 import { PedirOutroCodigo } from '@/components/conta/PedirOutroCodigo';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
-import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 /** Liga e desliga a verificação em duas etapas. */
 export default function DuasEtapas() {
@@ -198,17 +198,17 @@ function Desativar() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   qr: {
     alignSelf: 'center',
     padding: 12,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   imagem: { width: 200, height: 200 },
   chave: { gap: 4 },
   rotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   valor: { fontFamily: fonte.semi, fontSize: tam.corpo, letterSpacing: 1, color: cor.contorno },
-});
+}));

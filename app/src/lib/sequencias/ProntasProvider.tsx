@@ -9,11 +9,12 @@ const Contexto = createContext<Recurso<RespostaProntas> | null>(null);
  * As sequências prontas, uma lista só para a aba, os favoritos, o detalhe e a prática. Carrega quando
  * uma dessas telas abre. No celular, a cópia no aparelho aparece até a API responder, ou sem internet.
  */
-export function ProntasProvider({ email, children }: { email: string; children: ReactNode }) {
+export function ProntasProvider({ email, children }: { email: string | null; children: ReactNode }) {
   const carga = useCarga<RespostaProntas>('/publicacoes');
   const [copia, setCopia] = useState<RespostaProntas | null>(null);
 
   useEffect(() => {
+    if (!email) return;
     let vivo = true;
     void (async () => {
       const prontas = await lerCopia('prontas', email);
@@ -25,7 +26,7 @@ export function ProntasProvider({ email, children }: { email: string; children: 
   }, [email]);
 
   useEffect(() => {
-    if (carga.dados) void gravarCopia('prontas', email, carga.dados.prontas);
+    if (email && carga.dados) void gravarCopia('prontas', email, carga.dados.prontas);
   }, [email, carga.dados]);
 
   const valor = useMemo(() => ({ ...carga, dados: carga.dados ?? copia }), [carga, copia]);

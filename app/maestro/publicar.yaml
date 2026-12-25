@@ -6,7 +6,9 @@ env:
   SENHA: professor-maluvya-teste
 ---
 - runFlow: passos/entrar.yaml
-- tapOn: Prontas
+- tapOn: Sequências
+- tapOn:
+    id: ver-prontas
 - tapOn:
     id: minhas-publicacoes
 - tapOn:

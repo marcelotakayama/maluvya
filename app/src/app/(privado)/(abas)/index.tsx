@@ -1,284 +1,229 @@
-import { FACETAS, rotuloDe, type Faceta } from '@maluvya/content';
-import { fonteImagem } from '@/lib/imagens';
-import { Image } from 'expo-image';
+import {
+  diaDe,
+  filtroDoObjetivo,
+  OBJETIVOS,
+  objetivosEmOrdem,
+  paramsDosFiltros,
+  posturaDoDia,
+  posturasDoObjetivo,
+  prontasDoObjetivo,
+  resumoDaSequencia,
+  type Objetivo,
+} from '@maluvya/content';
+import type { ItemSequencia } from '@maluvya/contrato';
+import { router, type Href } from 'expo-router';
 import Head from 'expo-router/head';
-import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useLargura } from '@/lib/useLargura';
 import { Chip } from '@/components/Chip';
-import { FiltroSheet, ICONE_FACETA, TITULO_FACETA } from '@/components/FiltroSheet';
-import { IconeAbrir, IconeBusca, IconeFechar } from '@/components/Icones';
-import { TilePose } from '@/components/TilePose';
 import { BotaoConta } from '@/components/conta/BotaoConta';
-import { catalogo } from '@/lib/catalogo';
-import { toqueAcao, toqueSelecao } from '@/lib/haptics';
-import { useBusca } from '@/lib/useBusca';
-import { alvo, cor, fonte, larguraMax, tam, traco } from '@/theme/tokens';
+import { Botao } from '@/components/conta/Formulario';
+import { Semana } from '@/components/historico/Semana';
+import { IconeSeguir, IconeTocar } from '@/components/Icones';
+import { PrimeiroAcesso } from '@/components/inicio/PrimeiroAcesso';
+import { CartaoPronta } from '@/components/sequencias/CartaoPronta';
+import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
+import { TilePose } from '@/components/TilePose';
+import { catalogo, poseDoSlug } from '@/lib/catalogo';
+import { usePreferencias } from '@/lib/conta/usePreferencias';
+import { useHistorico } from '@/lib/HistoricoProvider';
+import { telaDePraticar } from '@/lib/sequencias/abrirPratica';
+import { useProntas } from '@/lib/sequencias/ProntasProvider';
+import { useSequencias } from '@/lib/sequencias/SequenciasProvider';
+import { useLargura } from '@/lib/useLargura';
+import { cor, criarEstilos, fonte, larguraMax, raio, tam, traco } from '@/theme/tokens';
 
 const MARGEM = 20;
-const VAO = 16;
 
-const plural = (n: number) => (n === 1 ? 'postura' : 'posturas');
-
-export default function Lista() {
+/** O que fazer hoje: o objetivo, a última sequência, a semana e uma postura. */
+export default function Inicio() {
   const insets = useSafeAreaInsets();
-  const width = useLargura();
-  const busca = useBusca();
-  const [aberta, setAberta] = useState<Faceta | null>(null);
-
-  // Na web estática o width chega 0 no servidor: as colunas se ajustam na
-  // hidratação, e a largura das células é sempre porcentagem.
-  const largura = Math.min(width || 400, larguraMax) - MARGEM * 2;
-  const colunas = largura < 560 ? 2 : largura < 860 ? 3 : 4;
-
-  const total = catalogo.poses.length;
-  const n = busca.resultados.length;
-  const ativos = FACETAS.flatMap((f) => (busca.filtros[f] as string[]).map((v) => ({ faceta: f, valor: v })));
-
+  const preferencias = usePreferencias();
+  const [objetivo, setObjetivo] = useState<Objetivo | null>(null);
+  const hoje = diaDe(new Date());
   return (
     <>
       <Head>
-        <title>Maluvya: posturas de yoga, alongamento e mobilidade</title>
-        <meta name="description" content="Biblioteca gratuita de posturas com passo a passo, músculos trabalhados e cuidados." />
+        <title>Início · Maluvya</title>
       </Head>
       <ScrollView
-        keyboardShouldPersistTaps="handled"
         style={styles.tela}
         contentContainerStyle={[styles.conteudo, { paddingTop: insets.top + 20, paddingBottom: insets.bottom + 40 }]}
       >
-        <View style={styles.coluna}>
-          <View style={styles.topo}>
-            <Text style={styles.marca} accessibilityRole="header">
-              Maluvya
-            </Text>
-            <BotaoConta />
-          </View>
-          <Text style={styles.lema}>Posturas de yoga, alongamento e mobilidade, explicadas passo a passo.</Text>
-
-          <View style={styles.campo}>
-            <IconeBusca />
-            <TextInput
-              testID="busca"
-              value={busca.q}
-              onChangeText={busca.mudarTexto}
-              onSubmitEditing={busca.fixarTudo}
-              placeholder="Ex.: alongar quadril"
-              placeholderTextColor={cor.tinta2}
-              returnKeyType="search"
-              autoCorrect={false}
-              accessibilityLabel="Buscar postura por nome, região, músculo, tipo ou posição"
-              style={styles.input}
-            />
-            {busca.q.length > 0 && (
-              <Pressable
-                onPress={() => busca.mudarTexto('')}
-                style={styles.limparCampo}
-                accessibilityRole="button"
-                accessibilityLabel="Apagar busca"
-              >
-                <IconeFechar />
-              </Pressable>
-            )}
-          </View>
-
-          {busca.sugestoes.length > 0 && (
-            <Animated.View entering={FadeIn.duration(150)} style={styles.sugestoes}>
-              <Text style={styles.sugestoesRotulo}>Filtrando por</Text>
-              {busca.sugestoes.map((t) => (
-                <Chip key={`${t.faceta}:${t.valor}`} sugerido rotulo={rotuloDe(t.faceta, t.valor)} onPress={() => busca.fixar(t)} />
-              ))}
-            </Animated.View>
-          )}
+        <View style={styles.topo}>
+          <Text style={styles.marca} accessibilityRole="header">
+            Maluvya
+          </Text>
+          <BotaoConta />
         </View>
 
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          style={styles.facetasScroll}
-          contentContainerStyle={[styles.facetas, { paddingHorizontal: Math.max(MARGEM, (width - larguraMax) / 2 + MARGEM) }]}
-        >
-          {FACETAS.map((f) => {
-            const qtd = busca.filtros[f].length;
-            return (
-              <Pressable
-                key={f}
-                testID={`faceta-${f}`}
-                onPress={() => {
-                  toqueSelecao();
-                  setAberta(f);
-                }}
-                accessibilityRole="button"
-                accessibilityLabel={`${TITULO_FACETA[f]}${qtd ? `, ${qtd} ${qtd === 1 ? 'selecionado' : 'selecionados'}` : ''}`}
-                style={[styles.faceta, qtd > 0 && styles.facetaAtiva]}
-              >
-                {ICONE_FACETA[f]()}
-                <Text style={styles.facetaTxt}>{TITULO_FACETA[f]}</Text>
-                {qtd > 0 && (
-                  <View style={styles.badge}>
-                    <Text style={styles.badgeTxt}>{qtd}</Text>
-                  </View>
-                )}
-                <IconeAbrir />
-              </Pressable>
-            );
-          })}
-        </ScrollView>
-
-        <View style={styles.coluna}>
-          {ativos.length > 0 && (
-            <View style={styles.ativos}>
-              {ativos.map(({ faceta, valor }) => (
+        {preferencias.perguntas ? (
+          <View style={styles.secao}>
+            <Text style={styles.titulo} accessibilityRole="header">
+              O que você quer hoje?
+            </Text>
+            <View style={styles.opcoes}>
+              {objetivosEmOrdem(preferencias).map((o) => (
                 <Chip
-                  key={`${faceta}:${valor}`}
-                  removivel
-                  selecionado
-                  rotulo={rotuloDe(faceta, valor)}
-                  onPress={() => busca.alternar(faceta, valor)}
+                  key={o}
+                  testID={`quero-${o}`}
+                  rotulo={OBJETIVOS[o].rotulo}
+                  selecionado={objetivo === o}
+                  onPress={() => setObjetivo(objetivo === o ? null : o)}
                 />
               ))}
             </View>
-          )}
-
-          <View style={styles.contagemLinha}>
-            <Text style={styles.contagem} accessibilityLiveRegion="polite" testID="contagem">
-              {busca.temAlgo ? `${n} de ${total} ${plural(total)}` : `${total} ${plural(total)}`}
-            </Text>
-            {busca.temAlgo && (
-              <Pressable
-                onPress={() => {
-                  toqueAcao();
-                  busca.limpar();
-                }}
-                hitSlop={12}
-                accessibilityRole="button"
-              >
-                <Text style={styles.limpar}>Limpar busca e filtros</Text>
-              </Pressable>
-            )}
+            {objetivo && <ParaObjetivo key={objetivo} objetivo={objetivo} minutos={preferencias.tempo ?? null} />}
           </View>
+        ) : (
+          <PrimeiroAcesso />
+        )}
 
-          {n === 0 ? (
-            <Vazio onLimpar={busca.limpar} />
-          ) : (
-            <View style={styles.grade}>
-              {busca.resultados.map((p) => (
-                <Animated.View
-                  key={p.slug}
-                  layout={LinearTransition.duration(220)}
-                  entering={FadeIn.duration(180)}
-                  exiting={FadeOut.duration(120)}
-                  style={[styles.celula, { width: `${100 / colunas}%` }]}
-                >
-                  <TilePose pose={p} largura="100%" />
-                </Animated.View>
-              ))}
-            </View>
-          )}
-        </View>
+        <Continuar />
+        <MinhaSemana hoje={hoje} />
+        <PosturaDeHoje hoje={hoje} objetivos={preferencias.objetivos} />
       </ScrollView>
-
-      <FiltroSheet
-        faceta={aberta}
-        filtros={busca.filtros}
-        contagem={aberta ? busca.contagem(aberta) : new Map()}
-        total={n}
-        onAlternar={busca.alternar}
-        onFechar={() => setAberta(null)}
-      />
     </>
   );
 }
 
-function Vazio({ onLimpar }: { onLimpar: () => void }) {
-  const img = fonteImagem('flexao-em-pe-joelhos-dobrados', 'card');
+function ParaObjetivo({ objetivo, minutos }: { objetivo: Objetivo; minutos: number | null }) {
+  const { dados } = useProntas();
+  const prontas = prontasDoObjetivo(dados?.prontas ?? [], objetivo, poseDoSlug, minutos).slice(0, 3);
+  const poses = posturasDoObjetivo(catalogo.poses, objetivo);
   return (
-    <Animated.View entering={FadeIn.duration(200)} style={styles.vazio} testID="vazio">
-      {img && <Image source={img} style={styles.vazioImg} contentFit="contain" accessible={false} accessibilityLabel="" />}
-      <Text style={styles.vazioTitulo}>Nenhuma postura com essa combinação</Text>
-      <Text style={styles.vazioTxt}>Tire um dos filtros ou busque por outro nome.</Text>
-      <Pressable
-        onPress={() => {
-          toqueAcao();
-          onLimpar();
-        }}
-        style={styles.botao}
-        accessibilityRole="button"
-      >
-        <Text style={styles.botaoTxt}>Limpar busca e filtros</Text>
-      </Pressable>
-    </Animated.View>
+    <View style={styles.secao} testID="para-objetivo">
+      {prontas.map((s) => (
+        <CartaoPronta key={s.id} pronta={s} />
+      ))}
+      <Faixa>
+        {poses.slice(0, 8).map((p) => (
+          <TilePose key={p.slug} pose={p} largura={150} compacto />
+        ))}
+      </Faixa>
+      <Botao
+        testID="ver-todas"
+        secundario
+        rotulo={poses.length === 1 ? 'Ver na lista de posturas' : `Ver as ${poses.length} posturas`}
+        onPress={() => router.navigate({ pathname: '/posturas', params: paramsDosFiltros(filtroDoObjetivo(objetivo), '') })}
+      />
+    </View>
   );
 }
 
-const styles = StyleSheet.create({
+/** Faixa que rola para o lado e vai até a borda da tela. */
+function Faixa({ children }: { children: ReactNode }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.faixa} contentContainerStyle={styles.faixaConteudo}>
+      {children}
+    </ScrollView>
+  );
+}
+
+type Retomar = { nome: string; itens: ItemSequencia[]; descanso: number | null; praticar: Href };
+
+/** A última praticada, se há histórico; senão, a última que a pessoa mexeu. */
+function useRetomar(): Retomar | null {
+  const { estado } = useSequencias();
+  const { dados } = useProntas();
+  const { recurso } = useHistorico();
+  const minhas = estado.status === 'pronto' ? estado.lista : [];
+  for (const { tipo, alvo } of recurso.dados?.recentes ?? []) {
+    const s = tipo === 'sequencia' ? minhas.find((x) => x.id === alvo) : dados?.prontas.find((x) => tipo === 'pronta' && x.id === alvo);
+    if (s) return { ...s, praticar: telaDePraticar(tipo, alvo) };
+  }
+  const ultima = minhas[0];
+  return ultima ? { ...ultima, praticar: telaDePraticar('sequencia', ultima.id) } : null;
+}
+
+function Continuar() {
+  const s = useRetomar();
+  if (!s) return null;
+  return (
+    <View style={styles.secao}>
+      <Text style={styles.titulo} accessibilityRole="header">
+        Sua última sequência
+      </Text>
+      <Pressable
+        testID="retomar"
+        onPress={() => router.push(s.praticar)}
+        style={({ pressed }) => [styles.cartao, styles.linha, pressed && { opacity: 0.85 }]}
+        accessibilityRole="button"
+        accessibilityLabel={`Praticar ${s.nome}`}
+      >
+        <MiniaturaPose slug={s.itens[0]?.pose ?? ''} tamanho={56} />
+        <View style={{ flex: 1 }}>
+          <Text style={styles.nome} numberOfLines={2}>
+            {s.nome}
+          </Text>
+          <Text style={styles.apoio}>{resumoDaSequencia(s.itens, s.descanso)}</Text>
+        </View>
+        <View style={styles.tocar}>
+          <IconeTocar corTraco={cor.inverso} />
+        </View>
+      </Pressable>
+    </View>
+  );
+}
+
+function MinhaSemana({ hoje }: { hoje: string }) {
+  const { ligado, recurso } = useHistorico();
+  if (!ligado) return null;
+  return (
+    <Pressable
+      testID="ir-historico"
+      onPress={() => router.push('/historico')}
+      style={({ pressed }) => [styles.cartao, pressed && { opacity: 0.85 }]}
+      accessibilityRole="button"
+      accessibilityHint="Abre o calendário das suas práticas"
+    >
+      <Semana dias={recurso.dados?.dias ?? []} hoje={hoje} />
+      <View style={styles.linha}>
+        <Text style={styles.link}>Ver o calendário</Text>
+        <IconeSeguir corTraco={cor.acao} />
+      </View>
+    </Pressable>
+  );
+}
+
+function PosturaDeHoje({ hoje, objetivos }: { hoje: string; objetivos?: Objetivo[] }) {
+  const largura = useLargura();
+  const pose = posturaDoDia(catalogo.poses, hoje, objetivos);
+  if (!pose) return null;
+  return (
+    <View style={styles.secao}>
+      <Text style={styles.titulo} accessibilityRole="header">
+        Uma postura para hoje
+      </Text>
+      <TilePose pose={pose} largura={largura < 420 ? '100%' : 340} />
+    </View>
+  );
+}
+
+const styles = criarEstilos(() => ({
   tela: { flex: 1, backgroundColor: cor.papel },
-  conteudo: { alignItems: 'stretch' },
-  coluna: { width: '100%', maxWidth: larguraMax, alignSelf: 'center', paddingHorizontal: MARGEM },
+  conteudo: { width: '100%', maxWidth: larguraMax, alignSelf: 'center', paddingHorizontal: MARGEM, gap: 30 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
   marca: { fontFamily: fonte.nome, fontSize: 40, lineHeight: 48, color: cor.contorno },
-  lema: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2, marginTop: 4, maxWidth: 520 },
-  campo: {
-    marginTop: 20,
-    minHeight: 56,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingLeft: 18,
-    paddingRight: 4,
-    borderRadius: 999,
+  secao: { gap: 14 },
+  titulo: { fontFamily: fonte.nome, fontSize: tam.sub, lineHeight: 28, color: cor.contorno },
+  opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  faixa: { marginHorizontal: -MARGEM, flexGrow: 0 },
+  faixaConteudo: { gap: 14, paddingHorizontal: MARGEM, paddingBottom: 4 },
+  cartao: {
+    padding: 16,
+    gap: 12,
+    width: '100%',
+    maxWidth: 640,
+    borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
-  input: { flex: 1, minHeight: 52, fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.contorno },
-  limparCampo: { width: alvo, height: alvo, alignItems: 'center', justifyContent: 'center' },
-  sugestoes: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, marginTop: 12 },
-  sugestoesRotulo: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2, marginRight: 2 },
-  facetasScroll: { marginTop: 16, flexGrow: 0 },
-  facetas: { gap: 10, paddingVertical: 4 },
-  faceta: {
-    minHeight: alvo,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
-  },
-  facetaAtiva: { backgroundColor: cor.regata },
-  facetaTxt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
-  badge: {
-    minWidth: 22,
-    height: 22,
-    borderRadius: 11,
-    backgroundColor: cor.contorno,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 5,
-  },
-  badgeTxt: { fontFamily: fonte.negrito, fontSize: tam.mini, color: cor.branco },
-  ativos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 14 },
-  contagemLinha: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 18, marginBottom: 14, gap: 12 },
-  contagem: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.tinta2 },
-  limpar: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.calca, textDecorationLine: 'underline' },
-  grade: { flexDirection: 'row', flexWrap: 'wrap', marginHorizontal: -VAO / 2 },
-  celula: { paddingHorizontal: VAO / 2, paddingBottom: VAO },
-  vazio: { alignItems: 'center', paddingVertical: 24, gap: 8 },
-  vazioImg: { width: 180, height: 180 },
-  vazioTitulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno, textAlign: 'center' },
-  vazioTxt: { fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.tinta2, textAlign: 'center' },
-  botao: {
-    marginTop: 12,
-    minHeight: 52,
-    paddingHorizontal: 24,
-    borderRadius: 999,
-    backgroundColor: cor.calca,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  botaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
-});
+  linha: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  nome: { fontFamily: fonte.nome, fontSize: tam.corpo, lineHeight: 24, color: cor.contorno },
+  apoio: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.tinta2 },
+  tocar: { width: 48, height: 48, borderRadius: 24, backgroundColor: cor.acao, alignItems: 'center', justifyContent: 'center' },
+  link: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.acao },
+}));

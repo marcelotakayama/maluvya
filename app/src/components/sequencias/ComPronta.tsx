@@ -20,7 +20,12 @@ export function ComPronta({ id, children }: { id: string | undefined; children: 
       apoio={prontas.dados ? 'Ela pode ter saído do ar.' : undefined}
     >
       <ComRecurso recurso={prontas}>
-        {() => <Botao rotulo="Ver as sequências prontas" onPress={() => router.dismissTo('/prontas')} />}
+        {() => (
+          <Botao
+            rotulo="Ver as sequências prontas"
+            onPress={() => router.dismissTo({ pathname: '/sequencias', params: { ver: 'prontas' } })}
+          />
+        )}
       </ComRecurso>
     </TelaConta>
   );

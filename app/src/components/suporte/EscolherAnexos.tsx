@@ -1,8 +1,8 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, View } from 'react-native';
 import { IconeAnexo, IconeCheck, IconeFechar } from '@/components/Icones';
 import { tamanhoLegivel } from '@/lib/suporte/rotulos';
 import type { Anexos } from '@/lib/suporte/useAnexos';
-import { alvo, cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 export function EscolherAnexos({ anexos, erro }: { anexos: Anexos; erro?: string }) {
   return (
@@ -40,7 +40,7 @@ export function EscolherAnexos({ anexos, erro }: { anexos: Anexos; erro?: string
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   bloco: { gap: 8 },
   item: {
     flexDirection: 'row',
@@ -51,8 +51,8 @@ const styles = StyleSheet.create({
     paddingLeft: 14,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   remover: { width: alvo, height: alvo, alignItems: 'center', justifyContent: 'center' },
   anexar: {
@@ -64,9 +64,9 @@ const styles = StyleSheet.create({
     borderRadius: raio.bloco,
     borderWidth: traco,
     borderStyle: 'dashed',
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
   },
   nome: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   dica: { fontFamily: fonte.texto, fontSize: tam.mini, lineHeight: 19, color: cor.tinta2 },
   erro: { fontFamily: fonte.semi, fontSize: tam.mini, lineHeight: 19, color: cor.erro },
-});
+}));

@@ -1,7 +1,7 @@
 import type { RespostaResumo } from '@maluvya/contrato';
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { cartao } from '@/components/admin/cartao';
 import { Usuarios } from '@/components/admin/Usuarios';
 import { Aviso } from '@/components/conta/Formulario';
@@ -11,7 +11,7 @@ import { catalogo } from '@/lib/catalogo';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
 import { useNovidades } from '@/lib/NovidadesProvider';
 import { useRecurso } from '@/lib/useRecurso';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 /** Ainda não existem; aparecem para dar a visão do que vem. */
 const EM_BREVE: { titulo: string; texto: string }[] = [
@@ -137,17 +137,17 @@ function Numero({ rotulo, valor, destaque }: { rotulo: string; valor: number | u
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   secao: { marginTop: 32, gap: 14 },
   secaoTitulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno },
   grade: { flexDirection: 'row', flexWrap: 'wrap', gap: 14 },
-  numero: { ...cartao, flexGrow: 1, flexBasis: 150, padding: 16, gap: 2 },
+  numero: { ...cartao(), flexGrow: 1, flexBasis: 150, padding: 16, gap: 2 },
   numeroDestaque: { backgroundColor: cor.regata },
   numeroValor: { fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno },
   numeroRotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   nota: { fontFamily: fonte.texto, fontSize: tam.mini, lineHeight: 19, color: cor.tinta2 },
-  funcao: { ...cartao, flexGrow: 1, flexBasis: 260, padding: 16, gap: 8 },
+  funcao: { ...cartao(), flexGrow: 1, flexBasis: 260, padding: 16, gap: 8 },
   funcaoEmBreve: { backgroundColor: cor.papel, boxShadow: 'none', borderStyle: 'dashed' },
   funcaoTitulo: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.contorno },
   funcaoTexto: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2 },
-});
+}));

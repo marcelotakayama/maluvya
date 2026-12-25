@@ -1,11 +1,11 @@
 import { ROTULOS, type Faceta, type Filtros } from '@maluvya/content';
 import type { ReactNode } from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, { SlideInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
 import { IconeFechar, IconeMusculo, IconePosicao, IconeRegiao, IconeTipo } from '@/components/Icones';
-import { alvo, cor, fonte, larguraMax, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, larguraMax, tam, traco, criarEstilos } from '@/theme/tokens';
 
 export const TITULO_FACETA: Record<Faceta, string> = {
   regiao: 'Região',
@@ -81,8 +81,8 @@ export function FiltroSheet({ faceta, filtros, contagem, total, onAlternar, onFe
   );
 }
 
-const styles = StyleSheet.create({
-  fundo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(42, 26, 34, 0.45)' },
+const styles = criarEstilos(() => ({
+  fundo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: cor.veu },
   folha: {
     position: 'absolute',
     bottom: 0,
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 24,
     borderWidth: traco,
     borderBottomWidth: 0,
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
     paddingHorizontal: 20,
     paddingTop: 12,
   },
@@ -108,10 +108,10 @@ const styles = StyleSheet.create({
     marginTop: 12,
     minHeight: 52,
     borderRadius: 999,
-    backgroundColor: cor.calca,
+    backgroundColor: cor.acao,
     alignItems: 'center',
     justifyContent: 'center',
     maxWidth: larguraMax,
   },
-  botaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
-});
+  botaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.inverso },
+}));

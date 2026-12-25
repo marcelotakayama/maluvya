@@ -54,8 +54,8 @@ Limites de tentativa: 5 erros por conta em cada rede e 50 por conta somando toda
 - [ ] Guarde quem pode rodar `npm run duas-etapas:remover -- <email>` (para admin que perdeu o celular) e confirme a identidade antes por outro meio.
 
 ## 4. Site
-Defina as três `EXPO_PUBLIC_*` abaixo no ambiente do build (elas ficam gravadas no app; nunca ponha segredo nelas):
-`EXPO_PUBLIC_CONTA_API` e `EXPO_PUBLIC_CONTA_API_WEB` = `https://api.<dominio>`; `EXPO_PUBLIC_CONTATO_EMAIL`.
+Defina as quatro `EXPO_PUBLIC_*` abaixo no ambiente do build (elas ficam gravadas no app; nunca ponha segredo nelas):
+`EXPO_PUBLIC_CONTA_API` e `EXPO_PUBLIC_CONTA_API_WEB` = `https://api.<dominio>`; `EXPO_PUBLIC_SITE_URL` = `https://app.<dominio>` (links compartilhados, `sitemap.xml` e `robots.txt`); `EXPO_PUBLIC_CONTATO_EMAIL`.
 Defina também `MALUVYA_ARQUIVOS_URL` = `https://<projeto>.supabase.co` (de onde vêm os anexos; entra só nos cabeçalhos).
 Com `MALUVYA_PRODUCAO=1`, rode `npm run exportar:web`. Publique `app/dist`.
 Os cabeçalhos de segurança, com a CSP daquele build, ficam em `app/dist/_headers` (formato do Cloudflare Pages e do Netlify; em outra hospedagem, configure os mesmos a cada publicação, porque o hash dos scripts pode mudar).

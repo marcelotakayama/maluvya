@@ -29,7 +29,7 @@ export function useFavoritos(): Valor {
  * Favoritos de quem está logado. O coração muda na hora e a API confirma depois: se ela recusar,
  * ele volta e aparece um aviso. No celular, a cópia no aparelho mostra a lista sem internet.
  */
-export function FavoritosProvider({ email, children }: { email: string; children: ReactNode }) {
+export function FavoritosProvider({ email, children }: { email: string | null; children: ReactNode }) {
   const { chamar } = useConta();
   /** O que a API (ou a cópia no aparelho) disse por último. */
   const [salvos, setSalvos] = useState<Favoritos | null>(null);
@@ -62,6 +62,7 @@ export function FavoritosProvider({ email, children }: { email: string; children
   }, [ler]);
 
   useEffect(() => {
+    if (!email) return;
     void (async () => {
       const copia = await lerCopia('favoritos', email);
       if (copia && !temLista.current) guardar(copia);
@@ -70,7 +71,7 @@ export function FavoritosProvider({ email, children }: { email: string; children
   }, [email, guardar, recarregar]);
 
   useEffect(() => {
-    if (salvos) void gravarCopia('favoritos', email, salvos);
+    if (email && salvos) void gravarCopia('favoritos', email, salvos);
   }, [email, salvos]);
 
   useEffect(() => {

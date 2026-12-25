@@ -1,13 +1,13 @@
 import type { ResumoChamado, RespostaChamados } from '@maluvya/contrato';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Adesivo } from '@/components/Adesivo';
 import { ComRecurso } from '@/components/ComRecurso';
 import { Botao, TelaConta } from '@/components/conta/Formulario';
 import { Selo } from '@/components/Selo';
-import { FUNDO_STATUS, quando, ROTULO_CATEGORIA, ROTULO_STATUS } from '@/lib/suporte/rotulos';
+import { fundoDoStatus, quando, ROTULO_CATEGORIA, ROTULO_STATUS } from '@/lib/suporte/rotulos';
 import { useRecurso } from '@/lib/useRecurso';
-import { cor, fonte, raio, tam } from '@/theme/tokens';
+import { cor, fonte, raio, tam, criarEstilos } from '@/theme/tokens';
 
 export default function Suporte() {
   const chamados = useRecurso<RespostaChamados>('/suporte/chamados', 60_000);
@@ -37,7 +37,7 @@ function Cartao({ chamado: c }: { chamado: ResumoChamado }) {
       accessibilityLabel={`Chamado ${c.numero}, ${c.assunto}. ${ROTULO_STATUS[c.status]}.${c.novidade ? ' Tem novidade.' : ''}`}
     >
       <View style={styles.selos}>
-        <Selo testID="chamado-status" rotulo={ROTULO_STATUS[c.status]} fundo={FUNDO_STATUS[c.status]} />
+        <Selo testID="chamado-status" rotulo={ROTULO_STATUS[c.status]} fundo={fundoDoStatus(c.status)} />
         {c.novidade && <Selo testID="chamado-novidade" rotulo="Novidade" fundo={cor.bochecha} />}
       </View>
       <Text style={styles.assunto} numberOfLines={2}>
@@ -48,10 +48,10 @@ function Cartao({ chamado: c }: { chamado: ResumoChamado }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
   cartao: { padding: 16, gap: 6 },
   selos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   assunto: { fontFamily: fonte.semi, fontSize: tam.corpo, lineHeight: 24, color: cor.contorno },
   detalhe: { fontFamily: fonte.texto, fontSize: tam.mini, color: cor.tinta2 },
-});
+}));

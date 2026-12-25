@@ -1,42 +1,27 @@
 import { filtrarProntas, REGIAO_KEYS, REGIOES, regioesEmDestaque, type Regiao } from '@maluvya/content';
 import type { Pronta, RespostaPublicacoes } from '@maluvya/contrato';
 import { router } from 'expo-router';
-import Head from 'expo-router/head';
 import { useMemo, useState } from 'react';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text, View } from 'react-native';
 import { Chip } from '@/components/Chip';
 import { ComRecurso } from '@/components/ComRecurso';
 import { Aviso, Botao, Campo } from '@/components/conta/Formulario';
 import { CartaoPronta } from '@/components/sequencias/CartaoPronta';
 import { poseDoSlug } from '@/lib/catalogo';
-import { useConta } from '@/lib/conta/ContaProvider';
+import { usePapel } from '@/lib/conta/usePapel';
 import { useProntas } from '@/lib/sequencias/ProntasProvider';
 import { useRecurso } from '@/lib/useRecurso';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
 
-export default function Prontas() {
-  const insets = useSafeAreaInsets();
-  const { estado } = useConta();
+/** As sequências do Maluvya e dos professores, para todos. */
+export function SequenciasProntas() {
   const prontas = useProntas();
-  const professor = estado.status === 'logado' && (estado.perfil?.papel ?? 'aluno') !== 'aluno';
+  const { ensina } = usePapel();
   return (
     <>
-      <Head>
-        <title>Sequências prontas · Maluvya</title>
-      </Head>
-      <ScrollView
-        style={styles.tela}
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 20 }]}
-      >
-        <Text style={styles.titulo} accessibilityRole="header">
-          Sequências prontas
-        </Text>
-        <Text style={styles.texto}>Escolha uma, veja as posturas e comece.</Text>
-        {professor && <Publicar />}
-        <ComRecurso recurso={prontas}>{(d) => <Lista prontas={d.prontas} />}</ComRecurso>
-      </ScrollView>
+      <Text style={styles.texto}>Escolha uma, veja as posturas e comece.</Text>
+      {ensina && <Publicar />}
+      <ComRecurso recurso={prontas}>{(d) => <Lista prontas={d.prontas} />}</ComRecurso>
     </>
   );
 }
@@ -124,10 +109,7 @@ function Publicar() {
   );
 }
 
-const styles = StyleSheet.create({
-  tela: { flex: 1, backgroundColor: cor.papel },
-  coluna: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 40, gap: 18 },
-  titulo: { fontFamily: fonte.nome, fontSize: tam.display, lineHeight: 42, color: cor.contorno },
+const styles = criarEstilos(() => ({
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-});
+}));

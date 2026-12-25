@@ -1,5 +1,7 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
+import { cssDoTema, scriptDoTema } from '@/theme/css';
+import { paletas } from '@/theme/paleta';
 
 /**
  * HTML raiz da web estática (só roda no build web, em Node).
@@ -14,9 +16,11 @@ export default function Root({ children }: PropsWithChildren) {
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
-        <meta name="theme-color" content="#F2F4FA" />
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content={paletas.claro.papel} />
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content={paletas.escuro.papel} />
         <ScrollViewStyleReset />
-        <style dangerouslySetInnerHTML={{ __html: 'body{background-color:#F2F4FA;}' }} />
+        <style dangerouslySetInnerHTML={{ __html: cssDoTema }} />
+        <script dangerouslySetInnerHTML={{ __html: scriptDoTema }} />
         {headNodes}
       </head>
       <body {...bodyAttributes}>

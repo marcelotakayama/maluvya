@@ -1,9 +1,9 @@
-import { formatarDuracao, moverItem, resumoDaSequencia, tempoComum, trocaDeLado } from '@maluvya/content';
+import { formatarDuracao, moverItem, resumoDaSequencia, tempoComum } from '@maluvya/content';
 import type { ItemSequencia } from '@maluvya/contrato';
 import { router, usePreventRemove } from 'expo-router';
 import Head from 'expo-router/head';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Aviso, Botao, Caixa, Campo, CampoTexto } from '@/components/conta/Formulario';
@@ -14,11 +14,11 @@ import { ListaArrastavel } from '@/components/sequencias/ListaArrastavel';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { SeletorPosturas } from '@/components/sequencias/SeletorPosturas';
 import { poseDoSlug } from '@/lib/catalogo';
-import { rotuloDoTempo } from '@/lib/sequencias/rotulos';
+import { itemDaPose, rotuloDoTempo } from '@/lib/sequencias/rotulos';
 import type { Resultado } from '@/lib/conta/tipos';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { novoId } from '@/lib/novoId';
-import { alvo, cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 type ItemEditado = ItemSequencia & { chave: string };
 type Folha = { tipo: 'todas' } | { tipo: 'descanso' } | { tipo: 'item'; chave: string };
@@ -28,17 +28,15 @@ const TEMPOS_DESCANSO = [5, 10, 15, 20, 30, 60];
 
 const comChave = (i: ItemSequencia): ItemEditado => ({ ...i, chave: novoId() });
 const semChave = ({ pose, duracao, lados }: ItemEditado): ItemSequencia => ({ pose, duracao, ...(lados && { lados }) });
-/** Postura recém-escolhida: já vem com os dois lados quando o passo a passo pede. */
-const itemNovo = (slug: string, duracao: number | null): ItemEditado => {
-  const pose = poseDoSlug(slug);
-  return comChave({ pose: slug, duracao, lados: pose ? trocaDeLado(pose) : false });
-};
+const itemNovo = (slug: string, duracao: number | null): ItemEditado => comChave(itemDaPose(slug, duracao));
 
 export type Rascunho = { nome: string; descricao: string; itens: ItemSequencia[]; descanso: number | null };
 
 interface Props {
   titulo: string;
   original?: Omit<Rascunho, 'descricao'> & { descricao?: string };
+  /** Sequência nova que já começa com estas posturas. */
+  comecarCom?: ItemSequencia[];
   /** Pede a descrição (sequência que vai para todos). */
   comDescricao?: boolean;
   /** Aviso acima do nome. */
@@ -51,14 +49,14 @@ interface Props {
 }
 
 /** Monta uma sequência: a pessoal e a publicada para todos usam o mesmo editor. */
-export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, salvar, aoSalvar, semVolta }: Props) {
+export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, rotuloSalvar, salvar, aoSalvar, semVolta }: Props) {
   const insets = useSafeAreaInsets();
   const rolagem = useAnimatedRef<Animated.ScrollView>();
   const { erros, aviso, ocupado, enviar, limparErro } = useEnvio();
 
   const [nome, setNome] = useState(original?.nome ?? '');
   const [descricao, setDescricao] = useState(original?.descricao ?? '');
-  const [itens, setItens] = useState<ItemEditado[]>(() => (original?.itens ?? []).map(comChave));
+  const [itens, setItens] = useState<ItemEditado[]>(() => (original?.itens ?? comecarCom).map(comChave));
   const [descanso, setDescanso] = useState<number | null>(original?.descanso ?? null);
   /** Tempo das próximas posturas adicionadas. */
   const [padrao, setPadrao] = useState<number | null>(() => {
@@ -373,7 +371,7 @@ function Acao({ rotulo, onPress, desativada, testID }: { rotulo: string; onPress
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   tela: { flex: 1, backgroundColor: cor.papel },
   coluna: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20 },
   voltar: { width: alvo, height: alvo, marginLeft: -12, alignItems: 'center', justifyContent: 'center' },
@@ -388,8 +386,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   itemToque: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 12 },
   nome: { flex: 1, fontFamily: fonte.semi, fontSize: tam.corpo, lineHeight: 22, color: cor.contorno },
@@ -398,7 +396,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
     borderStyle: 'dashed',
   },
   tempoDefinido: { borderStyle: 'solid', backgroundColor: cor.regata },
@@ -411,12 +409,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   linhaRotulo: { flex: 1, fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.contorno },
   linhaValor: { fontFamily: fonte.semi, fontSize: tam.corpo, color: cor.contorno },
-  rodape: { paddingTop: 10, borderTopWidth: traco, borderTopColor: cor.contorno, backgroundColor: cor.branco },
+  rodape: { paddingTop: 10, borderTopWidth: traco, borderTopColor: cor.borda, backgroundColor: cor.folha },
   rodapeColuna: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, gap: 6 },
   resumo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center' },
   acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -427,10 +425,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     alignItems: 'center',
     justifyContent: 'center',
   },
   acaoTxt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno, textAlign: 'center' },
-});
+}));

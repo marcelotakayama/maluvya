@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { StyleSheet, Text } from 'react-native';
+import { Text } from 'react-native';
 import { Botao, TelaConta } from '@/components/conta/Formulario';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 /** Página aberta, sem login: a Play Store exige um endereço público que explique a exclusão. */
 export default function ComoExcluirConta() {
@@ -20,6 +20,6 @@ export default function ComoExcluirConta() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 26, color: cor.contorno },
-});
+}));

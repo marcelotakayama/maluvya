@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import { poseDoSlug } from '@/lib/catalogo';
 import { fonteImagem } from '@/lib/imagens';
-import { cor, tomDoTipo, traco } from '@/theme/tokens';
+import { cor, tomDoTipo, traco, criarEstilos } from '@/theme/tokens';
 
 /** Quadradinho com a ilustração da postura. */
 export function MiniaturaPose({ slug, tamanho }: { slug: string; tamanho: number }) {
@@ -15,7 +15,7 @@ export function MiniaturaPose({ slug, tamanho }: { slug: string; tamanho: number
   );
 }
 
-const styles = StyleSheet.create({
-  quadro: { padding: 2, borderRadius: 14, borderWidth: traco, borderColor: cor.contorno, overflow: 'hidden' },
+const styles = criarEstilos(() => ({
+  quadro: { padding: 2, borderRadius: 14, borderWidth: traco, borderColor: cor.borda, overflow: 'hidden' },
   img: { flex: 1 },
-});
+}));

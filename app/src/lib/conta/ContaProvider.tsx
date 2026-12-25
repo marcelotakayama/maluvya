@@ -4,6 +4,7 @@ import type {
   PedidoConfirmarEmail,
   PedidoExcluir,
   PedidoIniciarDuasEtapas,
+  PedidoPreferencias,
   PedidoRedefinir,
   PedidoSair,
   PedidoTrocarEmail,
@@ -37,6 +38,7 @@ type Conta = {
   trocarEmail: (p: PedidoTrocarEmail) => Promise<Resultado>;
   confirmarEmail: (p: PedidoConfirmarEmail) => Promise<Resultado>;
   mudarNome: (nome: string) => Promise<Resultado>;
+  mudarPreferencias: (p: PedidoPreferencias) => Promise<Resultado>;
   aceitarDocumentos: (aceite: boolean) => Promise<Resultado>;
   exportarDados: () => Promise<RespostaApi<RespostaDados>>;
   excluirConta: (p: PedidoExcluir) => Promise<Resultado>;
@@ -235,6 +237,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
       },
       confirmarEmail: async (p: PedidoConfirmarEmail) => aplicarLogin(await comSessao<RespostaSessao>('/contas/email/confirmar', p)),
       mudarNome: async (nome: string) => aplicarLogin(await comSessao<RespostaSessao>('/contas/perfil', { nome })),
+      mudarPreferencias: async (p: PedidoPreferencias) => aplicarLogin(await comSessao<RespostaSessao>('/contas/preferencias', p)),
       aceitarDocumentos: async (aceite: boolean) => aplicarLogin(await comSessao<RespostaSessao>('/contas/aceite', { aceite })),
       pedirCodigoDuasEtapas: async (p: PedidoComSenha): Promise<Resultado> => {
         const r = await comSessao<RespostaOk>('/contas/duas-etapas/codigo', p);

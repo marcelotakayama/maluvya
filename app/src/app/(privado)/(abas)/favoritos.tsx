@@ -2,7 +2,7 @@ import type { Pose } from '@maluvya/content';
 import type { Favoritos as Lista } from '@maluvya/contrato';
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { ComRecurso } from '@/components/ComRecurso';
 import { Botao } from '@/components/conta/Formulario';
@@ -14,7 +14,7 @@ import { useFavoritos } from '@/lib/favoritos/FavoritosProvider';
 import { useProntas } from '@/lib/sequencias/ProntasProvider';
 import { useLargura } from '@/lib/useLargura';
 import { useRecarregarAoFocar } from '@/lib/useRecurso';
-import { cor, fonte, larguraMax, tam } from '@/theme/tokens';
+import { cor, fonte, larguraMax, tam, criarEstilos } from '@/theme/tokens';
 
 const VAO = 16;
 
@@ -104,13 +104,17 @@ function Vazio() {
       <Text style={[styles.texto, { textAlign: 'center' }]}>
         Toque no coração de uma postura ou de uma sequência pronta para encontrar aqui depois.
       </Text>
-      <Botao rotulo="Ver as posturas" onPress={() => router.navigate('/')} />
-      <Botao secundario rotulo="Ver as sequências prontas" onPress={() => router.navigate('/prontas')} />
+      <Botao rotulo="Ver as posturas" onPress={() => router.navigate('/posturas')} />
+      <Botao
+        secundario
+        rotulo="Ver as sequências prontas"
+        onPress={() => router.navigate({ pathname: '/sequencias', params: { ver: 'prontas' } })}
+      />
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   tela: { flex: 1, backgroundColor: cor.papel },
   coluna: { width: '100%', maxWidth: larguraMax, alignSelf: 'center', paddingHorizontal: 20, paddingBottom: 40, gap: 24 },
   titulo: { fontFamily: fonte.nome, fontSize: tam.display, lineHeight: 42, color: cor.contorno },
@@ -122,4 +126,4 @@ const styles = StyleSheet.create({
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
   vazio: { alignSelf: 'center', alignItems: 'center', maxWidth: 480, gap: 14, paddingTop: 24 },
   vazioTitulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno, textAlign: 'center' },
-});
+}));

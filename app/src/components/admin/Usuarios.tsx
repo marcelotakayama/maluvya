@@ -1,13 +1,13 @@
 import type { Papel, RespostaPapelTrocado, RespostaUsuarios, UsuarioAdmin } from '@maluvya/contrato';
 import { useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { ActivityIndicator, Pressable, Text, TextInput, View } from 'react-native';
 import { cartao } from '@/components/admin/cartao';
 import { Chip } from '@/components/Chip';
 import { Aviso, Botao } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO, ROTULO_PAPEL } from '@/lib/conta/mensagens';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
-import { alvo, cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 const PAPEIS: Papel[] = ['aluno', 'professor', 'admin'];
 const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
@@ -152,7 +152,7 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   bloco: { gap: 14, marginTop: 8 },
   linhaBusca: { flexDirection: 'row', gap: 10 },
   input: {
@@ -161,8 +161,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     fontFamily: fonte.texto,
     fontSize: tam.corpo,
     color: cor.contorno,
@@ -171,17 +171,17 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 20,
     borderRadius: 999,
-    backgroundColor: cor.calca,
+    backgroundColor: cor.acao,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  botaoBuscaTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
+  botaoBuscaTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.inverso },
   apoio: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2, marginTop: 6 },
   nota: { fontFamily: fonte.texto, fontSize: tam.mini, lineHeight: 19, color: cor.tinta2 },
-  usuario: { ...cartao, padding: 16, gap: 10 },
+  usuario: { ...cartao(), padding: 16, gap: 10 },
   usuarioTopo: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
   usuarioNome: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.contorno },
-  voce: { fontFamily: fonte.semi, color: cor.calca },
+  voce: { fontFamily: fonte.semi, color: cor.acao },
   usuarioEmail: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.contorno },
   papeis: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   confirmacao: { padding: 14, borderRadius: raio.bloco, backgroundColor: cor.pele, gap: 10 },
@@ -193,10 +193,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: 999,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     justifyContent: 'center',
   },
   botaoPaginaTxt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   inativo: { opacity: 0.4 },
-});
+}));

@@ -1,13 +1,13 @@
 import { resumoDaSequencia } from '@maluvya/content';
 import type { ItemSequencia } from '@maluvya/contrato';
 import { useMemo } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Chip } from '@/components/Chip';
 import { Botao, Caixa, TelaConta } from '@/components/conta/Formulario';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { poseDoSlug } from '@/lib/catalogo';
 import { rotuloDoTempo } from '@/lib/sequencias/rotulos';
-import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 const TEMPOS = [15, 30, 45, 60, 90, 120];
 
@@ -79,13 +79,13 @@ export function AntesDeComecar({ nome, itens, descanso, onItem, onComecar }: Pro
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   tempo: { gap: 12 },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   titulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno },
-  cuidados: { padding: 18, gap: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco },
+  cuidados: { padding: 18, gap: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.borda, backgroundColor: cor.folha },
   texto: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.contorno },
   linha: { flexDirection: 'row', gap: 12 },
   linhaTexto: { flex: 1, gap: 2 },
   nome: { fontFamily: fonte.semi, fontSize: tam.corpo, color: cor.contorno },
-});
+}));

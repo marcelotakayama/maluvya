@@ -8,6 +8,9 @@ env:
 - runFlow: passos/entrar.yaml
 - tapOn:
     id: botao-conta
+- scrollUntilVisible:
+    element:
+      id: ir-suporte
 - tapOn:
     id: ir-suporte
 - tapOn:

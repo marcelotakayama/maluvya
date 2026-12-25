@@ -7,7 +7,7 @@ import { Botao } from '@/components/conta/Formulario';
 import { Chip } from '@/components/Chip';
 import { IconeMais, IconeMenos } from '@/components/Icones';
 import { toqueSelecao } from '@/lib/haptics';
-import { cor, fonte, tam, traco } from '@/theme/tokens';
+import { cor, fonte, tam, traco, criarEstilos } from '@/theme/tokens';
 
 interface Props {
   titulo: string;
@@ -79,8 +79,8 @@ export function FolhaTempo({ titulo, apoio, tempo, rotuloVazio, opcoes, onMudar,
   );
 }
 
-const styles = StyleSheet.create({
-  fundo: { ...StyleSheet.absoluteFill, backgroundColor: 'rgba(42,26,34,0.45)' },
+const styles = criarEstilos(() => ({
+  fundo: { ...StyleSheet.absoluteFill, backgroundColor: cor.veu },
   folha: {
     marginTop: 'auto',
     width: '100%',
@@ -91,7 +91,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 28,
     borderWidth: traco,
     borderBottomWidth: 0,
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
     backgroundColor: cor.papel,
   },
   conteudo: { padding: 22, gap: 16 },
@@ -103,12 +103,12 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     alignItems: 'center',
     justifyContent: 'center',
   },
   apagado: { opacity: 0.35 },
   valor: { flex: 1, fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno, textAlign: 'center' },
   opcoes: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 10 },
-});
+}));

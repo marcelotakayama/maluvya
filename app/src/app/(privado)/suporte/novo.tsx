@@ -1,8 +1,8 @@
 import type { CategoriaChamado, RespostaChamado } from '@maluvya/contrato';
 import Constants from 'expo-constants';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Platform, StyleSheet, Text, View } from 'react-native';
+import { Platform, Text, View } from 'react-native';
 import { Chip } from '@/components/Chip';
 import { Aviso, Botao, Campo, CampoTexto, TelaConta } from '@/components/conta/Formulario';
 import { EscolherAnexos } from '@/components/suporte/EscolherAnexos';
@@ -10,7 +10,7 @@ import { novoId } from '@/lib/novoId';
 import { chavesDe, ROTULO_CATEGORIA } from '@/lib/suporte/rotulos';
 import { useAnexos } from '@/lib/suporte/useAnexos';
 import { useAcao } from '@/lib/useRecurso';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 const DICA: Partial<Record<CategoriaChamado, string>> = {
   erro: 'O que você estava fazendo e o que apareceu na tela? Um print ajuda muito.',
@@ -27,9 +27,13 @@ const contexto = () => {
 export default function NovoChamado() {
   const { erros, aviso, ocupado, mandar, limparErro } = useAcao();
   const anexos = useAnexos();
+  // Quem vem de uma postura ou de um perfil já traz do que se trata.
+  const pedido = useLocalSearchParams<{ categoria?: string; assunto?: string }>();
   const [id] = useState(novoId);
-  const [categoria, setCategoria] = useState<CategoriaChamado | null>(null);
-  const [assunto, setAssunto] = useState('');
+  const [categoria, setCategoria] = useState<CategoriaChamado | null>(
+    () => chavesDe(ROTULO_CATEGORIA).find((c) => c === pedido.categoria) ?? null,
+  );
+  const [assunto, setAssunto] = useState(pedido.assunto?.slice(0, 120) ?? '');
   const [descricao, setDescricao] = useState('');
 
   async function abrir() {
@@ -90,10 +94,10 @@ export default function NovoChamado() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   campo: { gap: 8 },
   rotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   nota: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2 },
   erro: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.erro },
-});
+}));

@@ -1,11 +1,11 @@
 import type { ItemSequencia } from '@maluvya/contrato';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { IconeSeguir } from '@/components/Icones';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { rotuloDoTempo } from '@/lib/sequencias/rotulos';
 import { poseDoSlug } from '@/lib/catalogo';
-import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 /** As posturas de uma sequência, na ordem. Tocar abre o passo a passo. */
 export function ListaItens({ itens }: { itens: ItemSequencia[] }) {
@@ -39,7 +39,7 @@ export function ListaItens({ itens }: { itens: ItemSequencia[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   lista: { marginVertical: 22, gap: 10 },
   item: {
     flexDirection: 'row',
@@ -50,11 +50,11 @@ const styles = StyleSheet.create({
     paddingRight: 12,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   numero: { minWidth: 24, fontFamily: fonte.nome, fontSize: tam.corpo, color: cor.tinta2, textAlign: 'center' },
   itemTexto: { flex: 1, gap: 2 },
   nome: { fontFamily: fonte.semi, fontSize: tam.corpo, lineHeight: 22, color: cor.contorno },
   tempo: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2 },
-});
+}));

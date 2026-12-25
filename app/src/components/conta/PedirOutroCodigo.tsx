@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Aviso, Link } from '@/components/conta/Formulario';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
 import type { Resultado } from '@/lib/conta/tipos';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 /** Mesmo intervalo do max_frequency do Auth (supabase/config.jsonc). */
 const ESPERA = 60;
@@ -41,7 +41,7 @@ export function PedirOutroCodigo({ pedir }: { pedir: () => Promise<Resultado> })
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   bloco: { gap: 12 },
   espera: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center' },
-});
+}));

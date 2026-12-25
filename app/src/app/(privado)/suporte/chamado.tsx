@@ -1,17 +1,17 @@
 import type { RespostaChamado } from '@maluvya/contrato';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { ComRecurso } from '@/components/ComRecurso';
 import { Aviso, Botao, CampoTexto, TelaConta } from '@/components/conta/Formulario';
 import { Selo } from '@/components/Selo';
 import { Conversa } from '@/components/suporte/Conversa';
 import { EscolherAnexos } from '@/components/suporte/EscolherAnexos';
 import { novoId } from '@/lib/novoId';
-import { FUNDO_STATUS, quando, ROTULO_CATEGORIA, ROTULO_STATUS } from '@/lib/suporte/rotulos';
+import { fundoDoStatus, quando, ROTULO_CATEGORIA, ROTULO_STATUS } from '@/lib/suporte/rotulos';
 import { useAnexos } from '@/lib/suporte/useAnexos';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 /** A cada 5 minutos, para trazer resposta nova e renovar os links dos anexos (valem 10). */
 const ATUALIZAR = 5 * 60_000;
@@ -43,7 +43,7 @@ function Detalhe({ chamado: c, definir }: { chamado: RespostaChamado['chamado'];
   return (
     <>
       <View style={styles.topo}>
-        <Selo testID="status" rotulo={ROTULO_STATUS[c.status]} fundo={FUNDO_STATUS[c.status]} />
+        <Selo testID="status" rotulo={ROTULO_STATUS[c.status]} fundo={fundoDoStatus(c.status)} />
         <Text style={styles.detalhe}>{`#${c.numero} · ${ROTULO_CATEGORIA[c.categoria]} · aberto em ${quando(c.criadoEm)}`}</Text>
       </View>
       <Conversa mensagens={c.mensagens} eu="pessoa" />
@@ -83,7 +83,7 @@ function Detalhe({ chamado: c, definir }: { chamado: RespostaChamado['chamado'];
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   topo: { gap: 8 },
   detalhe: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2 },
-});
+}));

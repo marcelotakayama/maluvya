@@ -167,11 +167,11 @@ export function IconePausar({ tamanho = 24, corTraco = cor.contorno }: Props) {
   );
 }
 
-/** Estrela: sequências prontas. */
-export function IconePronta({ tamanho = 22, corTraco = cor.contorno }: Props) {
+/** Casa: início. */
+export function IconeInicio({ tamanho = 22, corTraco = cor.contorno }: Props) {
   return (
     <Svg {...base(tamanho)}>
-      <Path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z" {...trc(corTraco)} />
+      <Path d="M4 11.5 12 4.5l8 7M6 10v9.5h12V10M10 19.5v-5h4v5" {...trc(corTraco)} />
     </Svg>
   );
 }
