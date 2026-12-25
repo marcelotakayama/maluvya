@@ -7,7 +7,7 @@ create table public.praticas (
   -- Criado pelo app: a prática feita sem internet é enviada depois, e repetir o envio não duplica.
   id uuid primary key,
   usuario_id uuid not null references auth.users (id) on delete cascade,
-  tipo text not null check (tipo in ('sequencia', 'pronta', 'postura')),
+  tipo text not null check (tipo in ('sequencia', 'pronta', 'compartilhada', 'postura')),
   -- O que foi praticado, para fazer de novo. Sem chave estrangeira: pode ter sido excluído depois.
   alvo text not null check (char_length(alvo) between 1 and 100),
   nome text not null check (char_length(btrim(nome)) between 1 and 80),

@@ -26,7 +26,7 @@ export const esquemasPraticas = {
   registrar: (agora: Date) =>
     z.object({
       id: z.uuid({ error: NUMERO_INVALIDO }),
-      tipo: z.enum(['sequencia', 'pronta', 'postura'], { error: NUMERO_INVALIDO }),
+      tipo: z.enum(['sequencia', 'pronta', 'compartilhada', 'postura'], { error: NUMERO_INVALIDO }),
       alvo: z.string({ error: NUMERO_INVALIDO }).trim().min(1, NUMERO_INVALIDO).max(100, NUMERO_INVALIDO),
       nome: z.string({ error: NUMERO_INVALIDO }).trim().min(1, NUMERO_INVALIDO).max(80, NUMERO_INVALIDO),
       dia: z.iso.date({ error: DIA_INVALIDO }).refine((d) => diaAceito(d, agora), DIA_INVALIDO),

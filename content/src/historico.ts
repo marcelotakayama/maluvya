@@ -59,3 +59,27 @@ export function calendarioDoMes({ ano, mes }: Mes, dias: readonly string[], hoje
   while (casas.length % 7) casas.push(null);
   return Array.from({ length: casas.length / 7 }, (_, s) => casas.slice(s * 7, s * 7 + 7));
 }
+
+/** Passar as posturas sem parar em nenhuma não é praticar: menos de 10 s nelas não entra no histórico. */
+export const contaComoPratica = (posturasMs: number): boolean => posturasMs >= 10_000;
+
+type ComDias<P> = { dias: string[]; recentes: P[] };
+
+/** O histórico com as práticas que ainda não chegaram à API, sem repetir nenhuma. */
+export function juntarPraticas<P extends { id: string; dia: string }>(historico: ComDias<P>, novas: readonly P[]): ComDias<P> {
+  const faltam = novas.filter((n) => !historico.recentes.some((r) => r.id === n.id));
+  if (!faltam.length) return historico;
+  return {
+    dias: [...new Set([...historico.dias, ...faltam.map((p) => p.dia)])].sort().reverse(),
+    recentes: [...[...faltam].reverse(), ...historico.recentes].sort((a, b) => b.dia.localeCompare(a.dia)),
+  };
+}
+
+/** Tira uma prática. O dia só sai do calendário se não sobrar outra nele. */
+export function tirarPratica<P extends { id: string; dia: string }>(historico: ComDias<P>, id: string): ComDias<P> {
+  const tirada = historico.recentes.find((p) => p.id === id);
+  if (!tirada) return historico;
+  const recentes = historico.recentes.filter((p) => p.id !== id);
+  const sobrou = recentes.some((p) => p.dia === tirada.dia);
+  return { dias: sobrou ? historico.dias : historico.dias.filter((d) => d !== tirada.dia), recentes };
+}

@@ -9,3 +9,4 @@ export * from './prontas.ts';
 export * from './favoritos.ts';
 export * from './inicio.ts';
 export * from './historico.ts';
+export * from './lembretes.ts';

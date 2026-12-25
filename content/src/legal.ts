@@ -8,7 +8,7 @@ export type DocumentoLegal = { titulo: string; versao: string; secoes: SecaoLega
 
 export const TERMOS: DocumentoLegal = {
   titulo: 'Termos de Uso',
-  versao: '2026-12-24',
+  versao: '2026-12-25',
   secoes: [
     {
       titulo: 'O que é o Maluvya',
@@ -26,7 +26,7 @@ export const TERMOS: DocumentoLegal = {
     {
       titulo: 'Sua conta',
       paragrafos: [
-        'Para usar o Maluvya é preciso ter uma conta e 18 anos ou mais. Use um e-mail seu, mantenha a senha em segredo e não use a conta de outra pessoa.',
+        'No site, dá para ver as posturas sem conta. Para praticar, montar sequências e usar o app do celular, é preciso ter uma conta e 18 anos ou mais. Use um e-mail seu, mantenha a senha em segredo e não use a conta de outra pessoa.',
         'Você pode excluir a conta quando quiser, no próprio app. Podemos suspender contas usadas para atacar o serviço ou prejudicar outras pessoas.',
       ],
     },
@@ -37,8 +37,10 @@ export const TERMOS: DocumentoLegal = {
       ],
     },
     {
-      titulo: 'Sequências publicadas e atendimento',
+      titulo: 'O que você mostra para outras pessoas e atendimento',
       paragrafos: [
+        'Você pode criar um perfil público, com nome e apresentação. Não se passe por outra pessoa nem coloque links, contatos, propaganda ou ofensas. O Maluvya pode ocultar perfis que descumpram isso.',
+        'Professores podem mandar uma sequência por link. Quem recebe o link e tem conta vê a sequência e pode salvar uma cópia. Desligar o link não apaga as cópias.',
         'Professores podem enviar sequências para aparecer para todos, com o nome deles. O Maluvya aprova cada uma antes, e pode rejeitar ou tirar do ar. Publique só o que é seu. Quem salvar uma cópia continua com ela mesmo que a original saia do ar.',
         'Use o atendimento para falar do Maluvya. Não envie propaganda, ameaças nem arquivos que não tenham relação com o chamado. Quem abusa pode ter o atendimento suspenso por um tempo.',
       ],
@@ -56,16 +58,19 @@ export const TERMOS: DocumentoLegal = {
 
 export const PRIVACIDADE: DocumentoLegal = {
   titulo: 'Política de Privacidade',
-  versao: '2026-12-24',
+  versao: '2026-12-25',
   secoes: [
     {
       titulo: 'Quais dados guardamos',
       paragrafos: [
         'Da conta: nome, e-mail e senha. A senha fica guardada só como hash, um código que não permite lê-la de volta.',
         'Dos seus aceites: a confirmação de que você tem 18 anos ou mais e as versões dos Termos e desta Política que você aceitou, com a data. Não pedimos sua data de nascimento.',
-        'Do uso: as sequências que você cria (nome, posturas e tempos) e as posturas e sequências que você marca como favoritas. Não registramos quando nem se você pratica.',
+        'Do uso: as sequências que você cria (nome, posturas e tempos) e as posturas e sequências que você marca como favoritas.',
+        'Do que você procura: as respostas sobre objetivo, lugar e tempo, que são opcionais e só ajustam o que aparece no início.',
+        'Das suas práticas, só se você ligar o histórico: o que praticou, o dia, a duração e quantas posturas fez. Ele começa desligado, só você vê, e você pode apagar uma prática ou todas quando quiser.',
+        'Do seu perfil público, só se você criar um: o nome e a apresentação que você escrever e o seu papel (aluno, professor ou admin). Quem tem conta e abre o perfil vê esses dados, nunca o seu e-mail.',
         'Do atendimento: os chamados que você abre, com mensagens, arquivos anexados, versão do app e tipo de aparelho. Usamos também esses dados para reconhecer spam. Não envie senhas, dados de saúde nem documentos.',
-        'Se você é professor e publica sequências: o conteúdo delas e o seu nome, que aparecem para todas as pessoas com conta.',
+        'Se você é professor e publica sequências: o conteúdo delas e o seu nome, que aparecem para todas as pessoas com conta. Se manda uma sequência por link, quem tem o link e uma conta vê o conteúdo dela e o seu nome.',
         'De quem administra o Maluvya: o que fez no painel (como abrir um chamado ou aprovar uma sequência) e a chave do aplicativo de verificação em duas etapas.',
         'De segurança: endereço IP, tipo de aparelho ou navegador e horário dos acessos à conta. Para barrar tentativas repetidas de senha, guardamos também um código derivado do e-mail e do IP.',
         'Não pedimos dados de saúde, não mostramos anúncios e não rastreamos você em outros sites ou apps.',
@@ -75,6 +80,7 @@ export const PRIVACIDADE: DocumentoLegal = {
       titulo: 'Para que usamos',
       paragrafos: [
         'Para responder seus chamados, criar e manter sua conta e enviar códigos e avisos de segurança por e-mail (execução do contrato), para proteger as contas contra invasão (legítimo interesse) e para cumprir obrigações legais.',
+        'O histórico de práticas, as respostas sobre o que você procura e o perfil público dependem da sua escolha (consentimento). Você pode voltar atrás no app: desligar e apagar o histórico, desmarcar as respostas ou esconder o perfil.',
       ],
     },
     {
@@ -88,6 +94,7 @@ export const PRIVACIDADE: DocumentoLegal = {
       titulo: 'Por quanto tempo',
       paragrafos: [
         'Enquanto a conta existir. Ao excluir a conta, os dados dela saem do banco na hora, e as cópias de segurança são apagadas conforme vencem.',
+        'Desligar o histórico para de guardar práticas novas. As que já estão guardadas ficam até você apagar.',
         'Os arquivos anexados aos chamados são apagados logo depois da conta, em geral em minutos. Arquivo enviado e não usado sai em cerca de 1 dia. Chamado parado há 14 dias esperando você, ou já resolvido, é encerrado, mas continua no seu histórico.',
         'Cadastros que não confirmam o e-mail são apagados depois de 7 dias. Os registros de tentativas de acesso são apagados depois de 1 dia. O registro do que os administradores fazem no painel é apagado depois de 1 ano.',
       ],
@@ -101,7 +108,8 @@ export const PRIVACIDADE: DocumentoLegal = {
     {
       titulo: 'No seu aparelho',
       paragrafos: [
-        'Na web, usamos apenas os cookies necessários para manter você na conta. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências e dos seus favoritos também fica nele, para funcionar sem internet. A cópia é apagada quando você sai da conta.',
+        'Na web, usamos apenas os cookies necessários para manter você na conta. O navegador também guarda as suas escolhas de aparência e de som. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências, dos seus favoritos e do seu histórico, se ligado, também fica nele, para funcionar sem internet.',
+        'Os lembretes de prática ficam só no seu celular. As cópias e os lembretes são apagados quando você sai da conta.',
       ],
     },
     {

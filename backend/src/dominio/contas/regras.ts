@@ -6,8 +6,8 @@ import type { CodigoErro, Consentimento, ErroAuth, ResultadoConta, SituacaoFator
  * Versão vigente dos Termos e da Política de Privacidade (AAAA-MM-DD). Os textos ficam em
  * content/src/legal.ts, e um teste confere que as versões batem. Mudar aqui pede novo aceite.
  */
-export const VERSAO_TERMOS = '2026-12-24';
-export const VERSAO_PRIVACIDADE = '2026-12-24';
+export const VERSAO_TERMOS = '2026-12-25';
+export const VERSAO_PRIVACIDADE = '2026-12-25';
 
 export const DOCUMENTOS_VIGENTES: Consentimento[] = [
   { documento: 'termos', versao: VERSAO_TERMOS },

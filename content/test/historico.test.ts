@@ -1,6 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { calendarioDoMes, diaDe, mesDe, outroMes, semanaDe, semanasSeguidas } from '../src/historico.ts';
+import {
+  calendarioDoMes,
+  contaComoPratica,
+  diaDe,
+  juntarPraticas,
+  mesDe,
+  outroMes,
+  semanaDe,
+  semanasSeguidas,
+  tirarPratica,
+} from '../src/historico.ts';
 
 // 2026-12-25 é uma sexta; a semana vai de 21 (segunda) a 27 (domingo).
 const HOJE = '2026-12-25';
@@ -54,4 +64,35 @@ describe('calendarioDoMes/3', () => {
   });
   it('fevereiro bissexto tem 29 dias', () =>
     assert.equal(calendarioDoMes({ ano: 2028, mes: 2 }, [], HOJE).flat().filter(Boolean).length, 29));
+});
+
+describe('contaComoPratica/1', () => {
+  it('a partir de 10 segundos nas posturas', () => assert.deepEqual([9_999, 10_000].map(contaComoPratica), [false, true]));
+});
+
+describe('juntarPraticas/2 e tirarPratica/2', () => {
+  const p = (id: string, dia: string) => ({ id, dia });
+  const base = { dias: ['2026-12-20', '2026-12-01'], recentes: [p('a', '2026-12-20'), p('b', '2026-12-20')] };
+  it('põe as novas no dia certo, sem repetir', () => {
+    const r = juntarPraticas(base, [p('a', '2026-12-20'), p('c', '2026-12-19'), p('d', '2026-12-25')]);
+    assert.deepEqual(r.dias, ['2026-12-25', '2026-12-20', '2026-12-19', '2026-12-01']);
+    assert.deepEqual(
+      r.recentes.map((x) => x.id),
+      ['d', 'a', 'b', 'c'],
+    );
+  });
+  it('sem nada novo, devolve o mesmo', () => assert.equal(juntarPraticas(base, [p('a', '2026-12-20')]), base));
+  it('no mesmo dia, a feita por último vem primeiro', () => {
+    const r = juntarPraticas(base, [p('x', '2026-12-20'), p('y', '2026-12-20')]);
+    assert.deepEqual(
+      r.recentes.map((v) => v.id),
+      ['y', 'x', 'a', 'b'],
+    );
+  });
+  it('tirar uma mantém o dia que tem outra, e tira o que ficou vazio', () => {
+    const sem = tirarPratica(base, 'a');
+    assert.deepEqual([sem.recentes.length, sem.dias], [1, base.dias]);
+    assert.deepEqual(tirarPratica(sem, 'b'), { dias: ['2026-12-01'], recentes: [] });
+    assert.equal(tirarPratica(base, 'z'), base);
+  });
 });

@@ -108,7 +108,7 @@ async function chamar(rota: string, corpo?: unknown, o: Opcoes = {}) {
   if (corpo !== undefined) h['Content-Type'] = 'application/json';
   if (o.bearer) h.Authorization = `Bearer ${o.bearer}`;
   if (o.jarro?.mapa.size) h.Cookie = o.jarro.cabecalho();
-  const r = await fetch((/^\/(admin|saude|sequencias|favoritos|publicacoes|suporte)/.test(rota) ? RAIZ : API) + rota, {
+  const r = await fetch((/^\/(admin|saude|sequencias|favoritos|publicacoes|suporte|praticas|perfis)/.test(rota) ? RAIZ : API) + rota, {
     method: corpo === undefined ? 'GET' : 'POST',
     headers: h,
     body: corpo === undefined ? undefined : JSON.stringify(corpo),
@@ -842,6 +842,65 @@ describe('sequências prontas', () => {
     );
     assert.equal((r.corpo?.publicacao as { noAr: boolean }).noAr, true);
     assert.equal((await chamar('/publicacoes/excluir', { id }, { jarro: adm })).status, 200);
+  });
+});
+
+describe('preferências, histórico, perfil e link', () => {
+  type Dias = { dias: string[]; recentes: { id: string }[] };
+  const pratica = (id: string) => ({
+    id,
+    tipo: 'postura',
+    alvo: 'gato',
+    nome: 'Gato',
+    dia: new Date().toISOString().slice(0, 10),
+    segundos: 60,
+    posturas: 1,
+  });
+
+  it('o histórico só guarda depois de ligado; repetir não duplica; dá para apagar', async () => {
+    const jarro = await entrarNaWeb(await contaConfirmada());
+    const id = crypto.randomUUID();
+    const ler = async () => (await chamar('/praticas', undefined, { jarro })).corpo as Dias;
+    assert.deepEqual((await chamar('/praticas/registrar', pratica(id), { jarro })).corpo, { guardada: false });
+    const s = await chamar('/preferencias', { historico: true, objetivos: ['costas'] }, { jarro });
+    assert.equal((s.corpo?.perfil as { preferencias: { historico?: boolean } }).preferencias.historico, true);
+    for (let i = 0; i < 2; i++) assert.deepEqual((await chamar('/praticas/registrar', pratica(id), { jarro })).corpo, { guardada: true });
+    assert.deepEqual([(await ler()).dias, (await ler()).recentes.length], [[pratica(id).dia], 1]);
+    assert.match(JSON.stringify((await chamar('/dados', undefined, { jarro })).corpo), /"praticas":\[\{[^\]]*"Gato"/);
+    assert.equal((await chamar('/praticas/limpar', {}, { jarro })).status, 200);
+    assert.deepEqual(await ler(), { dias: [], recentes: [] });
+    assert.equal((await chamar('/praticas')).status, 401);
+  });
+
+  it('o perfil nasce quando a pessoa salva, some quando ela esconde, e a conta do outro não o muda', async () => {
+    const [ana, bia] = [await entrarNaWeb(await contaConfirmada()), await entrarNaWeb(await contaConfirmada())];
+    const salvar = (visivel: boolean) =>
+      chamar('/perfis/salvar', { nome: 'Ana', apresentacao: 'Gosto de alongar.', visivel }, { jarro: ana });
+    assert.deepEqual((await chamar('/perfis/meu', undefined, { jarro: ana })).corpo, { perfil: null });
+    const { id } = (await salvar(true)).corpo?.perfil as { id: string };
+    const visto = await chamar(`/perfis?id=${id}`, undefined, { jarro: bia });
+    assert.equal((visto.corpo?.perfil as { papel: string }).papel, 'aluno');
+    assert.doesNotMatch(JSON.stringify(visto.corpo), /@/, 'nunca o e-mail');
+    assert.equal((await chamar('/admin/perfis/ocultar', { id, oculto: true }, { jarro: bia })).status, 403);
+    await salvar(false);
+    assert.equal((await chamar(`/perfis?id=${id}`, undefined, { jarro: bia })).status, 404);
+  });
+
+  it('só quem ensina cria link; desligado, ele para de abrir', async () => {
+    const [aluno, prof] = await Promise.all([entrarNaWeb(await contaConfirmada()), entrarComo('professor')]);
+    const nova = async (jarro: Jarro) => {
+      const id = crypto.randomUUID();
+      await chamar('/sequencias/salvar', { id, nome: 'Para o Zé', itens: [{ pose: 'gato', duracao: 30 }], descanso: null }, { jarro });
+      return id;
+    };
+    assert.equal((await chamar('/sequencias/link', { id: await nova(aluno), ativo: true }, { jarro: aluno })).status, 403);
+    const id = await nova(prof);
+    const { link } = (await chamar('/sequencias/link', { id, ativo: true }, { jarro: prof })).corpo as { link: string };
+    const abrir = (o: Opcoes) => chamar(`/sequencias/compartilhada?codigo=${link}`, undefined, o);
+    assert.equal(((await abrir({ jarro: aluno })).corpo?.sequencia as { nome: string }).nome, 'Para o Zé');
+    assert.equal((await abrir({})).status, 401, 'o link pede conta');
+    assert.deepEqual((await chamar('/sequencias/link', { id, ativo: false }, { jarro: prof })).corpo, { link: null });
+    assert.equal((await abrir({ jarro: aluno })).status, 404);
   });
 });
 

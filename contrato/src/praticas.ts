@@ -2,9 +2,9 @@
 
 export type RotaPraticas = '/praticas' | '/praticas/registrar' | '/praticas/excluir' | '/praticas/limpar';
 
-export type TipoPratica = 'sequencia' | 'pronta' | 'postura';
+export type TipoPratica = 'sequencia' | 'pronta' | 'compartilhada' | 'postura';
 
-/** `alvo`: id da sequência ou slug da postura. `dia`: AAAA-MM-DD, no calendário de quem praticou. */
+/** `alvo`: id da sequência, código do link ou slug da postura. `dia`: AAAA-MM-DD, no calendário de quem praticou. */
 export type Pratica = {
   id: string;
   tipo: TipoPratica;
