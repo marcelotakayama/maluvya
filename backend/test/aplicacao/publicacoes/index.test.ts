@@ -41,13 +41,13 @@ describe('enviarPublicacao/3', () => {
     const d = deps();
     const r = await p.enviarPublicacao(d, 'prof', dadosPublicacao());
     assert.equal(r.ok && r.valor.status, 'em_analise');
-    assert.deepEqual(quem(d), { autorId: 'prof', porId: 'prof', noAr: false });
+    assert.deepEqual(quem(d), { autorId: 'prof', autorNome: 'Paula Prof', porId: 'prof', noAr: false });
   });
   it('de admin, vai ao ar na hora, como oficial', async () => {
     const d = deps();
     const r = await p.enviarPublicacao(d, 'adm', dadosPublicacao());
     assert.equal(r.ok && r.valor.status, 'publicada');
-    assert.deepEqual(quem(d), { autorId: null, porId: 'adm', noAr: true });
+    assert.deepEqual(quem(d), { autorId: null, autorNome: null, porId: 'adm', noAr: true });
   });
   it('versão nova da própria volta para análise, mesmo no limite', async () => {
     const d = deps({ donoDe: async () => 'prof', quantas: async () => MAX_PUBLICACOES });
@@ -62,6 +62,17 @@ describe('enviarPublicacao/3', () => {
     const d = deps({ donoDe: async () => 'outro' });
     assert.equal(codigo(await p.enviarPublicacao(d, 'prof', dadosPublicacao())), 'inexistente');
     assert.equal(codigo(await p.enviarPublicacao(d, 'adm', dadosPublicacao())), 'inexistente');
+  });
+  it('nome que parece o do Maluvya não assina publicação', async () => {
+    for (const nome of ['Maluvya', 'Equipe  MALÚVYA', 'Malu.vya oficial']) {
+      const d = deps({ nomeDe: async () => nome });
+      const r = await p.enviarPublicacao(d, 'prof', dadosPublicacao());
+      assert.match((!r.ok && r.erro.campos?.nome) || '', /parece o do Maluvya/, nome);
+      assert.equal(quem(d), undefined);
+    }
+  });
+  it('id que outro autor usou no meio do caminho: recusa', async () => {
+    assert.equal(codigo(await p.enviarPublicacao(deps({ enviar: async () => null }), 'prof', dadosPublicacao())), 'inexistente');
   });
   it('professor no limite não cria outra', async () => {
     assert.equal(

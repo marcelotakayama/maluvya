@@ -9,7 +9,7 @@ import type {
   RepoSuporte,
 } from '../../../aplicacao/suporte/index.ts';
 import { STATUS_CHAMADO, type StatusChamado, type Situacao } from '../../../dominio/suporte/regras.ts';
-import { comoPapel, type Banco } from './banco.ts';
+import { comoPapel, emFila, type Banco } from './banco.ts';
 
 type Tx = postgres.TransactionSql;
 type Datas = { criado_em: Date; atualizado_em: Date };
@@ -27,6 +27,9 @@ const anexosDe = (tx: Tx) => tx`
   coalesce((select jsonb_agg(jsonb_build_object('id', a.id, 'nome', a.nome, 'tipo', a.tipo, 'tamanho', a.tamanho, 'caminho', a.caminho) order by a.nome, a.id)
     from public.anexos a where a.mensagem_id = m.id), '[]'::jsonb) as anexos`;
 
+/** Mais que as 2 horas em que o Storage aceita um endereço de envio já entregue. */
+const VIDA_DO_ENVIO = '3 hours';
+
 /** O que a pessoa lê passa pela RLS (`authenticated`); escrita e atendimento, pela `service_role`. */
 export function criarRepoSuporte(sql: Banco): RepoSuporte {
   const servico = <T>(fn: (tx: Tx) => Promise<T>) => comoPapel(sql, 'service_role', null, fn);
@@ -37,12 +40,7 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
     p.nome, p.papel, public.email_de(p.id) as email, (select nome from public.perfis where id = c.responsavel_id) as responsavel`;
 
   return {
-    async emFila(usuarioId, fn) {
-      return (await (sql as postgres.Sql).begin(async (tx) => {
-        await tx`select pg_advisory_xact_lock(hashtextextended(${`maluvya:suporte:${usuarioId}`}, 0))`;
-        return fn(criarRepoSuporte(tx));
-      })) as Awaited<ReturnType<typeof fn>>;
-    },
+    emFila: (usuarioId, fn) => emFila(sql, `maluvya:suporte:${usuarioId}`, (tx) => fn(criarRepoSuporte(tx))),
 
     async listar(usuarioId) {
       const linhas = await comoPapel(
@@ -159,12 +157,17 @@ export function criarRepoSuporte(sql: Banco): RepoSuporte {
     },
     async arquivosParaApagar(limite) {
       const linhas = await servico(
-        (tx) => tx<{ caminho: string }[]>`select caminho from public.arquivos_a_apagar order by criado_em limit ${limite}`,
+        (tx) => tx<{ caminho: string }[]>`
+        select caminho from public.arquivos_a_apagar
+        where apagado_em is null or criado_em < now() - ${VIDA_DO_ENVIO}::interval order by criado_em limit ${limite}`,
       );
       return linhas.map((l) => l.caminho);
     },
     async arquivosApagados(caminhos) {
-      await servico((tx) => tx`delete from public.arquivos_a_apagar where caminho in ${tx(caminhos)}`);
+      await servico(async (tx) => {
+        await tx`delete from public.arquivos_a_apagar where caminho in ${tx(caminhos)} and criado_em < now() - ${VIDA_DO_ENVIO}::interval`;
+        await tx`update public.arquivos_a_apagar set apagado_em = now() where caminho in ${tx(caminhos)}`;
+      });
     },
 
     async pendentes() {

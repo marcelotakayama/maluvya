@@ -21,14 +21,14 @@ describe('salvarSequencia/3', () => {
     const d = dadosSequencia();
     const r = await salvarSequencia({ sequencias: repo }, EU, d);
     assert.equal(r.ok && r.valor.id, d.id);
-    assert.deepEqual(feitas(repo), ['alterar', 'quantas', 'criar']);
+    assert.deepEqual(feitas(repo), ['emFila', 'alterar', 'quantas', 'criar']);
   });
   it('id que já é da pessoa: altera, mesmo com a conta no limite', async () => {
     const s = sequencia();
     const repo = sequenciasFalsas([s], { quantas: async () => MAX_SEQUENCIAS });
     const r = await salvarSequencia({ sequencias: repo }, EU, dadosSequencia({ id: s.id, nome: 'Outro' }));
     assert.equal(r.ok && r.valor.nome, 'Outro');
-    assert.deepEqual(feitas(repo), ['alterar']);
+    assert.deepEqual(feitas(repo), ['emFila', 'alterar']);
   });
   it('no limite, não cria', async () => {
     const repo = sequenciasFalsas([], { quantas: async () => MAX_SEQUENCIAS });

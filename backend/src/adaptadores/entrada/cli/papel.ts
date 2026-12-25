@@ -19,6 +19,9 @@ export async function executarPapel(args: string[], deps: Pick<DepsPapeis, 'pape
   if (!email.ok) return { codigo: 1, mensagem: `e-mail inválido: ${emailBruto}` };
 
   const r = await papeis.definirPapelPeloSistema(deps, email.valor.email, papel);
+  if (!r.ok && r.erro.codigo === 'ultimo_admin') {
+    return { codigo: 1, mensagem: `${email.valor.email} é o único admin: promova outra conta antes` };
+  }
   if (!r.ok) return { codigo: 1, mensagem: `nenhuma conta com o e-mail ${email.valor.email}` };
   const { anterior } = r.valor;
   return {

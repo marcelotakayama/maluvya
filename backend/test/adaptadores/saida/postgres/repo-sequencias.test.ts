@@ -47,4 +47,12 @@ describe('criarRepoSequencias/1', () => {
     await repo.excluir(ana.id, d.id);
     assert.equal(await repo.quantas(ana.id), 0);
   });
+  itComBanco('emFila entrega o repositório da mesma transação', async (tx) => {
+    const ana = await criarUsuario(tx);
+    const n = await criarRepoSequencias(tx).emFila(ana.id, async (repo) => {
+      await repo.criar(ana.id, dadosSequencia());
+      return repo.quantas(ana.id);
+    });
+    assert.equal(n, 1);
+  });
 });

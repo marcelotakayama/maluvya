@@ -16,12 +16,14 @@ export const listarSequencias = (deps: DepsSequencias, usuarioId: string): Promi
 export async function salvarSequencia(deps: DepsSequencias, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<Sequencia>> {
   const v = validar(esquemasSequencias.salvar, entrada);
   if (!v.ok) return v;
-  const alterada = await deps.sequencias.alterar(usuarioId, v.valor);
-  if (alterada) return ok(alterada);
-  if ((await deps.sequencias.quantas(usuarioId)) >= MAX_SEQUENCIAS) return falha({ codigo: 'limite_sequencias' });
-  // null aqui: o id é de outra pessoa. A resposta não conta isso.
-  const criada = await deps.sequencias.criar(usuarioId, v.valor);
-  return criada ? ok(criada) : falha({ codigo: 'dados_invalidos' });
+  return deps.sequencias.emFila(usuarioId, async (repo) => {
+    const alterada = await repo.alterar(usuarioId, v.valor);
+    if (alterada) return ok(alterada);
+    if ((await repo.quantas(usuarioId)) >= MAX_SEQUENCIAS) return falha({ codigo: 'limite_sequencias' });
+    // null aqui: o id é de outra pessoa. A resposta não conta isso.
+    const criada = await repo.criar(usuarioId, v.valor);
+    return criada ? ok(criada) : falha({ codigo: 'dados_invalidos' });
+  });
 }
 
 /** Excluir o que já não existe também dá certo. */

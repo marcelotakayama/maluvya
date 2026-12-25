@@ -42,6 +42,14 @@ describe('executarPapel/2', () => {
     assert.deepEqual(deps.papeis.chamadas, []);
   });
 
+  it('o único admin não é rebaixado', async () => {
+    const deps = depsPapeisFalsas({}, { porEmail: async (email) => usuarioListado({ email }), trocar: async () => 'ultimo_admin' });
+    assert.deepEqual(await executarPapel(['bia@example.com', 'aluno'], deps), {
+      codigo: 1,
+      mensagem: 'bia@example.com é o único admin: promova outra conta antes',
+    });
+  });
+
   it('e-mail sem conta', async () => {
     const deps = depsPapeisFalsas({}, { porEmail: async () => null });
     assert.deepEqual(await executarPapel(['x@example.com', 'admin'], deps), {

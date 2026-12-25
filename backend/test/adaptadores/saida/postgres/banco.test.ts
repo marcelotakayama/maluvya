@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { bancoNoAr, comoPapel, type Banco } from '../../../../src/adaptadores/saida/postgres/banco.ts';
+import { bancoNoAr, comoPapel, emFila, type Banco } from '../../../../src/adaptadores/saida/postgres/banco.ts';
 import { conectar, itComBanco } from '../../../support/banco.ts';
 import { criarUsuario } from '../../../support/fabrica.ts';
 
@@ -44,6 +44,50 @@ describe('comoPapel/4', () => {
   it('fora de transação, abre e fecha a própria', async () => {
     const [r] = await comoPapel(conectar(), 'service_role', null, (t) => t`select current_user as papel`);
     assert.equal(r?.papel, 'service_role');
+  });
+});
+
+describe('emFila/3', () => {
+  const dormir = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  it('mesma chave: um por vez, na ordem, e quem espera não segura conexão', async () => {
+    const sql = conectar();
+    const chave = `teste:${crypto.randomUUID()}`;
+    const passos: string[] = [];
+    // Mais pedidos que as 4 conexões do pool.
+    const rajada = Promise.all(
+      [1, 2, 3, 4, 5, 6].map((n) =>
+        emFila(sql, chave, async () => {
+          passos.push(`entra ${n}`);
+          await dormir(20);
+          passos.push(`sai ${n}`);
+          return n;
+        }),
+      ),
+    );
+    await dormir(30);
+    await sql`select 1`;
+    assert.ok(passos.length < 12, 'outra consulta passa antes de a rajada acabar');
+    assert.deepEqual(await rajada, [1, 2, 3, 4, 5, 6]);
+    assert.deepEqual(
+      passos,
+      [1, 2, 3, 4, 5, 6].flatMap((n) => [`entra ${n}`, `sai ${n}`]),
+    );
+  });
+  it('erro de um não trava os próximos', async () => {
+    const chave = `teste:${crypto.randomUUID()}`;
+    const ruim = emFila(conectar(), chave, () => Promise.reject(new Error('x')));
+    const bom = emFila(conectar(), chave, async () => 'ok');
+    await assert.rejects(ruim, /x/);
+    assert.equal(await bom, 'ok');
+  });
+  it('a trava também vale para outra instância', async () => {
+    const chave = `teste:${crypto.randomUUID()}`;
+    const [l] = await emFila(
+      conectar(),
+      chave,
+      () => conectar()<{ livre: boolean }[]>`select pg_try_advisory_xact_lock(hashtextextended(${chave}, 0)) as livre`,
+    );
+    assert.equal(l?.livre, false);
   });
 });
 

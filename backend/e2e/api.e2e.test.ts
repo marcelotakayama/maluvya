@@ -523,6 +523,23 @@ describe('verificação em duas etapas', () => {
   });
 });
 
+describe('Data API do Supabase', () => {
+  it('fechada: nem com sessão válida dá para ler ou gravar por fora da API', async () => {
+    const email = await contaConfirmada();
+    const token = (await entrarNaWeb(email)).mapa.get('mlv_at');
+    const h = { apikey: CHAVE, Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' };
+    for (const [rota, corpo] of [
+      ['/rest/v1/chamados?select=status', undefined],
+      ['/rest/v1/sequencias', '{}'],
+      ['/graphql/v1', '{"query":"{ __typename }"}'],
+    ] as const) {
+      const r = await fetch(SUPABASE + rota, { method: corpo ? 'POST' : 'GET', headers: h, body: corpo });
+      const texto = await r.text();
+      assert.ok(r.status === 403 || r.status === 404, `${rota}: ${r.status} ${texto}`);
+    }
+  });
+});
+
 describe('papéis', () => {
   it('conta nova é aluno e não entra na administração', async () => {
     const jarro = await entrarNaWeb(await contaConfirmada());
@@ -789,21 +806,23 @@ describe('sequências prontas', () => {
     assert.equal((await chamar('/publicacoes/enviar', dados('Do aluno'), { jarro: aluno })).status, 403);
     assert.equal((await chamar('/publicacoes/enviar', dados('Cadeira'), { jarro: prof })).status, 200);
     assert.equal(await noAr(), undefined, 'espera a aprovação');
-    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, { jarro: prof })).status, 403);
+    const { versao } = await minha();
+    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao, aprovar: true }, { jarro: prof })).status, 403);
 
     assert.equal(
-      (await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: false, mensagem: 'Falta o tempo.' }, { jarro: adm })).status,
+      (await chamar('/admin/publicacoes/decidir', { id, versao, aprovar: false, mensagem: 'Falta o tempo.' }, { jarro: adm })).status,
       200,
     );
     assert.deepEqual([(await minha()).status, (await minha()).mensagem], ['rejeitada', 'Falta o tempo.']);
 
     assert.equal((await chamar('/publicacoes/enviar', dados('Cadeira 2'), { jarro: prof })).status, 200);
     assert.equal(
-      (await chamar('/admin/publicacoes/decidir', { id, versao: 1, aprovar: true }, { jarro: adm })).status,
+      (await chamar('/admin/publicacoes/decidir', { id, versao, aprovar: true }, { jarro: adm })).status,
       409,
       'a versão lida não é mais a atual',
     );
-    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: 2, aprovar: true }, { jarro: adm })).status, 200);
+    const nova = (await minha()).versao;
+    assert.equal((await chamar('/admin/publicacoes/decidir', { id, versao: nova, aprovar: true }, { jarro: adm })).status, 200);
     assert.equal(await noAr(), 'Cadeira 2');
 
     assert.equal((await chamar('/publicacoes/enviar', dados('Cadeira 3'), { jarro: prof })).status, 200);

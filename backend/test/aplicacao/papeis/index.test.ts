@@ -121,6 +121,11 @@ describe('trocarPapel/3', () => {
     );
   });
   it('usuário inexistente', async () => {
+    for (const recusa of ['ultimo_admin', 'sem_permissao'] as const) {
+      const d = depsPapeisFalsas({ [ADM]: 'admin' }, { trocar: async () => recusa });
+      const r = await trocarPapel(d, ADM, { usuarioId: ALVO, papel: 'aluno' });
+      assert.deepEqual(r, { ok: false, erro: { codigo: recusa } });
+    }
     const deps = depsPapeisFalsas({ [ADM]: 'admin' }, { trocar: async () => null });
     assert.deepEqual(await trocarPapel(deps, ADM, { usuarioId: ALVO, papel: 'admin' }), {
       ok: false,

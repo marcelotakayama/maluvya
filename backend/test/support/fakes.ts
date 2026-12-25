@@ -114,14 +114,16 @@ export function sequenciasFalsas(
     lista.set(d.id, sequencia(d));
     return sequencia(d);
   };
+  const repo = {} as RepoSequencias & { chamadas: Chamada[] };
   const padrao: RepoSequencias = {
+    emFila: (_u, fn) => fn(repo),
     listar: async () => [...lista.values()],
     alterar: async (u, d) => (lista.has(d.id) ? guardar(u, d) : null),
     criar: guardar,
     quantas: async () => lista.size,
     excluir: async (_u, id) => void lista.delete(id),
   };
-  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
 /** Favoritos de uma pessoa só; por padrão, nenhum, e toda sequência pronta está no ar. */
@@ -130,20 +132,25 @@ export function favoritosFalsos(
   sobre: Partial<RepoFavoritos> = {},
 ): RepoFavoritos & { chamadas: Chamada[] } {
   const chamadas: Chamada[] = [];
+  const repo = {} as RepoFavoritos & { chamadas: Chamada[] };
   const padrao: RepoFavoritos = {
+    emFila: (_u, fn) => fn(repo),
     listar: async () => ({ posturas: [], prontas: [], ...iniciais }),
     quantos: async () => 0,
     prontaNoAr: async () => true,
     marcar: async () => {},
     desmarcar: async () => {},
   };
-  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
 /** Publicações: por padrão, nenhuma existe ainda. */
 export function publicacoesFalsas(sobre: Partial<RepoPublicacoes> = {}): RepoPublicacoes & { chamadas: Chamada[] } {
   const chamadas: Chamada[] = [];
+  const repo = {} as RepoPublicacoes & { chamadas: Chamada[] };
   const padrao: RepoPublicacoes = {
+    emFila: (_u, fn) => fn(repo),
+    nomeDe: async () => 'Paula Prof',
     prontas: async () => [],
     minhas: async () => [publicacao()],
     paraRevisao: async () => [publicacao()],
@@ -155,7 +162,7 @@ export function publicacoesFalsas(sobre: Partial<RepoPublicacoes> = {}): RepoPub
     retirar: async (id, mensagem) => publicacao({ id, mensagem, status: 'retirada' }),
     excluir: async () => {},
   };
-  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
 /** Chamados: por padrão a pessoa tem o chamado pedido, aberto, e pode tudo. */

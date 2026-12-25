@@ -171,8 +171,14 @@ describe('criarRepoSuporte/1', () => {
     assert.deepEqual(await repo.anexosLivres(ana.id, [a.id, b.id]), [b]);
     await tx`delete from auth.users where id = ${ana.id}`;
     assert.ok((await repo.arquivosParaApagar(1000)).includes(a.caminho));
+    const naFila = async () => (await repo.arquivosParaApagar(1000)).includes(a.caminho);
     await repo.arquivosApagados([a.caminho]);
-    assert.ok(!(await repo.arquivosParaApagar(1000)).includes(a.caminho));
+    assert.equal(await naFila(), false);
+    // O endereço de envio ainda valia: quando ele vence, o caminho é apagado de novo e sai da fila.
+    await tx`update public.arquivos_a_apagar set criado_em = now() - interval '4 hours' where caminho = ${a.caminho}`;
+    assert.equal(await naFila(), true);
+    await repo.arquivosApagados([a.caminho]);
+    assert.equal((await tx`select 1 from public.arquivos_a_apagar where caminho = ${a.caminho}`).length, 0);
   });
   itComBanco('filtros são de cada admin', async (tx) => {
     const { repo, ana, adm } = await preparar(tx);

@@ -8,6 +8,14 @@ export type StatusPublicacao = (typeof STATUS_PUBLICACAO)[number];
 /** Publicações por professor: teto só contra abuso. */
 export const MAX_PUBLICACOES = 100;
 
+/** Só as oficiais assinam "Maluvya": um professor com esse nome passaria por elas. */
+export const pareceOficial = (nome: string): boolean =>
+  nome
+    .normalize('NFKD')
+    .replace(/[^\p{L}]/gu, '')
+    .toLowerCase()
+    .includes('maluvya');
+
 const id = z.uuid({ error: 'Sequência inválida.' });
 const SEM_DESCRICAO = 'Conte em uma ou duas frases para que serve a sequência.';
 const motivo = z.string({ error: 'Escreva o motivo.' }).trim().max(1000, 'Use até 1000 caracteres.');

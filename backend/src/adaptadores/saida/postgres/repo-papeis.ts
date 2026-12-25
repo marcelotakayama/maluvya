@@ -62,13 +62,19 @@ export function criarRepoPapeis(sql: Banco): RepoPapeis {
       return l!.achou;
     },
     async trocar(por, alvoId, papel) {
-      const [l] = await comoPapel(
-        sql,
-        'service_role',
-        null,
-        (tx) => tx<{ anterior: Papel | null }[]>`select public.trocar_papel(${por}, ${alvoId}, ${papel}) as anterior`,
-      );
-      return l?.anterior ?? null;
+      try {
+        const [l] = await comoPapel(
+          sql,
+          'service_role',
+          null,
+          (tx) => tx<{ anterior: Papel | null }[]>`select public.trocar_papel(${por}, ${alvoId}, ${papel}) as anterior`,
+        );
+        return l!.anterior;
+      } catch (e) {
+        const { message } = e as Error;
+        if (message === 'ultimo_admin' || message === 'sem_permissao') return message;
+        throw e;
+      }
     },
   };
 }

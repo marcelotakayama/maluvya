@@ -84,6 +84,7 @@ export type RepoSuporte = {
   /** Os que a pessoa enviou e ainda não usou, entre `ids`. */
   anexosLivres(usuarioId: string, ids: string[]): Promise<AnexoGuardado[]>;
   arquivosParaApagar(limite: number): Promise<string[]>;
+  /** Os recentes voltam para mais uma rodada: alguém ainda pode ter o endereço para enviar de novo. */
   arquivosApagados(caminhos: string[]): Promise<void>;
 
   // Atendimento
