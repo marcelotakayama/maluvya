@@ -20,8 +20,8 @@ import {
   tempoComum,
   tempoDoItem,
   tempoNaEtapa,
-  trocaDeLado,
 } from '../src/pratica.ts';
+import { trocaDeLado } from '../src/idiomas.ts';
 
 const itens = (...tempos: (number | null)[]) => tempos.map((duracao, i) => ({ pose: `p${i}`, duracao }));
 /** 5 s de preparo, 30 s, 10 s de descanso, 20 s. */

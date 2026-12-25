@@ -1,14 +1,17 @@
+import type { Idioma } from './idiomas.ts';
+import { LEGAL_TRADUZIDO } from './legal-traduzido.ts';
+
 /**
  * Termos de Uso e Política de Privacidade. RASCUNHO: precisa de revisão jurídica antes de publicar.
  * Mudou o texto? Mude a versão aqui e em backend/src/dominio/contas/regras.ts (um teste confere):
  * todo mundo aceita de novo no próximo acesso. `{contato}` vira o e-mail de contato na tela.
  */
 export type SecaoLegal = { titulo: string; paragrafos: string[] };
-export type DocumentoLegal = { titulo: string; versao: string; secoes: SecaoLegal[] };
+export type DocumentoLegal = { titulo: string; versao: string; secoes: SecaoLegal[]; /** Só na tradução. */ aviso?: string };
 
 export const TERMOS: DocumentoLegal = {
   titulo: 'Termos de Uso',
-  versao: '2026-12-25',
+  versao: '2026-12-26',
   secoes: [
     {
       titulo: 'O que é o Maluvya',
@@ -58,7 +61,7 @@ export const TERMOS: DocumentoLegal = {
 
 export const PRIVACIDADE: DocumentoLegal = {
   titulo: 'Política de Privacidade',
-  versao: '2026-12-25',
+  versao: '2026-12-26',
   secoes: [
     {
       titulo: 'Quais dados guardamos',
@@ -66,8 +69,9 @@ export const PRIVACIDADE: DocumentoLegal = {
         'Da conta: nome, e-mail e senha. A senha fica guardada só como hash, um código que não permite lê-la de volta.',
         'Dos seus aceites: a confirmação de que você tem 18 anos ou mais e as versões dos Termos e desta Política que você aceitou, com a data. Não pedimos sua data de nascimento.',
         'Do uso: as sequências que você cria (nome, posturas e tempos) e as posturas e sequências que você marca como favoritas.',
-        'Do que você procura: as respostas sobre objetivo, lugar e tempo, que são opcionais e só ajustam o que aparece no início.',
-        'Das suas práticas: o que praticou, o dia, a duração e quantas posturas fez, para mostrar o seu histórico. Só você vê. Você pode apagar uma prática ou todas, ou desligar o histórico, quando quiser.',
+        'Do que você procura: as respostas sobre objetivo, lugar e tempo e a sua meta da semana, que são opcionais e só ajustam o que aparece no início. Guardamos também o idioma que você usa, para as telas e os e-mails.',
+        'Das posturas: as anotações que você escreve nelas. Só você vê. Não escreva ali dados de saúde nem de outras pessoas.',
+        'Das suas práticas: o que praticou, o dia, a duração e quantas posturas fez, para mostrar o seu histórico. Só você vê. Você pode apagar uma prática ou todas, ou desligar o histórico, quando quiser. Se você responder se uma prática ajudou, a resposta fica com a prática, e o Maluvya vê só a soma das respostas de todos.',
         'Do seu perfil público, só se você criar um: o nome e a apresentação que você escrever e o seu papel (aluno, professor ou admin). Quem tem conta e abre o perfil vê esses dados, nunca o seu e-mail.',
         'Do atendimento: os chamados que você abre, com mensagens, arquivos anexados, versão do app e tipo de aparelho. Usamos também esses dados para reconhecer spam. Não envie senhas, dados de saúde nem documentos.',
         'Se você é professor e publica sequências: o conteúdo delas e o seu nome, que aparecem para todas as pessoas com conta. Se manda uma sequência por link, quem tem o link e uma conta vê o conteúdo dela e o seu nome.',
@@ -79,8 +83,8 @@ export const PRIVACIDADE: DocumentoLegal = {
     {
       titulo: 'Para que usamos',
       paragrafos: [
-        'Para responder seus chamados, criar e manter sua conta, mostrar seu histórico de práticas e enviar códigos e avisos de segurança por e-mail (execução do contrato), para proteger as contas contra invasão (legítimo interesse) e para cumprir obrigações legais.',
-        'As respostas sobre o que você procura e o perfil público dependem da sua escolha (consentimento). Você pode voltar atrás no app: desmarcar as respostas ou esconder o perfil.',
+        'Para responder seus chamados, criar e manter sua conta, mostrar seu histórico de práticas e suas anotações e enviar códigos e avisos de segurança por e-mail (execução do contrato), para proteger as contas contra invasão (legítimo interesse) e para cumprir obrigações legais.',
+        'As respostas sobre o que você procura, a meta, a resposta sobre a prática e o perfil público dependem da sua escolha (consentimento). Você pode voltar atrás no app: desmarcar as respostas ou esconder o perfil.',
       ],
     },
     {
@@ -108,7 +112,7 @@ export const PRIVACIDADE: DocumentoLegal = {
     {
       titulo: 'No seu aparelho',
       paragrafos: [
-        'Na web, usamos apenas os cookies necessários para manter você na conta. O navegador também guarda as suas escolhas de aparência e de som. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências, dos seus favoritos e do seu histórico também fica nele, para funcionar sem internet.',
+        'Na web, usamos apenas os cookies necessários para manter você na conta. O navegador também guarda as suas escolhas de aparência, de idioma e de som. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências, dos seus favoritos, das suas anotações e do seu histórico também fica nele, para funcionar sem internet.',
         'Os lembretes de prática ficam só no seu celular. As cópias e os lembretes são apagados quando você sai da conta.',
       ],
     },
@@ -120,3 +124,10 @@ export const PRIVACIDADE: DocumentoLegal = {
     },
   ],
 };
+
+/** Os dois documentos no idioma pedido, com a versão do original e o aviso de que ele é o que vale. */
+export function legal(idioma: Idioma): { termos: DocumentoLegal; privacidade: DocumentoLegal } {
+  if (idioma === 'pt') return { termos: TERMOS, privacidade: PRIVACIDADE };
+  const { aviso, termos, privacidade } = LEGAL_TRADUZIDO[idioma];
+  return { termos: { ...termos, versao: TERMOS.versao, aviso }, privacidade: { ...privacidade, versao: PRIVACIDADE.versao, aviso } };
+}

@@ -9,6 +9,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./generated/poses.json": "./generated/poses.json",
+    "./generated/traducoes.json": "./generated/traducoes.json",
     "./generated/images": "./generated/images.ts"
   },
   "scripts": {

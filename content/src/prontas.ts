@@ -1,3 +1,4 @@
+import { emTodos } from './filtros.ts';
 import { normalizar } from './normalizar.ts';
 import type { Pose } from './schema.ts';
 import { REGIAO_KEYS, REGIOES, type Regiao } from './vocabulario.ts';
@@ -28,7 +29,7 @@ export function filtrarProntas<T extends Pesquisavel>(
         s.descricao,
         s.autor ?? 'Maluvya',
         ...s.itens.map((i) => poseDe(i.pose)?.nome ?? ''),
-        ...regioes.map((r) => REGIOES[r]),
+        ...regioes.flatMap((r) => emTodos(REGIOES[r])),
       ].join(' '),
     );
     return palavras.every((p) => alvo.includes(p));

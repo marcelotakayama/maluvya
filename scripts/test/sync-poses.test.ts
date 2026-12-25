@@ -6,7 +6,9 @@ import { access, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:f
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, describe, it } from 'node:test';
+import type { Pose, TraducaoPose } from '@maluvya/content';
 import sharp from 'sharp';
+import { impressaoDaPose } from '../src/traducoes.ts';
 
 const pastas: string[] = [];
 after(() => Promise.all(pastas.map((p) => rm(p, { recursive: true, force: true }))));
@@ -32,7 +34,24 @@ const nota = (
   return `---\n${campos.join('\n')}\n${extra}---\n${corpo}`;
 };
 
-async function montar(notas: Record<string, Nota>) {
+type Traducao = { slug: string; idioma?: 'en' | 'es'; origem?: string; passos?: number; semNome?: boolean };
+const traducao = ({ slug, origem = '00000000', passos = 1, semNome }: Traducao) =>
+  [
+    '---',
+    `slug: ${slug}`,
+    ...(semNome ? [] : [`nome: ${slug} translated`]),
+    'apelidos: [Kitty]',
+    'beneficios: ["Stretches the hips."]',
+    'contraindicacoes: ["Acute knee pain."]',
+    'descricao_imagem: Character in the pose.',
+    `origem: "${origem}"`,
+    '---',
+    '## Execução',
+    ...Array.from({ length: passos }, (_, i) => `${i + 1}. Breathe.`),
+    '',
+  ].join('\n');
+
+async function montar(notas: Record<string, Nota>, traduzidas: Traducao[] = []) {
   const raiz = await mkdtemp(path.join(tmpdir(), 'maluvya-sync-'));
   pastas.push(raiz);
   const [poses, imagens, saida] = [
@@ -49,6 +68,11 @@ async function montar(notas: Record<string, Nota>) {
     await writeFile(path.join(poses, `${nome}.md`), nota(nome, n));
     if (n.imagem === undefined) await writeFile(path.join(imagens, `${n.slug}.png`), png);
   }
+  for (const tr of traduzidas) {
+    const pasta = path.join(raiz, 'Maluvya', 'Poses traduzidas', tr.idioma ?? 'en');
+    await mkdir(pasta, { recursive: true });
+    await writeFile(path.join(pasta, `${tr.slug} (${tr.idioma ?? 'en'}).md`), traducao(tr));
+  }
   const sync = (...args: string[]) =>
     new Promise<{ codigo: number; texto: string }>((ok) => {
       // Sempre com as duas variáveis: o teste não pode tocar no vault nem no conteúdo de verdade.
@@ -60,14 +84,16 @@ async function montar(notas: Record<string, Nota>) {
       );
     });
   const gerado = async () => {
-    const [catalogo, codigo, arquivos] = await Promise.all([
+    const [catalogo, codigo, arquivos, traduzido] = await Promise.all([
       readFile(path.join(saida, 'poses.json'), 'utf8'),
       readFile(path.join(saida, 'images.ts'), 'utf8'),
       readdir(path.join(saida, 'images')),
+      readFile(path.join(saida, 'traducoes.json'), 'utf8'),
     ]);
     return {
       poses: (JSON.parse(catalogo) as { poses: { slug: string; relacionadas: string[] }[] }).poses,
-      tudo: [catalogo, codigo, ...arquivos].join('\n'),
+      traducoes: JSON.parse(traduzido) as Record<'en' | 'es', Record<string, TraducaoPose>>,
+      tudo: [catalogo, codigo, traduzido, ...arquivos].join('\n'),
     };
   };
   const vazia = () =>
@@ -143,5 +169,45 @@ describe('sync-poses', () => {
     const { sync, vazia } = await montar({ Gato: { revisado: true, slug: 'gato' } });
     assert.equal((await sync('--verificar')).codigo, 0);
     assert.equal(await vazia(), true);
+  });
+});
+
+describe('traduções', () => {
+  it('a tradução vai para o app, ligada pelo slug; a que falta só gera aviso', async () => {
+    const { sync, gerado } = await montar({ Gato: { revisado: true, slug: 'gato' } }, [{ slug: 'gato' }]);
+    const r = await sync();
+    assert.equal(r.codigo, 0, r.texto);
+    const { traducoes } = await gerado();
+    assert.equal(traducoes.en.gato?.nome, 'gato translated');
+    assert.deepEqual(traducoes.en.gato?.passos, ['Breathe.']);
+    assert.match(traducoes.en.gato?.termosBusca ?? '', /kitty/);
+    assert.deepEqual(traducoes.es, {});
+    assert.match(r.texto, /es: sem tradução \(1\): Gato/);
+  });
+  it('rascunho não vaza pela tradução', async () => {
+    const { sync, gerado } = await montar({ Gato: { revisado: true, slug: 'gato' }, Secreta: { slug: 'secreta' } }, [{ slug: 'secreta' }]);
+    const r = await sync();
+    assert.equal(r.codigo, 0, r.texto);
+    assert.doesNotMatch((await gerado()).tudo, /secreta/i);
+    assert.match(r.texto, /a pose não está publicada/);
+  });
+  it('com passos a mais ou sem nome, fica fora do app, com aviso', async () => {
+    const { sync, gerado } = await montar({ Gato: { revisado: true, slug: 'gato' }, Vaca: { revisado: true, slug: 'vaca' } }, [
+      { slug: 'gato', passos: 2 },
+      { slug: 'vaca', semNome: true },
+    ]);
+    const r = await sync();
+    assert.deepEqual((await gerado()).traducoes.en, {});
+    assert.match(r.texto, /itens a mais ou a menos/);
+    assert.match(r.texto, /en\/vaca \(en\): tradução ignorada/);
+  });
+  it('avisa quando o português mudou depois, e a tradução continua valendo', async () => {
+    const { sync, gerado } = await montar({ Gato: { revisado: true, slug: 'gato' } }, [{ slug: 'gato' }]);
+    assert.match((await sync()).texto, /o português mudou depois da tradução/);
+    const g = await gerado();
+    assert.ok(g.traducoes.en.gato);
+    const pose = g.poses[0] as unknown as Pose;
+    const emDia = await montar({ Gato: { revisado: true, slug: 'gato' } }, [{ slug: 'gato', origem: impressaoDaPose(pose) }]);
+    assert.doesNotMatch((await emDia.sync()).texto, /o português mudou/);
   });
 });

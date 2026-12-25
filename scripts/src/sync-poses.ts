@@ -24,12 +24,14 @@ import {
   MANIFEST,
   POSES_JSON,
   TAMANHOS,
+  TRADUCOES_JSON,
   VAULT_ILUSTRACOES,
   VERSAO_ADESIVO,
   VAULT_POSES,
 } from './config.ts';
 import { gerarAdesivo, sha256Arquivo } from './imagens.ts';
 import { atualizarPosesARevisar, relatorio } from './poses-a-revisar.ts';
+import { lerTraducoes } from './traducoes.ts';
 import { basenameWikilink, lerNotasPoses, textoSemWikilinks, type NotaPose } from './vault.ts';
 
 const verificar = process.argv.includes('--verificar');
@@ -156,6 +158,9 @@ async function main() {
   const catalogo = Catalogo.safeParse({ versao: 1, poses });
   if (!catalogo.success) erros.push(`Catálogo inválido:\n${z.prettifyError(catalogo.error)}`);
 
+  const { traducoes, avisos: avisosDaTraducao } = await lerTraducoes(poses);
+  avisos.push(...avisosDaTraducao);
+
   // Relatório
   console.log(`\nNotas lidas: ${notas.length}  |  revisadas válidas: ${revisadas.length}  |  rascunhos: ${rascunhos.length}`);
   if (rascunhos.length) {
@@ -219,6 +224,7 @@ async function main() {
 
   await mkdir(GENERATED, { recursive: true });
   await writeFile(POSES_JSON, `${JSON.stringify({ versao: 1, poses }, null, 2)}\n`);
+  await writeFile(TRADUCOES_JSON, `${JSON.stringify(traducoes, null, 2)}\n`);
   const linhas = poses.map((p) => {
     const a = arquivos[p.slug]!;
     return [

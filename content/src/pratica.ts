@@ -1,3 +1,4 @@
+import { preencher, type Traduzir } from './idiomas.ts';
 import type { Pose } from './schema.ts';
 
 /**
@@ -33,9 +34,6 @@ export function tempoComum(itens: readonly ItemPratica[]): number | null | 'vari
   const primeiro = itens[0]?.duracao ?? null;
   return itens.every((i) => i.duracao === primeiro) ? primeiro : 'varia';
 }
-
-/** A postura pede para repetir do outro lado? O passo a passo diz ("troque de lado"). */
-export const trocaDeLado = (pose: Pick<Pose, 'passos'>): boolean => pose.passos.some((p) => /\btroque\b/i.test(p));
 
 /** Quanto a postura leva, com os dois lados e a troca entre eles; null = sem tempo. */
 export const tempoDoItem = ({ duracao, lados }: ItemPratica): number | null => (duracao === null || !lados ? duracao : duracao * 2 + TROCA);
@@ -80,9 +78,10 @@ export const formatarRelogio = (segundos: number): string =>
   `${Math.floor(segundos / 60)}:${String(Math.floor(segundos % 60)).padStart(2, '0')}`;
 
 /** "6 posturas · 4 min 30 s", ou "· no seu ritmo" se alguma não tem tempo. */
-export function resumoDaSequencia(itens: readonly ItemPratica[], descanso: number | null): string {
+export function resumoDaSequencia(itens: readonly ItemPratica[], descanso: number | null, t: Traduzir = preencher): string {
   const previsto = duracaoPrevista(itens, descanso);
-  return `${itens.length} ${itens.length === 1 ? 'postura' : 'posturas'} · ${previsto === null ? 'no seu ritmo' : formatarDuracao(previsto)}`;
+  const quantas = itens.length === 1 ? t('1 postura') : t('{n} posturas', { n: itens.length });
+  return `${quantas} · ${previsto === null ? t('no seu ritmo') : formatarDuracao(previsto)}`;
 }
 
 // ---------------------------------------------------------------------------

@@ -1,3 +1,4 @@
+import { ROTULOS_TRADUZIDOS } from './idiomas.ts';
 import { normalizar } from './normalizar.ts';
 import type { Pose } from './schema.ts';
 import { MUSCULOS, POSICOES, REGIOES, TIPOS, type Musculo, type Posicao, type Regiao, type Tipo } from './vocabulario.ts';
@@ -57,9 +58,12 @@ function passaNaFaceta(pose: Pose, filtros: Filtros, faceta: Faceta): boolean {
   return pedidos.some((v) => tem.includes(v));
 }
 
+/** O rótulo nos três idiomas. */
+export const emTodos = (rotulo: string): string[] => [rotulo, ...(ROTULOS_TRADUZIDOS[rotulo] ?? [])];
+
 /** Texto onde a busca livre procura: nomes, sânscrito, apelidos e os rótulos dos termos da pose. */
 export function textoPesquisavel(pose: Pose): string {
-  const rotulos = FACETAS.flatMap((f) => valoresDaPose(pose, f).map((v) => rotuloDe(f, v)));
+  const rotulos = FACETAS.flatMap((f) => valoresDaPose(pose, f).flatMap((v) => emTodos(rotuloDe(f, v))));
   return normalizar([pose.nome, pose.sanscrito ?? '', pose.termosBusca, ...rotulos].join(' '));
 }
 

@@ -1,4 +1,4 @@
-import { filtrar, filtrosVazios, FACETAS, juntar, ROTULOS, type Faceta, type Filtros } from './filtros.ts';
+import { emTodos, filtrar, filtrosVazios, FACETAS, juntar, ROTULOS, type Faceta, type Filtros } from './filtros.ts';
 import { normalizar } from './normalizar.ts';
 import type { Pose } from './schema.ts';
 
@@ -8,7 +8,8 @@ import type { Pose } from './schema.ts';
  * O que não for reconhecido continua como texto livre (nome, sânscrito, apelidos).
  *
  * O dicionário nasce dos rótulos do vocabulário (todo termo novo já é
- * pesquisável) e ganha sinônimos do jeito que aluno escreve.
+ * pesquisável), nos três idiomas, e ganha sinônimos do jeito que aluno escreve. É um só para todos
+ * os idiomas: quem usa o app em inglês também acha digitando em português.
  */
 
 type Termo = { faceta: Faceta; valor: string };
@@ -43,6 +44,47 @@ sin('regiao', 'ombros', 'ombro');
 sin('musculo', 'isquiotibiais', 'isquios');
 sin('musculo', 'gluteos', 'bumbum');
 
+// Inglês
+sin('tipo', 'alongamento', 'stretch', 'stretches', 'flexibility');
+sin('tipo', 'forca', 'strong', 'strengthen', 'strengthening');
+sin('tipo', 'mobilidade', 'loosen', 'loosen up', 'mobilize');
+sin('tipo', 'equilibrio', 'balancing');
+sin('posicao', 'em-pe', 'stand', 'standing up');
+sin('posicao', 'sentado', 'sitting', 'sit');
+sin('posicao', 'ajoelhado', 'kneel', 'on my knees');
+sin('posicao', 'deitado', 'lying', 'lie down', 'on the floor');
+sin('posicao', 'apoio-nas-maos', 'all fours', 'on all fours', 'hands and knees');
+sin('posicao', 'na-cadeira', 'chair', 'desk', 'office');
+sin('regiao', 'coluna', 'back');
+sin('regiao', 'lombar', 'back', 'low back', 'lumbar');
+sin('regiao', 'abdomen', 'belly', 'stomach');
+sin('regiao', 'quadril', 'hip');
+sin('regiao', 'posterior-de-coxa', 'back of thigh');
+sin('regiao', 'parte-interna-da-coxa', 'groin', 'inner thighs');
+sin('regiao', 'frente-da-coxa', 'front of thigh');
+sin('regiao', 'pernas-e-tornozelos', 'leg', 'legs', 'ankle', 'ankles');
+sin('regiao', 'bracos-e-punhos', 'arm', 'arms', 'wrist', 'wrists');
+sin('musculo', 'isquiotibiais', 'hamstring');
+sin('musculo', 'quadriceps', 'quads');
+sin('musculo', 'panturrilha', 'calf');
+
+// Espanhol
+sin('tipo', 'alongamento', 'estirar', 'flexibilidad');
+sin('tipo', 'forca', 'fortalecimiento');
+sin('tipo', 'mobilidade', 'movilizar');
+sin('posicao', 'sentado', 'sentarse');
+sin('posicao', 'ajoelhado', 'arrodillado', 'arrodillada');
+sin('posicao', 'deitado', 'acostada', 'tumbado', 'tumbada');
+sin('posicao', 'apoio-nas-maos', 'cuatro apoyos', 'a cuatro patas');
+sin('posicao', 'na-cadeira', 'silla', 'oficina');
+sin('regiao', 'coluna', 'espalda');
+sin('regiao', 'lombar', 'espalda', 'espalda baja', 'lumbar');
+sin('regiao', 'abdomen', 'vientre');
+sin('regiao', 'posterior-de-coxa', 'posterior del muslo');
+sin('regiao', 'parte-interna-da-coxa', 'ingle', 'interior del muslo');
+sin('regiao', 'pernas-e-tornozelos', 'pierna', 'piernas', 'tobillo', 'tobillos');
+sin('regiao', 'bracos-e-punhos', 'brazo', 'brazos', 'muneca', 'munecas');
+
 /** Palavras que só ligam a frase. Saem do texto livre para não exigir match. */
 const PALAVRAS_VAZIAS = new Set(
   (
@@ -53,7 +95,12 @@ const PALAVRAS_VAZIAS = new Set(
     // ignoradas, então "fáceis para quadril" mostra todas as de quadril, em vez de nada.
     'facil faceis leve leves simples basica basicas basico basicos iniciante iniciantes comecar comecando ' +
     'intermediario intermediaria medio media moderada moderado avancado avancada avancados avancadas ' +
-    'dificil dificeis intensa intenso desafiadora desafiador'
+    'dificil dificeis intensa intenso desafiadora desafiador ' +
+    // Inglês e espanhol: as mesmas ideias.
+    'the an of for my and with to in on at i want need some something work works working exercise exercises poses ' +
+    'easy simple light gentle basic beginner beginners medium intermediate advanced hard difficult intense challenging ' +
+    'el la los las del al y con para por mi mis un una quiero algo trabajar trabaja ejercicio ejercicios ' +
+    'ligero ligera suave principiante principiantes intermedio intermedia avanzado avanzada dificiles'
   ).split(' '),
 );
 
@@ -71,7 +118,7 @@ function montarDicionario(): Map<string, Termo[]> {
   };
   for (const faceta of FACETAS) {
     for (const [valor, rotulo] of Object.entries(ROTULOS[faceta] as Record<string, string>)) {
-      add(rotulo, { faceta, valor });
+      for (const r of emTodos(rotulo)) add(r, { faceta, valor });
       add(valor.replace(/-/g, ' '), { faceta, valor });
     }
   }
