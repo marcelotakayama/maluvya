@@ -15,7 +15,7 @@ export async function lerHistorico(deps: DepsPraticas, usuarioId: string): Promi
 }
 
 /**
- * Guarda uma prática, só se a pessoa ligou o histórico. Desligado não é erro: o aparelho pode estar
+ * Guarda uma prática, a não ser que a pessoa tenha desligado o histórico. Desligado não é erro: o aparelho pode estar
  * mandando agora o que fez sem internet. Devolve se guardou.
  */
 export async function registrarPratica(

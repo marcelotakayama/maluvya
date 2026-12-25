@@ -1,4 +1,4 @@
-// Histórico de práticas: só existe para quem ativou (preferência `historico`).
+// Histórico de práticas: vale para todos, menos para quem desligou (preferência `historico: false`).
 
 export type RotaPraticas = '/praticas' | '/praticas/registrar' | '/praticas/excluir' | '/praticas/limpar';
 

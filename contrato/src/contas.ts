@@ -58,7 +58,7 @@ export type Preferencias = {
   lugar?: Lugar | null;
   /** Minutos por prática. */
   tempo?: 5 | 10 | 20 | null;
-  /** Guarda o histórico de práticas. */
+  /** `false` para de guardar o histórico de práticas. Sem resposta, ele é guardado. */
   historico?: boolean;
   /** Já viu (ou pulou) as perguntas do primeiro acesso. */
   perguntas?: true;

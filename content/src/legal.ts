@@ -67,7 +67,7 @@ export const PRIVACIDADE: DocumentoLegal = {
         'Dos seus aceites: a confirmação de que você tem 18 anos ou mais e as versões dos Termos e desta Política que você aceitou, com a data. Não pedimos sua data de nascimento.',
         'Do uso: as sequências que você cria (nome, posturas e tempos) e as posturas e sequências que você marca como favoritas.',
         'Do que você procura: as respostas sobre objetivo, lugar e tempo, que são opcionais e só ajustam o que aparece no início.',
-        'Das suas práticas, só se você ligar o histórico: o que praticou, o dia, a duração e quantas posturas fez. Ele começa desligado, só você vê, e você pode apagar uma prática ou todas quando quiser.',
+        'Das suas práticas: o que praticou, o dia, a duração e quantas posturas fez, para mostrar o seu histórico. Só você vê. Você pode apagar uma prática ou todas, ou desligar o histórico, quando quiser.',
         'Do seu perfil público, só se você criar um: o nome e a apresentação que você escrever e o seu papel (aluno, professor ou admin). Quem tem conta e abre o perfil vê esses dados, nunca o seu e-mail.',
         'Do atendimento: os chamados que você abre, com mensagens, arquivos anexados, versão do app e tipo de aparelho. Usamos também esses dados para reconhecer spam. Não envie senhas, dados de saúde nem documentos.',
         'Se você é professor e publica sequências: o conteúdo delas e o seu nome, que aparecem para todas as pessoas com conta. Se manda uma sequência por link, quem tem o link e uma conta vê o conteúdo dela e o seu nome.',
@@ -79,8 +79,8 @@ export const PRIVACIDADE: DocumentoLegal = {
     {
       titulo: 'Para que usamos',
       paragrafos: [
-        'Para responder seus chamados, criar e manter sua conta e enviar códigos e avisos de segurança por e-mail (execução do contrato), para proteger as contas contra invasão (legítimo interesse) e para cumprir obrigações legais.',
-        'O histórico de práticas, as respostas sobre o que você procura e o perfil público dependem da sua escolha (consentimento). Você pode voltar atrás no app: desligar e apagar o histórico, desmarcar as respostas ou esconder o perfil.',
+        'Para responder seus chamados, criar e manter sua conta, mostrar seu histórico de práticas e enviar códigos e avisos de segurança por e-mail (execução do contrato), para proteger as contas contra invasão (legítimo interesse) e para cumprir obrigações legais.',
+        'As respostas sobre o que você procura e o perfil público dependem da sua escolha (consentimento). Você pode voltar atrás no app: desmarcar as respostas ou esconder o perfil.',
       ],
     },
     {
@@ -108,7 +108,7 @@ export const PRIVACIDADE: DocumentoLegal = {
     {
       titulo: 'No seu aparelho',
       paragrafos: [
-        'Na web, usamos apenas os cookies necessários para manter você na conta. O navegador também guarda as suas escolhas de aparência e de som. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências, dos seus favoritos e do seu histórico, se ligado, também fica nele, para funcionar sem internet.',
+        'Na web, usamos apenas os cookies necessários para manter você na conta. O navegador também guarda as suas escolhas de aparência e de som. No celular, a sessão fica guardada de forma cifrada no aparelho. Uma cópia das suas sequências, dos seus favoritos e do seu histórico também fica nele, para funcionar sem internet.',
         'Os lembretes de prática ficam só no seu celular. As cópias e os lembretes são apagados quando você sai da conta.',
       ],
     },

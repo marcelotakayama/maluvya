@@ -138,13 +138,15 @@ describe('fluxos', { concurrency: 3 }, () => {
       await p.clicar('proxima');
       assert.match(await p.texto('relogio'), /^0:1[45]$/);
       await p.el('resumo-posturas').waitFor({ timeout: 25_000 });
-      await p.clicar('ligar-historico');
       assert.equal(await p.texto('semanas-seguidas'), '1 semana com prática');
       await p.pagina.waitForLoadState('networkidle');
       await p.abrir('/historico');
       assert.equal(await p.texto('dias-no-mes'), '1 dia com prática');
       await acessivel(p, 'histórico');
       await p.clicar('excluir-pratica');
+      await p.ver('historico-vazio');
+      await p.clicar('desligar-historico');
+      await p.clicar('ligar-historico');
       await p.ver('historico-vazio');
       assert.equal(await p.texto('dias-no-mes'), '0 dias com prática');
 
@@ -348,6 +350,7 @@ describe('fluxos', { concurrency: 3 }, () => {
         await acessivel(p, `${rota} no escuro`);
       }
       await p.abrir('/conta');
+      assert.equal(await p.el('tema-escuro').getAttribute('aria-checked'), 'true'); // o do aparelho
       await p.clicar('tema-claro');
       assert.notEqual(await fundo(), escuro);
       await p.pagina.reload();

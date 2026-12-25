@@ -23,7 +23,6 @@ import { ImagemPose } from '@/components/ImagemPose';
 import { AntesDeComecar } from '@/components/sequencias/AntesDeComecar';
 import { Dialogo } from '@/components/sequencias/Dialogo';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
-import { LigarHistorico } from '@/components/historico/LigarHistorico';
 import { Semana } from '@/components/historico/Semana';
 import { ComCompartilhada } from '@/components/sequencias/ComCompartilhada';
 import { useHistorico } from '@/lib/HistoricoProvider';
@@ -288,10 +287,10 @@ function ComoFazer({ pose }: { pose: Pose }) {
   );
 }
 
-/** Guarda a prática que acabou, se o histórico está ligado (ou se a pessoa ligar agora). */
+/** Guarda a prática que acabou, a não ser que a pessoa tenha desligado o histórico. */
 function useGuardar(pratica: Omit<PraticaFeita, 'id' | 'dia'>, valeu: boolean) {
   const { ligado, registrar } = useHistorico();
-  // O id e o dia são os de quando a prática acabou: ligar o histórico depois não conta outra.
+  // Os de quando a prática acabou: redesenhar o resumo não conta outra.
   const [{ id, dia }] = useState(() => ({ id: novoId(), dia: diaDe(new Date()) }));
   const guardar = useEffectEvent(() => registrar({ ...pratica, id, dia }));
   useEffect(() => {
@@ -351,12 +350,10 @@ function Resumo({ nome, itens, pratica, origem, onDeNovo }: PropsResumo) {
           >{`Você trabalhou: ${regioes.map((x) => REGIOES[x].toLowerCase()).join(', ')}.`}</Text>
         </>
       )}
-      {historico ? (
+      {historico && (
         <View style={styles.semana}>
           <Semana dias={recurso.dados?.dias ?? []} hoje={diaDe(new Date())} />
         </View>
-      ) : (
-        valeu && r.feitas > 0 && <LigarHistorico titulo="Quer acompanhar suas práticas?" />
       )}
       <Botao testID="concluir" rotulo="Fechar" onPress={sair} />
       <Botao testID="de-novo" secundario rotulo="Fazer de novo" onPress={onDeNovo} />

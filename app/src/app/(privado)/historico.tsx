@@ -26,7 +26,7 @@ export default function TelaHistorico() {
         <ComRecurso recurso={recurso}>{(d) => <Conteudo dados={d} />}</ComRecurso>
       ) : (
         <>
-          <LigarHistorico titulo="O histórico está desligado" />
+          <LigarHistorico />
           <Apagar />
         </>
       )}

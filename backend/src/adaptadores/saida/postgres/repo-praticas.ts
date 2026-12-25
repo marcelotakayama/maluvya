@@ -12,7 +12,7 @@ export function criarRepoPraticas(sql: Banco): RepoPraticas {
       const [l] = await comoDono(
         usuarioId,
         (tx) => tx<{ sim: boolean }[]>`
-          select coalesce((preferencias ->> 'historico')::boolean, false) as sim from public.perfis where id = ${usuarioId}`,
+          select coalesce((preferencias ->> 'historico')::boolean, true) as sim from public.perfis where id = ${usuarioId}`,
       );
       return l?.sim === true;
     },

@@ -1,9 +1,7 @@
 import { StyleSheet } from 'react-native';
 import { useState } from 'react';
 import { gravarEscolha, lerEscolha } from '@/lib/aparelho';
-import { nomesDasCores, type NomeDaCor } from './paleta';
-
-export type EscolhaDeTema = 'sistema' | 'claro' | 'escuro';
+import { nomesDasCores, type NomeDaCor, type Tema } from './paleta';
 
 /** Web: variáveis de CSS (theme/css.ts). Trocar o tema não redesenha nada. No celular: tema.native.ts. */
 export const cor = Object.fromEntries(nomesDasCores.map((n) => [n, `var(--${n})`])) as Record<NomeDaCor, string>;
@@ -12,20 +10,21 @@ export const cor = Object.fromEntries(nomesDasCores.map((n) => [n, `var(--${n})`
 export const criarEstilos = <const S extends Parameters<typeof StyleSheet.create>[0]>(montar: () => S): Readonly<S> =>
   StyleSheet.create(montar());
 
-const escolhida = (): EscolhaDeTema => {
+/** O que a pessoa escolheu ou, antes disso, o tema do aparelho. */
+const emUso = (): Tema => {
   const t = lerEscolha('tema');
-  return t === 'claro' || t === 'escuro' ? t : 'sistema';
+  if (t === 'claro' || t === 'escuro') return t;
+  return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
 };
 
-export function useEscolhaDeTema(): [EscolhaDeTema, (t: EscolhaDeTema) => void] {
-  const [escolha, setEscolha] = useState(escolhida);
+export function useEscolhaDeTema(): [Tema, (t: Tema) => void] {
+  const [tema, setTema] = useState(emUso);
   return [
-    escolha,
+    tema,
     (t) => {
       gravarEscolha('tema', t);
-      if (t === 'sistema') delete document.documentElement.dataset.tema;
-      else document.documentElement.dataset.tema = t;
-      setEscolha(t);
+      document.documentElement.dataset.tema = t;
+      setTema(t);
     },
   ];
 }

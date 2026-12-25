@@ -33,7 +33,7 @@
  *   POST /sequencias/link     PedidoLink        -> RespostaLink       (ligar: só professor e admin)
  *   GET  /sequencias/compartilhada?codigo=      -> RespostaCompartilhada (a de outra pessoa, pelo link)
  *
- * Histórico de quem está logado (só grava com a preferência `historico`):
+ * Histórico de quem está logado (não grava com a preferência `historico: false`):
  *   GET  /praticas                              -> RespostaPraticas
  *   POST /praticas/registrar  Pratica           -> RespostaPratica
  *   POST /praticas/excluir    PedidoId          -> RespostaOk

@@ -6,12 +6,14 @@ import { itComBanco } from '../../../support/banco.ts';
 import { criarUsuario, pratica } from '../../../support/fabrica.ts';
 
 describe('criarRepoPraticas/1', () => {
-  itComBanco('começa desligado e segue a preferência', async (tx) => {
+  itComBanco('começa ligado e segue a preferência', async (tx) => {
     const repo = criarRepoPraticas(tx);
     const ana = await criarUsuario(tx);
-    assert.equal(await repo.ligado(ana.id), false);
-    await criarRepoPerfis(tx).mudarPreferencias(ana.id, { historico: true });
     assert.equal(await repo.ligado(ana.id), true);
+    for (const historico of [false, true]) {
+      await criarRepoPerfis(tx).mudarPreferencias(ana.id, { historico });
+      assert.equal(await repo.ligado(ana.id), historico);
+    }
     assert.equal(await repo.ligado(crypto.randomUUID()), false);
   });
   itComBanco('guarda sem repetir; dias sem repetição e lista, do mais novo para o mais antigo', async (tx) => {

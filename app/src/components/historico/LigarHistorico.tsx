@@ -4,14 +4,14 @@ import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { cor, criarEstilos, fonte, raio, tam, traco } from '@/theme/tokens';
 
-/** Convite para ligar o histórico. Sem ele, nenhuma prática é guardada. */
-export function LigarHistorico({ titulo }: { titulo: string }) {
+/** Para quem desligou o histórico e quer voltar a guardar. */
+export function LigarHistorico() {
   const { mudarPreferencias } = useConta();
   const { aviso, ocupado, enviar } = useEnvio();
   return (
     <View style={styles.cartao}>
       <Text style={styles.titulo} accessibilityRole="header">
-        {titulo}
+        O histórico está desligado
       </Text>
       <Text style={styles.texto}>
         Um calendário mostra os dias em que você praticou e há quantas semanas vem praticando. Só você vê, e dá para apagar quando quiser.
@@ -20,7 +20,7 @@ export function LigarHistorico({ titulo }: { titulo: string }) {
       <Botao
         testID="ligar-historico"
         secundario
-        rotulo="Guardar minhas práticas"
+        rotulo="Voltar a guardar"
         ocupado={ocupado}
         onPress={() => void enviar(() => mudarPreferencias({ historico: true }))}
       />

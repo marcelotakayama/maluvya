@@ -3,28 +3,26 @@ import { Appearance, StyleSheet } from 'react-native';
 import { gravarEscolha, lerEscolha } from '@/lib/aparelho';
 import { nomesDasCores, paletas, type NomeDaCor, type Tema } from './paleta';
 
-export type EscolhaDeTema = 'sistema' | 'claro' | 'escuro';
+const DO_SISTEMA = { claro: 'light', escuro: 'dark' } as const;
 
-const DO_SISTEMA = { sistema: 'unspecified', claro: 'light', escuro: 'dark' } as const;
-
-function escolhida(): EscolhaDeTema {
+/** null: a pessoa ainda não escolheu, e vale o tema do aparelho. */
+function escolhida(): Tema | null {
   const t = lerEscolha('tema');
-  return t === 'claro' || t === 'escuro' ? t : 'sistema';
+  return t === 'claro' || t === 'escuro' ? t : null;
 }
 
 const doAparelho = (): Tema => (Appearance.getColorScheme() === 'dark' ? 'escuro' : 'claro');
 
 // Teclado, menus e diálogos do sistema seguem a mesma escolha.
 const inicial = escolhida();
-if (inicial !== 'sistema') Appearance.setColorScheme(DO_SISTEMA[inicial]);
+if (inicial) Appearance.setColorScheme(DO_SISTEMA[inicial]);
 
-let atual: Tema = inicial === 'sistema' ? doAparelho() : inicial;
+let atual: Tema = inicial ?? doAparelho();
 let seguras = 0;
 const ouvintes = new Set<() => void>();
 
 function conferir() {
-  const escolha = escolhida();
-  const novo = escolha === 'sistema' ? doAparelho() : escolha;
+  const novo = escolhida() ?? doAparelho();
   if (novo === atual || seguras > 0) return;
   atual = novo;
   ouvintes.forEach((avisar) => avisar());
@@ -45,13 +43,13 @@ export function criarEstilos<const S extends Parameters<typeof StyleSheet.create
   });
 }
 
-export function useEscolhaDeTema(): [EscolhaDeTema, (t: EscolhaDeTema) => void] {
-  const [escolha, setEscolha] = useState(escolhida);
+export function useEscolhaDeTema(): [Tema, (t: Tema) => void] {
+  const [tema, setTema] = useState(() => escolhida() ?? doAparelho());
   return [
-    escolha,
+    tema,
     (t) => {
       gravarEscolha('tema', t);
-      setEscolha(t);
+      setTema(t);
       Appearance.setColorScheme(DO_SISTEMA[t]);
       conferir();
     },

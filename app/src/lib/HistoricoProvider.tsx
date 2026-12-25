@@ -10,7 +10,7 @@ import type { Recurso } from '@/lib/useRecurso';
 const VAZIO: RespostaPraticas = { dias: [], recentes: [] };
 
 type Historico = {
-  /** A pessoa ligou o histórico. */
+  /** Vale para todos, até a pessoa desligar. */
   ligado: boolean;
   recurso: Pick<Recurso<RespostaPraticas>, 'dados' | 'erro' | 'recarregar'>;
   /** Guarda uma prática. Sem internet, ela espera no aparelho. Repetir a mesma não duplica. */
@@ -27,10 +27,10 @@ export function useHistorico(): Historico {
   return c;
 }
 
-/** Histórico de quem o ligou. A API é a dona; o que ela ainda não recebeu já aparece na tela. */
+/** Histórico de práticas. A API é a dona; o que ela ainda não recebeu já aparece na tela. */
 export function HistoricoProvider({ email, children }: { email: string | null; children: ReactNode }) {
   const { chamar } = useConta();
-  const ligado = usePreferencias().historico === true;
+  const ligado = usePreferencias().historico !== false;
   const [salvas, setSalvas] = useState<RespostaPraticas | null>(null);
   const [pendentes, setPendentes] = useState<Pratica[]>([]);
   const [erro, setErro] = useState<CodigoErro | null>(null);

@@ -857,17 +857,17 @@ describe('preferências, histórico, perfil e link', () => {
     posturas: 1,
   });
 
-  it('o histórico só guarda depois de ligado; repetir não duplica; dá para apagar', async () => {
+  it('o histórico guarda sem perguntar; repetir não duplica; dá para apagar e desligar', async () => {
     const jarro = await entrarNaWeb(await contaConfirmada());
     const id = crypto.randomUUID();
     const ler = async () => (await chamar('/praticas', undefined, { jarro })).corpo as Dias;
-    assert.deepEqual((await chamar('/praticas/registrar', pratica(id), { jarro })).corpo, { guardada: false });
-    const s = await chamar('/preferencias', { historico: true, objetivos: ['costas'] }, { jarro });
-    assert.equal((s.corpo?.perfil as { preferencias: { historico?: boolean } }).preferencias.historico, true);
     for (let i = 0; i < 2; i++) assert.deepEqual((await chamar('/praticas/registrar', pratica(id), { jarro })).corpo, { guardada: true });
     assert.deepEqual([(await ler()).dias, (await ler()).recentes.length], [[pratica(id).dia], 1]);
     assert.match(JSON.stringify((await chamar('/dados', undefined, { jarro })).corpo), /"praticas":\[\{[^\]]*"Gato"/);
     assert.equal((await chamar('/praticas/limpar', {}, { jarro })).status, 200);
+    const s = await chamar('/preferencias', { historico: false }, { jarro });
+    assert.equal((s.corpo?.perfil as { preferencias: { historico?: boolean } }).preferencias.historico, false);
+    assert.deepEqual((await chamar('/praticas/registrar', pratica(id), { jarro })).corpo, { guardada: false });
     assert.deepEqual(await ler(), { dias: [], recentes: [] });
     assert.equal((await chamar('/praticas')).status, 401);
   });

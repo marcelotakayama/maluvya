@@ -1,7 +1,7 @@
 -- Histórico de práticas (só de quem ativa), perfil público e link de sequência.
 
 -- ---------------------------------------------------------------------------
--- Histórico: uma linha por prática. Só o dia, sem a hora. Quem liga é a preferência "historico".
+-- Histórico: uma linha por prática. Só o dia, sem a hora. A preferência "historico": false desliga.
 -- ---------------------------------------------------------------------------
 create table public.praticas (
   -- Criado pelo app: a prática feita sem internet é enviada depois, e repetir o envio não duplica.

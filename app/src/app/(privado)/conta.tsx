@@ -82,7 +82,7 @@ export default function MinhaConta() {
             <LinhaDeAjuste
               testID="ir-praticas"
               rotulo="Histórico de práticas"
-              valor={estado.perfil?.preferencias.historico ? 'Ligado' : 'Desligado'}
+              valor={estado.perfil?.preferencias.historico === false ? 'Desligado' : 'Só você vê'}
               onPress={() => router.push('/historico')}
             />
             <EscolherTema />
