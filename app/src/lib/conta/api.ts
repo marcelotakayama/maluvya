@@ -1,3 +1,4 @@
+import { idiomaAtual } from '@/lib/idioma';
 import { urlApi } from './config';
 import { codigoValido } from './mensagens';
 import { fetchComPrazo } from './rede';
@@ -11,7 +12,8 @@ export type RespostaApi<T> = { ok: true; dados: T } | Falha;
  */
 export async function chamarApi<T>(rota: string, corpo?: unknown, bearer?: string): Promise<RespostaApi<T>> {
   if (!urlApi) return { ok: false, erro: 'sem_conexao' };
-  const cabecalhos: Record<string, string> = {};
+  // As mensagens da API vêm no idioma da tela.
+  const cabecalhos: Record<string, string> = { 'Accept-Language': idiomaAtual() };
   if (corpo !== undefined) cabecalhos['Content-Type'] = 'application/json';
   if (bearer) cabecalhos.Authorization = `Bearer ${bearer}`;
   try {

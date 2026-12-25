@@ -1,6 +1,7 @@
 import * as contas from '../../../aplicacao/contas/index.ts';
 import type { DepsContas, ResultadoConta, Usuario } from '../../../aplicacao/contas/index.ts';
 import type { DepsAuditoria } from '../../../aplicacao/auditoria/portas.ts';
+import type { DepsAnotacoes } from '../../../aplicacao/anotacoes/index.ts';
 import type { DepsPapeis } from '../../../aplicacao/papeis/index.ts';
 import type { DepsPerfis } from '../../../aplicacao/perfis/index.ts';
 import type { DepsPraticas } from '../../../aplicacao/praticas/index.ts';
@@ -25,6 +26,7 @@ export type DepsApi = Omit<DepsContas, 'ip'> &
   DepsAuditoria &
   DepsSequencias &
   DepsFavoritos &
+  DepsAnotacoes &
   DepsPublicacoes &
   DepsPraticas &
   DepsPerfis &

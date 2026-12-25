@@ -2,9 +2,10 @@ import { calendarioDoMes, mesDe, outroMes } from '@maluvya/content';
 import { useState } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import { IconeSeguir, IconeVoltar } from '@/components/Icones';
+import { letrasDosDias } from '@/components/historico/Semana';
 import { alvo, cor, criarEstilos, fonte, raio, tam, traco } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
-const LETRAS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const MESES = ['Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho', 'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro'];
 
 /** Um mês por vez, com os dias praticados marcados. */
@@ -12,7 +13,7 @@ export function Calendario({ dias, hoje }: { dias: readonly string[]; hoje: stri
   const atual = mesDe(hoje);
   const [mes, setMes] = useState(atual);
   const semanas = calendarioDoMes(mes, dias, hoje);
-  const nome = `${MESES[mes.mes - 1]} de ${mes.ano}`;
+  const nome = t('{mes} de {ano}', { mes: t(MESES[mes.mes - 1]!), ano: mes.ano });
   const praticados = semanas.flat().filter((d) => d?.praticou).length;
   const noMesAtual = mes.ano === atual.ano && mes.mes === atual.mes;
   return (
@@ -23,7 +24,7 @@ export function Calendario({ dias, hoje }: { dias: readonly string[]; hoje: stri
           onPress={() => setMes(outroMes(mes, -1))}
           style={styles.seta}
           accessibilityRole="button"
-          accessibilityLabel="Mês anterior"
+          accessibilityLabel={t('Mês anterior')}
         >
           <IconeVoltar />
         </Pressable>
@@ -31,7 +32,9 @@ export function Calendario({ dias, hoje }: { dias: readonly string[]; hoje: stri
           <Text testID="mes" style={styles.mes}>
             {nome}
           </Text>
-          <Text testID="dias-no-mes" style={styles.resumo}>{`${praticados} ${praticados === 1 ? 'dia' : 'dias'} com prática`}</Text>
+          <Text testID="dias-no-mes" style={styles.resumo}>
+            {praticados === 1 ? t('1 dia com prática') : t('{n} dias com prática', { n: praticados })}
+          </Text>
         </View>
         <Pressable
           testID="mes-seguinte"
@@ -39,14 +42,14 @@ export function Calendario({ dias, hoje }: { dias: readonly string[]; hoje: stri
           disabled={noMesAtual}
           style={[styles.seta, noMesAtual && { opacity: 0 }]}
           accessibilityRole="button"
-          accessibilityLabel="Próximo mês"
+          accessibilityLabel={t('Próximo mês')}
           aria-disabled={noMesAtual}
         >
           <IconeSeguir tamanho={24} />
         </Pressable>
       </View>
       <View style={styles.semana} aria-hidden>
-        {LETRAS.map((l, i) => (
+        {letrasDosDias().map((l, i) => (
           <Text key={i} style={[styles.casa, styles.letra]}>
             {l}
           </Text>
@@ -60,7 +63,7 @@ export function Calendario({ dias, hoje }: { dias: readonly string[]; hoje: stri
                 <View style={[styles.dia, d.praticou && styles.praticou, d.hoje && styles.hoje]}>
                   <Text
                     style={styles.numero}
-                    accessibilityLabel={`${Number(d.dia.slice(8))}${d.praticou ? ', praticou' : ''}${d.hoje ? ', hoje' : ''}`}
+                    accessibilityLabel={`${Number(d.dia.slice(8))}${d.praticou ? t(', praticou') : ''}${d.hoje ? t(', hoje') : ''}`}
                   >
                     {Number(d.dia.slice(8))}
                   </Text>

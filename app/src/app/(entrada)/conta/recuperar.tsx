@@ -6,6 +6,7 @@ import { Aviso, Botao, Campo, CampoCodigo, Link, TelaConta } from '@/components/
 import { PedirOutroCodigo } from '@/components/conta/PedirOutroCodigo';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
+import { t } from '@/lib/idioma';
 
 export default function Recuperar() {
   const { recuperar, redefinir } = useConta();
@@ -29,18 +30,20 @@ export default function Recuperar() {
       </Head>
       {enviado ? (
         <TelaConta
-          titulo="Nova senha"
-          apoio={`Se houver uma conta com ${email.trim()}, um código de 8 números chegou nesse e-mail. Ele vale por 15 minutos.`}
+          titulo={t('Nova senha')}
+          apoio={t('Se houver uma conta com {email}, um código de 8 números chegou nesse e-mail. Ele vale por 15 minutos.', {
+            email: email.trim(),
+          })}
         >
           {aviso ? <Aviso texto={aviso} /> : null}
-          <CampoCodigo testID="codigo" rotulo="Código" value={codigo} onChangeText={setCodigo} erro={erros.codigo} />
+          <CampoCodigo testID="codigo" rotulo={t('Código')} value={codigo} onChangeText={setCodigo} erro={erros.codigo} />
           <Campo
             testID="senha-nova"
-            rotulo="Senha nova"
+            rotulo={t('Senha nova')}
             value={senha}
             onChangeText={setSenha}
             erro={erros.senha}
-            dica="Pelo menos 8 caracteres. Suas outras sessões serão encerradas."
+            dica={t('Pelo menos 8 caracteres. Suas outras sessões serão encerradas.')}
             secureTextEntry
             autoCapitalize="none"
             autoComplete="new-password"
@@ -49,16 +52,16 @@ export default function Recuperar() {
             onSubmitEditing={trocar}
           />
           <CampoFator value={codigoFator} onChangeText={setCodigoFator} erro={erros.codigoFator} />
-          <Botao testID="redefinir" rotulo="Trocar a senha e entrar" onPress={trocar} ocupado={ocupado} />
+          <Botao testID="redefinir" rotulo={t('Trocar a senha e entrar')} onPress={trocar} ocupado={ocupado} />
           <PedirOutroCodigo pedir={() => recuperar(email)} />
-          <Link rotulo="Usar outro e-mail" onPress={() => setEnviado(false)} />
+          <Link rotulo={t('Usar outro e-mail')} onPress={() => setEnviado(false)} />
         </TelaConta>
       ) : (
-        <TelaConta titulo="Esqueci minha senha" apoio="Vamos mandar um código de 8 números para o e-mail da sua conta.">
+        <TelaConta titulo={t('Esqueci minha senha')} apoio={t('Vamos mandar um código de 8 números para o e-mail da sua conta.')}>
           {aviso ? <Aviso texto={aviso} /> : null}
           <Campo
             testID="email"
-            rotulo="E-mail"
+            rotulo={t('E-mail')}
             value={email}
             onChangeText={setEmail}
             erro={erros.email}
@@ -70,8 +73,8 @@ export default function Recuperar() {
             returnKeyType="go"
             onSubmitEditing={pedirCodigo}
           />
-          <Botao testID="pedir-codigo" rotulo="Enviar código" onPress={pedirCodigo} ocupado={ocupado} />
-          <Link rotulo="Voltar para o login" onPress={() => router.dismissTo('/conta/entrar')} />
+          <Botao testID="pedir-codigo" rotulo={t('Enviar código')} onPress={pedirCodigo} ocupado={ocupado} />
+          <Link rotulo={t('Voltar para o login')} onPress={() => router.dismissTo('/conta/entrar')} />
         </TelaConta>
       )}
     </>

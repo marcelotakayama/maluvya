@@ -8,9 +8,10 @@ import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO, ROTULO_PAPEL } from '@/lib/conta/mensagens';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
 import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { localeDaTela, t } from '@/lib/idioma';
 
 const PAPEIS: Papel[] = ['aluno', 'professor', 'admin'];
-const dataCurta = (iso: string) => new Date(iso).toLocaleDateString('pt-BR');
+const dataCurta = (iso: string) => new Date(iso).toLocaleDateString(localeDaTela());
 
 /** Lista de contas, com busca, páginas e troca de papel com confirmação. */
 export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
@@ -24,7 +25,7 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
   const [troca, setTroca] = useState<{ usuario: UsuarioAdmin; papel: Papel } | null>(null);
 
   const { dados, erro: erroLista, desatualizado: carregando } = recurso;
-  const erro = erroTroca ?? (erroLista && MENSAGEM_ERRO[erroLista]);
+  const erro = erroTroca ?? (erroLista && t(MENSAGEM_ERRO[erroLista]));
 
   function procurar() {
     const termo = busca.trim();
@@ -39,7 +40,12 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
       { usuarioId: troca.usuario.id, papel: troca.papel },
       ({ usuarioId, papel }) => {
         recurso.definir({ ...dados, usuarios: dados.usuarios.map((u) => (u.id === usuarioId ? { ...u, papel } : u)) });
-        setAviso(`${troca.usuario.nome} agora é ${ROTULO_PAPEL[papel].toLowerCase()}. A pessoa vai precisar entrar de novo.`);
+        setAviso(
+          t('{nome} agora é {papel}. A pessoa vai precisar entrar de novo.', {
+            nome: troca.usuario.nome,
+            papel: t(ROTULO_PAPEL[papel]).toLowerCase(),
+          }),
+        );
         setTroca(null);
         aoMudar();
       },
@@ -54,9 +60,9 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
           value={busca}
           onChangeText={setBusca}
           onSubmitEditing={() => procurar()}
-          placeholder="Buscar por e-mail"
+          placeholder={t('Buscar por e-mail')}
           placeholderTextColor={cor.tinta2}
-          accessibilityLabel="Buscar por e-mail"
+          accessibilityLabel={t('Buscar por e-mail')}
           autoCapitalize="none"
           autoCorrect={false}
           inputMode="email"
@@ -65,7 +71,7 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
           style={styles.input}
         />
         <Pressable testID="admin-buscar" onPress={() => procurar()} style={styles.botaoBusca} accessibilityRole="button">
-          <Text style={styles.botaoBuscaTxt}>Buscar</Text>
+          <Text style={styles.botaoBuscaTxt}>{t('Buscar')}</Text>
         </Pressable>
       </View>
 
@@ -74,10 +80,10 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
 
       {!dados ? (
         erroLista ? null : (
-          <ActivityIndicator color={cor.contorno} accessibilityLabel="Carregando usuários" />
+          <ActivityIndicator color={cor.contorno} accessibilityLabel={t('Carregando usuários')} />
         )
       ) : dados.usuarios.length === 0 ? (
-        <Text style={styles.apoio}>Nenhuma conta encontrada.</Text>
+        <Text style={styles.apoio}>{t('Nenhuma conta encontrada.')}</Text>
       ) : (
         dados.usuarios.map((u) => {
           const souEu = estado.status === 'logado' && u.email.toLowerCase() === estado.email.toLowerCase();
@@ -88,20 +94,22 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
                 <View style={{ flex: 1, minWidth: 200 }}>
                   <Text style={styles.usuarioNome}>
                     {u.nome}
-                    {souEu ? <Text style={styles.voce}> · você</Text> : null}
+                    {souEu ? <Text style={styles.voce}>{t('· você')}</Text> : null}
                   </Text>
                   <Text style={styles.usuarioEmail}>{u.email}</Text>
                   <Text style={styles.nota}>
-                    Desde {dataCurta(u.criadoEm)}
-                    {u.confirmado ? '' : ' · ainda não confirmou o e-mail'}
+                    {t('Desde {data}{situacao}', {
+                      data: dataCurta(u.criadoEm),
+                      situacao: u.confirmado ? '' : t(' · ainda não confirmou o e-mail'),
+                    })}
                   </Text>
                 </View>
-                <View style={styles.papeis} accessibilityRole="radiogroup" accessibilityLabel={`Papel de ${u.nome}`}>
+                <View style={styles.papeis} accessibilityRole="radiogroup" accessibilityLabel={t('Papel de {nome}', { nome: u.nome })}>
                   {PAPEIS.map((p) => (
                     <Chip
                       key={p}
                       testID={`papel-${u.email}-${p}`}
-                      rotulo={ROTULO_PAPEL[p]}
+                      rotulo={t(ROTULO_PAPEL[p])}
                       selecionado={(pedindo?.papel ?? u.papel) === p}
                       desativado={souEu || ocupado}
                       onPress={souEu || p === u.papel ? undefined : () => setTroca({ usuario: u, papel: p })}
@@ -109,16 +117,18 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
                   ))}
                 </View>
               </View>
-              {souEu ? <Text style={styles.nota}>Ninguém muda o próprio papel.</Text> : null}
+              {souEu ? <Text style={styles.nota}>{t('Ninguém muda o próprio papel.')}</Text> : null}
               {pedindo ? (
                 <View style={styles.confirmacao}>
                   <Text style={styles.confirmacaoTxt}>
-                    Mudar {u.nome} de {ROTULO_PAPEL[u.papel].toLowerCase()} para {ROTULO_PAPEL[pedindo.papel].toLowerCase()}? A pessoa sai
-                    da conta em todos os aparelhos e entra de novo já com o papel novo.
+                    {t(
+                      'Mudar {nome} de {papel} para {novo}? A pessoa sai da conta em todos os aparelhos e entra de novo já com o papel novo.',
+                      { nome: u.nome, papel: t(ROTULO_PAPEL[u.papel]).toLowerCase(), novo: t(ROTULO_PAPEL[pedindo.papel]).toLowerCase() },
+                    )}
                   </Text>
                   <View style={styles.confirmacaoBotoes}>
-                    <Botao testID="confirmar-papel" rotulo="Confirmar" ocupado={ocupado} onPress={confirmar} />
-                    <Botao secundario rotulo="Cancelar" onPress={() => setTroca(null)} />
+                    <Botao testID="confirmar-papel" rotulo={t('Confirmar')} ocupado={ocupado} onPress={confirmar} />
+                    <Botao secundario rotulo={t('Cancelar')} onPress={() => setTroca(null)} />
                   </View>
                 </View>
               ) : null}
@@ -135,16 +145,16 @@ export function Usuarios({ aoMudar }: { aoMudar: () => void }) {
             accessibilityRole="button"
             aria-disabled={dados.pagina <= 1}
           >
-            <Text style={styles.botaoPaginaTxt}>Anterior</Text>
+            <Text style={styles.botaoPaginaTxt}>{t('Anterior')}</Text>
           </Pressable>
-          <Text style={styles.nota}>Página {dados.pagina}</Text>
+          <Text style={styles.nota}>{t('Página {pagina}', { pagina: dados.pagina })}</Text>
           <Pressable
             onPress={dados.temMais && !carregando ? () => setPedido({ ...pedido, pagina: dados.pagina + 1 }) : undefined}
             style={[styles.botaoPagina, !dados.temMais && styles.inativo]}
             accessibilityRole="button"
             aria-disabled={!dados.temMais}
           >
-            <Text style={styles.botaoPaginaTxt}>Próxima</Text>
+            <Text style={styles.botaoPaginaTxt}>{t('Próxima')}</Text>
           </Pressable>
         </View>
       ) : null}

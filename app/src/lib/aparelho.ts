@@ -1,5 +1,5 @@
 /** Escolhas que valem para este aparelho, não para a conta. */
-export type EscolhaDoAparelho = 'som' | 'tema';
+export type EscolhaDoAparelho = 'som' | 'tema' | 'idioma';
 
 /** Web: localStorage. No celular, um arquivo (aparelho.native.ts). Navegador que bloqueia fica no padrão. */
 export function lerEscolha(nome: EscolhaDoAparelho): string | null {

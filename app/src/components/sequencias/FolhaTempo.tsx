@@ -8,6 +8,7 @@ import { Chip } from '@/components/Chip';
 import { IconeMais, IconeMenos } from '@/components/Icones';
 import { toqueSelecao } from '@/lib/haptics';
 import { cor, fonte, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 interface Props {
   titulo: string;
@@ -30,7 +31,7 @@ export function FolhaTempo({ titulo, apoio, tempo, rotuloVazio, opcoes, onMudar,
   };
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onFechar} statusBarTranslucent>
-      <Pressable style={styles.fundo} onPress={onFechar} accessibilityRole="button" accessibilityLabel="Fechar" />
+      <Pressable style={styles.fundo} onPress={onFechar} accessibilityRole="button" accessibilityLabel={t('Fechar')} />
       <Animated.View
         entering={SlideInDown.duration(240)}
         style={[styles.folha, { paddingBottom: insets.bottom + 20 }]}
@@ -48,7 +49,7 @@ export function FolhaTempo({ titulo, apoio, tempo, rotuloVazio, opcoes, onMudar,
               disabled={tempo === null}
               style={[styles.redondo, tempo === null && styles.apagado]}
               accessibilityRole="button"
-              accessibilityLabel="Diminuir o tempo"
+              accessibilityLabel={t('Diminuir o tempo')}
             >
               <IconeMenos />
             </Pressable>
@@ -60,7 +61,7 @@ export function FolhaTempo({ titulo, apoio, tempo, rotuloVazio, opcoes, onMudar,
               onPress={() => ajustar(1)}
               style={styles.redondo}
               accessibilityRole="button"
-              accessibilityLabel="Aumentar o tempo"
+              accessibilityLabel={t('Aumentar o tempo')}
             >
               <IconeMais />
             </Pressable>
@@ -72,7 +73,7 @@ export function FolhaTempo({ titulo, apoio, tempo, rotuloVazio, opcoes, onMudar,
             ))}
           </View>
           {children}
-          <Botao testID="tempo-pronto" rotulo="Pronto" onPress={onFechar} />
+          <Botao testID="tempo-pronto" rotulo={t('Pronto')} onPress={onFechar} />
         </ScrollView>
       </Animated.View>
     </Modal>

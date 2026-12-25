@@ -6,6 +6,7 @@ import { useComConta } from '@/lib/conta/useComConta';
 import { useFavoritos } from '@/lib/favoritos/FavoritosProvider';
 import { toqueSelecao } from '@/lib/haptics';
 import { cor, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 const LADO = 44;
 
@@ -25,7 +26,7 @@ export function BotaoFavorito({ tipo, id, nome, style }: { tipo: TipoFavorito; i
       hitSlop={4}
       style={({ pressed }) => [styles.botao, pressed && { opacity: 0.8 }, style]}
       accessibilityRole="button"
-      accessibilityLabel={marcado ? `Tirar ${nome} dos favoritos` : `Favoritar ${nome}`}
+      accessibilityLabel={marcado ? t('Tirar {nome} dos favoritos', { nome }) : t('Favoritar {nome}', { nome })}
     >
       <IconeCoracao cheio={marcado} />
     </Pressable>

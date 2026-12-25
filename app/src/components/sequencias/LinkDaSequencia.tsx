@@ -7,6 +7,7 @@ import { useEnvio } from '@/lib/conta/useEnvio';
 import { usePapel } from '@/lib/conta/usePapel';
 import { useSequencias } from '@/lib/sequencias/SequenciasProvider';
 import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** Quem ensina manda a sequência só para quem quiser, sem publicar para todos. */
 export function LinkDaSequencia({ sequencia: s }: { sequencia: Sequencia }) {
@@ -23,21 +24,22 @@ export function LinkDaSequencia({ sequencia: s }: { sequencia: Sequencia }) {
       {s.link ? (
         <>
           <Text style={styles.texto}>
-            Quem tiver o link e uma conta vê esta sequência, com o seu nome. Ela não aparece para mais ninguém, e o que você mudar aqui muda
-            lá.
+            {t(
+              'Quem tiver o link e uma conta vê esta sequência, com o seu nome. Ela não aparece para mais ninguém, e o que você mudar aqui muda lá.',
+            )}
           </Text>
           {recado ? <Aviso tipo="info" texto={recado} /> : null}
           {endereco && ensina ? (
             <Botao
               testID="enviar-link"
               secundario
-              rotulo="Enviar o link"
+              rotulo={t('Enviar o link')}
               onPress={async () => setRecado(await compartilhar(s.nome, endereco))}
             />
           ) : null}
           <Link
             testID="desligar-link"
-            rotulo="Desligar o link"
+            rotulo={t('Desligar o link')}
             onPress={() => {
               setRecado(null);
               if (!ocupado) void enviar(() => mudarLink(s.id, false));
@@ -48,7 +50,7 @@ export function LinkDaSequencia({ sequencia: s }: { sequencia: Sequencia }) {
         <Botao
           testID="ligar-link"
           secundario
-          rotulo="Criar um link para enviar"
+          rotulo={t('Criar um link para enviar')}
           ocupado={ocupado}
           onPress={() => void enviar(() => mudarLink(s.id, true))}
         />

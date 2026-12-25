@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Chip } from '@/components/Chip';
 import { IconeFechar, IconeMusculo, IconePosicao, IconeRegiao, IconeTipo } from '@/components/Icones';
 import { alvo, cor, fonte, larguraMax, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 export const TITULO_FACETA: Record<Faceta, string> = {
   regiao: 'Região',
@@ -37,13 +38,13 @@ export function FiltroSheet({ faceta, filtros, contagem, total, onAlternar, onFe
 
   const selecionados: readonly string[] = filtros[faceta];
   const opcoes = Object.entries(ROTULOS[faceta] as Record<string, string>)
-    .map(([valor, rotulo]) => ({ valor, rotulo, n: contagem.get(valor) ?? 0, sel: selecionados.includes(valor) }))
+    .map(([valor, rotulo]) => ({ valor, rotulo: t(rotulo), n: contagem.get(valor) ?? 0, sel: selecionados.includes(valor) }))
     // Disponíveis primeiro, na ordem do vocabulário; as que zerariam a lista vão para o fim.
     .sort((a, b) => Number(b.sel || b.n > 0) - Number(a.sel || a.n > 0));
 
   return (
     <Modal visible transparent animationType="fade" onRequestClose={onFechar} statusBarTranslucent>
-      <Pressable style={styles.fundo} onPress={onFechar} accessibilityLabel="Fechar filtros" accessibilityRole="button" />
+      <Pressable style={styles.fundo} onPress={onFechar} accessibilityLabel={t('Fechar filtros')} accessibilityRole="button" />
       <Animated.View
         entering={SlideInDown.duration(260)}
         style={[styles.folha, { paddingBottom: insets.bottom + 16 }]}
@@ -53,10 +54,10 @@ export function FiltroSheet({ faceta, filtros, contagem, total, onAlternar, onFe
           <View style={styles.titulo}>
             {ICONE_FACETA[faceta]()}
             <Text style={styles.tituloTxt} accessibilityRole="header">
-              {TITULO_FACETA[faceta]}
+              {t(TITULO_FACETA[faceta])}
             </Text>
           </View>
-          <Pressable onPress={onFechar} style={styles.fechar} accessibilityRole="button" accessibilityLabel="Fechar">
+          <Pressable onPress={onFechar} style={styles.fechar} accessibilityRole="button" accessibilityLabel={t('Fechar')}>
             <IconeFechar tamanho={22} />
           </Pressable>
         </View>
@@ -74,7 +75,9 @@ export function FiltroSheet({ faceta, filtros, contagem, total, onAlternar, onFe
           ))}
         </ScrollView>
         <Pressable testID="ver-resultados" onPress={onFechar} style={styles.botao} accessibilityRole="button">
-          <Text style={styles.botaoTxt}>{total === 0 ? 'Nenhuma postura' : `Ver ${total} ${total === 1 ? 'postura' : 'posturas'}`}</Text>
+          <Text style={styles.botaoTxt}>
+            {total === 0 ? t('Nenhuma postura') : total === 1 ? t('Ver 1 postura') : t('Ver {n} posturas', { n: total })}
+          </Text>
         </Pressable>
       </Animated.View>
     </Modal>

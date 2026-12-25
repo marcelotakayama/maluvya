@@ -1,4 +1,4 @@
-import type { Favoritos, Pratica, Pronta, RespostaPraticas, Sequencia } from '@maluvya/contrato';
+import type { Anotacao, Favoritos, Pratica, Pronta, RespostaPraticas, Sequencia } from '@maluvya/contrato';
 import { File, Paths } from 'expo-file-system';
 
 /** O que fica guardado no aparelho, para usar sem internet. */
@@ -9,6 +9,7 @@ export type Copias = {
   praticas: RespostaPraticas;
   /** Práticas que a API ainda não recebeu. */
   praticasPendentes: Pratica[];
+  anotacoes: Anotacao[];
 };
 
 /**
@@ -43,7 +44,7 @@ export async function gravarCopia<N extends keyof Copias>(nome: N, email: string
 
 export function apagarCopias(): void {
   apagadas += 1;
-  for (const nome of ['sequencias', 'favoritos', 'prontas', 'praticas', 'praticasPendentes'] as const) {
+  for (const nome of ['sequencias', 'favoritos', 'prontas', 'praticas', 'praticasPendentes', 'anotacoes'] as const) {
     try {
       const f = arquivo(nome);
       if (f.exists) f.delete();

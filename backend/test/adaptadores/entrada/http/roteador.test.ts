@@ -82,7 +82,7 @@ describe('criarRoteador/2 · porta de entrada', () => {
     for (const [caminho, rota] of Object.entries(ROTAS)) {
       assert.match(
         caminho,
-        /^\/((saude|sequencias|favoritos|publicacoes|praticas|perfis)$|(contas|admin|sequencias|favoritos|publicacoes|praticas|perfis|suporte)\/)/,
+        /^\/((saude|sequencias|favoritos|anotacoes|publicacoes|praticas|perfis)$|(contas|admin|sequencias|favoritos|anotacoes|publicacoes|praticas|perfis|suporte)\/)/,
       );
       assert.ok(rota.modos.length > 0 && typeof rota.fazer === 'function', caminho);
     }
@@ -103,6 +103,12 @@ describe('POST /contas/cadastro', () => {
       const r = await chamar(pedido('/contas/cadastro', { corpo: dadosCadastro(), origem }));
       assert.deepEqual([r.status, r.corpo], [200, { ok: true }]);
     }
+  });
+
+  it('a mensagem de cada campo vem no idioma da tela', async () => {
+    const req = pedido('/contas/cadastro', { corpo: dadosCadastro({ nome: '', idioma: 'en' }) });
+    req.headers.set('accept-language', 'en');
+    assert.deepEqual((await chamar(req)).corpo, { erro: 'dados_invalidos', campos: { nome: 'Enter your name.' } });
   });
 
   it('dados inválidos: 400 com a mensagem de cada campo', async () => {

@@ -16,12 +16,13 @@ import { useHistorico } from '@/lib/HistoricoProvider';
 import { telaDePraticar } from '@/lib/sequencias/abrirPratica';
 import { useRecarregarAoFocar } from '@/lib/useRecurso';
 import { alvo, cor, criarEstilos, fonte, raio, tam, traco } from '@/theme/tokens';
+import { localeDaTela, t } from '@/lib/idioma';
 
 export default function TelaHistorico() {
   const { ligado, recurso } = useHistorico();
   useRecarregarAoFocar(recurso.recarregar);
   return (
-    <TelaConta titulo="Suas práticas">
+    <TelaConta titulo={t('Suas práticas')}>
       {ligado ? (
         <ComRecurso recurso={recurso}>{(d) => <Conteudo dados={d} />}</ComRecurso>
       ) : (
@@ -45,11 +46,11 @@ function Conteudo({ dados }: { dados: RespostaPraticas }) {
       <Calendario dias={dados.dias} hoje={hoje} />
       {aviso ? <Aviso texto={aviso} /> : null}
       <Text style={styles.titulo} accessibilityRole="header">
-        Últimas práticas
+        {t('Últimas práticas')}
       </Text>
       {dados.recentes.length === 0 && (
         <Text testID="historico-vazio" style={styles.texto}>
-          A próxima prática que você fizer aparece aqui.
+          {t('A próxima prática que você fizer aparece aqui.')}
         </Text>
       )}
       {dados.recentes.map((p) => (
@@ -57,7 +58,7 @@ function Conteudo({ dados }: { dados: RespostaPraticas }) {
       ))}
       <Link
         testID="desligar-historico"
-        rotulo="Parar de guardar minhas práticas"
+        rotulo={t('Parar de guardar minhas práticas')}
         onPress={() => void enviar(() => mudarPreferencias({ historico: false }))}
       />
       <Apagar />
@@ -65,10 +66,10 @@ function Conteudo({ dados }: { dados: RespostaPraticas }) {
   );
 }
 
-const dataCurta = (dia: string) => `${dia.slice(8)}/${dia.slice(5, 7)}`;
+const dataCurta = (dia: string) => new Date(`${dia}T12:00`).toLocaleDateString(localeDaTela(), { day: '2-digit', month: '2-digit' });
 
 function Linha({ pratica: p, onExcluir }: { pratica: Pratica; onExcluir: () => void }) {
-  const resumo = `${dataCurta(p.dia)} · ${formatarDuracao(p.segundos)} · ${p.posturas} ${p.posturas === 1 ? 'postura' : 'posturas'}`;
+  const resumo = `${dataCurta(p.dia)} · ${formatarDuracao(p.segundos)} · ${p.posturas === 1 ? t('1 postura') : t('{n} posturas', { n: p.posturas })}`;
   return (
     <View style={styles.linha} testID="pratica">
       <Pressable
@@ -76,7 +77,7 @@ function Linha({ pratica: p, onExcluir }: { pratica: Pratica; onExcluir: () => v
         style={styles.linhaTexto}
         accessibilityRole="button"
         accessibilityLabel={`${p.nome}. ${resumo}`}
-        accessibilityHint="Praticar de novo"
+        accessibilityHint={t('Praticar de novo')}
       >
         <Text style={styles.nome} numberOfLines={2}>
           {p.nome}
@@ -88,7 +89,7 @@ function Linha({ pratica: p, onExcluir }: { pratica: Pratica; onExcluir: () => v
         onPress={onExcluir}
         style={styles.excluir}
         accessibilityRole="button"
-        accessibilityLabel={`Tirar do histórico: ${p.nome}, ${dataCurta(p.dia)}`}
+        accessibilityLabel={t('Tirar do histórico: {nome}, {data}', { nome: p.nome, data: dataCurta(p.dia) })}
       >
         <IconeFechar />
       </Pressable>
@@ -102,14 +103,14 @@ function Apagar() {
   const [confirmar, setConfirmar] = useState(false);
   return (
     <>
-      <Link testID="apagar-historico" rotulo="Apagar todo o histórico" onPress={() => setConfirmar(true)} />
+      <Link testID="apagar-historico" rotulo={t('Apagar todo o histórico')} onPress={() => setConfirmar(true)} />
       {confirmar && (
         <Dialogo
-          titulo="Apagar todo o histórico?"
-          texto="Todas as práticas guardadas serão apagadas. Não dá para desfazer."
-          ficar="Manter"
+          titulo={t('Apagar todo o histórico?')}
+          texto={t('Todas as práticas guardadas serão apagadas. Não dá para desfazer.')}
+          ficar={t('Manter')}
           onFicar={() => setConfirmar(false)}
-          seguir="Apagar tudo"
+          seguir={t('Apagar tudo')}
           onSeguir={async () => {
             if (await enviar(limpar)) setConfirmar(false);
           }}

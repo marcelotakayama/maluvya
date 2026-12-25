@@ -19,6 +19,7 @@ import type { Resultado } from '@/lib/conta/tipos';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { novoId } from '@/lib/novoId';
 import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 type ItemEditado = ItemSequencia & { chave: string };
 type Folha = { tipo: 'todas' } | { tipo: 'descanso' } | { tipo: 'item'; chave: string };
@@ -113,7 +114,7 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={[styles.coluna, { paddingTop: insets.top + 8, paddingBottom: 32 }]}
       >
-        <Pressable testID="voltar" onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel="Voltar">
+        <Pressable testID="voltar" onPress={voltar} style={styles.voltar} accessibilityRole="button" accessibilityLabel={t('Voltar')}>
           <IconeVoltar />
         </Pressable>
         <Text style={styles.titulo} accessibilityRole="header">
@@ -126,14 +127,14 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
         ) : null}
         <Campo
           testID="nome"
-          rotulo="Nome"
+          rotulo={t('Nome')}
           value={nome}
           onChangeText={(t) => {
             setNome(t);
             limparErro('nome');
           }}
           erro={erros.nome}
-          placeholder="Ex.: Depois do treino de perna"
+          placeholder={t('Ex.: Depois do treino de perna')}
           maxLength={80}
           returnKeyType="done"
         />
@@ -141,14 +142,14 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
           <View style={{ marginTop: 18 }}>
             <CampoTexto
               testID="descricao"
-              rotulo="Descrição"
+              rotulo={t('Descrição')}
               value={descricao}
               onChangeText={(t) => {
                 setDescricao(t);
                 limparErro('descricao');
               }}
               erro={erros.descricao}
-              placeholder="Para que serve e quando fazer"
+              placeholder={t('Para que serve e quando fazer')}
               maxLength={500}
               style={{ minHeight: 96 }}
             />
@@ -157,9 +158,9 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
 
         <View style={styles.secao}>
           <Text style={styles.subtitulo} accessibilityRole="header">
-            Posturas
+            {t('Posturas')}
           </Text>
-          {itens.length > 1 && <Text style={styles.dica}>Arraste pela alça para mudar a ordem. Toque na postura para ajustar.</Text>}
+          {itens.length > 1 && <Text style={styles.dica}>{t('Arraste pela alça para mudar a ordem. Toque na postura para ajustar.')}</Text>}
           {erros.itens ? <Aviso texto={erros.itens} /> : null}
           <ListaArrastavel
             itens={itens}
@@ -174,7 +175,7 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
                   onPress={() => setFolha({ tipo: 'item', chave: item.chave })}
                   accessibilityRole="button"
                   accessibilityLabel={`${n + 1}. ${nomeDa(item.pose)}, ${rotuloDoTempo(item)}`}
-                  accessibilityHint="Ajusta o tempo, a ordem ou remove"
+                  accessibilityHint={t('Ajusta o tempo, a ordem ou remove')}
                 >
                   <MiniaturaPose slug={item.pose} tamanho={56} />
                   <Text style={styles.nome} numberOfLines={2}>
@@ -190,27 +191,29 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
           <Botao
             testID="adicionar-posturas"
             secundario={itens.length > 0}
-            rotulo={itens.length ? 'Adicionar mais posturas' : 'Adicionar posturas'}
+            rotulo={itens.length ? t('Adicionar mais posturas') : t('Adicionar posturas')}
             onPress={() => setEscolhendo(true)}
           />
         </View>
 
         <View style={styles.secao}>
           <Text style={styles.subtitulo} accessibilityRole="header">
-            Tempos (opcional)
+            {t('Tempos (opcional)')}
           </Text>
-          <Text style={styles.dica}>Com tempo, o app passa de uma postura para a outra sozinho. Sem tempo, você avança quando quiser.</Text>
+          <Text style={styles.dica}>
+            {t('Com tempo, o app passa de uma postura para a outra sozinho. Sem tempo, você avança quando quiser.')}
+          </Text>
           {erros.descanso ? <Aviso texto={erros.descanso} /> : null}
           <LinhaTempo
             testID="tempo-todas"
-            rotulo="Tempo de cada postura"
-            valor={comum === 'varia' ? 'Varia' : comum === null ? 'Sem tempo' : formatarDuracao(comum)}
+            rotulo={t('Tempo de cada postura')}
+            valor={comum === 'varia' ? t('Varia') : comum === null ? t('Sem tempo') : formatarDuracao(comum)}
             onPress={() => setFolha({ tipo: 'todas' })}
           />
           <LinhaTempo
             testID="tempo-descanso"
-            rotulo="Descanso entre elas"
-            valor={descanso === null ? 'Sem descanso' : formatarDuracao(descanso)}
+            rotulo={t('Descanso entre elas')}
+            valor={descanso === null ? t('Sem descanso') : formatarDuracao(descanso)}
             onPress={() => setFolha({ tipo: 'descanso' })}
           />
         </View>
@@ -221,7 +224,7 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
           {aviso ? <Aviso texto={aviso} /> : null}
           {itens.length > 0 && (
             <Text testID="resumo" style={styles.resumo}>
-              {resumoDaSequencia(itens, descanso)}
+              {resumoDaSequencia(itens, descanso, t)}
             </Text>
           )}
           <Botao testID="salvar" rotulo={rotuloSalvar} onPress={gravar} ocupado={ocupado} />
@@ -241,10 +244,10 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
       )}
       {folha?.tipo === 'todas' && (
         <FolhaTempo
-          titulo="Tempo de cada postura"
-          apoio="Vale para todas. Para mudar só uma, toque nela na lista."
+          titulo={t('Tempo de cada postura')}
+          apoio={t('Vale para todas. Para mudar só uma, toque nela na lista.')}
           tempo={comum === 'varia' ? null : comum}
-          rotuloVazio="Sem tempo"
+          rotuloVazio={t('Sem tempo')}
           opcoes={TEMPOS_POSTURA}
           onMudar={(t) => {
             setPadrao(t);
@@ -255,10 +258,10 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
       )}
       {folha?.tipo === 'descanso' && (
         <FolhaTempo
-          titulo="Descanso entre as posturas"
-          apoio="Tempo para trocar de posição."
+          titulo={t('Descanso entre as posturas')}
+          apoio={t('Tempo para trocar de posição.')}
           tempo={descanso}
-          rotuloVazio="Sem descanso"
+          rotuloVazio={t('Sem descanso')}
           opcoes={TEMPOS_DESCANSO}
           onMudar={setDescanso}
           onFechar={() => setFolha(null)}
@@ -283,11 +286,11 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
       )}
       {saida && (
         <Dialogo
-          titulo="Sair sem salvar?"
-          texto="O que você mudou nesta sequência será perdido."
-          ficar="Continuar editando"
+          titulo={t('Sair sem salvar?')}
+          texto={t('O que você mudou nesta sequência será perdido.')}
+          ficar={t('Continuar editando')}
           onFicar={() => setSaida(null)}
-          seguir="Sair sem salvar"
+          seguir={t('Sair sem salvar')}
           onSeguir={() => {
             setDescartar(true);
             setSaida(null);
@@ -299,7 +302,7 @@ export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, 
   );
 }
 
-const nomeDa = (slug: string) => poseDoSlug(slug)?.nome ?? 'Postura indisponível';
+const nomeDa = (slug: string) => poseDoSlug(slug)?.nome ?? t('Postura indisponível');
 
 function LinhaTempo({ rotulo, valor, onPress, testID }: { rotulo: string; valor: string; onPress: () => void; testID: string }) {
   return (
@@ -336,21 +339,21 @@ function FolhaItem({ itens, chave, onMudar, onMover, onRepetir, onRemover, onFec
   return (
     <FolhaTempo
       titulo={nomeDa(item.pose)}
-      apoio={`Postura ${n + 1} de ${itens.length}`}
+      apoio={t('Postura {n} de {total}', { n: n + 1, total: itens.length })}
       tempo={item.duracao}
-      rotuloVazio="Sem tempo"
+      rotuloVazio={t('Sem tempo')}
       opcoes={TEMPOS_POSTURA}
       onMudar={(duracao) => onMudar({ duracao })}
       onFechar={onFechar}
     >
       <Caixa testID="item-lados" marcada={Boolean(item.lados)} onAlternar={() => onMudar({ lados: !item.lados })}>
-        Fazer dos dois lados, com esse tempo em cada um
+        {t('Fazer dos dois lados, com esse tempo em cada um')}
       </Caixa>
       <View style={styles.acoes}>
-        <Acao testID="item-subir" rotulo="Mover para cima" desativada={n === 0} onPress={() => onMover(n - 1)} />
-        <Acao testID="item-descer" rotulo="Mover para baixo" desativada={n === itens.length - 1} onPress={() => onMover(n + 1)} />
-        <Acao testID="item-repetir" rotulo="Repetir postura" onPress={onRepetir} />
-        <Acao testID="item-remover" rotulo="Remover" onPress={onRemover} />
+        <Acao testID="item-subir" rotulo={t('Mover para cima')} desativada={n === 0} onPress={() => onMover(n - 1)} />
+        <Acao testID="item-descer" rotulo={t('Mover para baixo')} desativada={n === itens.length - 1} onPress={() => onMover(n + 1)} />
+        <Acao testID="item-repetir" rotulo={t('Repetir postura')} onPress={onRepetir} />
+        <Acao testID="item-remover" rotulo={t('Remover')} onPress={onRemover} />
       </View>
     </FolhaTempo>
   );

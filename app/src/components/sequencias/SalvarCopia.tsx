@@ -5,6 +5,7 @@ import { Aviso, Botao } from '@/components/conta/Formulario';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { novoId } from '@/lib/novoId';
 import { useSequencias } from '@/lib/sequencias/SequenciasProvider';
+import { t } from '@/lib/idioma';
 
 /** Copia a sequência de outra pessoa para as da pessoa, para mudar à vontade. */
 export function SalvarCopia({ sequencia: s }: { sequencia: { nome: string; itens: ItemSequencia[]; descanso: number | null } }) {
@@ -18,7 +19,7 @@ export function SalvarCopia({ sequencia: s }: { sequencia: { nome: string; itens
       <Botao
         testID="abrir-copia"
         secundario
-        rotulo="Salva. Abrir nas minhas sequências"
+        rotulo={t('Salva. Abrir nas minhas sequências')}
         onPress={() => router.push({ pathname: '/sequencia', params: { id: copia } })}
       />
     );
@@ -28,7 +29,7 @@ export function SalvarCopia({ sequencia: s }: { sequencia: { nome: string; itens
       <Botao
         testID="salvar-copia"
         secundario
-        rotulo="Salvar nas minhas sequências"
+        rotulo={t('Salvar nas minhas sequências')}
         ocupado={ocupado}
         onPress={async () => setSalva(await enviar(() => salvar({ id: copia, nome: s.nome, itens: s.itens, descanso: s.descanso })))}
       />

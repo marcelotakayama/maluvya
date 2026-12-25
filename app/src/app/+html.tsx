@@ -1,5 +1,7 @@
 import { ScrollViewStyleReset, useServerDocumentContext } from 'expo-router/html';
 import type { PropsWithChildren } from 'react';
+import { ETIQUETA_DO_IDIOMA } from '@maluvya/content';
+import { idiomaAtual } from '@/lib/idioma';
 import { cssDoTema, scriptDoTema } from '@/theme/css';
 import { paletas } from '@/theme/paleta';
 
@@ -11,7 +13,7 @@ import { paletas } from '@/theme/paleta';
 export default function Root({ children }: PropsWithChildren) {
   const { headNodes, bodyNodes, htmlAttributes, bodyAttributes } = useServerDocumentContext();
   return (
-    <html lang="pt-BR" {...htmlAttributes}>
+    <html lang={ETIQUETA_DO_IDIOMA[idiomaAtual()]} {...htmlAttributes}>
       <head>
         <meta charSet="utf-8" />
         <meta httpEquiv="X-UA-Compatible" content="IE=edge" />

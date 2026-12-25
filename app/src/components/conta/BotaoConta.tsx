@@ -5,6 +5,7 @@ import { useComConta } from '@/lib/conta/useComConta';
 import { toqueSelecao } from '@/lib/haptics';
 import { useNovidades } from '@/lib/NovidadesProvider';
 import { alvo, cor, fonte, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /** Botão da conta no topo da lista, com o primeiro nome de quem está logado. */
 export function BotaoConta() {
@@ -13,7 +14,7 @@ export function BotaoConta() {
   const comConta = useComConta();
   const anonimo = estado.status === 'anonimo';
   const primeiroNome = estado.status === 'logado' ? estado.perfil?.nome.split(/\s+/)[0] : undefined;
-  const rotulo = primeiroNome ?? (anonimo ? 'Entrar' : 'Conta');
+  const rotulo = primeiroNome ?? (anonimo ? t('Entrar') : t('Conta'));
   const { respostas, painel } = useNovidades();
   const temNovidade = respostas + painel > 0;
 
@@ -26,7 +27,9 @@ export function BotaoConta() {
       }}
       style={styles.botao}
       accessibilityRole="button"
-      accessibilityLabel={anonimo ? 'Entrar' : `Sua conta${primeiroNome ? `, ${primeiroNome}` : ''}${temNovidade ? ', com novidades' : ''}`}
+      accessibilityLabel={
+        anonimo ? t('Entrar') : [t('Sua conta'), primeiroNome, temNovidade && t('com novidades')].filter(Boolean).join(', ')
+      }
     >
       <Text style={styles.txt} numberOfLines={1}>
         {rotulo}

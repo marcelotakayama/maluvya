@@ -5,6 +5,7 @@ import { NovoAceite } from '@/components/conta/NovoAceite';
 import { Carregando, SemServidor } from '@/components/conta/Espera';
 import { AbrirLembrete } from '@/components/AbrirLembrete';
 import { AvisoFavorito } from '@/components/AvisoFavorito';
+import { AnotacoesProvider } from '@/lib/AnotacoesProvider';
 import { abertaSemConta } from '@/lib/abertas';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { esquecerDestino, guardarDestino } from '@/lib/conta/destino';
@@ -55,9 +56,11 @@ function Telas({ email }: { email: string | null }) {
         <NovidadesProvider>
           <HistoricoProvider email={email}>
             <FavoritosProvider email={email}>
-              <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
-              <AvisoFavorito />
-              <AbrirLembrete />
+              <AnotacoesProvider email={email}>
+                <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
+                <AvisoFavorito />
+                <AbrirLembrete />
+              </AnotacoesProvider>
             </FavoritosProvider>
           </HistoricoProvider>
         </NovidadesProvider>

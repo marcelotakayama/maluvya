@@ -7,6 +7,7 @@ import { BotaoFavorito } from '@/components/BotaoFavorito';
 import { IconeTocar } from '@/components/Icones';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { cor, fonte, raio, sombra, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 interface Props {
   sequencia: { nome: string; itens: ItemSequencia[]; descanso: number | null };
@@ -23,7 +24,7 @@ interface Props {
 }
 
 export function CartaoSequencia({ sequencia: s, detalhe, topo, favorito, abrir, iniciar, testID }: Props) {
-  const resumo = resumoDaSequencia(s.itens, s.descanso);
+  const resumo = resumoDaSequencia(s.itens, s.descanso, t);
   const resto = s.itens.length - 4;
   return (
     <View>
@@ -33,7 +34,7 @@ export function CartaoSequencia({ sequencia: s, detalhe, topo, favorito, abrir, 
         face={styles.cartao}
         onPress={abrir}
         accessibilityLabel={`${s.nome}. ${resumo}.${detalhe ? ` ${detalhe}` : ''}`}
-        accessibilityHint="Abre a sequência"
+        accessibilityHint={t('Abre a sequência')}
       >
         {topo}
         <Text style={[styles.nome, favorito !== undefined && styles.comCoracao]} numberOfLines={2}>
@@ -60,7 +61,7 @@ export function CartaoSequencia({ sequencia: s, detalhe, topo, favorito, abrir, 
           style={({ pressed }) => [styles.tocar, pressed && { opacity: 0.85 }]}
           onPress={iniciar}
           accessibilityRole="button"
-          accessibilityLabel={`Iniciar ${s.nome}`}
+          accessibilityLabel={t('Iniciar {nome}', { nome: s.nome })}
         >
           <IconeTocar corTraco={cor.inverso} tamanho={28} />
         </Pressable>

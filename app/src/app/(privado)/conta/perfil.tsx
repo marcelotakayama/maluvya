@@ -6,6 +6,7 @@ import { Aviso, Botao, Caixa, Campo, CampoTexto, Link, TelaConta } from '@/compo
 import { useConta } from '@/lib/conta/ContaProvider';
 import { ROTULO_PAPEL } from '@/lib/conta/mensagens';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
+import { t } from '@/lib/idioma';
 
 /** Ninguém tem perfil público sem querer: ele só existe depois que a pessoa salva aqui. */
 export default function PerfilPublicoDaConta() {
@@ -14,8 +15,10 @@ export default function PerfilPublicoDaConta() {
   const papel = estado.status === 'logado' ? (estado.perfil?.papel ?? 'aluno') : 'aluno';
   return (
     <TelaConta
-      titulo="Perfil público"
-      apoio={`Quem tem conta e abre o seu perfil vê o nome, a apresentação e que você é ${ROTULO_PAPEL[papel].toLowerCase()}. Seu e-mail nunca aparece.`}
+      titulo={t('Perfil público')}
+      apoio={t('Quem tem conta e abre o seu perfil vê o nome, a apresentação e que você é {papel}. Seu e-mail nunca aparece.', {
+        papel: t(ROTULO_PAPEL[papel]).toLowerCase(),
+      })}
     >
       <ComRecurso recurso={recurso}>
         {({ perfil }) => <Formulario key={perfil?.id ?? 'novo'} perfil={perfil} aoSalvar={recurso.definir} />}
@@ -35,12 +38,14 @@ function Formulario({ perfil, aoSalvar }: { perfil: MeuPerfil | null; aoSalvar: 
   return (
     <>
       {perfil?.oculto ? (
-        <Aviso texto="O Maluvya ocultou este perfil. Você pode ajustar o texto e falar com o atendimento para ele voltar a aparecer." />
+        <Aviso
+          texto={t('O Maluvya ocultou este perfil. Você pode ajustar o texto e falar com o atendimento para ele voltar a aparecer.')}
+        />
       ) : null}
       {aviso ? <Aviso texto={aviso} /> : null}
       <Campo
         testID="perfil-nome"
-        rotulo="Nome que aparece"
+        rotulo={t('Nome que aparece')}
         value={nome}
         onChangeText={(t) => {
           setNome(t);
@@ -52,7 +57,7 @@ function Formulario({ perfil, aoSalvar }: { perfil: MeuPerfil | null; aoSalvar: 
       />
       <CampoTexto
         testID="perfil-apresentacao"
-        rotulo="Apresentação"
+        rotulo={t('Apresentação')}
         value={apresentacao}
         onChangeText={(t) => {
           setApresentacao(t);
@@ -60,7 +65,7 @@ function Formulario({ perfil, aoSalvar }: { perfil: MeuPerfil | null; aoSalvar: 
           mudou();
         }}
         erro={erros.apresentacao}
-        dica="Até 300 caracteres, sem links nem contatos."
+        dica={t('Até 300 caracteres, sem links nem contatos.')}
         maxLength={300}
       />
       <Caixa
@@ -71,19 +76,19 @@ function Formulario({ perfil, aoSalvar }: { perfil: MeuPerfil | null; aoSalvar: 
           mudou();
         }}
       >
-        Mostrar meu perfil
+        {t('Mostrar meu perfil')}
       </Caixa>
-      {salvo ? <Aviso tipo="info" texto="Perfil salvo." /> : null}
+      {salvo ? <Aviso tipo="info" texto={t('Perfil salvo.')} /> : null}
       <Botao
         testID="salvar-perfil"
-        rotulo="Salvar"
+        rotulo={t('Salvar')}
         ocupado={ocupado}
         onPress={async () => setSalvo(await mandar<RespostaMeuPerfil>('/perfis/salvar', { nome, apresentacao, visivel }, aoSalvar))}
       />
       {perfil?.visivel && !perfil.oculto ? (
         <Link
           testID="ver-meu-perfil"
-          rotulo="Ver como os outros veem"
+          rotulo={t('Ver como os outros veem')}
           onPress={() => router.push({ pathname: '/perfil', params: { id: perfil.id } })}
         />
       ) : null}

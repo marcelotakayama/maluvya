@@ -14,6 +14,7 @@ import { useProntas } from '@/lib/sequencias/ProntasProvider';
 import { useAcao, useRecurso, type Recurso } from '@/lib/useRecurso';
 import { cor, criarEstilos, fonte, tam } from '@/theme/tokens';
 import { foraDosBuscadores } from '@/lib/site';
+import { t } from '@/lib/idioma';
 
 export const generateMetadata = (): Metadata => foraDosBuscadores('Perfil');
 
@@ -23,9 +24,9 @@ export default function TelaPerfil() {
   const recurso = useRecurso<RespostaPerfilPublico>(`/perfis?id=${encodeURIComponent(id)}`);
   const perfil = recurso.dados?.perfil;
   return (
-    <TelaConta titulo={perfil?.nome ?? 'Perfil'} pagina="Perfil">
+    <TelaConta titulo={perfil?.nome ?? t('Perfil')} pagina={t('Perfil')}>
       {recurso.erro === 'inexistente' || recurso.erro === 'dados_invalidos' ? (
-        <Text style={styles.texto}>Este perfil não existe ou não está mais visível.</Text>
+        <Text style={styles.texto}>{t('Este perfil não existe ou não está mais visível.')}</Text>
       ) : (
         <ComRecurso recurso={recurso}>{(d) => <Conteudo perfil={d.perfil} recurso={recurso} />}</ComRecurso>
       )}
@@ -40,8 +41,8 @@ function Conteudo({ perfil: p, recurso }: { perfil: PerfilPublico; recurso: Recu
   const endereco = enderecoNoSite(`/perfil?id=${p.id}`);
   return (
     <>
-      <Selo testID="perfil-papel" rotulo={ROTULO_PAPEL[p.papel]} fundo={p.papel === 'aluno' ? cor.azulClaro : cor.regata} />
-      {p.oculto ? <Aviso texto="Oculto. Só quem administra o Maluvya vê esta página." /> : null}
+      <Selo testID="perfil-papel" rotulo={t(ROTULO_PAPEL[p.papel])} fundo={p.papel === 'aluno' ? cor.azulClaro : cor.regata} />
+      {p.oculto ? <Aviso texto={t('Oculto. Só quem administra o Maluvya vê esta página.')} /> : null}
       {p.apresentacao ? (
         <Text testID="perfil-texto" style={styles.apresentacao}>
           {p.apresentacao}
@@ -53,8 +54,8 @@ function Conteudo({ perfil: p, recurso }: { perfil: PerfilPublico; recurso: Recu
         <Botao
           testID="compartilhar-perfil"
           secundario
-          rotulo="Compartilhar este perfil"
-          onPress={async () => setRecado(await compartilhar(`${p.nome} no Maluvya`, endereco))}
+          rotulo={t('Compartilhar este perfil')}
+          onPress={async () => setRecado(await compartilhar(t('{nome} no Maluvya', { nome: p.nome }), endereco))}
         />
       ) : null}
       {aviso ? <Aviso texto={aviso} /> : null}
@@ -63,7 +64,7 @@ function Conteudo({ perfil: p, recurso }: { perfil: PerfilPublico; recurso: Recu
           testID="ocultar-perfil"
           secundario
           ocupado={ocupado}
-          rotulo={p.oculto ? 'Mostrar de novo' : 'Ocultar este perfil'}
+          rotulo={p.oculto ? t('Mostrar de novo') : t('Ocultar este perfil')}
           onPress={() =>
             void mandar('/admin/perfis/ocultar', { id: p.id, oculto: !p.oculto }, () =>
               recurso.definir({ perfil: { ...p, oculto: !p.oculto } }),
@@ -73,11 +74,11 @@ function Conteudo({ perfil: p, recurso }: { perfil: PerfilPublico; recurso: Recu
       ) : (
         <Link
           testID="denunciar-perfil"
-          rotulo="Avisar sobre um problema neste perfil"
+          rotulo={t('Avisar sobre um problema neste perfil')}
           onPress={() =>
             router.push({
               pathname: '/suporte/novo',
-              params: { categoria: 'conteudo', assunto: `Problema no perfil ${p.nome}`.slice(0, 120) },
+              params: { categoria: 'conteudo', assunto: t('Problema no perfil {nome}', { nome: p.nome }).slice(0, 120) },
             })
           }
         />
@@ -93,7 +94,7 @@ function Publicadas({ perfil }: { perfil: PerfilPublico }) {
   return (
     <>
       <Text style={styles.titulo} accessibilityRole="header">
-        Sequências publicadas
+        {t('Sequências publicadas')}
       </Text>
       {dele.map((s) => (
         <CartaoPronta key={s.id} pronta={s} />

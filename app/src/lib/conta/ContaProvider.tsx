@@ -15,6 +15,7 @@ import type {
 } from '@maluvya/contrato';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Platform } from 'react-native';
+import { idiomaAtual, usarIdiomaDaConta } from '@/lib/idioma';
 import { chamarApi, type RespostaApi } from './api';
 import { contaDisponivel } from './config';
 import { apagarSessao, chamarComSessao, gravarSessao, lerSessao, vezDaSessao } from './sessaoNativa';
@@ -157,7 +158,7 @@ export function ContaProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const cadastrar = useCallback(async (d: DadosCadastro): Promise<Resultado> => {
-    const r = await chamarApi<{ ok: true }>('/contas/cadastro', d);
+    const r = await chamarApi<{ ok: true }>('/contas/cadastro', { ...d, idioma: idiomaAtual() } satisfies DadosCadastro);
     if (!r.ok) return r;
     setPendente({ email: d.email.trim().toLowerCase(), senha: d.senha, nome: d.nome.trim() });
     return OK;
@@ -263,6 +264,15 @@ export function ContaProvider({ children }: { children: ReactNode }) {
     }),
     [aplicarLogin, comSessao, conferirSessao],
   );
+
+  // A conta leva o idioma para os outros aparelhos e para os e-mails. Conta que ainda não tem um recebe o da tela.
+  const logado = estado.status === 'logado' && !estado.aceitePendente;
+  const daConta = estado.status === 'logado' ? estado.perfil?.preferencias.idioma : undefined;
+  const { mudarPreferencias } = acoes;
+  useEffect(() => {
+    usarIdiomaDaConta(daConta ?? null);
+    if (logado && !daConta && idiomaAtual() !== 'pt') void mudarPreferencias({ idioma: idiomaAtual() });
+  }, [logado, daConta, mudarPreferencias]);
 
   const valor = useMemo(
     () => ({ estado, emailPendente, cadastrar, verificar, reenviar, entrar, sair, conferirSessao, chamar: comSessao, ...acoes }),

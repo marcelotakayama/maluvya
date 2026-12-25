@@ -12,6 +12,7 @@ import Animated, {
 import { IconeCheck, IconeFechar } from '@/components/Icones';
 import { toqueSelecao } from '@/lib/haptics';
 import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 interface Props {
   rotulo: string;
@@ -40,9 +41,9 @@ export function Chip({ rotulo, onPress, selecionado, contagem, desativado, suger
   };
 
   const rotuloA11y = removivel
-    ? `Remover filtro ${rotulo}`
+    ? t('Remover filtro {rotulo}', { rotulo })
     : contagem !== undefined
-      ? `${rotulo}, ${contagem} ${contagem === 1 ? 'postura' : 'posturas'}`
+      ? `${rotulo}, ${contagem === 1 ? t('1 postura') : t('{n} posturas', { n: contagem })}`
       : rotulo;
 
   return (

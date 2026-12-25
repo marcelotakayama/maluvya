@@ -5,7 +5,7 @@ import { criarRoteador } from '../../../../src/adaptadores/entrada/http/roteador
 import { falha } from '../../../../src/dominio/compartilhado/resultado.ts';
 import { configTeste, lerResposta, pedido } from '../../../support/conn.ts';
 import { pratica, usuario } from '../../../support/fabrica.ts';
-import { authFalso, depsFalsas, praticasFalsas } from '../../../support/fakes.ts';
+import { authFalso, depsFalsas, papeisFalsos, praticasFalsas } from '../../../support/fakes.ts';
 
 const cookies = { mlv_at: 'at' };
 const chamar = async (req: Request, deps = depsFalsas()) => lerResposta(await criarRoteador(deps, configTeste())(req));
@@ -30,9 +30,16 @@ describe('rotas de /praticas', () => {
     assert.deepEqual((await chamar(pedido('/praticas/limpar', { cookies, corpo: {} }), d)).corpo, { ok: true });
     assert.deepEqual(d.praticas.chamadas[0], ['excluir', usuario().id, id]);
   });
+  it('avaliar responde ok; o resumo é só do admin', async () => {
+    const p = pratica();
+    const d = depsFalsas({ praticas: praticasFalsas([p]), papeis: papeisFalsos({ [usuario().id]: 'admin' }) });
+    assert.deepEqual((await chamar(pedido('/praticas/avaliar', { cookies, corpo: { id: p.id, ajudou: 'sim' } }), d)).corpo, { ok: true });
+    assert.equal((await chamar(pedido('/admin/avaliacoes', { cookies }), d)).corpo?.sim, 2);
+    assert.equal((await chamar(pedido('/admin/avaliacoes', { cookies }))).status, 403);
+  });
   it('sem sessão: 401', async () => {
     assert.equal((await chamar(pedido('/praticas'), semSessao())).status, 401);
-    for (const rota of ['registrar', 'excluir', 'limpar'])
+    for (const rota of ['registrar', 'avaliar', 'excluir', 'limpar'])
       assert.equal((await chamar(pedido(`/praticas/${rota}`, { corpo: {} }), semSessao())).status, 401, rota);
   });
 });

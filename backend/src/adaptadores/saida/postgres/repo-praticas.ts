@@ -1,5 +1,5 @@
 import type postgres from 'postgres';
-import type { Pratica, RepoPraticas } from '../../../aplicacao/praticas/index.ts';
+import type { Pratica, RepoPraticas, ResumoAvaliacoes } from '../../../aplicacao/praticas/index.ts';
 import { comoPapel, emFila, type Banco } from './banco.ts';
 
 /** Histórico no Postgres, sempre como o dono (`authenticated`): a RLS barra o dos outros. */
@@ -45,10 +45,22 @@ export function criarRepoPraticas(sql: Banco): RepoPraticas {
       await comoDono(
         usuarioId,
         (tx) => tx`
-          insert into public.praticas (id, usuario_id, tipo, alvo, nome, dia, segundos, posturas)
-          values (${p.id}, ${usuarioId}, ${p.tipo}, ${p.alvo}, ${p.nome}, ${p.dia}::text::date, ${p.segundos}, ${p.posturas})
+          insert into public.praticas (id, usuario_id, tipo, alvo, nome, dia, segundos, posturas, ajudou)
+          values (${p.id}, ${usuarioId}, ${p.tipo}, ${p.alvo}, ${p.nome}, ${p.dia}::text::date, ${p.segundos}, ${p.posturas},
+            ${p.ajudou ?? null})
           on conflict do nothing`,
       );
+    },
+    async avaliar(usuarioId, id, ajudou) {
+      const r = await comoDono(
+        usuarioId,
+        (tx) => tx`update public.praticas set ajudou = ${ajudou} where id = ${id} and usuario_id = ${usuarioId}`,
+      );
+      return r.count > 0;
+    },
+    async resumoAvaliacoes() {
+      const [l] = await comoPapel(sql, 'service_role', null, (tx) => tx<{ r: ResumoAvaliacoes }[]>`select public.resumo_avaliacoes() as r`);
+      return l!.r;
     },
     async excluir(usuarioId, id) {
       await comoDono(usuarioId, (tx) => tx`delete from public.praticas where id = ${id} and usuario_id = ${usuarioId}`);

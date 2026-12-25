@@ -1,24 +1,29 @@
-import { MUSCULOS, POSICOES, REGIOES, TIPOS, type Pose } from '@maluvya/content';
+import { MUSCULOS, POSICOES, REGIOES, TIPOS, type Idioma, type Pose } from '@maluvya/content';
 import { reservaImagem } from '@/lib/imagens';
 import { ImagemPose } from '@/components/ImagemPose';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, type Href, useLocalSearchParams } from 'expo-router';
 import Head from 'expo-router/head';
-import type { GenerateMetadataFunction } from 'expo-router/server';
+import type { GenerateMetadataFunction, Metadata } from 'expo-router/server';
 import { cabecalho } from '@/lib/site';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLargura } from '@/lib/useLargura';
 import { Adesivo } from '@/components/Adesivo';
-import { Botao, Link } from '@/components/conta/Formulario';
+import { AnotacaoDaPostura } from '@/components/AnotacaoDaPostura';
+import { RelatarAjuste } from '@/components/RelatarAjuste';
+import { RodapeAberto } from '@/components/RodapeAberto';
+import { usePapel } from '@/lib/conta/usePapel';
+import { Botao } from '@/components/conta/Formulario';
 import { FolhaSequencias } from '@/components/sequencias/FolhaSequencias';
 import { useComConta } from '@/lib/conta/useComConta';
 import { BotaoFavorito } from '@/components/BotaoFavorito';
 import { Chip } from '@/components/Chip';
 import { IconePosicao, IconeSeguir, IconeVoltar } from '@/components/Icones';
 import { TilePose } from '@/components/TilePose';
-import { catalogo, poseDoSlug } from '@/lib/catalogo';
+import { catalogo, poseDoSlug, poseEm } from '@/lib/catalogo';
 import { alvo, cor, fonte, larguraMax, raio, tam, tomDoTipo, traco, criarEstilos } from '@/theme/tokens';
+import { idiomaAtual, noIdioma, t, traduzirPara } from '@/lib/idioma';
 
 /** Web estática: uma página HTML por pose publicada. */
 export function generateStaticParams(): { slug: string }[] {
@@ -32,30 +37,35 @@ function capaDaPose(slug: string): string | null {
   return uri && `${uri.startsWith('/') ? '' : '/'}${uri}`;
 }
 
-const tituloDa = (pose: Pose) => `${pose.nome}: passo a passo | Maluvya`;
+const tituloDa = (pose: Pose, idioma: Idioma) => traduzirPara(idioma, '{nome}: passo a passo | Maluvya', { nome: pose.nome });
 
-export const generateMetadata: GenerateMetadataFunction = async (_pedido, params) => {
-  const pose = poseDoSlug(String(params.slug));
-  if (!pose) return { title: 'Postura não encontrada | Maluvya' };
+/** Cabeçalho da página da postura em cada idioma: `/pose/x`, `/en/pose/x` e `/es/pose/x`. */
+export function cabecalhoDaPose(slug: unknown, idioma: Idioma): Metadata {
+  const pose = poseEm(String(slug), idioma);
+  if (!pose) return { title: traduzirPara(idioma, 'Postura não encontrada | Maluvya') };
   return cabecalho({
-    titulo: tituloDa(pose),
-    descricao: `${pose.nome}${pose.sanscrito ? ` (${pose.sanscrito})` : ''}: passo a passo, músculos trabalhados e cuidados.`,
+    titulo: tituloDa(pose, idioma),
+    descricao: traduzirPara(idioma, '{nome}: passo a passo, músculos trabalhados e cuidados.', {
+      nome: pose.sanscrito ? `${pose.nome} (${pose.sanscrito})` : pose.nome,
+    }),
     caminho: `/pose/${pose.slug}`,
+    idioma,
     imagem: capaDaPose(pose.slug),
   });
-};
+}
+export const generateMetadata: GenerateMetadataFunction = async (_pedido, params) => cabecalhoDaPose(params.slug, 'pt');
 
 const MARGEM = 20;
 const LARGURA_TEXTO = 680;
 
 function voltar() {
   if (router.canGoBack()) router.back();
-  else router.replace('/posturas');
+  else router.replace(noIdioma('/posturas') as Href);
 }
 
 /** Toque num músculo ou região: volta para a lista já filtrada por ele. */
 function filtrarPor(faceta: 'musculo' | 'regiao', valor: string) {
-  router.navigate({ pathname: '/posturas', params: { [faceta]: valor } });
+  router.navigate({ pathname: noIdioma('/posturas'), params: { [faceta]: valor } } as Href);
 }
 
 export default function DetalhePose() {
@@ -64,6 +74,7 @@ export default function DetalhePose() {
   const insets = useSafeAreaInsets();
   const width = useLargura();
   const comConta = useComConta();
+  const { ensina } = usePapel();
   const [adicionando, setAdicionando] = useState(false);
 
   if (!pose) return <NaoEncontrada topo={insets.top} />;
@@ -75,7 +86,7 @@ export default function DetalhePose() {
   return (
     <>
       <Head>
-        <title>{tituloDa(pose)}</title>
+        <title>{tituloDa(pose, idiomaAtual())}</title>
       </Head>
       <ScrollView style={styles.tela} contentContainerStyle={{ paddingTop: insets.top + 8, paddingBottom: insets.bottom + 48 }}>
         <View style={styles.coluna}>
@@ -85,7 +96,7 @@ export default function DetalhePose() {
               onPress={voltar}
               style={styles.voltar}
               accessibilityRole="button"
-              accessibilityLabel="Voltar para a lista"
+              accessibilityLabel={t('Voltar para a lista')}
             >
               <IconeVoltar />
             </Pressable>
@@ -114,15 +125,15 @@ export default function DetalhePose() {
           {pose.sanscrito && <Text style={styles.sanscrito}>{pose.sanscrito}</Text>}
 
           <View style={styles.meta}>
-            <View style={styles.metaItem} accessible accessibilityLabel={`Posição: ${POSICOES[pose.posicao]}`}>
+            <View style={styles.metaItem} accessible accessibilityLabel={t('Posição: {posicao}', { posicao: t(POSICOES[pose.posicao]) })}>
               <IconePosicao />
-              <Text style={styles.metaTxt}>{POSICOES[pose.posicao]}</Text>
+              <Text style={styles.metaTxt}>{t(POSICOES[pose.posicao])}</Text>
             </View>
           </View>
           <View style={styles.tipos}>
-            {pose.tipo.map((t) => (
-              <View key={t} style={[styles.tipo, { backgroundColor: tomDoTipo[t] }]}>
-                <Text style={styles.tipoTxt}>{TIPOS[t]}</Text>
+            {pose.tipo.map((x) => (
+              <View key={x} style={[styles.tipo, { backgroundColor: tomDoTipo[x] }]}>
+                <Text style={styles.tipoTxt}>{t(TIPOS[x])}</Text>
               </View>
             ))}
           </View>
@@ -130,7 +141,7 @@ export default function DetalhePose() {
           <View style={styles.acoes}>
             <Botao
               testID="praticar-postura"
-              rotulo="Praticar"
+              rotulo={t('Praticar')}
               onPress={() =>
                 comConta(`/sequencia/praticar?pose=${pose.slug}`, () =>
                   router.push({ pathname: '/sequencia/praticar', params: { pose: pose.slug } }),
@@ -140,25 +151,25 @@ export default function DetalhePose() {
             <Botao
               testID="adicionar-a-sequencia"
               secundario
-              rotulo="Adicionar a uma sequência"
-              onPress={() => comConta(`/pose/${pose.slug}`, () => setAdicionando(true))}
+              rotulo={t('Adicionar a uma sequência')}
+              onPress={() => comConta(noIdioma(`/pose/${pose.slug}`), () => setAdicionando(true))}
             />
           </View>
 
           <View style={styles.cuidados} testID="cuidados">
             <Text style={styles.secaoTitulo} accessibilityRole="header">
-              Cuidados
+              {t('Cuidados')}
             </Text>
-            <Text style={styles.subrotulo}>Evite ou adapte se houver</Text>
+            <Text style={styles.subrotulo}>{t('Evite ou adapte se houver')}</Text>
             {pose.contraindicacoes.map((c) => (
               <Marcador key={c}>{c}</Marcador>
             ))}
             {pose.cuidados && <Text style={[styles.paragrafo, { marginTop: 10 }]}>{pose.cuidados}</Text>}
           </View>
 
-          <Secao titulo="Passo a passo">
+          <Secao titulo={t('Passo a passo')}>
             {pose.passos.map((p, i) => (
-              <View key={p} style={styles.passo} accessible accessibilityLabel={`Passo ${i + 1}: ${p}`}>
+              <View key={p} style={styles.passo} accessible accessibilityLabel={t('Passo {n}: {p}', { n: i + 1, p })}>
                 <View style={styles.passoNum}>
                   <Text style={styles.passoNumTxt}>{i + 1}</Text>
                 </View>
@@ -167,35 +178,35 @@ export default function DetalhePose() {
             ))}
           </Secao>
 
-          <Secao titulo="O que trabalha">
-            <Text style={styles.subrotulo}>Regiões</Text>
+          <Secao titulo={t('O que trabalha')}>
+            <Text style={styles.subrotulo}>{t('Regiões')}</Text>
             <View style={styles.chips}>
               {pose.regiao.map((r) => (
-                <Chip key={r} rotulo={REGIOES[r]} onPress={() => filtrarPor('regiao', r)} />
+                <Chip key={r} rotulo={t(REGIOES[r])} onPress={() => filtrarPor('regiao', r)} />
               ))}
             </View>
-            <Text style={[styles.subrotulo, { marginTop: 14 }]}>Músculos</Text>
+            <Text style={[styles.subrotulo, { marginTop: 14 }]}>{t('Músculos')}</Text>
             <View style={styles.chips}>
               {pose.musculos.map((m) => (
-                <Chip key={m} rotulo={MUSCULOS[m]} onPress={() => filtrarPor('musculo', m)} />
+                <Chip key={m} rotulo={t(MUSCULOS[m])} onPress={() => filtrarPor('musculo', m)} />
               ))}
             </View>
-            <Text style={styles.dica}>Toque num termo para ver outras posturas que o trabalham.</Text>
+            <Text style={styles.dica}>{t('Toque num termo para ver outras posturas que o trabalham.')}</Text>
           </Secao>
 
-          <Secao titulo="Benefícios">
+          <Secao titulo={t('Benefícios')}>
             {pose.beneficios.map((b) => (
               <Marcador key={b}>{b}</Marcador>
             ))}
           </Secao>
 
           {pose.variacoes.length > 0 && (
-            <Secao titulo="Variações">
+            <Secao titulo={t('Variações')}>
               {pose.variacoes.map((v) =>
                 v.slug ? (
                   <Pressable
                     key={v.texto}
-                    onPress={() => router.push({ pathname: '/pose/[slug]', params: { slug: v.slug as string } })}
+                    onPress={() => router.push(noIdioma(`/pose/${v.slug}`) as Href)}
                     style={styles.variacaoLink}
                     accessibilityRole="link"
                   >
@@ -210,23 +221,20 @@ export default function DetalhePose() {
           )}
         </View>
 
-        <View style={[styles.coluna, { marginTop: 28 }]}>
-          <Link
-            testID="sugerir-ajuste"
-            rotulo="Viu algo errado? Sugira um ajuste"
-            onPress={() =>
-              comConta(`/pose/${pose.slug}`, () =>
-                router.push({ pathname: '/suporte/novo', params: { categoria: 'conteudo', assunto: `Ajuste na postura ${pose.nome}` } }),
-              )
-            }
-          />
+        <View style={styles.coluna}>
+          <AnotacaoDaPostura key={pose.slug} slug={pose.slug} />
+          {ensina && (
+            <View style={{ marginTop: 28 }}>
+              <RelatarAjuste key={pose.slug} slug={pose.slug} />
+            </View>
+          )}
         </View>
 
         {relacionadas.length > 0 && (
           <View style={styles.relacionadas}>
             <View style={styles.coluna}>
               <Text style={styles.secaoTitulo} accessibilityRole="header">
-                Combina com
+                {t('Combina com')}
               </Text>
             </View>
             <ScrollView
@@ -240,6 +248,9 @@ export default function DetalhePose() {
             </ScrollView>
           </View>
         )}
+        <View style={styles.coluna}>
+          <RodapeAberto caminho={`/pose/${pose.slug}`} />
+        </View>
       </ScrollView>
       {adicionando && <FolhaSequencias slug={pose.slug} nome={pose.nome} onFechar={() => setAdicionando(false)} />}
     </>
@@ -269,10 +280,10 @@ function Marcador({ children }: { children: string }) {
 function NaoEncontrada({ topo }: { topo: number }) {
   return (
     <View style={[styles.tela, styles.coluna, { paddingTop: topo + 24, gap: 12 }]}>
-      <Text style={styles.nome}>Postura não encontrada</Text>
-      <Text style={styles.paragrafo}>O link pode estar desatualizado. A lista tem todas as posturas publicadas.</Text>
-      <Pressable onPress={() => router.replace('/posturas')} style={styles.botao} accessibilityRole="button">
-        <Text style={styles.botaoTxt}>Ver todas as posturas</Text>
+      <Text style={styles.nome}>{t('Postura não encontrada')}</Text>
+      <Text style={styles.paragrafo}>{t('O link pode estar desatualizado. A lista tem todas as posturas publicadas.')}</Text>
+      <Pressable onPress={() => router.replace(noIdioma('/posturas') as Href)} style={styles.botao} accessibilityRole="button">
+        <Text style={styles.botaoTxt}>{t('Ver todas as posturas')}</Text>
       </Pressable>
     </View>
   );

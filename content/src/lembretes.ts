@@ -1,3 +1,5 @@
+import { preencher, type Traduzir } from './idiomas.ts';
+
 /** Dias como o sistema de avisos do celular conta: 1 = domingo, 7 = sábado. Na tela, a semana começa na segunda. */
 export const DIAS_DA_SEMANA = [
   { dia: 2, curto: 'seg', nome: 'Segunda' },
@@ -21,13 +23,13 @@ const dois = (n: number) => String(n).padStart(2, '0');
 export const formatarHorario = ({ hora, minuto }: Horario): string => `${dois(hora)}:${dois(minuto)}`;
 
 /** "todos os dias às 07:00" ou "seg, qua e sex às 07:00". */
-export function resumoDoLembrete(dias: readonly number[], horario: Horario): string {
-  const nomes = DIAS_DA_SEMANA.filter((d) => dias.includes(d.dia)).map((d) => d.curto as string);
+export function resumoDoLembrete(dias: readonly number[], horario: Horario, t: Traduzir = preencher): string {
+  const nomes = DIAS_DA_SEMANA.filter((d) => dias.includes(d.dia)).map((d) => t(d.curto));
   const quais =
     nomes.length === 7
-      ? 'todos os dias'
+      ? t('todos os dias')
       : nomes.length > 1
-        ? `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`
-        : (nomes[0] ?? 'nenhum dia');
-  return `${quais} às ${formatarHorario(horario)}`;
+        ? t('{dias} e {ultimo}', { dias: nomes.slice(0, -1).join(', '), ultimo: nomes.at(-1) })
+        : (nomes[0] ?? t('nenhum dia'));
+  return t('{dias} às {hora}', { dias: quais, hora: formatarHorario(horario) });
 }

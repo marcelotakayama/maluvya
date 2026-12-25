@@ -26,6 +26,8 @@ export type CodigoErro =
   | 'limite_sequencias'
   /** A conta já tem o máximo de favoritos (409). */
   | 'limite_favoritos'
+  /** A conta já tem o máximo de anotações (409). */
+  | 'limite_anotacoes'
   /** O item pedido não existe ou não é de quem pede (404). */
   | 'inexistente'
   /** Mudou depois que a tela carregou: recarregue antes de decidir (409). */
@@ -49,7 +51,7 @@ export type CodigoErroHttp = 'nao_encontrado' | 'metodo' | 'origem';
 
 export type ErroApi = {
   erro: CodigoErro | CodigoErroHttp;
-  /** Em `dados_invalidos`: a mensagem (pt-BR) de cada campo, pronta para a tela. */
+  /** Em `dados_invalidos`: a mensagem de cada campo, pronta para a tela, no idioma do `Accept-Language` (pt, en ou es). */
   campos?: Record<string, string>;
 };
 

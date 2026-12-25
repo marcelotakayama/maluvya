@@ -1,6 +1,6 @@
 import { File, Paths } from 'expo-file-system';
 
-export type EscolhaDoAparelho = 'som' | 'tema';
+export type EscolhaDoAparelho = 'som' | 'tema' | 'idioma';
 
 const arquivo = (nome: EscolhaDoAparelho) => new File(Paths.document, `escolha-${nome}.txt`);
 

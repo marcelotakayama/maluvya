@@ -1,4 +1,4 @@
-import type { Pratica } from '../../dominio/praticas/regras.ts';
+import type { Ajudou, Pratica, ResumoAvaliacoes } from '../../dominio/praticas/regras.ts';
 
 /** Porta para o histórico (implementada no Postgres). Tudo roda como o dono: a RLS confere. */
 export type RepoPraticas = {
@@ -12,6 +12,10 @@ export type RepoPraticas = {
   noDia(usuarioId: string, dia: string): Promise<number>;
   /** Repetir o mesmo id não muda nada. */
   guardar(usuarioId: string, pratica: Pratica): Promise<void>;
+  /** false: não há essa prática no histórico da pessoa. */
+  avaliar(usuarioId: string, id: string, ajudou: Ajudou): Promise<boolean>;
+  /** Soma de todas as pessoas, para o painel. */
+  resumoAvaliacoes(): Promise<ResumoAvaliacoes>;
   excluir(usuarioId: string, id: string): Promise<void>;
   limpar(usuarioId: string): Promise<void>;
 };

@@ -5,6 +5,7 @@ import { Aviso, Botao, CampoCodigo } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 /**
  * Telas com poder de admin: pede a segunda etapa antes de mostrar. Para os outros papéis, passa
@@ -21,10 +22,15 @@ function Ativar() {
   return (
     <View style={styles.bloco}>
       <Text style={styles.texto}>
-        Quem administra vê dados de outras pessoas. Por isso, além da senha, esta área pede um código do seu celular. Você configura uma vez
-        só.
+        {t(
+          'Quem administra vê dados de outras pessoas. Por isso, além da senha, esta área pede um código do seu celular. Você configura uma vez só.',
+        )}
       </Text>
-      <Botao testID="ativar-duas-etapas" rotulo="Ativar a verificação em duas etapas" onPress={() => router.push('/conta/duas-etapas')} />
+      <Botao
+        testID="ativar-duas-etapas"
+        rotulo={t('Ativar a verificação em duas etapas')}
+        onPress={() => router.push('/conta/duas-etapas')}
+      />
     </View>
   );
 }
@@ -36,19 +42,19 @@ function InformarCodigo() {
   const confirmar = () => void enviar(() => confirmarDuasEtapas({ codigo }));
   return (
     <View style={styles.bloco}>
-      <Text style={styles.texto}>Abra o aplicativo autenticador no celular e digite o código do Maluvya.</Text>
+      <Text style={styles.texto}>{t('Abra o aplicativo autenticador no celular e digite o código do Maluvya.')}</Text>
       {aviso ? <Aviso texto={aviso} /> : null}
       <CampoCodigo
         testID="codigo-fator"
         numeros={6}
-        rotulo="Código do aplicativo"
+        rotulo={t('Código do aplicativo')}
         value={codigo}
         onChangeText={setCodigo}
         erro={erros.codigo}
         returnKeyType="go"
         onSubmitEditing={confirmar}
       />
-      <Botao testID="confirmar-fator" rotulo="Continuar" onPress={confirmar} ocupado={ocupado} />
+      <Botao testID="confirmar-fator" rotulo={t('Continuar')} onPress={confirmar} ocupado={ocupado} />
     </View>
   );
 }

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { MENSAGEM_ERRO } from './mensagens';
 import type { Resultado } from './tipos';
+import { t } from '@/lib/idioma';
 
 /** Estado comum dos formulários da conta: ocupado, mensagem de cada campo e aviso geral, vindos da API. */
 export function useEnvio() {
@@ -16,7 +17,7 @@ export function useEnvio() {
     setOcupado(false);
     if (r.ok) return true;
     if (r.campos && Object.keys(r.campos).length) setErros(r.campos);
-    else setAviso(MENSAGEM_ERRO[r.erro]);
+    else setAviso(t(MENSAGEM_ERRO[r.erro]));
     return false;
   }
 

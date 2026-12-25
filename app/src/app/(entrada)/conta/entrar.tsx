@@ -1,10 +1,13 @@
-import { router } from 'expo-router';
+import { caminhoNoIdioma } from '@maluvya/content';
+import { router, type Href } from 'expo-router';
 import Head from 'expo-router/head';
 import { useRef, useState } from 'react';
 import { Platform } from 'react-native';
 import { Aviso, Botao, Campo, Link, TelaConta, type CampoRef } from '@/components/conta/Formulario';
+import { EscolherIdioma } from '@/components/conta/EscolherIdioma';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
+import { idiomaAtual, t } from '@/lib/idioma';
 
 export default function Entrar() {
   const { entrar } = useConta();
@@ -24,7 +27,7 @@ export default function Entrar() {
     if (r.ok) return; // o layout leva para o app
     if (r.erro === 'email_nao_confirmado') return router.push('/conta/verificar');
     if (r.campos && Object.keys(r.campos).length) return setErros(r.campos);
-    setAviso(MENSAGEM_ERRO[r.erro]);
+    setAviso(t(MENSAGEM_ERRO[r.erro]));
   }
 
   return (
@@ -34,14 +37,14 @@ export default function Entrar() {
       </Head>
       <TelaConta
         semVoltar
-        pagina="Entrar"
-        titulo="Entrar no Maluvya"
-        apoio="Posturas de yoga, alongamento e mobilidade, explicadas passo a passo."
+        pagina={t('Entrar')}
+        titulo={t('Entrar no Maluvya')}
+        apoio={t('Posturas de yoga, alongamento e mobilidade, explicadas passo a passo.')}
       >
         {aviso ? <Aviso texto={aviso} /> : null}
         <Campo
           testID="email"
-          rotulo="E-mail"
+          rotulo={t('E-mail')}
           value={email}
           onChangeText={setEmail}
           erro={erros.email}
@@ -56,7 +59,7 @@ export default function Entrar() {
         <Campo
           ref={refSenha}
           testID="senha"
-          rotulo="Senha"
+          rotulo={t('Senha')}
           value={senha}
           onChangeText={setSenha}
           erro={erros.senha}
@@ -67,12 +70,17 @@ export default function Entrar() {
           returnKeyType="go"
           onSubmitEditing={enviar}
         />
-        <Botao testID="entrar" rotulo="Entrar" onPress={enviar} ocupado={ocupado} />
-        <Link testID="esqueci" rotulo="Esqueci minha senha" onPress={() => router.push('/conta/recuperar')} />
-        <Botao testID="ir-cadastro" secundario rotulo="Criar conta grátis" onPress={() => router.push('/conta/cadastro')} />
+        <Botao testID="entrar" rotulo={t('Entrar')} onPress={enviar} ocupado={ocupado} />
+        <Link testID="esqueci" rotulo={t('Esqueci minha senha')} onPress={() => router.push('/conta/recuperar')} />
+        <Botao testID="ir-cadastro" secundario rotulo={t('Criar conta grátis')} onPress={() => router.push('/conta/cadastro')} />
         {Platform.OS === 'web' ? (
-          <Link testID="ver-posturas" rotulo="Ver as posturas sem conta" onPress={() => router.push('/posturas')} />
+          <Link
+            testID="ver-posturas"
+            rotulo={t('Ver as posturas sem conta')}
+            onPress={() => router.push(caminhoNoIdioma('/posturas', idiomaAtual()) as Href)}
+          />
         ) : null}
+        <EscolherIdioma semTitulo />
       </TelaConta>
     </>
   );

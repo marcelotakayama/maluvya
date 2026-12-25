@@ -23,7 +23,7 @@ export type EstadoConta =
 /** Códigos do contrato da API, mais `sem_conexao`, do próprio app (a API nem respondeu). */
 export type CodigoErro = CodigoErroApi | 'sem_conexao';
 
-/** Falha da API: o código e, em dados inválidos, a mensagem de cada campo (já em pt-BR). */
+/** Falha da API: o código e, em dados inválidos, a mensagem de cada campo (já no idioma da tela). */
 export type Falha = { ok: false; erro: CodigoErro; campos?: Record<string, string> };
 
 export type Resultado = { ok: true } | Falha;

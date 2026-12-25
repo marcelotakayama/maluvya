@@ -9,6 +9,7 @@ import { ComSequencia } from '@/components/sequencias/TelaSequencia';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { novoId } from '@/lib/novoId';
 import { useRecurso } from '@/lib/useRecurso';
+import { t } from '@/lib/idioma';
 
 /** `id`: editar uma publicação. `de`: começar de uma sequência da pessoa. Sem nada: do zero. */
 export default function EditarPublicacao() {
@@ -17,7 +18,7 @@ export default function EditarPublicacao() {
   const { id, de } = useLocalSearchParams<{ id?: string; de?: string }>();
   if (semFator) {
     return (
-      <TelaConta titulo="Publicação">
+      <TelaConta titulo={t('Publicação')}>
         <ComDuasEtapas>{() => null}</ComDuasEtapas>
       </TelaConta>
     );
@@ -32,9 +33,9 @@ function Existente({ id }: { id: string }) {
   const p = minhas.dados?.publicacoes.find((x) => x.id === id);
   if (p) return <Formulario key={id} id={id} original={p} mensagem={p.mensagem} />;
   return (
-    <TelaConta titulo="Publicação">
+    <TelaConta titulo={t('Publicação')}>
       <ComRecurso recurso={minhas}>
-        {() => <Botao rotulo="Não encontrada. Ver publicações" onPress={() => router.dismissTo('/publicacoes')} />}
+        {() => <Botao rotulo={t('Não encontrada. Ver publicações')} onPress={() => router.dismissTo('/publicacoes')} />}
       </ComRecurso>
     </TelaConta>
   );
@@ -53,17 +54,17 @@ function Formulario({
   const admin = estado.status === 'logado' && estado.perfil?.papel === 'admin';
   const [chave] = useState(() => id ?? novoId());
   const nota = mensagem
-    ? `Mensagem do Maluvya: ${mensagem}`
+    ? t('Mensagem do Maluvya: {mensagem}', { mensagem })
     : admin
       ? undefined
-      : 'Seu nome aparece como autor. A sequência entra no ar depois de aprovada.';
+      : t('Seu nome aparece como autor. A sequência entra no ar depois de aprovada.');
   return (
     <Editor
-      titulo={id ? 'Editar publicação' : 'Nova publicação'}
+      titulo={id ? t('Editar publicação') : t('Nova publicação')}
       original={original}
       comDescricao
       nota={nota}
-      rotuloSalvar={admin ? 'Publicar' : 'Enviar para aprovação'}
+      rotuloSalvar={admin ? t('Publicar') : t('Enviar para aprovação')}
       salvar={(r) => chamar<RespostaPublicacao>('/publicacoes/enviar', { id: chave, ...r })}
       aoSalvar={() => router.dismissTo('/publicacoes')}
       semVolta="/publicacoes"

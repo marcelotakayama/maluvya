@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{ if eq (printf "%v" .Data.idioma) "en" }}en{{ else if eq (printf "%v" .Data.idioma) "es" }}es{{ else }}pt-BR{{ end }}">
   <body style="margin:0;padding:24px;background:#F2F4FA;font-family:Arial,Helvetica,sans-serif;color:#2A1A22">
     <div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:2px solid #2A1A22;border-radius:16px;padding:28px">
       <h1 style="margin:0 0 12px;font-size:24px">Maluvya</h1>
-      <p style="font-size:16px;line-height:24px;margin:0 0 20px">Use este código para confirmar seu e-mail:</p>
+      <p style="font-size:16px;line-height:24px;margin:0 0 20px">{{ if eq (printf "%v" .Data.idioma) "en" }}Use this code to confirm your email:{{ else if eq (printf "%v" .Data.idioma) "es" }}Usa este código para confirmar tu correo:{{ else }}Use este código para confirmar seu e-mail:{{ end }}</p>
       <p style="font-size:34px;letter-spacing:8px;font-weight:bold;margin:0 0 20px">{{ .Token }}</p>
-      <p style="font-size:14px;line-height:21px;color:#5E4752;margin:0">O código vale por 15 minutos. Se você não pediu uma conta no Maluvya, ignore este e-mail.</p>
+      <p style="font-size:14px;line-height:21px;color:#5E4752;margin:0">{{ if eq (printf "%v" .Data.idioma) "en" }}The code is valid for 15 minutes. If you did not ask for a Maluvya account, ignore this email.{{ else if eq (printf "%v" .Data.idioma) "es" }}El código vale por 15 minutos. Si no pediste una cuenta en Maluvya, ignora este correo.{{ else }}O código vale por 15 minutos. Se você não pediu uma conta no Maluvya, ignore este e-mail.{{ end }}</p>
     </div>
   </body>
 </html>

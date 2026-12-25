@@ -2,6 +2,7 @@ import type { Horario } from '@maluvya/content';
 import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
+import { t } from '@/lib/idioma';
 
 export type AlvoDoLembrete = { tipo: 'sequencia' | 'pronta'; id: string };
 export type Lembrete = { nome: string; dias: number[]; horario: Horario };
@@ -45,7 +46,7 @@ export async function salvarLembrete(alvo: AlvoDoLembrete, { nome, dias, horario
   for (const dia of dias) {
     await Notifications.scheduleNotificationAsync({
       identifier: chave(alvo, dia),
-      content: { title: 'Hora da sua prática', body: nome, data: { ...alvo, nome, dia, horario } satisfies Dados },
+      content: { title: t('Hora da sua prática'), body: nome, data: { ...alvo, nome, dia, horario } satisfies Dados },
       trigger: {
         type: Notifications.SchedulableTriggerInputTypes.WEEKLY,
         channelId: CANAL,

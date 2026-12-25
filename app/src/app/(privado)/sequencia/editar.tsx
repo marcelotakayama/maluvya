@@ -7,6 +7,7 @@ import { poseDoSlug } from '@/lib/catalogo';
 import { itemDaPose } from '@/lib/sequencias/rotulos';
 import { novoId } from '@/lib/novoId';
 import { useSequencias } from '@/lib/sequencias/SequenciasProvider';
+import { t } from '@/lib/idioma';
 
 /** Sem `id`: sequência nova, que pode já começar com a postura de `pose`. */
 export default function EditarSequencia() {
@@ -20,10 +21,10 @@ function Pessoal({ original, comecarCom }: { original?: Sequencia; comecarCom?: 
   const [id] = useState(() => original?.id ?? novoId());
   return (
     <Editor
-      titulo={original ? 'Editar sequência' : 'Nova sequência'}
+      titulo={original ? t('Editar sequência') : t('Nova sequência')}
       original={original}
       comecarCom={comecarCom}
-      rotuloSalvar="Salvar sequência"
+      rotuloSalvar={t('Salvar sequência')}
       salvar={({ nome, itens, descanso }) => salvar({ id, nome, itens, descanso })}
       aoSalvar={() => router.dismissTo({ pathname: '/sequencia', params: { id } })}
       semVolta="/sequencias"

@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{ if eq (printf "%v" .Data.idioma) "en" }}en{{ else if eq (printf "%v" .Data.idioma) "es" }}es{{ else }}pt-BR{{ end }}">
   <body style="margin:0;padding:24px;background:#F2F4FA;font-family:Arial,Helvetica,sans-serif;color:#2A1A22">
     <div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:2px solid #2A1A22;border-radius:16px;padding:28px">
       <h1 style="margin:0 0 12px;font-size:24px">Maluvya</h1>
-      <p style="font-size:16px;line-height:24px;margin:0 0 20px">Use este código para confirmar a troca do e-mail da sua conta:</p>
+      <p style="font-size:16px;line-height:24px;margin:0 0 20px">{{ if eq (printf "%v" .Data.idioma) "en" }}Use this code to confirm the change of your account email:{{ else if eq (printf "%v" .Data.idioma) "es" }}Usa este código para confirmar el cambio de correo de tu cuenta:{{ else }}Use este código para confirmar a troca do e-mail da sua conta:{{ end }}</p>
       <p style="font-size:34px;letter-spacing:8px;font-weight:bold;margin:0 0 20px">{{ .Token }}</p>
-      <p style="font-size:14px;line-height:21px;color:#5E4752;margin:0">O código vale por 15 minutos. Se não foi você que pediu, não passe este código para ninguém e troque sua senha no app.</p>
+      <p style="font-size:14px;line-height:21px;color:#5E4752;margin:0">{{ if eq (printf "%v" .Data.idioma) "en" }}The code is valid for 15 minutes. If you did not ask for it, do not share this code with anyone and change your password in the app.{{ else if eq (printf "%v" .Data.idioma) "es" }}El código vale por 15 minutos. Si no lo pediste tú, no le des este código a nadie y cambia tu contraseña en la app.{{ else }}O código vale por 15 minutos. Se não foi você que pediu, não passe este código para ninguém e troque sua senha no app.{{ end }}</p>
     </div>
   </body>
 </html>

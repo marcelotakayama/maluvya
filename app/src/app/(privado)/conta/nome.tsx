@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Aviso, Botao, Campo, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
+import { t } from '@/lib/idioma';
 
 export default function TrocarNome() {
   const { estado, mudarNome } = useConta();
@@ -14,11 +15,11 @@ export default function TrocarNome() {
   }
 
   return (
-    <TelaConta titulo="Seu nome">
+    <TelaConta titulo={t('Seu nome')}>
       {aviso ? <Aviso texto={aviso} /> : null}
       <Campo
         testID="nome"
-        rotulo="Nome"
+        rotulo={t('Nome')}
         value={nome}
         onChangeText={setNome}
         erro={erros.nome}
@@ -27,7 +28,7 @@ export default function TrocarNome() {
         returnKeyType="go"
         onSubmitEditing={salvar}
       />
-      <Botao testID="salvar-nome" rotulo="Salvar" onPress={salvar} ocupado={ocupado} />
+      <Botao testID="salvar-nome" rotulo={t('Salvar')} onPress={salvar} ocupado={ocupado} />
     </TelaConta>
   );
 }

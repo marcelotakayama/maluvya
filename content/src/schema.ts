@@ -70,8 +70,37 @@ export const Pose = z.object({
   descricaoImagem: texto,
   /** Texto normalizado (sem acento, minúsculo) usado pela busca: nomes, apelidos, inglês. */
   termosBusca: z.string(),
+  /** Só em pose traduzida: se o original pede para repetir do outro lado. */
+  doisLados: z.boolean().optional(),
 });
 export type Pose = z.infer<typeof Pose>;
+
+/** Idiomas além do português, que é o original. */
+export const IDIOMAS_TRADUZIDOS = ['en', 'es'] as const;
+
+/** Frontmatter da nota de tradução de uma pose. O resto do texto vem das seções do corpo. */
+export const TraducaoFrontmatter = z.object({
+  slug: z.string().regex(SLUG_RE),
+  nome: texto,
+  apelidos: z.array(texto).default([]),
+  beneficios: listaDeTexto,
+  contraindicacoes: listaDeTexto,
+  descricao_imagem: texto,
+  /** Impressão do texto em português que foi traduzido. */
+  origem: z.string().regex(/^[0-9a-f]{8}$/),
+});
+
+/** Os textos de uma pose noutro idioma, na mesma ordem do português. */
+export interface TraducaoPose {
+  nome: string;
+  beneficios: string[];
+  contraindicacoes: string[];
+  cuidados?: string;
+  passos: string[];
+  variacoes: string[];
+  descricaoImagem: string;
+  termosBusca: string;
+}
 
 // Sem data de geração: o JSON é commitado e precisa ser determinístico para o diff ser legível.
 export const Catalogo = z

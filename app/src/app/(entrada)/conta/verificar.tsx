@@ -5,6 +5,7 @@ import { Aviso, Botao, CampoCodigo, TelaConta } from '@/components/conta/Formula
 import { PedirOutroCodigo } from '@/components/conta/PedirOutroCodigo';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
+import { t } from '@/lib/idioma';
 
 export default function Verificar() {
   const { emailPendente, verificar, reenviar } = useConta();
@@ -16,9 +17,9 @@ export default function Verificar() {
   // Sem e-mail na memória (recarregou a página, abriu o link direto): volta para o início do fluxo.
   if (!emailPendente) {
     return (
-      <TelaConta titulo="Confirmar e-mail" apoio="Comece pelo cadastro ou pelo login para receber um código.">
-        <Botao rotulo="Criar conta" onPress={() => router.replace('/conta/cadastro')} />
-        <Botao secundario rotulo="Entrar" onPress={() => router.replace('/conta/entrar')} />
+      <TelaConta titulo={t('Confirmar e-mail')} apoio={t('Comece pelo cadastro ou pelo login para receber um código.')}>
+        <Botao rotulo={t('Criar conta')} onPress={() => router.replace('/conta/cadastro')} />
+        <Botao secundario rotulo={t('Entrar')} onPress={() => router.replace('/conta/entrar')} />
       </TelaConta>
     );
   }
@@ -31,7 +32,7 @@ export default function Verificar() {
     setOcupado(false);
     if (r.ok) return; // o layout leva para o app
     if (r.campos?.codigo) return setErro(r.campos.codigo);
-    setAviso(MENSAGEM_ERRO[r.erro]);
+    setAviso(t(MENSAGEM_ERRO[r.erro]));
   }
 
   return (
@@ -39,18 +40,21 @@ export default function Verificar() {
       <Head>
         <meta name="robots" content="noindex" />
       </Head>
-      <TelaConta titulo="Confirmar e-mail" apoio={`Digite o código de 8 números enviado para ${emailPendente}. Ele vale por 15 minutos.`}>
+      <TelaConta
+        titulo={t('Confirmar e-mail')}
+        apoio={t('Digite o código de 8 números enviado para {emailPendente}. Ele vale por 15 minutos.', { emailPendente })}
+      >
         {aviso ? <Aviso texto={aviso} /> : null}
         <CampoCodigo
           testID="codigo"
-          rotulo="Código"
+          rotulo={t('Código')}
           value={codigo}
           onChangeText={setCodigo}
           erro={erro}
           returnKeyType="go"
           onSubmitEditing={enviar}
         />
-        <Botao testID="confirmar" rotulo="Confirmar" onPress={enviar} ocupado={ocupado} />
+        <Botao testID="confirmar" rotulo={t('Confirmar')} onPress={enviar} ocupado={ocupado} />
         <PedirOutroCodigo pedir={reenviar} />
       </TelaConta>
     </>

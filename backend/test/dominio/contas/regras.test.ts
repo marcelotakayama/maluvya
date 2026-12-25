@@ -168,11 +168,14 @@ describe('metadadosDoCadastro/1', () => {
   it('leva o nome, a declaração de 18+ e as versões vigentes dos documentos', () => {
     assert.deepEqual(metadadosDoCadastro('Ana'), {
       nome: 'Ana',
+      idioma: 'pt',
       maior_de_idade: true,
       termos_versao: VERSAO_TERMOS,
       privacidade_versao: VERSAO_PRIVACIDADE,
     });
   });
+
+  it('leva o idioma da tela, que é o dos e-mails', () => assert.equal(metadadosDoCadastro('Ana', 'es').idioma, 'es'));
 
   it('as versões têm o formato AAAA-MM-DD que o banco exige', () => {
     assert.match(VERSAO_TERMOS, /^\d{4}-\d{2}-\d{2}$/);
@@ -241,6 +244,10 @@ describe('esquemas.preferencias', () => {
     });
     assert.deepEqual(ler({ lugar: null, tempo: null, objetivos: [] }), { ok: true, valor: { lugar: null, tempo: null, objetivos: [] } });
   });
+  it('meta de 1 a 7 dias, ou nenhuma, e os três idiomas', () => {
+    for (const d of [{ meta: 1 }, { meta: 7 }, { meta: null }, { idioma: 'pt' }, { idioma: 'en' }, { idioma: 'es' }])
+      assert.deepEqual(ler(d), { ok: true, valor: d });
+  });
   it('recusa opção que não existe', () => {
     for (const d of [
       { objetivos: ['emagrecer'] },
@@ -249,6 +256,10 @@ describe('esquemas.preferencias', () => {
       { tempo: 7 },
       { historico: 'sim' },
       { perguntas: false },
+      { meta: 0 },
+      { meta: 8 },
+      { meta: 2.5 },
+      { idioma: 'fr' },
     ]) {
       const r = ler(d);
       assert.deepEqual(!r.ok && Object.values(r.erro.campos ?? {}), ['Escolha uma das opções.'], JSON.stringify(d));

@@ -4,6 +4,7 @@ import { Linking, Pressable, Text, View } from 'react-native';
 import { IconeAnexo } from '@/components/Icones';
 import { quando, tamanhoLegivel } from '@/lib/suporte/rotulos';
 import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
+import { t } from '@/lib/idioma';
 
 type Mensagem = MensagemChamado & { interna?: boolean; autor?: string | null };
 
@@ -13,7 +14,7 @@ export function Conversa({ mensagens, eu }: { mensagens: Mensagem[]; eu: 'pessoa
     <View style={styles.lista}>
       {mensagens.map((m) => {
         const minha = m.doAtendimento === (eu === 'atendimento');
-        const quem = eu === 'pessoa' ? (m.doAtendimento ? 'Atendimento Maluvya' : 'Você') : (m.autor ?? 'Conta excluída');
+        const quem = eu === 'pessoa' ? (m.doAtendimento ? t('Atendimento Maluvya') : t('Você')) : (m.autor ?? t('Conta excluída'));
         return (
           <View
             key={m.id}
@@ -21,7 +22,7 @@ export function Conversa({ mensagens, eu }: { mensagens: Mensagem[]; eu: 'pessoa
             style={[styles.balao, minha ? styles.minha : styles.outra, m.interna && styles.interna]}
           >
             <Text style={styles.quem}>
-              {m.interna ? `Nota interna · ${quem}` : quem}
+              {m.interna ? t('Nota interna · {quem}', { quem }) : quem}
               <Text style={styles.data}>{`  ${quando(m.em)}`}</Text>
             </Text>
             <Text style={styles.texto} selectable>
@@ -39,11 +40,16 @@ export function Conversa({ mensagens, eu }: { mensagens: Mensagem[]; eu: 'pessoa
 
 function AnexoDaMensagem({ anexo: a }: { anexo: Anexo }) {
   const { url } = a;
-  if (!url) return <Text style={styles.data}>{`${a.nome} (indisponível agora)`}</Text>;
+  if (!url) return <Text style={styles.data}>{t('{nome} (indisponível agora)', { nome: a.nome })}</Text>;
   const abrir = () => void Linking.openURL(url);
   if (a.tipo.startsWith('image/')) {
     return (
-      <Pressable testID="anexo-imagem" onPress={abrir} accessibilityRole="imagebutton" accessibilityLabel={`Abrir a imagem ${a.nome}`}>
+      <Pressable
+        testID="anexo-imagem"
+        onPress={abrir}
+        accessibilityRole="imagebutton"
+        accessibilityLabel={t('Abrir a imagem {nome}', { nome: a.nome })}
+      >
         {/* O endereço muda a cada carga, mas o arquivo é o mesmo. Só na memória: nada fica no aparelho depois de sair. */}
         <Image
           source={{ uri: url, cacheKey: a.id }}
@@ -62,7 +68,7 @@ function AnexoDaMensagem({ anexo: a }: { anexo: Anexo }) {
       onPress={abrir}
       style={styles.arquivo}
       accessibilityRole="link"
-      accessibilityLabel={`Abrir ${a.nome}`}
+      accessibilityLabel={t('Abrir {nome}', { nome: a.nome })}
     >
       <IconeAnexo />
       <Text style={styles.arquivoNome} numberOfLines={1}>

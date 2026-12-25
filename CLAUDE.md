@@ -1,6 +1,6 @@
 # Maluvya — app
 
-Biblioteca gratuita de posturas de yoga, alongamento e mobilidade. Conta **obrigatória** e gratuita (serviço Node próprio em `backend/`, com Postgres e Auth do Supabase): sem login só abrem as telas de entrada, `/termos`, `/privacidade`, `/excluir-conta` e, **só na web**, `/posturas` e `/pose/<slug>`. No celular, quem já entrou continua usando a biblioteca offline. Só pt-BR. Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
+Biblioteca gratuita de posturas de yoga, alongamento e mobilidade. Conta **obrigatória** e gratuita (serviço Node próprio em `backend/`, com Postgres e Auth do Supabase): sem login só abrem as telas de entrada, `/termos`, `/privacidade`, `/excluir-conta` e, **só na web**, `/posturas` e `/pose/<slug>` (também com `/en` e `/es` na frente). No celular, quem já entrou continua usando a biblioteca offline. Em pt-BR (original), en-US e es (ver "Idiomas"). Alunos e professores, uso principal no celular. Alvo: Android (Play Store) e web pelo mesmo código; iOS no futuro.
 
 ## Arquitetura
 
@@ -66,6 +66,26 @@ Camadas em `backend/src/`, com a regra de dependência de fora para dentro garan
 - **Início**: até três perguntas opcionais (objetivo, lugar, tempo) guardadas em `preferencias` da conta (`POST /contas/preferencias`, junta com o que já havia). A regra do que sugerir está em `content/src/inicio.ts`.
 - **Tema claro e escuro**: a pessoa escolhe um dos dois na conta; antes da primeira escolha, vale o do aparelho. Cores em `app/src/theme/paleta.ts`. Estilos com cor usam `criarEstilos(() => ({...}))` e `cor.*`, nunca `StyleSheet.create` nem cor escrita à mão: na web viram variáveis CSS (o HTML estático serve aos dois temas), no celular um estilo por tema. Cor lida fora de um componente ou de `criarEstilos` não acompanha o tema no celular. Cor nova entra nos dois temas, e o contraste é conferido pelo axe nos dois.
 - `EXPO_PUBLIC_SITE_URL`: links compartilhados, `og:image`, `sitemap.xml` e `robots.txt` (`app/sitemap.js`).
+
+### Idiomas
+
+- O português é o original e fica no código: `t('Texto com {campo}', { campo })` de `@/lib/idioma`. As traduções estão em `app/src/lib/idioma/en.ts` e `es.ts` (a chave é o texto em português); rótulos do vocabulário, em `content/src/idiomas.ts`. **Texto novo na tela entra nos dois dicionários no mesmo commit**: `app/test/idioma.test.js` acusa o que falta, o que sobra e campo diferente.
+- Texto guardado fora de componente fica em português e passa por `t()` ao mostrar. Em `generateMetadata`, use `traduzirPara(idioma, ...)`, nunca `t()`.
+- Qual idioma vale: endereço (`/en`, `/es`), escolha no aparelho, conta (`preferencias.idioma`), visita, aparelho. Página que os buscadores leem, sem escolha, fica em português. Trocar o idioma refaz as telas (`key` da pilha).
+- Dentro de `/en` e `/es`, link para postura usa `noIdioma('/pose/x')`. Cabeçalho dessas páginas com `cabecalho({ idioma })` (canonical e `hreflang`).
+- API: a mensagem de erro segue o `Accept-Language` (`entrada/http/mensagens.ts`). E-mails: um só modelo com os três textos, escolhidos por `.Data.idioma`; assuntos em `supabase/config.jsonc`. Mudou modelo ou assunto? Reinicie o Supabase local.
+- Termos e Política: `legal(idioma)`; traduções em `content/src/legal-traduzido.ts`, com aviso de que vale a versão em português. Mudou `legal.ts`, mude lá também.
+- Sequências, perfis e chamados ficam no idioma de quem escreveu.
+- **Posturas**: `Maluvya/Poses traduzidas/<en|es>/<Nome> (<idioma>).md`, ligadas pelo `slug`. O sync gera `content/generated/traducoes.json`; tradução que falta ou não bate com o original fica de fora, com aviso, e o app mostra o português. `origem` é a impressão do texto traduzido: o sync avisa se o português mudou depois. Claude pode traduzir postura publicada sem pedir revisão.
+
+### Anotações, meta, avaliação e redes
+
+- **Anotações** (`anotacoes`, rotas `/anotacoes` e `/anotacoes/salvar`): texto pessoal por postura, até 500 caracteres e 500 por conta; vazio apaga. Só o dono vê. Aparece na postura e na prática. Estado em `useAnotacoes()`, com cópia no celular.
+- **Meta da semana**: `preferencias.meta` (1 a 7 dias ou nada), em `/conta/preferencias`. Só mostra o andamento, sem cobrança.
+- **"Esta prática ajudou?"**: `POST /praticas/avaliar`, guardada na própria prática (com o histórico desligado, não aparece). O admin vê só somas em `GET /admin/avaliacoes` (90 dias; item só com 3 pessoas ou mais).
+- **Relatar um ajuste**: na postura, só professor e admin veem; abre um chamado de conteúdo. A equipe tem teto de 30 chamados em andamento (`MAX_DA_EQUIPE`), não 5.
+- **Imagem da prática** (`components/cartao/`): canvas na web, `react-native-view-shot` e `expo-sharing` no celular. Nunca leva o nome da pessoa.
+- Redes sociais em `app/src/lib/redes.ts`: só links, sem script de terceiros.
 
 ### Histórico, lembretes, perfis e links
 
