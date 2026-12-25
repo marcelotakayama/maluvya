@@ -90,7 +90,8 @@ describe('esquemasSuporte', () => {
 });
 
 describe('motivoParaRecusar/1', () => {
-  const codigo = (a: Parameters<typeof situacao>[0]) => s.motivoParaRecusar(situacao(a))?.codigo;
+  const codigo = (a: Parameters<typeof situacao>[0], papel: 'aluno' | 'professor' | 'admin' = 'aluno') =>
+    s.motivoParaRecusar(situacao(a), papel)?.codigo;
   it('ninguém bloqueado, repetindo ou acima do limite passa', () => {
     assert.equal(codigo({}), undefined);
     assert.equal(codigo({ emAndamento: 4, ultimas24h: 4 }), undefined);
@@ -98,6 +99,14 @@ describe('motivoParaRecusar/1', () => {
     assert.equal(codigo({ repetido: true }), 'chamado_repetido');
     assert.equal(codigo({ emAndamento: 5 }), 'limite_chamados');
     assert.equal(codigo({ ultimas24h: 5 }), 'limite_chamados');
+  });
+  it('professor e admin relatam ajustes: cabem mais chamados, mas não sem fim', () => {
+    for (const papel of ['professor', 'admin'] as const) {
+      assert.equal(codigo({ emAndamento: 29, ultimas24h: 29 }, papel), undefined);
+      assert.equal(codigo({ emAndamento: 30 }, papel), 'limite_chamados');
+      assert.equal(codigo({ ultimas24h: 30 }, papel), 'limite_chamados');
+      assert.equal(codigo({ bloqueado: true }, papel), 'suporte_bloqueado');
+    }
   });
 });
 

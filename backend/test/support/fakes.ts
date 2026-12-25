@@ -6,6 +6,7 @@ import type { DepsContas, PortaAuth, RepoPerfis, VerificadorSenha } from '../../
 import { ok } from '../../src/dominio/compartilhado/resultado.ts';
 import { DOCUMENTOS_VIGENTES } from '../../src/dominio/contas/regras.ts';
 import type { DepsPapeis, Papel, RepoPapeis } from '../../src/aplicacao/papeis/index.ts';
+import type { Anotacao, RepoAnotacoes } from '../../src/aplicacao/anotacoes/index.ts';
 import type { Favoritos, RepoFavoritos } from '../../src/aplicacao/favoritos/index.ts';
 import type { RepoPerfisPublicos } from '../../src/aplicacao/perfis/index.ts';
 import type { Pratica, RepoPraticas } from '../../src/aplicacao/praticas/index.ts';
@@ -145,6 +146,8 @@ export function praticasFalsas(iniciais: Pratica[] = [], sobre: Partial<RepoPrat
     recentes: async (_u, n) => lista.slice(0, n),
     noDia: async (_u, dia) => lista.filter((p) => p.dia === dia).length,
     guardar: async (_u, p) => void lista.unshift(p),
+    avaliar: async (_u, id) => lista.some((p) => p.id === id),
+    resumoAvaliacoes: async () => ({ sim: 2, um_pouco: 1, nao: 0, itens: [] }),
     excluir: async () => {},
     limpar: async () => void lista.splice(0),
   };
@@ -177,6 +180,20 @@ export function favoritosFalsos(
     prontaNoAr: async () => true,
     marcar: async () => {},
     desmarcar: async () => {},
+  };
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
+/** Anotações em memória, de uma pessoa só. */
+export function anotacoesFalsas(iniciais: Anotacao[] = [], sobre: Partial<RepoAnotacoes> = {}): RepoAnotacoes & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const repo = {} as RepoAnotacoes & { chamadas: Chamada[] };
+  const padrao: RepoAnotacoes = {
+    emFila: (_u, fn) => fn(repo),
+    listar: async () => iniciais,
+    outras: async (_u, pose) => iniciais.filter((a) => a.pose !== pose).length,
+    guardar: async () => {},
+    apagar: async () => {},
   };
   return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
@@ -274,6 +291,7 @@ export type DepsFalsas = DepsContas & {
   cabeNoLimiteGeral: (ip: string) => boolean;
   sequencias: ReturnType<typeof sequenciasFalsas>;
   favoritos: ReturnType<typeof favoritosFalsos>;
+  anotacoes: ReturnType<typeof anotacoesFalsas>;
   praticas: ReturnType<typeof praticasFalsas>;
   perfisPublicos: ReturnType<typeof perfisPublicosFalsos>;
   publicacoes: ReturnType<typeof publicacoesFalsas>;
@@ -292,6 +310,7 @@ export function depsFalsas(sobre: Partial<DepsPedido> = {}): DepsFalsas {
     papeis: papeisFalsos(),
     sequencias: sequenciasFalsas(),
     favoritos: favoritosFalsos(),
+    anotacoes: anotacoesFalsas(),
     praticas: praticasFalsas(),
     perfisPublicos: perfisPublicosFalsos(),
     publicacoes: publicacoesFalsas(),

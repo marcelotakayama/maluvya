@@ -31,5 +31,12 @@ describe('esquemasPraticas', () => {
     assert.ok(campos({ nome: ' ' })?.nome && campos({ nome: 'x'.repeat(81) })?.nome && campos({ alvo: '' })?.alvo);
     assert.ok(campos({ tipo: 'outra' })?.tipo && campos({ id: '1' })?.id);
   });
+  it('a resposta "ajudou?" é opcional no registro e obrigatória ao avaliar', () => {
+    assert.equal(campos({ ajudou: 'sim' }), null);
+    assert.ok(campos({ ajudou: 'talvez' })?.ajudou);
+    const { id } = pratica();
+    assert.equal(validar(esquemasPraticas.avaliar, { id, ajudou: 'um_pouco' }).ok, true);
+    assert.equal(validar(esquemasPraticas.avaliar, { id }).ok, false);
+  });
   it('excluir pede um id', () => assert.equal(validar(esquemasPraticas.excluir, { id: 'x' }).ok, false));
 });

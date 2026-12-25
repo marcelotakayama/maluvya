@@ -26,6 +26,7 @@ export type Sessao = {
 };
 
 export type Objetivo = 'costas' | 'quadril' | 'pernas' | 'pescoco-e-ombros' | 'depois-do-treino' | 'na-cadeira';
+export type Idioma = 'pt' | 'en' | 'es';
 export type Lugar = 'casa' | 'trabalho' | 'academia';
 
 /** O que a pessoa escolheu; o que falta ainda não foi respondido. */
@@ -38,6 +39,10 @@ export type Preferencias = {
   tempo?: 5 | 10 | 20 | null;
   /** Guarda o histórico de práticas. */
   historico?: boolean;
+  /** Dias por semana que a pessoa quer praticar; null = sem meta. */
+  meta?: number | null;
+  /** Idioma das telas e dos e-mails. */
+  idioma?: Idioma;
   /** Já viu (ou pulou) as perguntas do primeiro acesso. */
   perguntas?: true;
 };

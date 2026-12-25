@@ -17,6 +17,7 @@ export type CodigoErro =
   | 'ultimo_admin'
   | 'limite_sequencias'
   | 'limite_favoritos'
+  | 'limite_anotacoes'
   | 'inexistente'
   | 'desatualizado'
   | 'limite_chamados'

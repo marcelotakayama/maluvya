@@ -287,30 +287,31 @@
       //   "sender_name": "Admin"
       // },
 
-      // Maluvya: e-mail com o código de 8 números em vez de link
+      // Maluvya: e-mail com o código de 8 números em vez de link. O idioma vem dos metadados da conta
+      // (`idioma`, posto no cadastro e pela preferência); sem ele, português.
       "template": {
         "confirmation": {
-          "subject": "Seu código do Maluvya",
+          "subject": "{{ if eq (printf \"%v\" .Data.idioma) \"en\" }}Your Maluvya code{{ else if eq (printf \"%v\" .Data.idioma) \"es\" }}Tu código de Maluvya{{ else }}Seu código do Maluvya{{ end }}",
           "content_path": "./supabase/templates/confirmacao.html",
         },
         // Recuperação e magic link também só com código: os padrões do Auth mandam um link
         // com o token, que vai para o redirect pedido por quem chamou a API.
         "recovery": {
-          "subject": "Seu código para redefinir a senha do Maluvya",
+          "subject": "{{ if eq (printf \"%v\" .Data.idioma) \"en\" }}Your code to reset your Maluvya password{{ else if eq (printf \"%v\" .Data.idioma) \"es\" }}Tu código para restablecer la contraseña de Maluvya{{ else }}Seu código para redefinir a senha do Maluvya{{ end }}",
           "content_path": "./supabase/templates/recuperacao.html",
         },
         "magic_link": {
-          "subject": "Seu código de acesso ao Maluvya",
+          "subject": "{{ if eq (printf \"%v\" .Data.idioma) \"en\" }}Your Maluvya access code{{ else if eq (printf \"%v\" .Data.idioma) \"es\" }}Tu código de acceso a Maluvya{{ else }}Seu código de acesso ao Maluvya{{ end }}",
           "content_path": "./supabase/templates/codigo-acesso.html",
         },
         "email_change": {
-          "subject": "Seu código para trocar o e-mail do Maluvya",
+          "subject": "{{ if eq (printf \"%v\" .Data.idioma) \"en\" }}Your code to change your Maluvya email{{ else if eq (printf \"%v\" .Data.idioma) \"es\" }}Tu código para cambiar el correo de Maluvya{{ else }}Seu código para trocar o e-mail do Maluvya{{ end }}",
           "content_path": "./supabase/templates/troca-email.html",
         },
         // Mesmo assunto e texto da troca de e-mail, de propósito: a API manda este quando o e-mail
         // novo já tem conta, para quem pediu não descobrir isso pela falta do código.
         "reauthentication": {
-          "subject": "Seu código para trocar o e-mail do Maluvya",
+          "subject": "{{ if eq (printf \"%v\" .Data.idioma) \"en\" }}Your code to change your Maluvya email{{ else if eq (printf \"%v\" .Data.idioma) \"es\" }}Tu código para cambiar el correo de Maluvya{{ else }}Seu código para trocar o e-mail do Maluvya{{ end }}",
           "content_path": "./supabase/templates/reautenticacao.html",
         },
       },
@@ -318,12 +319,12 @@
       "notification": {
         "password_changed": {
           "enabled": true,
-          "subject": "A senha do seu Maluvya foi trocada",
+          "subject": "{{ if eq (printf \"%v\" .Data.idioma) \"en\" }}Your Maluvya password was changed{{ else if eq (printf \"%v\" .Data.idioma) \"es\" }}Se cambió la contraseña de tu Maluvya{{ else }}A senha do seu Maluvya foi trocada{{ end }}",
           "content_path": "./supabase/templates/aviso-senha.html",
         },
         "email_changed": {
           "enabled": true,
-          "subject": "O e-mail do seu Maluvya foi trocado",
+          "subject": "{{ if eq (printf \"%v\" .Data.idioma) \"en\" }}Your Maluvya email was changed{{ else if eq (printf \"%v\" .Data.idioma) \"es\" }}Se cambió el correo de tu Maluvya{{ else }}O e-mail do seu Maluvya foi trocado{{ end }}",
           "content_path": "./supabase/templates/aviso-email.html",
         },
       },

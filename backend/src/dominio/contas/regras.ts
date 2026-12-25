@@ -1,13 +1,13 @@
 import { z } from 'zod';
 import { falha, ok } from '../compartilhado/resultado.ts';
-import type { CodigoErro, Consentimento, ErroAuth, ResultadoConta, SituacaoFator, Usuario } from './tipos.ts';
+import type { CodigoErro, Consentimento, ErroAuth, Idioma, ResultadoConta, SituacaoFator, Usuario } from './tipos.ts';
 
 /**
  * Versão vigente dos Termos e da Política de Privacidade (AAAA-MM-DD). Os textos ficam em
  * content/src/legal.ts, e um teste confere que as versões batem. Mudar aqui pede novo aceite.
  */
-export const VERSAO_TERMOS = '2026-12-25';
-export const VERSAO_PRIVACIDADE = '2026-12-25';
+export const VERSAO_TERMOS = '2026-12-26';
+export const VERSAO_PRIVACIDADE = '2026-12-26';
 
 export const DOCUMENTOS_VIGENTES: Consentimento[] = [
   { documento: 'termos', versao: VERSAO_TERMOS },
@@ -50,8 +50,10 @@ const codigoFator = z
 /** Respostas possíveis das preferências. As mesmas de content/src/inicio.ts (um teste confere). */
 export const OBJETIVOS = ['costas', 'quadril', 'pernas', 'pescoco-e-ombros', 'depois-do-treino', 'na-cadeira'] as const;
 export const LUGARES = ['casa', 'trabalho', 'academia'] as const;
+export const IDIOMAS = ['pt', 'en', 'es'] as const;
 export const TEMPOS = [5, 10, 20] as const;
 const OPCAO_INVALIDA = { error: 'Escolha uma das opções.' };
+const idioma = z.enum(IDIOMAS, OPCAO_INVALIDA).optional();
 
 export const esquemas = {
   cadastro: z.object({
@@ -60,6 +62,8 @@ export const esquemas = {
     senha: senhaNova,
     maiorDeIdade: z.literal(true, { error: 'A conta é só para quem tem 18 anos ou mais.' }),
     aceite: z.literal(true, { error: 'Para criar a conta, aceite os Termos e a Política de Privacidade.' }),
+    /** O da tela: o código já chega nele. */
+    idioma,
   }),
   reenviar: z.object({ email }),
   // Quem confirma o código manda a senha (e o nome, vindo do cadastro): a conta confirmada
@@ -87,6 +91,8 @@ export const esquemas = {
     lugar: z.enum(LUGARES, OPCAO_INVALIDA).nullable().optional(),
     tempo: z.literal(TEMPOS, OPCAO_INVALIDA).nullable().optional(),
     historico: z.boolean(OPCAO_INVALIDA).optional(),
+    meta: z.int(OPCAO_INVALIDA).min(1, OPCAO_INVALIDA).max(7, OPCAO_INVALIDA).nullable().optional(),
+    idioma,
     perguntas: z.literal(true, OPCAO_INVALIDA).optional(),
   }),
   aceite: z.object({ aceite: z.literal(true, { error: 'Para continuar, aceite os Termos e a Política de Privacidade.' }) }),
@@ -156,8 +162,9 @@ export const faltaAceite = (aceitos: Consentimento[]): boolean =>
   !DOCUMENTOS_VIGENTES.every((d) => aceitos.some((a) => a.documento === d.documento && a.versao === d.versao));
 
 /** Metadados que o trigger `criar_perfil_no_cadastro` exige para criar o perfil e os consentimentos. */
-export const metadadosDoCadastro = (nomeLimpo: string) => ({
+export const metadadosDoCadastro = (nomeLimpo: string, idioma: Idioma = 'pt') => ({
   nome: nomeLimpo,
+  idioma,
   maior_de_idade: true,
   termos_versao: VERSAO_TERMOS,
   privacidade_versao: VERSAO_PRIVACIDADE,

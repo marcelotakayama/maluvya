@@ -10,7 +10,7 @@ import {
   emAndamento,
   esquemasSuporte,
   impressaoDoTexto,
-  MAX_ABERTOS,
+  maxAbertos,
   MAX_ANEXOS_DIA,
   MAX_FILTROS,
   MAX_MENSAGENS_HORA,
@@ -36,6 +36,10 @@ import type {
 } from './portas.ts';
 
 export type * from './portas.ts';
+
+/** Quem escreve: o papel muda quantos chamados cabem. */
+type DepsPessoa = DepsSuporte & Pick<DepsPapeis, 'papeis'>;
+const papelDe = async (deps: DepsPessoa, usuarioId: string) => (await deps.papeis.papelDe(usuarioId)) ?? 'aluno';
 
 type DepsAdmin = DepsSuporte & DepsPapeis & DepsAuditoria;
 
@@ -126,7 +130,7 @@ async function conferirAnexos(deps: DepsSuporte, usuarioId: string, ids: string[
 }
 
 /** Abre um chamado. Repetir o mesmo pedido (mesmo id) devolve o que já foi aberto. */
-export async function abrirChamado(deps: DepsSuporte, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<ChamadoDaPessoa>> {
+export async function abrirChamado(deps: DepsPessoa, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<ChamadoDaPessoa>> {
   const v = validar(esquemasSuporte.abrir, entrada);
   if (!v.ok) return v;
   const { id, categoria, assunto, descricao, anexos, contexto } = v.valor;
@@ -135,11 +139,12 @@ export async function abrirChamado(deps: DepsSuporte, usuarioId: string, entrada
   const arquivos = await conferirAnexos(deps, usuarioId, anexos);
   if (!arquivos.ok) return arquivos;
   const impressao = await impressaoDoTexto(descricao);
+  const papel = await papelDe(deps, usuarioId);
   const recusa = await deps.suporte.emFila(usuarioId, async (repo) => {
     // O mesmo pedido, repetido em paralelo, espera na fila e encontra o chamado já aberto.
     if (await repo.donoDe(id)) return null;
     const s = await repo.situacao(usuarioId, impressao);
-    const motivo = motivoParaRecusar(s);
+    const motivo = motivoParaRecusar(s, papel);
     if (motivo) return motivo;
     const sinais = sinaisDeAbuso(`${assunto}\n${descricao}`, s);
     await repo.criar({ id, usuarioId, categoria, assunto, contexto, impressao, sinais, suspeito: ehSuspeito(sinais) });
@@ -150,7 +155,7 @@ export async function abrirChamado(deps: DepsSuporte, usuarioId: string, entrada
 }
 
 /** Resposta da pessoa: tira o chamado da espera, ou reabre um resolvido. */
-export async function responderChamado(deps: DepsSuporte, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<ChamadoDaPessoa>> {
+export async function responderChamado(deps: DepsPessoa, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<ChamadoDaPessoa>> {
   const v = validar(esquemasSuporte.responder, entrada);
   if (!v.ok) return v;
   const { id, chamadoId, texto, anexos } = v.valor;
@@ -159,6 +164,7 @@ export async function responderChamado(deps: DepsSuporte, usuarioId: string, ent
   if (atual.mensagens.some((m) => m.id === id)) return daPessoa(deps, usuarioId, chamadoId);
   const arquivos = await conferirAnexos(deps, usuarioId, anexos);
   if (!arquivos.ok) return arquivos;
+  const papel = await papelDe(deps, usuarioId);
   const recusa = await deps.suporte.emFila(usuarioId, async (repo) => {
     // Lido de novo dentro da fila: o atendimento pode ter encerrado enquanto a pessoa escrevia.
     const antes = (await repo.ler(usuarioId, chamadoId))?.status ?? 'encerrado';
@@ -167,7 +173,7 @@ export async function responderChamado(deps: DepsSuporte, usuarioId: string, ent
     const s = await repo.situacao(usuarioId, '');
     if (s.bloqueado) return 'suporte_bloqueado' as const;
     // Reabrir um resolvido conta como mais um em andamento.
-    if (!emAndamento(antes) && s.emAndamento >= MAX_ABERTOS) return 'limite_chamados' as const;
+    if (!emAndamento(antes) && s.emAndamento >= maxAbertos(papel)) return 'limite_chamados' as const;
     if ((await repo.mensagensNaHora(usuarioId)) >= MAX_MENSAGENS_HORA) return 'muitas_tentativas' as const;
     const nova = await repo.acrescentar({ id, chamadoId, autorId: usuarioId, texto, anexos, doAtendimento: false, interna: false });
     if (nova) await repo.alterar(chamadoId, { status, mexeu: true });

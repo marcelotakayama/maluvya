@@ -43,6 +43,7 @@ const STATUS: Record<CodigoErro, number> = {
   ultimo_admin: 409,
   limite_sequencias: 409,
   limite_favoritos: 409,
+  limite_anotacoes: 409,
   inexistente: 404,
   desatualizado: 409,
   limite_chamados: 429,

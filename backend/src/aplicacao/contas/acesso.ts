@@ -33,7 +33,7 @@ export async function cadastrar(deps: DepsContas, entrada: unknown): Promise<Res
     return senhaVazada('senha');
   }
   if (!(await tentar(deps, 'envio', d.email))) return falha({ codigo: 'muitas_tentativas' });
-  const r = await semPressa(deps, () => deps.auth.cadastrar(d.email, d.senha, metadadosDoCadastro(d.nome)));
+  const r = await semPressa(deps, () => deps.auth.cadastrar(d.email, d.senha, metadadosDoCadastro(d.nome, d.idioma)));
   if (r.ok || deveOcultar(r.erro)) return nada;
   const codigo = traduzirErroAuth(r.erro);
   if (codigo === 'falha') console.error('cadastro: falha', r.erro.codigo ?? r.erro.status);

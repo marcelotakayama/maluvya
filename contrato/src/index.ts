@@ -36,6 +36,7 @@
  * Histórico de quem está logado (não grava com a preferência `historico: false`):
  *   GET  /praticas                              -> RespostaPraticas
  *   POST /praticas/registrar  Pratica           -> RespostaPratica
+ *   POST /praticas/avaliar    PedidoAvaliar     -> RespostaOk         ("esta prática ajudou?")
  *   POST /praticas/excluir    PedidoId          -> RespostaOk
  *   POST /praticas/limpar     {}                -> RespostaOk         (apaga todas)
  *
@@ -47,6 +48,10 @@
  * Favoritos de quem está logado (posturas e sequências prontas):
  *   GET  /favoritos                             -> RespostaFavoritos
  *   POST /favoritos/salvar    PedidoFavorito    -> RespostaOk         (marca ou desmarca)
+ *
+ * Anotações nas posturas, de quem está logado:
+ *   GET  /anotacoes                             -> RespostaAnotacoes
+ *   POST /anotacoes/salvar    Anotacao          -> RespostaOk         (texto vazio apaga)
  *
  * Sequências prontas (leitura: todos; envio: professor e admin):
  *   GET  /publicacoes                             -> RespostaProntas       (as que estão no ar)
@@ -79,6 +84,7 @@
  *
  * Administração (só admin; sessão como nas outras rotas; exige as duas etapas):
  *   GET  /admin/resumo                           -> RespostaResumo
+ *   GET  /admin/avaliacoes                       -> RespostaAvaliacoes (só somas)
  *   GET  /admin/usuarios?busca=&pagina=          -> RespostaUsuarios
  *   POST /admin/usuarios/papel  PedidoTrocarPapel -> RespostaPapelTrocado
  *   POST /admin/perfis/ocultar  PedidoOcultarPerfil -> RespostaOk
@@ -93,6 +99,7 @@ export type * from './contas.ts';
 export type * from './admin.ts';
 export type * from './sequencias.ts';
 export type * from './favoritos.ts';
+export type * from './anotacoes.ts';
 export type * from './publicacoes.ts';
 export type * from './suporte.ts';
 export type * from './praticas.ts';

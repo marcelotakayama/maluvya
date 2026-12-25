@@ -1,9 +1,16 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { excluirPratica, lerHistorico, limparHistorico, registrarPratica } from '../../../src/aplicacao/praticas/index.ts';
+import {
+  avaliarPratica,
+  excluirPratica,
+  lerHistorico,
+  limparHistorico,
+  registrarPratica,
+  resumoAvaliacoes,
+} from '../../../src/aplicacao/praticas/index.ts';
 import { MAX_POR_DIA } from '../../../src/dominio/praticas/regras.ts';
 import { pratica } from '../../support/fabrica.ts';
-import { praticasFalsas } from '../../support/fakes.ts';
+import { depsPapeisFalsas, praticasFalsas } from '../../support/fakes.ts';
 
 const EU = 'usuario-1';
 const ok = (valor: unknown) => ({ ok: true, valor });
@@ -36,6 +43,29 @@ describe('registrarPratica/3', () => {
     const r = await registrarPratica({ praticas }, EU, pratica({ dia: '2026-12-25' }), new Date('2027-06-01T12:00:00Z'));
     assert.deepEqual(!r.ok && r.erro.campos, { dia: 'Dia inválido.' });
     assert.deepEqual(praticas.chamadas, []);
+  });
+});
+
+describe('avaliarPratica/3', () => {
+  it('guarda a resposta de uma prática da pessoa', async () => {
+    const p = pratica();
+    const praticas = praticasFalsas([p]);
+    assert.deepEqual(await avaliarPratica({ praticas }, EU, { id: p.id, ajudou: 'sim' }), ok(null));
+    assert.deepEqual(praticas.chamadas, [['avaliar', EU, p.id, 'sim']]);
+  });
+  it('prática que não está no histórico ou resposta inválida: recusa', async () => {
+    const praticas = praticasFalsas();
+    const { id } = pratica();
+    assert.deepEqual(await avaliarPratica({ praticas }, EU, { id, ajudou: 'nao' }), { ok: false, erro: { codigo: 'inexistente' } });
+    assert.equal((await avaliarPratica({ praticas }, EU, { id, ajudou: 'x' })).ok, false);
+  });
+});
+
+describe('resumoAvaliacoes/2', () => {
+  it('só admin lê as somas', async () => {
+    const deps = { praticas: praticasFalsas(), ...depsPapeisFalsas({ adm: 'admin', prof: 'professor' }) };
+    assert.deepEqual(await resumoAvaliacoes(deps, 'adm'), ok({ sim: 2, um_pouco: 1, nao: 0, itens: [] }));
+    assert.deepEqual(await resumoAvaliacoes(deps, 'prof'), { ok: false, erro: { codigo: 'sem_permissao' } });
   });
 });
 

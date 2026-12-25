@@ -82,7 +82,7 @@ const emailNovo = (prefixo: string) => {
 const senha = `Ioga-${crypto.randomUUID()}`;
 
 type Corpo = Record<string, unknown> | null;
-type Opcoes = { origem?: string | null; ip?: string; bearer?: string; jarro?: Jarro | null };
+type Opcoes = { idioma?: string; origem?: string | null; ip?: string; bearer?: string; jarro?: Jarro | null };
 
 /** Cookies de um "navegador". */
 class Jarro {
@@ -106,13 +106,17 @@ async function chamar(rota: string, corpo?: unknown, o: Opcoes = {}) {
   const h: Record<string, string> = { [CABECALHO_IP]: o.ip ?? IP_TESTE };
   if (origem) h.Origin = origem;
   if (corpo !== undefined) h['Content-Type'] = 'application/json';
+  if (o.idioma) h['Accept-Language'] = o.idioma;
   if (o.bearer) h.Authorization = `Bearer ${o.bearer}`;
   if (o.jarro?.mapa.size) h.Cookie = o.jarro.cabecalho();
-  const r = await fetch((/^\/(admin|saude|sequencias|favoritos|publicacoes|suporte|praticas|perfis)/.test(rota) ? RAIZ : API) + rota, {
-    method: corpo === undefined ? 'GET' : 'POST',
-    headers: h,
-    body: corpo === undefined ? undefined : JSON.stringify(corpo),
-  });
+  const r = await fetch(
+    (/^\/(admin|saude|sequencias|favoritos|publicacoes|suporte|praticas|perfis|anotacoes)/.test(rota) ? RAIZ : API) + rota,
+    {
+      method: corpo === undefined ? 'GET' : 'POST',
+      headers: h,
+      body: corpo === undefined ? undefined : JSON.stringify(corpo),
+    },
+  );
   o.jarro?.guardar(r);
   return { status: r.status, corpo: (await r.json().catch(() => null)) as Corpo, r };
 }
@@ -386,6 +390,26 @@ describe('limite de tentativas', () => {
     assert.equal(ultimo, 429);
     assert.equal((await chamar('/cadastro', { email: 'x' }, { origem: null })).status, 400);
   });
+});
+
+describe('idiomas', () => {
+  for (const [idioma, assunto, corpo] of [
+    ['en', 'Your Maluvya code', /code/i],
+    ['es', 'Tu código de Maluvya', /código/i],
+  ] as const) {
+    it(`${idioma}: o e-mail do cadastro e a mensagem de erro saem no idioma da pessoa`, async () => {
+      const e = emailNovo('idioma');
+      const o = { ip: ipAleatorio(), idioma, jarro: new Jarro() };
+      await chamar('/cadastro', { ...cadastro(e), idioma }, o);
+      const texto = (await textoDoEmail(e, assunto)) ?? '';
+      assert.match(texto, corpo);
+      assert.doesNotMatch(texto, /seu|você|https?:|\{\{/i);
+      const curta = await chamar('/cadastro', { ...cadastro(emailNovo('curta')), senha: 'x', idioma }, o);
+      const emPortugues = await chamar('/cadastro', { ...cadastro(emailNovo('curta')), senha: 'x' }, { ...o, idioma: 'pt-BR' });
+      assert.equal(curta.status, 400);
+      assert.notDeepEqual(curta.corpo, emPortugues.corpo);
+    });
+  }
 });
 
 describe('e-mails do Auth', () => {
@@ -864,11 +888,19 @@ describe('preferências, histórico, perfil e link', () => {
     for (let i = 0; i < 2; i++) assert.deepEqual((await chamar('/praticas/registrar', pratica(id), { jarro })).corpo, { guardada: true });
     assert.deepEqual([(await ler()).dias, (await ler()).recentes.length], [[pratica(id).dia], 1]);
     assert.match(JSON.stringify((await chamar('/dados', undefined, { jarro })).corpo), /"praticas":\[\{[^\]]*"Gato"/);
+    assert.equal((await chamar('/praticas/avaliar', { id, ajudou: 'sim' }, { jarro })).status, 200);
+    assert.equal((await chamar('/admin/avaliacoes', undefined, { jarro })).status, 403);
+    assert.equal((await chamar('/anotacoes/salvar', { pose: 'gato', texto: ' Devagar. ' }, { jarro })).status, 200);
+    assert.deepEqual((await chamar('/anotacoes', undefined, { jarro })).corpo, { anotacoes: [{ pose: 'gato', texto: 'Devagar.' }] });
+    assert.equal((await chamar('/anotacoes/salvar', { pose: 'gato', texto: '' }, { jarro })).status, 200);
+    assert.deepEqual((await chamar('/anotacoes', undefined, { jarro })).corpo, { anotacoes: [] });
+    assert.equal((await chamar('/anotacoes')).status, 401);
     assert.equal((await chamar('/praticas/limpar', {}, { jarro })).status, 200);
     const s = await chamar('/preferencias', { historico: false }, { jarro });
     assert.equal((s.corpo?.perfil as { preferencias: { historico?: boolean } }).preferencias.historico, false);
     assert.deepEqual((await chamar('/praticas/registrar', pratica(id), { jarro })).corpo, { guardada: false });
     assert.deepEqual(await ler(), { dias: [], recentes: [] });
+    assert.equal((await chamar('/praticas/avaliar', { id, ajudou: 'sim' }, { jarro })).status, 404);
     assert.equal((await chamar('/praticas')).status, 401);
   });
 

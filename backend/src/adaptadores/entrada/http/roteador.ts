@@ -2,6 +2,7 @@ import { nomeDoErro } from '../../../aplicacao/log.ts';
 import type {
   RespostaSaude,
   RotaAdmin,
+  RotaAnotacoes,
   RotaContas,
   RotaFavoritos,
   RotaPerfis,
@@ -12,6 +13,7 @@ import type {
   RotaSuporte,
 } from '@maluvya/contrato';
 import * as admin from './admin.ts';
+import * as anotacoes from './anotacoes.ts';
 import * as contas from './contas.ts';
 import { redeDoIp } from '../../../dominio/limites/regras.ts';
 import type { Contexto, DepsApi, Modo } from './sessao.ts';
@@ -21,6 +23,7 @@ import * as praticas from './praticas.ts';
 import * as publicacoes from './publicacoes.ts';
 import * as sequencias from './sequencias.ts';
 import * as suporte from './suporte.ts';
+import { idiomaDoPedido, noIdioma } from './idioma.ts';
 import { cabecalhosCors, json } from './resposta.ts';
 
 /** O que a porta HTTP precisa saber (vem da configuração, montada em principal/). */
@@ -55,7 +58,16 @@ async function saude(c: Contexto): Promise<Response> {
 }
 
 export const ROTAS: Record<
-  RotaContas | RotaAdmin | RotaSequencias | RotaPraticas | RotaFavoritos | RotaPublicacoes | RotaPerfis | RotaSuporte | RotaSistema,
+  | RotaContas
+  | RotaAdmin
+  | RotaSequencias
+  | RotaPraticas
+  | RotaFavoritos
+  | RotaAnotacoes
+  | RotaPublicacoes
+  | RotaPerfis
+  | RotaSuporte
+  | RotaSistema,
   Rota
 > = {
   '/saude': { metodo: 'GET', modos: AMBOS, fazer: saude },
@@ -89,6 +101,7 @@ export const ROTAS: Record<
   '/sequencias/compartilhada': { metodo: 'GET', modos: AMBOS, fazer: sequencias.compartilhada },
   '/praticas': { metodo: 'GET', modos: AMBOS, fazer: praticas.listar },
   '/praticas/registrar': { metodo: 'POST', modos: AMBOS, fazer: praticas.registrar },
+  '/praticas/avaliar': { metodo: 'POST', modos: AMBOS, fazer: praticas.avaliar },
   '/praticas/excluir': { metodo: 'POST', modos: AMBOS, fazer: praticas.excluir },
   '/praticas/limpar': { metodo: 'POST', modos: AMBOS, fazer: praticas.limpar },
   '/perfis': { metodo: 'GET', modos: AMBOS, fazer: perfis.ler },
@@ -96,6 +109,8 @@ export const ROTAS: Record<
   '/perfis/salvar': { metodo: 'POST', modos: AMBOS, fazer: perfis.salvar },
   '/favoritos': { metodo: 'GET', modos: AMBOS, fazer: favoritos.listar },
   '/favoritos/salvar': { metodo: 'POST', modos: AMBOS, fazer: favoritos.salvar },
+  '/anotacoes': { metodo: 'GET', modos: AMBOS, fazer: anotacoes.listar },
+  '/anotacoes/salvar': { metodo: 'POST', modos: AMBOS, fazer: anotacoes.salvar },
   '/publicacoes': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.prontas },
   '/publicacoes/minhas': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.minhas },
   '/publicacoes/enviar': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.enviar },
@@ -112,6 +127,7 @@ export const ROTAS: Record<
   '/admin/usuarios/papel': { metodo: 'POST', modos: AMBOS, fazer: admin.trocarPapel },
   '/admin/perfis/ocultar': { metodo: 'POST', modos: AMBOS, fazer: perfis.ocultar },
   '/admin/pendencias': { metodo: 'GET', modos: AMBOS, fazer: admin.pendencias },
+  '/admin/avaliacoes': { metodo: 'GET', modos: AMBOS, fazer: praticas.avaliacoes },
   '/admin/publicacoes': { metodo: 'GET', modos: AMBOS, fazer: publicacoes.revisao },
   '/admin/publicacoes/decidir': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.decidir },
   '/admin/publicacoes/retirar': { metodo: 'POST', modos: AMBOS, fazer: publicacoes.retirar },
@@ -143,7 +159,8 @@ export function criarRoteador(deps: DepsApi, config: ConfigHttp): (req: Request)
     const origem = req.headers.get('origin');
     const permitida = origem !== null && config.origens.includes(origem);
     const cors = cabecalhosCors(origem, config.origens);
-    const responder = (status: number, corpo: unknown, cookies: string[] = []) => json(status, corpo, cors, cookies);
+    const idioma = idiomaDoPedido(req);
+    const responder = (status: number, corpo: unknown, cookies: string[] = []) => json(status, noIdioma(corpo, idioma), cors, cookies);
 
     if (req.method === 'OPTIONS') return new Response(null, { status: permitida ? 204 : 403, headers: cors });
 

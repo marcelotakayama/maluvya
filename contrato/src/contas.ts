@@ -23,7 +23,7 @@ export type RotaContas =
   | '/contas/dados'
   | '/contas/excluir';
 
-export type PedidoCadastro = { nome: string; email: string; senha: string; maiorDeIdade: boolean; aceite: boolean };
+export type PedidoCadastro = { nome: string; email: string; senha: string; maiorDeIdade: boolean; aceite: boolean; idioma?: Idioma };
 
 export type PedidoReenviar = { email: string };
 
@@ -48,6 +48,7 @@ export type PedidoConfirmarEmail = { novoEmail: string; codigoAtual: string; cod
 export type PedidoPerfil = { nome: string };
 
 export type Objetivo = 'costas' | 'quadril' | 'pernas' | 'pescoco-e-ombros' | 'depois-do-treino' | 'na-cadeira';
+export type Idioma = 'pt' | 'en' | 'es';
 export type Lugar = 'casa' | 'trabalho' | 'academia';
 
 /** Tudo opcional: o que falta ainda não foi respondido. */
@@ -60,6 +61,10 @@ export type Preferencias = {
   tempo?: 5 | 10 | 20 | null;
   /** `false` para de guardar o histórico de práticas. Sem resposta, ele é guardado. */
   historico?: boolean;
+  /** Dias por semana que a pessoa quer praticar (1 a 7); null = sem meta. */
+  meta?: number | null;
+  /** Idioma das telas e dos e-mails. */
+  idioma?: Idioma;
   /** Já viu (ou pulou) as perguntas do primeiro acesso. */
   perguntas?: true;
 };

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { Falha } from '../compartilhado/erros.ts';
 import { hashHex } from '../compartilhado/cripto.ts';
+import { temPapel, type Papel } from '../papeis/regras.ts';
 
 export const CATEGORIAS = ['erro', 'duvida', 'sugestao', 'conta', 'conteudo', 'contato'] as const;
 export const STATUS_CHAMADO = ['aberto', 'em_atendimento', 'aguardando', 'resolvido', 'encerrado', 'spam'] as const;
@@ -16,6 +17,8 @@ export type Prioridade = (typeof PRIORIDADES)[number];
 export const MAX_ABERTOS = 5;
 /** Chamados novos por pessoa em 24 horas. */
 export const MAX_POR_DIA = 5;
+/** Os dois limites acima para professor e admin, que relatam ajustes nas posturas. */
+export const MAX_DA_EQUIPE = 30;
 /** Mensagens da pessoa por hora, somando todos os chamados. */
 export const MAX_MENSAGENS_HORA = 20;
 /** Arquivos enviados por pessoa em 24 horas. */
@@ -211,11 +214,14 @@ export type Situacao = {
   horasDeConta: number;
 };
 
+export const maxAbertos = (papel: Papel): number => (temPapel(papel, 'professor') ? MAX_DA_EQUIPE : MAX_ABERTOS);
+const maxPorDia = (papel: Papel): number => (temPapel(papel, 'professor') ? MAX_DA_EQUIPE : MAX_POR_DIA);
+
 /** Motivo para recusar um chamado novo, ou null se pode seguir. */
-export function motivoParaRecusar(s: Situacao): Falha | null {
+export function motivoParaRecusar(s: Situacao, papel: Papel): Falha | null {
   if (s.bloqueado) return { codigo: 'suporte_bloqueado' };
   if (s.repetido) return { codigo: 'chamado_repetido' };
-  if (s.emAndamento >= MAX_ABERTOS || s.ultimas24h >= MAX_POR_DIA) return { codigo: 'limite_chamados' };
+  if (s.emAndamento >= maxAbertos(papel) || s.ultimas24h >= maxPorDia(papel)) return { codigo: 'limite_chamados' };
   return null;
 }
 

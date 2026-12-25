@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="{{ if eq (printf "%v" .Data.idioma) "en" }}en{{ else if eq (printf "%v" .Data.idioma) "es" }}es{{ else }}pt-BR{{ end }}">
   <body style="margin:0;padding:24px;background:#F2F4FA;font-family:Arial,Helvetica,sans-serif;color:#2A1A22">
     <div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:2px solid #2A1A22;border-radius:16px;padding:28px">
       <h1 style="margin:0 0 12px;font-size:24px">Maluvya</h1>
-      <p style="font-size:16px;line-height:24px;margin:0 0 20px">A senha da sua conta no Maluvya foi definida ou trocada.</p>
-      <p style="font-size:14px;line-height:21px;color:#5E4752;margin:0">Se foi você, está tudo certo. Se não foi, abra o Maluvya e use "Esqueci minha senha" agora mesmo.</p>
+      <p style="font-size:16px;line-height:24px;margin:0 0 20px">{{ if eq (printf "%v" .Data.idioma) "en" }}The password of your Maluvya account was set or changed.{{ else if eq (printf "%v" .Data.idioma) "es" }}Se definió o cambió la contraseña de tu cuenta en Maluvya.{{ else }}A senha da sua conta no Maluvya foi definida ou trocada.{{ end }}</p>
+      <p style="font-size:14px;line-height:21px;color:#5E4752;margin:0">{{ if eq (printf "%v" .Data.idioma) "en" }}If it was you, all is well. If not, open Maluvya and use "I forgot my password" right now.{{ else if eq (printf "%v" .Data.idioma) "es" }}Si fuiste tú, todo está bien. Si no, abre Maluvya y usa "Olvidé mi contraseña" ahora mismo.{{ else }}Se foi você, está tudo certo. Se não foi, abra o Maluvya e use "Esqueci minha senha" agora mesmo.{{ end }}</p>
     </div>
   </body>
 </html>

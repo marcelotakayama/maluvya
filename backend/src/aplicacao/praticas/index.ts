@@ -1,11 +1,12 @@
 import type { ResultadoRegra } from '../../dominio/compartilhado/erros.ts';
-import { ok } from '../../dominio/compartilhado/resultado.ts';
+import { falha, ok } from '../../dominio/compartilhado/resultado.ts';
 import { validar } from '../../dominio/contas/regras.ts';
-import { esquemasPraticas, MAX_POR_DIA, RECENTES, type Pratica } from '../../dominio/praticas/regras.ts';
+import { esquemasPraticas, MAX_POR_DIA, RECENTES, type Pratica, type ResumoAvaliacoes } from '../../dominio/praticas/regras.ts';
+import { exigirPapel, type DepsPapeis } from '../papeis/index.ts';
 import type { DepsPraticas } from './portas.ts';
 
 export type * from './portas.ts';
-export type { Pratica } from '../../dominio/praticas/regras.ts';
+export type { Ajudou, Pratica, ResumoAvaliacoes } from '../../dominio/praticas/regras.ts';
 
 export type Historico = { dias: string[]; recentes: Pratica[] };
 
@@ -31,6 +32,20 @@ export async function registrarPratica(
     await repo.guardar(usuarioId, v.valor);
     return ok(true);
   });
+}
+
+/** "Esta prática ajudou?": uma resposta por prática, que a pessoa pode trocar. */
+export async function avaliarPratica(deps: DepsPraticas, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<null>> {
+  const v = validar(esquemasPraticas.avaliar, entrada);
+  if (!v.ok) return v;
+  const achou = await deps.praticas.avaliar(usuarioId, v.valor.id, v.valor.ajudou);
+  return achou ? ok(null) : falha({ codigo: 'inexistente' });
+}
+
+/** O que as pessoas responderam, somado, sem dizer quem. Só admin. */
+export async function resumoAvaliacoes(deps: DepsPraticas & DepsPapeis, atorId: string): Promise<ResultadoRegra<ResumoAvaliacoes>> {
+  const g = await exigirPapel(deps, atorId, 'admin');
+  return g.ok ? ok(await deps.praticas.resumoAvaliacoes()) : g;
 }
 
 export async function excluirPratica(deps: DepsPraticas, usuarioId: string, entrada: unknown): Promise<ResultadoRegra<null>> {

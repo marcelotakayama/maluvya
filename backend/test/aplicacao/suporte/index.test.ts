@@ -121,6 +121,12 @@ describe('abrirChamado/3', () => {
     assert.equal(codigo(await s.abrirChamado(d, EU, pedidoChamado())), 'limite_chamados');
     assert.deepEqual(chamou(d, 'criar'), []);
   });
+  it('o limite de professor e admin é maior; conta sem papel vale como aluno', async () => {
+    const cheio = { situacao: async () => situacao({ emAndamento: 5 }) };
+    assert.equal(codigo(await s.abrirChamado(deps(cheio), 'adm', pedidoChamado())), 'ok');
+    const semPapel = { ...deps(cheio), papeis: papeisFalsos({}, { papelDe: async () => null }) };
+    assert.equal(codigo(await s.abrirChamado(semPapel, EU, pedidoChamado())), 'limite_chamados');
+  });
   it('com cara de abuso, entra marcado', async () => {
     const d = deps({ situacao: async () => situacao({ iguaisDeOutros: 3 }) });
     assert.equal(codigo(await s.abrirChamado(d, EU, pedidoChamado())), 'ok');
