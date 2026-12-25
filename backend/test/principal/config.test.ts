@@ -17,11 +17,14 @@ describe('lerConfig/1', () => {
       dbCa: undefined,
       origens: ['http://localhost:8081'],
       caminhoCookie: '/',
+      cookieHost: false,
       cabecalhoIp: CABECALHO_IP_REMOTO,
       limiteIp: 60,
       alertaUrl: undefined,
       limiteGeral: 300,
       limiteEmail: 5,
+      limiteConta: 50,
+      tempoDeEnvio: 1500,
       janelaLimite: 900,
     });
   });
@@ -80,7 +83,7 @@ describe('lerConfig/1 · produção', () => {
 
   it('sobe com tudo no lugar, e o certificado de uma linha volta a ter quebras', () => {
     const c = lerConfig(producao);
-    assert.deepEqual([c.chaveSecreta, c.dbCa], ['sb_secret_teste', 'linha1\nlinha2']);
+    assert.deepEqual([c.chaveSecreta, c.dbCa, c.cookieHost], ['sb_secret_teste', 'linha1\nlinha2', true]);
   });
 
   for (const [nome, valor] of [
@@ -93,6 +96,7 @@ describe('lerConfig/1 · produção', () => {
     ['SUPABASE_SECRET_KEY', 'sb_publishable_x'],
     ['MALUVYA_CABECALHO_IP', undefined],
     ['MALUVYA_DB_CA', undefined],
+    ['MALUVYA_CAMINHO_COOKIE', '/api'],
   ] as const) {
     it(`não sobe com ${nome} = ${valor ?? 'ausente'}`, () => {
       assert.throws(() => lerConfig({ ...producao, [nome]: valor }), new RegExp(nome));

@@ -99,6 +99,7 @@ export function criarAuthGotrue({ url, chave, fetch, ip }: Opcoes): PortaAuth {
   return {
     cadastrar: (email, password, data) => vazio('/signup', { metodo: 'POST', corpo: { email, password, data } }),
     reenviarCodigo: (email) => vazio('/resend', { metodo: 'POST', corpo: { type: 'signup', email } }),
+    enviarCodigoAcesso: (email) => vazio('/otp', { metodo: 'POST', corpo: { email, create_user: false } }),
     verificarCodigo: (email, token) => comSessao('/verify', { type: 'email' satisfies TipoCodigo, email, token }),
     recuperarSenha: (email) => vazio('/recover', { metodo: 'POST', corpo: { email } }),
     verificarRecuperacao: (email, token) => comSessao('/verify', { type: 'recovery' satisfies TipoCodigo, email, token }),

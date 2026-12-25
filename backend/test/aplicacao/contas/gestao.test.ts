@@ -81,6 +81,23 @@ describe('trocarEmail/3', () => {
     assert.deepEqual(await contas.trocarEmail(deps, usuario(), entrada), ok(null));
     assert.ok(metodos(deps.auth.chamadas).includes('enviarCodigoIsca'));
   });
+  it('pedir de novo em seguida dá a mesma resposta para e-mail livre ou ocupado', async () => {
+    for (const pedirTrocaEmail of [async () => ok(null), async () => falha({ codigo: 'email_exists', status: 422 })]) {
+      const deps = depsFalsas({ auth: authFalso({ pedirTrocaEmail }) });
+      await contas.trocarEmail(deps, usuario(), entrada);
+      const antes = deps.auth.chamadas.length;
+      const r = await contas.trocarEmail(deps, usuario(), { ...entrada, novoEmail: 'outro@example.com' });
+      assert.deepEqual(r, falha({ codigo: 'muitas_tentativas' }));
+      assert.deepEqual(metodos(deps.auth.chamadas.slice(antes)), ['entrarComSenha', 'encerrarSessoes']);
+    }
+  });
+  it('acertar a senha não devolve tentativas do código', async () => {
+    const deps = depsFalsas();
+    const chave = `codigo:${usuario().email}|10.0.0.1`;
+    deps.limites.contagem.set(chave, 4);
+    await contas.trocarEmail(deps, usuario(), entrada);
+    assert.equal(deps.limites.contagem.get(chave), 4);
+  });
   it('o próprio e-mail ou um inválido são recusados no campo, sem gastar tentativa', async () => {
     const deps = depsFalsas();
     for (const novoEmail of [usuario().email.toUpperCase(), 'x']) {
@@ -113,7 +130,7 @@ describe('trocarEmail/3', () => {
 });
 
 describe('confirmarEmail/3', () => {
-  const entrada = { novoEmail: 'nova@example.com', codigoAtual: '111111', codigoNovo: '222222' };
+  const entrada = { novoEmail: 'nova@example.com', codigoAtual: '11111111', codigoNovo: '22222222' };
   const errado = async () => falha({ codigo: 'otp_expired', status: 403 });
   const com = (atual: ReturnType<typeof authFalso>['confirmarTrocaEmail'], novo: ReturnType<typeof authFalso>['confirmarTrocaEmail']) =>
     depsFalsas({ auth: authFalso({ confirmarTrocaEmail: (email, codigo) => (email === usuario().email ? atual : novo)(email, codigo) }) });
@@ -126,8 +143,8 @@ describe('confirmarEmail/3', () => {
     );
     assert.deepEqual(await contas.confirmarEmail(deps, usuario(), entrada), ok({ sessao: s, perfil: perfil(), aceitePendente: false }));
     assert.deepEqual(deps.auth.chamadas, [
-      ['confirmarTrocaEmail', usuario().email, '111111'],
-      ['confirmarTrocaEmail', 'nova@example.com', '222222'],
+      ['confirmarTrocaEmail', usuario().email, '11111111'],
+      ['confirmarTrocaEmail', 'nova@example.com', '22222222'],
       ['encerrarSessoes', s.acesso, 'others'],
     ]);
     assert.equal(deps.limites.contagem.size, 0);
@@ -164,7 +181,7 @@ describe('confirmarEmail/3', () => {
     ] as const) {
       const deps = com(a, n);
       assert.deepEqual(await contas.confirmarEmail(deps, usuario(), entrada), falha({ codigo: 'codigo_invalido' }));
-      assert.equal(deps.limites.contagem.get(`email:${usuario().email}`), 1);
+      assert.equal(deps.limites.contagem.get(`codigo:${usuario().email}|10.0.0.1`), 1);
     }
   });
   it('códigos da troca de outra conta não valem', async () => {

@@ -2,7 +2,18 @@ import { nomeDoErro } from '../log.ts';
 import { falha, ok } from '../../dominio/compartilhado/resultado.ts';
 import { authIndisponivel, deveOcultar, esquemas, metadadosDoCadastro, traduzirErroAuth, validar } from '../../dominio/contas/regras.ts';
 import type { ResultadoConta, Sessao, Usuario } from '../../dominio/contas/tipos.ts';
-import { completarFator, definirSenhaComCodigo, falhaDoCodigo, logada, nada, senhaVazada, type ContaLogada } from './comum.ts';
+import {
+  acertou,
+  completarFator,
+  definirSenhaComCodigo,
+  falhaDoCodigo,
+  logada,
+  nada,
+  semPressa,
+  senhaVazada,
+  tentar,
+  type ContaLogada,
+} from './comum.ts';
 import type { DepsContas } from './portas.ts';
 
 // Entrar no app: cadastro, código, login, sessão e recuperação de senha.
@@ -21,7 +32,8 @@ export async function cadastrar(deps: DepsContas, entrada: unknown): Promise<Res
   if (await deps.senhas.vazada(d.senha)) {
     return senhaVazada('senha');
   }
-  const r = await deps.auth.cadastrar(d.email, d.senha, metadadosDoCadastro(d.nome));
+  if (!(await tentar(deps, 'envio', d.email))) return falha({ codigo: 'muitas_tentativas' });
+  const r = await semPressa(deps, () => deps.auth.cadastrar(d.email, d.senha, metadadosDoCadastro(d.nome)));
   if (r.ok || deveOcultar(r.erro)) return nada;
   const codigo = traduzirErroAuth(r.erro);
   if (codigo === 'falha') console.error('cadastro: falha', r.erro.codigo ?? r.erro.status);
@@ -32,7 +44,8 @@ export async function cadastrar(deps: DepsContas, entrada: unknown): Promise<Res
 export async function reenviar(deps: DepsContas, entrada: unknown): Promise<ResultadoConta<null>> {
   const v = validar(esquemas.reenviar, entrada);
   if (!v.ok) return v;
-  const r = await deps.auth.reenviarCodigo(v.valor.email);
+  if (!(await tentar(deps, 'envio', v.valor.email))) return falha({ codigo: 'muitas_tentativas' });
+  const r = await semPressa(deps, () => deps.auth.reenviarCodigo(v.valor.email));
   if (!r.ok && !deveOcultar(r.erro) && traduzirErroAuth(r.erro) === 'muitas_tentativas') {
     return falha({ codigo: 'muitas_tentativas' });
   }
@@ -47,15 +60,22 @@ export async function verificar(deps: DepsContas, entrada: unknown): Promise<Res
   const v = validar(esquemas.verificar, entrada);
   if (!v.ok) return v;
   const d = v.valor;
-  if (!(await deps.limites.consumir('email', d.email, deps.limiteEmail))) return falha({ codigo: 'muitas_tentativas' });
+  if (!(await tentar(deps, 'codigo', d.email))) return falha({ codigo: 'muitas_tentativas' });
 
   const r = await deps.auth.verificarCodigo(d.email, d.codigo);
   if (!r.ok) return falhaDoCodigo(r.erro);
-  await deps.limites.limpar('email', d.email);
   const sessao = r.valor;
+  if (sessao.usuario.fatorId) {
+    // O Auth aceita aqui também o código de recuperação. Conta com duas etapas só troca a senha por
+    // `redefinir`, que pede o código do aplicativo.
+    await deps.auth.encerrarSessoes(sessao.acesso, 'local');
+    return falha({ codigo: 'codigo_invalido' });
+  }
+  await acertou(deps, 'codigo', d.email);
 
-  const senha = await definirSenhaComCodigo(deps, sessao, d.senha, 'verificar');
+  const senha = await definirSenhaComCodigo(deps, sessao, d.senha, 'verificar', true);
   if (!senha.ok) return senha;
+  await acertou(deps, 'email', d.email);
 
   if (d.nome) {
     try {
@@ -72,16 +92,16 @@ export async function entrar(deps: DepsContas, entrada: unknown): Promise<Result
   const v = validar(esquemas.entrar, entrada);
   if (!v.ok) return v;
   const d = v.valor;
-  if (!(await deps.limites.consumir('email', d.email, deps.limiteEmail))) return falha({ codigo: 'muitas_tentativas' });
+  if (!(await tentar(deps, 'email', d.email))) return falha({ codigo: 'muitas_tentativas' });
 
   const r = await deps.auth.entrarComSenha(d.email, d.senha);
   if (!r.ok) {
     const codigo = traduzirErroAuth(r.erro);
     // Senha certa de conta ainda não confirmada não é tentativa errada.
-    if (codigo === 'email_nao_confirmado') await deps.limites.limpar('email', d.email);
+    if (codigo === 'email_nao_confirmado') await acertou(deps, 'email', d.email);
     return falha({ codigo });
   }
-  await deps.limites.limpar('email', d.email);
+  await acertou(deps, 'email', d.email);
   return ok(await logada(deps, r.valor));
 }
 
@@ -121,13 +141,18 @@ export async function renovar(deps: DepsContas, entrada: unknown): Promise<Resul
 }
 
 /**
- * Encerra esta sessão no servidor do Auth (o token de renovação deixa de valer).
+ * Encerra esta sessão no servidor do Auth (o token de renovação deixa de valer). O Auth recusa o
+ * token de acesso vencido, então quem o tem assim manda também o de renovação e a sessão renova antes.
  * Sempre dá certo para quem sai: o cliente apaga os tokens de qualquer jeito, e uma
  * falha ao revogar só fica no log (401/403 = a sessão já não valia).
  */
-export async function sair(deps: DepsContas, acesso: string | null): Promise<ResultadoConta<null>> {
-  if (!acesso) return nada;
-  const r = await deps.auth.encerrarSessoes(acesso, 'local');
+export async function sair(deps: DepsContas, tokens: { acesso?: string | null; renovacao?: string | null }): Promise<ResultadoConta<null>> {
+  const atual = await sessaoAtual(deps, tokens);
+  if (!atual.ok) {
+    if (atual.erro.codigo === 'falha') console.error('sair: Auth fora do ar, sessão não revogada');
+    return nada;
+  }
+  const r = await deps.auth.encerrarSessoes(atual.valor.acesso, 'local');
   if (!r.ok && r.erro.status !== 401 && r.erro.status !== 403) console.error('sair: falha ao revogar', r.erro.status);
   return nada;
 }
@@ -140,7 +165,8 @@ export async function sair(deps: DepsContas, acesso: string | null): Promise<Res
 export async function recuperar(deps: DepsContas, entrada: unknown): Promise<ResultadoConta<null>> {
   const v = validar(esquemas.recuperar, entrada);
   if (!v.ok) return v;
-  const r = await deps.auth.recuperarSenha(v.valor.email);
+  if (!(await tentar(deps, 'envio', v.valor.email))) return falha({ codigo: 'muitas_tentativas' });
+  const r = await semPressa(deps, () => deps.auth.recuperarSenha(v.valor.email));
   if (r.ok || deveOcultar(r.erro)) return nada;
   if (traduzirErroAuth(r.erro) === 'muitas_tentativas') return falha({ codigo: 'muitas_tentativas' });
   console.error('recuperar: falha', r.erro.codigo ?? r.erro.status);
@@ -154,17 +180,17 @@ export async function redefinir(deps: DepsContas, entrada: unknown): Promise<Res
   const d = v.valor;
   // Antes de gastar o código, que só vale uma vez.
   if (await deps.senhas.vazada(d.senha)) return senhaVazada('senha');
-  if (!(await deps.limites.consumir('recuperacao', d.email, deps.limiteEmail))) return falha({ codigo: 'muitas_tentativas' });
+  if (!(await tentar(deps, 'recuperacao', d.email))) return falha({ codigo: 'muitas_tentativas' });
 
   const r = await deps.auth.verificarRecuperacao(d.email, d.codigo);
   if (!r.ok) return falhaDoCodigo(r.erro);
-  await deps.limites.limpar('recuperacao', d.email);
+  await acertou(deps, 'recuperacao', d.email);
 
   // Quem só tem o e-mail da pessoa não passa por cima da verificação em duas etapas.
   const s = await completarFator(deps, r.valor, d.codigoFator);
   if (!s.ok) return s;
   const senha = await definirSenhaComCodigo(deps, s.valor, d.senha, 'redefinir');
   if (!senha.ok) return senha;
-  await deps.limites.limpar('email', d.email);
+  await acertou(deps, 'email', d.email);
   return ok(await logada(deps, s.valor));
 }

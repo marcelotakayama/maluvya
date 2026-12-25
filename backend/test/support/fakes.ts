@@ -1,5 +1,5 @@
 // Dublês das dependências dos contextos. Cada um grava as chamadas para o teste conferir.
-import type { DepsApi } from '../../src/adaptadores/entrada/http/sessao.ts';
+import type { DepsPedido } from '../../src/adaptadores/entrada/http/sessao.ts';
 import type { Auditoria } from '../../src/aplicacao/auditoria/portas.ts';
 import type { Limites, TipoLimite } from '../../src/aplicacao/limites/index.ts';
 import type { DepsContas, PortaAuth, RepoPerfis, VerificadorSenha } from '../../src/aplicacao/contas/index.ts';
@@ -43,7 +43,9 @@ export function authFalso(sobre: Partial<PortaAuth> = {}): PortaAuth & { chamada
   const padrao: PortaAuth = {
     cadastrar: async () => ok(null),
     reenviarCodigo: async () => ok(null),
-    verificarCodigo: async () => ok(sessao()),
+    enviarCodigoAcesso: async () => ok(null),
+    // Quem confirma o cadastro ainda não tem autenticador.
+    verificarCodigo: async () => ok(sessao({ usuario: usuario({ fatorId: null, forte: false }) })),
     recuperarSenha: async () => ok(null),
     verificarRecuperacao: async () => ok(sessao()),
     pedirTrocaEmail: async () => ok(null),
@@ -236,7 +238,7 @@ export type DepsFalsas = DepsContas & {
   limites: ReturnType<typeof limitesFalsos>;
 };
 
-export function depsFalsas(sobre: Partial<DepsApi> = {}): DepsFalsas {
+export function depsFalsas(sobre: Partial<DepsPedido> = {}): DepsFalsas {
   return {
     bancoNoAr: async () => true,
     cabeNoLimiteGeral: () => true,
@@ -251,7 +253,10 @@ export function depsFalsas(sobre: Partial<DepsApi> = {}): DepsFalsas {
     perfis: perfisFalsos(),
     limites: limitesFalsos(),
     senhas: senhasFalsas(),
+    ip: '10.0.0.1',
     limiteEmail: 5,
+    limiteConta: 50,
+    tempoDeEnvio: 0,
     ...sobre,
   } as DepsFalsas;
 }

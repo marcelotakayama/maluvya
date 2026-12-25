@@ -11,6 +11,7 @@ import type {
 } from '@maluvya/contrato';
 import * as admin from './admin.ts';
 import * as contas from './contas.ts';
+import { redeDoIp } from '../../../dominio/limites/regras.ts';
 import type { Contexto, DepsApi, Modo } from './sessao.ts';
 import * as favoritos from './favoritos.ts';
 import * as publicacoes from './publicacoes.ts';
@@ -24,6 +25,8 @@ export type ConfigHttp = {
   origens: string[];
   /** Caminho dos cookies de sessão. */
   caminhoCookie: string;
+  /** Cookies com o prefixo `__Host-` (produção). */
+  cookieHost: boolean;
   /** Pedidos por IP, por janela, nas rotas que falam com o Auth sem sessão. */
   limiteIp: number;
   /** Cabeçalho confiável com o IP do cliente (posto pelo servidor ou pela hospedagem). */
@@ -67,6 +70,7 @@ export const ROTAS: Record<RotaContas | RotaAdmin | RotaSequencias | RotaFavorit
   '/contas/dados': { metodo: 'GET', modos: AMBOS, fazer: contas.dados },
   '/contas/excluir': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.excluirConta },
   // Verificação em duas etapas.
+  '/contas/duas-etapas/codigo': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.codigoDuasEtapas },
   '/contas/duas-etapas/iniciar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.iniciarDuasEtapas },
   '/contas/duas-etapas/confirmar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.confirmarDuasEtapas },
   '/contas/duas-etapas/desativar': { metodo: 'POST', modos: AMBOS, limitada: true, fazer: contas.desativarDuasEtapas },
@@ -136,16 +140,17 @@ export function criarRoteador(deps: DepsApi, config: ConfigHttp): (req: Request)
 
     try {
       const ip = ipDoCliente(req, config.cabecalhoIp);
+      const rede = redeDoIp(ip);
       // A hospedagem confere /saude o tempo todo, e responder 429 ali tiraria o serviço do ar.
-      if (rota !== ROTAS['/saude'] && !deps.cabeNoLimiteGeral(ip)) return responder(429, { erro: 'muitas_tentativas' });
-      if (rota.limitada && !(await deps.limites.consumir('ip', ip, config.limiteIp))) {
+      if (rota !== ROTAS['/saude'] && !deps.cabeNoLimiteGeral(rede)) return responder(429, { erro: 'muitas_tentativas' });
+      if (rota.limitada && !(await deps.limites.consumir('ip', rede, config.limiteIp))) {
         return responder(429, { erro: 'muitas_tentativas' });
       }
       return await rota.fazer({
         req,
         modo,
-        deps: deps.authDoIp ? { ...deps, auth: deps.authDoIp(ip) } : deps,
-        caminhoCookie: config.caminhoCookie,
+        deps: { ...deps, ip: rede, ...(deps.authDoIp && { auth: deps.authDoIp(ip) }) },
+        cookies: { caminho: config.caminhoCookie, host: config.cookieHost },
         responder,
       });
     } catch (e) {

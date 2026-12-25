@@ -81,16 +81,16 @@ describe('validar/2 · cadastro', () => {
 });
 
 describe('validar/2 · verificar', () => {
-  const base = { email: 'ana@example.com', codigo: '123456', senha: 'qualquer' };
+  const base = { email: 'ana@example.com', codigo: '12345678', senha: 'qualquer' };
 
-  it('aceita código de 6 números, com espaços nas pontas', () => {
-    const r = validar(esquemas.verificar, { ...base, codigo: ' 123456 ' });
-    assert.ok(r.ok && r.valor.codigo === '123456');
+  it('aceita código de 8 números, com espaços nas pontas', () => {
+    const r = validar(esquemas.verificar, { ...base, codigo: ' 12345678 ' });
+    assert.ok(r.ok && r.valor.codigo === '12345678');
   });
 
-  it('recusa código que não tem exatamente 6 números', () => {
-    for (const codigo of ['12345', '1234567', '12345a']) {
-      assert.equal(camposDe(esquemas.verificar, { ...base, codigo })?.codigo, 'O código tem 6 números.', codigo);
+  it('recusa código que não tem exatamente 8 números', () => {
+    for (const codigo of ['12345', '123456787', '12345a']) {
+      assert.equal(camposDe(esquemas.verificar, { ...base, codigo })?.codigo, 'O código tem 8 números.', codigo);
     }
   });
 
