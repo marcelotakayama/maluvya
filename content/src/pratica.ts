@@ -1,11 +1,16 @@
+import type { Pose } from './schema.ts';
+
 /**
  * Sequências e prática guiada: contas de tempo e o relógio da prática. Tudo puro: quem chama
  * passa a hora (`agora`, em ms, de um relógio que só anda para a frente), então um atraso do
  * aparelho não atrasa a prática, e os testes não precisam esperar.
  */
 
-/** Tempos em segundos. `duracao` null = sem tempo: a pessoa avança sozinha. */
-export type ItemPratica = { pose: string; duracao: number | null };
+/**
+ * Tempos em segundos. `duracao` null = sem tempo: a pessoa avança sozinha. `lados`: a postura é
+ * feita dos dois lados, com o tempo inteiro em cada um.
+ */
+export type ItemPratica = { pose: string; duracao: number | null; lados?: boolean };
 
 /** Mesmos limites da API (backend/src/dominio/sequencias/regras.ts), para os botões pararem neles. */
 export const TEMPO_MIN = 5;
@@ -29,6 +34,12 @@ export function tempoComum(itens: readonly ItemPratica[]): number | null | 'vari
   return itens.every((i) => i.duracao === primeiro) ? primeiro : 'varia';
 }
 
+/** A postura pede para repetir do outro lado? O passo a passo diz ("troque de lado"). */
+export const trocaDeLado = (pose: Pick<Pose, 'passos'>): boolean => pose.passos.some((p) => /\btroque\b/i.test(p));
+
+/** Quanto a postura leva, com os dois lados e a troca entre eles; null = sem tempo. */
+export const tempoDoItem = ({ duracao, lados }: ItemPratica): number | null => (duracao === null || !lados ? duracao : duracao * 2 + TROCA);
+
 /** Leva o item da posição `de` para a posição `para`. */
 export function moverItem<T>(lista: readonly T[], de: number, para: number): T[] {
   const nova = [...lista];
@@ -41,8 +52,9 @@ export function moverItem<T>(lista: readonly T[], de: number, para: number): T[]
 export function duracaoPrevista(itens: readonly ItemPratica[], descanso: number | null): number | null {
   let total = Math.max(0, itens.length - 1) * (descanso ?? 0);
   for (const i of itens) {
-    if (i.duracao === null) return null;
-    total += i.duracao;
+    const tempo = tempoDoItem(i);
+    if (tempo === null) return null;
+    total += tempo;
   }
   return total;
 }
@@ -77,8 +89,11 @@ export function resumoDaSequencia(itens: readonly ItemPratica[], descanso: numbe
 // Prática
 // ---------------------------------------------------------------------------
 
-/** `indice`: a postura da etapa; no preparo e no descanso, a que vem a seguir. */
-export type Etapa = { tipo: 'preparo' | 'postura' | 'descanso'; indice: number; duracao: number | null };
+/**
+ * `indice`: a postura da etapa; no preparo e no descanso, a que vem a seguir. `lado`: qual dos
+ * dois lados, na postura que tem os dois. `troca`: os segundos para mudar de um lado para o outro.
+ */
+export type Etapa = { tipo: 'preparo' | 'postura' | 'troca' | 'descanso'; indice: number; duracao: number | null; lado?: 1 | 2 };
 
 export type Pratica = {
   etapa: number;
@@ -89,6 +104,7 @@ export type Pratica = {
   /** Posturas feitas (posições na sequência, sem repetir). */
   feitas: number[];
   posturasMs: number;
+  /** Descanso e troca de lado. */
   descansoMs: number;
   fim: boolean;
 };
@@ -97,13 +113,18 @@ export type ResumoPratica = { totalMs: number; posturasMs: number; descansoMs: n
 
 /** Tempo para se posicionar antes da primeira postura, quando ela tem tempo. */
 export const PREPARO = 5;
+/** Tempo para trocar de lado numa postura com tempo. */
+export const TROCA = 5;
 
 export function montarEtapas(itens: readonly ItemPratica[], descanso: number | null): Etapa[] {
   const etapas: Etapa[] = [];
   itens.forEach((item, indice) => {
     if (indice === 0 && item.duracao !== null) etapas.push({ tipo: 'preparo', indice, duracao: PREPARO });
     if (indice > 0 && descanso !== null) etapas.push({ tipo: 'descanso', indice, duracao: descanso });
-    etapas.push({ tipo: 'postura', indice, duracao: item.duracao });
+    if (!item.lados) return void etapas.push({ tipo: 'postura', indice, duracao: item.duracao });
+    etapas.push({ tipo: 'postura', indice, duracao: item.duracao, lado: 1 });
+    if (item.duracao !== null) etapas.push({ tipo: 'troca', indice, duracao: TROCA });
+    etapas.push({ tipo: 'postura', indice, duracao: item.duracao, lado: 2 });
   });
   return etapas;
 }
@@ -132,13 +153,15 @@ function irPara(p: Pratica, etapas: readonly Etapa[], destino: number, agora: nu
   const atual = etapas[p.etapa];
   const ms = tempoNaEtapa(p, agora);
   const fim = destino >= etapas.length;
+  // Com dois lados, a postura só está feita no segundo.
+  const terminou = feita && atual?.tipo === 'postura' && atual.lado !== 1;
   return {
     etapa: fim ? p.etapa : destino,
     gasto: 0,
     desde: fim || p.desde === null ? null : agora,
-    feitas: feita && atual?.tipo === 'postura' && !p.feitas.includes(atual.indice) ? [...p.feitas, atual.indice] : p.feitas,
+    feitas: terminou && !p.feitas.includes(atual.indice) ? [...p.feitas, atual.indice] : p.feitas,
     posturasMs: p.posturasMs + (atual?.tipo === 'postura' ? ms : 0),
-    descansoMs: p.descansoMs + (atual?.tipo === 'descanso' ? ms : 0),
+    descansoMs: p.descansoMs + (atual?.tipo === 'descanso' || atual?.tipo === 'troca' ? ms : 0),
     fim,
   };
 }
@@ -177,11 +200,11 @@ export function proxima(p: Pratica, etapas: readonly Etapa[], agora: number): Pr
   return irPara(p, etapas, p.etapa + 1, agora, semTempo || ficouBastante(p, etapas, agora));
 }
 
-/** Volta para a postura anterior, pulando o descanso; na primeira, recomeça a postura. */
+/** Volta para a postura (ou o lado) anterior, pulando o descanso; na primeira, recomeça a postura. */
 export function anterior(p: Pratica, etapas: readonly Etapa[], agora: number): Pratica {
   if (p.fim) return p;
-  const alvo = Math.max(0, (etapas[p.etapa]?.indice ?? 0) - 1);
-  const destino = etapas.findIndex((e) => e.tipo === 'postura' && e.indice === alvo);
+  const posturas = etapas.flatMap((e, n) => (e.tipo === 'postura' ? [n] : []));
+  const destino = posturas.filter((n) => n < p.etapa).at(-1) ?? posturas[0]!;
   return irPara(p, etapas, destino, agora, false);
 }
 

@@ -8,6 +8,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useLargura } from '@/lib/useLargura';
 import { Adesivo } from '@/components/Adesivo';
+import { Botao } from '@/components/conta/Formulario';
 import { BotaoFavorito } from '@/components/BotaoFavorito';
 import { Chip } from '@/components/Chip';
 import { IconePosicao, IconeSeguir, IconeVoltar } from '@/components/Icones';
@@ -104,6 +105,36 @@ export default function DetalhePose() {
             ))}
           </View>
 
+          <View style={styles.acoes}>
+            <Botao
+              testID="praticar-postura"
+              rotulo="Praticar"
+              onPress={() => router.push({ pathname: '/sequencia/praticar', params: { pose: pose.slug } })}
+            />
+          </View>
+
+          <View style={styles.cuidados} testID="cuidados">
+            <Text style={styles.secaoTitulo} accessibilityRole="header">
+              Cuidados
+            </Text>
+            <Text style={styles.subrotulo}>Evite ou adapte se houver</Text>
+            {pose.contraindicacoes.map((c) => (
+              <Marcador key={c}>{c}</Marcador>
+            ))}
+            {pose.cuidados && <Text style={[styles.paragrafo, { marginTop: 10 }]}>{pose.cuidados}</Text>}
+          </View>
+
+          <Secao titulo="Passo a passo">
+            {pose.passos.map((p, i) => (
+              <View key={p} style={styles.passo} accessible accessibilityLabel={`Passo ${i + 1}: ${p}`}>
+                <View style={styles.passoNum}>
+                  <Text style={styles.passoNumTxt}>{i + 1}</Text>
+                </View>
+                <Text style={styles.paragrafo}>{p}</Text>
+              </View>
+            ))}
+          </Secao>
+
           <Secao titulo="O que trabalha">
             <Text style={styles.subrotulo}>Regiões</Text>
             <View style={styles.chips}>
@@ -125,28 +156,6 @@ export default function DetalhePose() {
               <Marcador key={b}>{b}</Marcador>
             ))}
           </Secao>
-
-          <Secao titulo="Passo a passo">
-            {pose.passos.map((p, i) => (
-              <View key={p} style={styles.passo} accessible accessibilityLabel={`Passo ${i + 1}: ${p}`}>
-                <View style={styles.passoNum}>
-                  <Text style={styles.passoNumTxt}>{i + 1}</Text>
-                </View>
-                <Text style={styles.paragrafo}>{p}</Text>
-              </View>
-            ))}
-          </Secao>
-
-          <View style={styles.cuidados} testID="cuidados">
-            <Text style={styles.secaoTitulo} accessibilityRole="header">
-              Cuidados
-            </Text>
-            <Text style={styles.subrotulo}>Evite ou adapte se houver</Text>
-            {pose.contraindicacoes.map((c) => (
-              <Marcador key={c}>{c}</Marcador>
-            ))}
-            {pose.cuidados && <Text style={[styles.paragrafo, { marginTop: 10 }]}>{pose.cuidados}</Text>}
-          </View>
 
           {pose.variacoes.length > 0 && (
             <Secao titulo="Variações">
@@ -247,6 +256,7 @@ const styles = StyleSheet.create({
   meta: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 20, marginTop: 16 },
   metaItem: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   metaTxt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
+  acoes: { marginTop: 20, gap: 10 },
   tipos: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 12 },
   tipo: { paddingHorizontal: 12, paddingVertical: 5, borderRadius: 999, borderWidth: 1.5, borderColor: cor.contorno },
   tipoTxt: { fontFamily: fonte.semi, fontSize: tam.mini, color: cor.contorno },

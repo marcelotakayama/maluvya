@@ -189,6 +189,16 @@ export function IconeCoracao({ tamanho = 24, corTraco = cor.contorno, cheio }: P
   );
 }
 
+/** Alto-falante: sons da prática. */
+export function IconeSom({ tamanho = 24, corTraco = cor.contorno, ligado }: Props & { ligado: boolean }) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4Z" {...trc(corTraco)} />
+      <Path d={ligado ? 'M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10' : 'm16 9.5 5 5M21 9.5l-5 5'} {...trc(corTraco)} />
+    </Svg>
+  );
+}
+
 export function IconeAnexo({ tamanho = 20, corTraco = cor.contorno }: Props) {
   return (
     <Svg {...base(tamanho)}>

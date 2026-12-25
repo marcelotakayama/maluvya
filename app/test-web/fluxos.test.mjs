@@ -88,12 +88,28 @@ describe('aluno', () => {
     await acessivel(p, 'sequência');
 
     await p.clicar('iniciar');
+    await p.ver('comecar');
+    await acessivel(p, 'cuidados antes da prática');
+    await p.clicar('comecar');
     assert.equal(await p.texto('posicao'), '1 de 2');
     await acessivel(p, 'prática');
     await p.clicar('proxima');
+    // A segunda é a águia, que tem dois lados.
+    assert.equal(await p.texto('fase'), '1º lado');
+    await p.clicar('proxima');
+    assert.equal(await p.texto('fase'), '2º lado');
     await p.clicar('proxima');
     assert.equal(await p.texto('resumo-posturas'), '2');
     await acessivel(p, 'resumo');
+
+    await p.abrir('/pose/gato');
+    await p.clicar('praticar-postura');
+    await p.clicar('tempo-15');
+    await acessivel(p, 'praticar uma postura');
+    await p.clicar('comecar');
+    assert.equal(await p.texto('fase'), 'Prepare-se');
+    await p.clicar('proxima');
+    assert.match(await p.texto('relogio'), /^0:1[45]$/);
 
     await p.abrir('/suporte/novo');
     await p.clicar('categoria-duvida');

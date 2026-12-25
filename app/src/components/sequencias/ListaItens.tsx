@@ -1,9 +1,9 @@
-import { formatarDuracao } from '@maluvya/content';
 import type { ItemSequencia } from '@maluvya/contrato';
 import { router } from 'expo-router';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { IconeSeguir } from '@/components/Icones';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
+import { rotuloDoTempo } from '@/lib/sequencias/rotulos';
 import { poseDoSlug } from '@/lib/catalogo';
 import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
 
@@ -29,7 +29,7 @@ export function ListaItens({ itens }: { itens: ItemSequencia[] }) {
               <Text style={styles.nome} numberOfLines={2}>
                 {pose?.nome ?? 'Postura indisponível nesta versão do app'}
               </Text>
-              {item.duracao !== null && <Text style={styles.tempo}>{formatarDuracao(item.duracao)}</Text>}
+              {(item.duracao !== null || item.lados) && <Text style={styles.tempo}>{rotuloDoTempo(item)}</Text>}
             </View>
             {pose && <IconeSeguir />}
           </Pressable>

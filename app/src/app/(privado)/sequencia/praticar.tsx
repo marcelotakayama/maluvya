@@ -1,27 +1,38 @@
-import { formatarDuracao, formatarRelogio, REGIOES, resumir, type Pose, type Pratica } from '@maluvya/content';
+import { formatarDuracao, formatarRelogio, REGIOES, resumir, trocaDeLado, type Etapa, type Pose, type Pratica } from '@maluvya/content';
 import type { Sequencia } from '@maluvya/contrato';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import Head from 'expo-router/head';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Botao, TelaConta } from '@/components/conta/Formulario';
-import { IconeFechar, IconePausar, IconeSeguir, IconeTocar, IconeVoltar } from '@/components/Icones';
+import { IconeFechar, IconePausar, IconeSeguir, IconeSom, IconeTocar, IconeVoltar } from '@/components/Icones';
 import { ImagemPose } from '@/components/ImagemPose';
+import { AntesDeComecar } from '@/components/sequencias/AntesDeComecar';
 import { Dialogo } from '@/components/sequencias/Dialogo';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { ComPronta } from '@/components/sequencias/ComPronta';
 import { ComSequencia, irParaSequencias } from '@/components/sequencias/TelaSequencia';
 import { poseDoSlug } from '@/lib/catalogo';
 import { toqueAviso, toqueSelecao } from '@/lib/haptics';
+import { prepararSons, tocar } from '@/lib/sons';
+import { useSom } from '@/lib/useSom';
 import { usePratica } from '@/lib/sequencias/usePratica';
 import { alvo, cor, fonte, raio, tam, tomDoTipo, traco } from '@/theme/tokens';
 
 export default function Praticar() {
-  const { id, pronta } = useLocalSearchParams<{ id?: string; pronta?: string }>();
+  const { id, pronta, pose } = useLocalSearchParams<{ id?: string; pronta?: string; pose?: string }>();
+  if (pose) return <UmaPostura slug={pose} />;
   if (pronta) return <ComPronta id={pronta}>{(s) => <Sessao sequencia={s} />}</ComPronta>;
   return <ComSequencia id={id}>{(s) => <Sessao sequencia={s} />}</ComSequencia>;
+}
+
+/** Uma postura só, sem precisar montar uma sequência. */
+function UmaPostura({ slug }: { slug: string }) {
+  const pose = poseDoSlug(slug);
+  const itens = pose ? [{ pose: slug, duracao: 30, lados: trocaDeLado(pose) }] : [];
+  return <Sessao sequencia={{ nome: pose?.nome ?? '', itens, descanso: null }} avulsa />;
 }
 
 function sair() {
@@ -29,9 +40,12 @@ function sair() {
   else irParaSequencias();
 }
 
-function Sessao({ sequencia }: { sequencia: Pick<Sequencia, 'nome' | 'itens' | 'descanso'> }) {
+type Praticavel = Pick<Sequencia, 'nome' | 'itens' | 'descanso'>;
+
+function Sessao({ sequencia, avulsa }: { sequencia: Praticavel; avulsa?: boolean }) {
   // Fica com a sequência do começo: a lista pode ser atualizada pela API no meio da prática.
-  const [inicial] = useState(sequencia);
+  const [inicial, setInicial] = useState(sequencia);
+  const [comecou, setComecou] = useState(false);
   // Postura que esta versão do app não tem fica de fora.
   const itens = useMemo(() => inicial.itens.filter((i) => poseDoSlug(i.pose)), [inicial]);
   if (itens.length === 0) {
@@ -42,16 +56,34 @@ function Sessao({ sequencia }: { sequencia: Pick<Sequencia, 'nome' | 'itens' | '
       />
     );
   }
+  if (!comecou) {
+    return (
+      <AntesDeComecar
+        nome={inicial.nome}
+        itens={itens}
+        descanso={inicial.descanso}
+        onItem={avulsa ? (item) => setInicial({ ...inicial, itens: [item] }) : undefined}
+        onComecar={() => {
+          prepararSons();
+          setComecou(true);
+        }}
+      />
+    );
+  }
   return <Guia nome={inicial.nome} itens={itens} descanso={inicial.descanso} />;
 }
 
-function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'descanso'>) {
+function Guia({ nome, itens, descanso }: Praticavel) {
   useKeepAwake();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const g = usePratica(itens, descanso);
   const { pratica, etapa, restantes, andando } = g;
   const [saindo, setSaindo] = useState(false);
+  const [som, alternarSom] = useSom();
+  const soar = useEffectEvent((qual: Parameters<typeof tocar>[0]) => {
+    if (som) tocar(qual);
+  });
 
   // Voltar do Android ou do navegador no meio da prática pergunta antes.
   usePreventRemove(!pratica.fim, () => {
@@ -59,20 +91,25 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
     setSaindo(true);
   });
 
-  // Vibra na troca de etapa e nos 3 segundos finais: dá para seguir sem olhar para a tela.
+  // Vibra e soa na troca de etapa e em cada um dos 3 segundos finais: dá para seguir sem olhar para a tela.
   useEffect(() => {
-    if (pratica.etapa > 0 || pratica.fim) toqueAviso();
+    if (pratica.etapa === 0 && !pratica.fim) return;
+    toqueAviso();
+    soar('troca');
   }, [pratica.etapa, pratica.fim]);
   const contagemFinal = andando && restantes !== null && restantes > 0 && restantes <= 3 ? restantes : null;
   useEffect(() => {
-    if (contagemFinal !== null) toqueSelecao();
+    if (contagemFinal === null) return;
+    toqueSelecao();
+    soar('bip');
   }, [contagemFinal]);
 
   if (pratica.fim) return <Resumo nome={nome} itens={itens} pratica={pratica} onDeNovo={g.recomecar} />;
 
   const pose = poseDoSlug(itens[etapa.indice]!.pose)!;
   const naPostura = etapa.tipo === 'postura';
-  const ultima = naPostura && etapa.indice === itens.length - 1;
+  const primeiroLado = etapa.lado === 1;
+  const ultima = naPostura && !primeiroLado && etapa.indice === itens.length - 1;
   const seguinte = itens[etapa.indice + 1];
   const lado = Math.min(360, height * 0.38);
 
@@ -104,12 +141,22 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
         >
           <View style={[styles.progressoCheio, { width: `${((etapa.indice + (naPostura ? 0.5 : 0)) / itens.length) * 100}%` }]} />
         </View>
+        <Pressable
+          testID="som"
+          onPress={alternarSom}
+          style={styles.fechar}
+          accessibilityRole="switch"
+          aria-checked={som}
+          accessibilityLabel="Sons da prática"
+        >
+          <IconeSom ligado={som} />
+        </Pressable>
         <Text testID="posicao" style={styles.posicao}>{`${etapa.indice + 1} de ${itens.length}`}</Text>
       </View>
 
       <ScrollView key={etapa.indice} tabIndex={0} contentContainerStyle={styles.centro}>
         <Text testID="fase" style={styles.fase}>
-          {etapa.tipo === 'preparo' ? 'Prepare-se' : etapa.tipo === 'descanso' ? 'Descanso' : andando ? 'Agora' : 'Pausado'}
+          {FASE[etapa.tipo] ?? (!andando ? 'Pausado' : etapa.lado ? `${etapa.lado}º lado` : 'Agora')}
         </Text>
         <View style={{ width: lado, height: lado }}>
           <ImagemPose
@@ -123,7 +170,7 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
           />
         </View>
         <Text testID="nome-pratica" style={styles.nome} accessibilityRole="header" accessibilityLiveRegion="polite">
-          {naPostura ? pose.nome : `A seguir: ${pose.nome}`}
+          {naPostura ? pose.nome : etapa.tipo === 'troca' ? `Outro lado: ${pose.nome}` : `A seguir: ${pose.nome}`}
         </Text>
         {restantes !== null ? (
           <Text testID="relogio" style={styles.relogio} accessibilityRole="timer">
@@ -142,13 +189,13 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
             onPress={g.anterior}
             style={styles.redondo}
             accessibilityRole="button"
-            accessibilityLabel={etapa.indice === 0 ? 'Recomeçar a postura' : 'Postura anterior'}
+            accessibilityLabel={pratica.etapa <= 1 ? 'Recomeçar a postura' : etapa.lado === 2 ? 'Voltar ao 1º lado' : 'Postura anterior'}
           >
             <IconeVoltar />
           </Pressable>
           {etapa.duracao === null ? (
             <Pressable testID="proxima" onPress={g.proxima} style={styles.principal} accessibilityRole="button">
-              <Text style={styles.principalTxt}>{ultima ? 'Concluir' : 'Próxima'}</Text>
+              <Text style={styles.principalTxt}>{primeiroLado ? 'Trocar de lado' : ultima ? 'Concluir' : 'Próxima'}</Text>
             </Pressable>
           ) : (
             <>
@@ -161,7 +208,7 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
                 onPress={g.proxima}
                 style={styles.redondo}
                 accessibilityRole="button"
-                accessibilityLabel={etapa.tipo === 'postura' ? (ultima ? 'Concluir' : 'Próxima postura') : 'Começar já'}
+                accessibilityLabel={!naPostura ? 'Começar já' : primeiroLado ? 'Trocar de lado' : ultima ? 'Concluir' : 'Próxima postura'}
               >
                 <IconeSeguir tamanho={26} />
               </Pressable>
@@ -169,7 +216,13 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
           )}
         </View>
         <Text style={styles.seguinte} numberOfLines={1}>
-          {!naPostura ? 'Toque na seta para começar já' : seguinte ? `Depois: ${poseDoSlug(seguinte.pose)?.nome}` : 'Última postura'}
+          {!naPostura
+            ? 'Toque na seta para começar já'
+            : primeiroLado
+              ? 'Depois: troque de lado'
+              : seguinte
+                ? `Depois: ${poseDoSlug(seguinte.pose)?.nome}`
+                : 'Última postura'}
         </Text>
       </View>
 
@@ -193,6 +246,8 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
   );
 }
 
+const FASE: Partial<Record<Etapa['tipo'], string>> = { preparo: 'Prepare-se', descanso: 'Descanso', troca: 'Troque de lado' };
+
 function ComoFazer({ pose }: { pose: Pose }) {
   return (
     <View style={styles.comoFazer}>
@@ -213,7 +268,11 @@ function Resumo({ nome, itens, pratica, onDeNovo }: { nome: string; itens: Seque
   const regioes = [...new Set(feitas.flatMap((s) => poseDoSlug(s)?.regiao ?? []))];
   const completa = r.feitas === r.total;
   return (
-    <TelaConta semVoltar titulo={completa ? 'Sequência concluída!' : 'Prática encerrada'} apoio={nome}>
+    <TelaConta
+      semVoltar
+      titulo={completa ? (r.total === 1 ? 'Prática concluída!' : 'Sequência concluída!') : 'Prática encerrada'}
+      apoio={nome}
+    >
       <View style={styles.numeros}>
         <Numero testID="resumo-tempo" valor={formatarDuracao(r.totalMs / 1000)} rotulo="de prática" />
         <Numero
@@ -225,7 +284,7 @@ function Resumo({ nome, itens, pratica, onDeNovo }: { nome: string; itens: Seque
       {r.descansoMs >= 1000 && (
         <Text
           style={styles.detalhe}
-        >{`${formatarDuracao(r.posturasMs / 1000)} nas posturas e ${formatarDuracao(r.descansoMs / 1000)} de descanso.`}</Text>
+        >{`${formatarDuracao(r.posturasMs / 1000)} nas posturas e ${formatarDuracao(r.descansoMs / 1000)} entre elas.`}</Text>
       )}
       {feitas.length > 0 && (
         <>

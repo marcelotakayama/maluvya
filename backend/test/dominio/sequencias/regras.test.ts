@@ -44,6 +44,11 @@ describe('esquemasSequencias.salvar', () => {
       assert.deepEqual(campos(itens(t)), { itens: 'Use um tempo entre 5 segundos e 30 minutos.' }, String(t));
     assert.deepEqual(campos({ descanso: 2 }), { descanso: 'Use um tempo entre 5 segundos e 30 minutos.' });
   });
+  it('a postura pode ser dos dois lados', () => {
+    const r = validar(esquemasSequencias.salvar, dadosSequencia({ itens: [{ pose: 'gato', duracao: 30, lados: true }] }));
+    assert.deepEqual(r.ok && r.valor.itens, [{ pose: 'gato', duracao: 30, lados: true }]);
+    assert.deepEqual(campos({ itens: [{ pose: 'gato', duracao: 30, lados: 'sim' }] }), { itens: 'Postura inválida.' });
+  });
   it('a postura precisa ter formato de slug', () => {
     for (const p of ['Gato', '../gato', '', 'a--b', 7]) assert.deepEqual(campos(itens(30, p)), { itens: 'Postura inválida.' }, String(p));
   });

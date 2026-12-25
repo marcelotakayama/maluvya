@@ -18,13 +18,17 @@ import {
   resumoDaSequencia,
   segundosRestantes,
   tempoComum,
+  tempoDoItem,
   tempoNaEtapa,
+  trocaDeLado,
 } from '../src/pratica.ts';
 
 const itens = (...tempos: (number | null)[]) => tempos.map((duracao, i) => ({ pose: `p${i}`, duracao }));
 /** 5 s de preparo, 30 s, 10 s de descanso, 20 s. */
 const guiada = montarEtapas(itens(30, 20), 10);
 const livre = montarEtapas(itens(null, null), null);
+/** 5 s de preparo, 30 s de um lado, 5 s de troca, 30 s do outro. */
+const doisLados = montarEtapas([{ pose: 'a', duracao: 30, lados: true }], null);
 
 describe('ajustarTempo/2', () => {
   it('de 5 em 5 até 1 minuto, depois de 15 em 15, nos dois sentidos', () => {
@@ -74,6 +78,19 @@ describe('duracaoPrevista/2 e resumoDaSequencia/2', () => {
   });
 });
 
+describe('tempoDoItem/1 e trocaDeLado/1', () => {
+  it('dois lados: o tempo inteiro em cada um, mais a troca', () => {
+    assert.equal(tempoDoItem({ pose: 'a', duracao: 30, lados: true }), 65);
+    assert.equal(tempoDoItem({ pose: 'a', duracao: 30, lados: false }), 30);
+    assert.equal(tempoDoItem({ pose: 'a', duracao: null, lados: true }), null);
+    assert.equal(duracaoPrevista([{ pose: 'a', duracao: 30, lados: true }, ...itens(20)], 10), 95);
+  });
+  it('o passo a passo diz se a postura troca de lado', () => {
+    assert.equal(trocaDeLado({ passos: ['Deite.', 'Fique 5 respirações e troque de lado.'] }), true);
+    assert.equal(trocaDeLado({ passos: ['Aproxime os pés do quadril, um de cada lado.'] }), false);
+  });
+});
+
 describe('formatarDuracao/1 e formatarRelogio/1', () => {
   it('só as unidades que existem', () => {
     assert.deepEqual([0, 45, 60, 90, 3600, 3661].map(formatarDuracao), ['0 s', '45 s', '1 min', '1 min 30 s', '1 h', '1 h 1 min 1 s']);
@@ -96,6 +113,35 @@ describe('montarEtapas/2', () => {
       livre.map((e) => e.tipo),
       ['postura', 'postura'],
     );
+  });
+});
+
+describe('dois lados', () => {
+  it('um lado, a troca e o outro; sem tempo, a troca é o próprio toque', () => {
+    assert.deepEqual(
+      doisLados.map((e) => [e.tipo, e.duracao, e.lado]),
+      [
+        ['preparo', 5, undefined],
+        ['postura', 30, 1],
+        ['troca', 5, undefined],
+        ['postura', 30, 2],
+      ],
+    );
+    assert.deepEqual(
+      montarEtapas([{ pose: 'a', duracao: null, lados: true }], null).map((e) => [e.tipo, e.lado]),
+      [
+        ['postura', 1],
+        ['postura', 2],
+      ],
+    );
+  });
+  it('conta como uma postura, feita só no segundo lado', () => {
+    assert.deepEqual(andar(iniciarPratica(0), doisLados, 36_000).feitas, []);
+    const p = andar(iniciarPratica(0), doisLados, 70_000);
+    assert.deepEqual(resumir(p, 1), { totalMs: 65_000, posturasMs: 60_000, descansoMs: 5000, feitas: 1, total: 1 });
+  });
+  it('voltar no segundo lado refaz o primeiro', () => {
+    assert.equal(anterior(andar(iniciarPratica(0), doisLados, 45_000), doisLados, 45_000).etapa, 1);
   });
 });
 

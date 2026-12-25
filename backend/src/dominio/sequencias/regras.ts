@@ -8,8 +8,8 @@ export const MAX_SEQUENCIAS = 200;
 export const TEMPO_MIN = 5;
 export const TEMPO_MAX = 1800;
 
-/** `duracao` null = sem tempo: a pessoa avança sozinha. */
-export type ItemSequencia = { pose: string; duracao: number | null };
+/** `duracao` null = sem tempo: a pessoa avança sozinha. `lados`: feita dos dois lados, com o tempo em cada um. */
+export type ItemSequencia = { pose: string; duracao: number | null; lados?: boolean };
 
 /** `descanso`: segundos entre uma postura e a próxima; null = sem descanso. */
 export type DadosSequencia = { id: string; nome: string; itens: ItemSequencia[]; descanso: number | null };
@@ -28,7 +28,7 @@ export const slugDePostura = z
   .max(100, 'Postura inválida.')
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'Postura inválida.');
 
-const item = z.object({ pose: slugDePostura, duracao: tempo });
+const item = z.object({ pose: slugDePostura, duracao: tempo, lados: z.boolean({ error: 'Postura inválida.' }).optional() });
 
 export const esquemasSequencias = {
   salvar: z.object({

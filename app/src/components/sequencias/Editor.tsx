@@ -1,4 +1,4 @@
-import { formatarDuracao, moverItem, resumoDaSequencia, tempoComum } from '@maluvya/content';
+import { formatarDuracao, moverItem, resumoDaSequencia, tempoComum, trocaDeLado } from '@maluvya/content';
 import type { ItemSequencia } from '@maluvya/contrato';
 import { router, usePreventRemove } from 'expo-router';
 import Head from 'expo-router/head';
@@ -6,7 +6,7 @@ import { useEffect, useEffectEvent, useMemo, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Aviso, Botao, Campo, CampoTexto } from '@/components/conta/Formulario';
+import { Aviso, Botao, Caixa, Campo, CampoTexto } from '@/components/conta/Formulario';
 import { IconeSeguir, IconeTempo, IconeVoltar } from '@/components/Icones';
 import { Dialogo } from '@/components/sequencias/Dialogo';
 import { FolhaTempo } from '@/components/sequencias/FolhaTempo';
@@ -14,6 +14,7 @@ import { ListaArrastavel } from '@/components/sequencias/ListaArrastavel';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { SeletorPosturas } from '@/components/sequencias/SeletorPosturas';
 import { poseDoSlug } from '@/lib/catalogo';
+import { rotuloDoTempo } from '@/lib/sequencias/rotulos';
 import type { Resultado } from '@/lib/conta/tipos';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { novoId } from '@/lib/novoId';
@@ -25,8 +26,13 @@ type Folha = { tipo: 'todas' } | { tipo: 'descanso' } | { tipo: 'item'; chave: s
 const TEMPOS_POSTURA = [15, 30, 45, 60, 90, 120];
 const TEMPOS_DESCANSO = [5, 10, 15, 20, 30, 60];
 
-const comChave = (i: ItemSequencia): ItemEditado => ({ pose: i.pose, duracao: i.duracao, chave: novoId() });
-const semChave = (i: ItemEditado): ItemSequencia => ({ pose: i.pose, duracao: i.duracao });
+const comChave = (i: ItemSequencia): ItemEditado => ({ ...i, chave: novoId() });
+const semChave = ({ pose, duracao, lados }: ItemEditado): ItemSequencia => ({ pose, duracao, ...(lados && { lados }) });
+/** Postura recém-escolhida: já vem com os dois lados quando o passo a passo pede. */
+const itemNovo = (slug: string, duracao: number | null): ItemEditado => {
+  const pose = poseDoSlug(slug);
+  return comChave({ pose: slug, duracao, lados: pose ? trocaDeLado(pose) : false });
+};
 
 export type Rascunho = { nome: string; descricao: string; itens: ItemSequencia[]; descanso: number | null };
 
@@ -95,7 +101,8 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
         para,
       ),
     );
-  const mudarItem = (chave: string, duracao: number | null) => setItens((l) => l.map((i) => (i.chave === chave ? { ...i, duracao } : i)));
+  const mudarItem = (chave: string, novo: Partial<ItemSequencia>) =>
+    setItens((l) => l.map((i) => (i.chave === chave ? { ...i, ...novo } : i)));
   const naSequencia = useMemo(() => new Set(itens.map((i) => i.pose)), [itens]);
 
   return (
@@ -168,7 +175,7 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
                   style={styles.itemToque}
                   onPress={() => setFolha({ tipo: 'item', chave: item.chave })}
                   accessibilityRole="button"
-                  accessibilityLabel={`${n + 1}. ${nomeDa(item.pose)}, ${item.duracao === null ? 'sem tempo' : formatarDuracao(item.duracao)}`}
+                  accessibilityLabel={`${n + 1}. ${nomeDa(item.pose)}, ${rotuloDoTempo(item)}`}
                   accessibilityHint="Ajusta o tempo, a ordem ou remove"
                 >
                   <MiniaturaPose slug={item.pose} tamanho={56} />
@@ -176,7 +183,7 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
                     {nomeDa(item.pose)}
                   </Text>
                   <View style={[styles.tempo, item.duracao !== null && styles.tempoDefinido]}>
-                    <Text style={styles.tempoTxt}>{item.duracao === null ? 'Sem tempo' : formatarDuracao(item.duracao)}</Text>
+                    <Text style={styles.tempoTxt}>{rotuloDoTempo(item)}</Text>
                   </View>
                 </Pressable>
               </View>
@@ -228,7 +235,7 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
           jaNaSequencia={naSequencia}
           onFechar={() => setEscolhendo(false)}
           onAdicionar={(slugs) => {
-            setItens((l) => [...l, ...slugs.map((pose) => comChave({ pose, duracao: padrao }))]);
+            setItens((l) => [...l, ...slugs.map((slug) => itemNovo(slug, padrao))]);
             limparErro('itens');
             setEscolhendo(false);
           }}
@@ -263,7 +270,7 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
         <FolhaItem
           itens={itens}
           chave={folha.chave}
-          onTempo={(t) => mudarItem(folha.chave, t)}
+          onMudar={(novo) => mudarItem(folha.chave, novo)}
           onMover={(para) => mover(folha.chave, para)}
           onRepetir={() => {
             setItens((l) => l.flatMap((i) => (i.chave === folha.chave ? [i, comChave(i)] : [i])));
@@ -316,7 +323,7 @@ function LinhaTempo({ rotulo, valor, onPress, testID }: { rotulo: string; valor:
 interface FolhaItemProps {
   itens: ItemEditado[];
   chave: string;
-  onTempo: (t: number | null) => void;
+  onMudar: (novo: Partial<ItemSequencia>) => void;
   onMover: (para: number) => void;
   onRepetir: () => void;
   onRemover: () => void;
@@ -324,7 +331,7 @@ interface FolhaItemProps {
 }
 
 /** Tudo sobre uma postura da sequência, inclusive mover sem arrastar. */
-function FolhaItem({ itens, chave, onTempo, onMover, onRepetir, onRemover, onFechar }: FolhaItemProps) {
+function FolhaItem({ itens, chave, onMudar, onMover, onRepetir, onRemover, onFechar }: FolhaItemProps) {
   const n = itens.findIndex((i) => i.chave === chave);
   const item = itens[n];
   if (!item) return null;
@@ -335,9 +342,12 @@ function FolhaItem({ itens, chave, onTempo, onMover, onRepetir, onRemover, onFec
       tempo={item.duracao}
       rotuloVazio="Sem tempo"
       opcoes={TEMPOS_POSTURA}
-      onMudar={onTempo}
+      onMudar={(duracao) => onMudar({ duracao })}
       onFechar={onFechar}
     >
+      <Caixa testID="item-lados" marcada={Boolean(item.lados)} onAlternar={() => onMudar({ lados: !item.lados })}>
+        Fazer dos dois lados, com esse tempo em cada um
+      </Caixa>
       <View style={styles.acoes}>
         <Acao testID="item-subir" rotulo="Mover para cima" desativada={n === 0} onPress={() => onMover(n - 1)} />
         <Acao testID="item-descer" rotulo="Mover para baixo" desativada={n === itens.length - 1} onPress={() => onMover(n + 1)} />
