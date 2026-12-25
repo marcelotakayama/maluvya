@@ -1,12 +1,12 @@
 import { resumoDaSequencia } from '@maluvya/content';
 import type { ItemSequencia } from '@maluvya/contrato';
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Adesivo } from '@/components/Adesivo';
 import { BotaoFavorito } from '@/components/BotaoFavorito';
 import { IconeTocar } from '@/components/Icones';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
-import { cor, fonte, raio, sombra, tam, traco } from '@/theme/tokens';
+import { cor, fonte, raio, sombra, tam, traco, criarEstilos } from '@/theme/tokens';
 
 interface Props {
   sequencia: { nome: string; itens: ItemSequencia[]; descanso: number | null };
@@ -62,14 +62,14 @@ export function CartaoSequencia({ sequencia: s, detalhe, topo, favorito, abrir, 
           accessibilityRole="button"
           accessibilityLabel={`Iniciar ${s.nome}`}
         >
-          <IconeTocar corTraco={cor.branco} tamanho={28} />
+          <IconeTocar corTraco={cor.inverso} tamanho={28} />
         </Pressable>
       )}
     </View>
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   cartao: { padding: 16, gap: 4 },
   nome: { fontFamily: fonte.nome, fontSize: tam.sub, lineHeight: 28, color: cor.contorno },
   resumo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.tinta2 },
@@ -86,9 +86,9 @@ const styles = StyleSheet.create({
     height: 56,
     borderRadius: 28,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.calca,
+    borderColor: cor.borda,
+    backgroundColor: cor.acao,
     alignItems: 'center',
     justifyContent: 'center',
   },
-});
+}));

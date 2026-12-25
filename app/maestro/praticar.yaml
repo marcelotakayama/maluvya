@@ -19,9 +19,14 @@ env:
     text: Roteiro de teste
 - tapOn:
     id: iniciar
+- tapOn:
+    id: comecar
 - assertVisible:
     id: posicao
     text: 1 de 1
+# A águia tem dois lados.
+- tapOn:
+    id: proxima
 - tapOn:
     id: proxima
 - assertVisible:

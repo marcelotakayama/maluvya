@@ -5,16 +5,18 @@ const { ehProducao, problemasDeProducao } = require('../producao');
 const certo = {
   EXPO_PUBLIC_CONTA_API: 'https://api.example',
   EXPO_PUBLIC_CONTA_API_WEB: 'https://api.example',
+  EXPO_PUBLIC_SITE_URL: 'https://app.example',
   EXPO_PUBLIC_CONTATO_EMAIL: 'contato@example.com',
 };
 
 describe('problemasDeProducao/1', () => {
   it('aceita tudo em https, com contato e imagens no bundle', () => assert.deepEqual(problemasDeProducao(certo), []));
   it('aponta cada variável ausente ou de desenvolvimento', () => {
-    assert.equal(problemasDeProducao({}).length, 3);
+    assert.equal(problemasDeProducao({}).length, 4);
     for (const [nome, valor] of [
       ['EXPO_PUBLIC_CONTA_API', 'http://192.168.0.10:4000'],
       ['EXPO_PUBLIC_CONTA_API_WEB', 'https://'],
+      ['EXPO_PUBLIC_SITE_URL', 'http://localhost:8081'],
       ['EXPO_PUBLIC_IMAGENS_URL', 'http://192.168.0.10:8787'],
       ['EXPO_PUBLIC_CONTATO_EMAIL', 'contato'],
     ]) {

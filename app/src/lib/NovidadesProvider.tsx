@@ -13,14 +13,16 @@ export function NovidadesProvider({ children }: { children: ReactNode }) {
   const [respostas, setRespostas] = useState(0);
   const [pendencias, setPendencias] = useState<RespostaPendencias | null>(null);
 
+  const logado = estado.status === 'logado';
   const recarregar = useCallback(async () => {
+    if (!logado) return;
     const [meus, painel] = await Promise.all([
       chamar<RespostaChamados>('/suporte/chamados'),
       admin ? chamar<RespostaPendencias>('/admin/pendencias') : null,
     ]);
     if (meus.ok) setRespostas(meus.dados.chamados.filter((c) => c.novidade).length);
     if (painel?.ok) setPendencias(painel.dados);
-  }, [chamar, admin]);
+  }, [chamar, admin, logado]);
 
   const valor = useMemo(() => ({ respostas, pendencias, recarregar }), [respostas, pendencias, recarregar]);
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;

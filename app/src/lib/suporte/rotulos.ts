@@ -22,22 +22,24 @@ export const ROTULO_STATUS: Record<StatusChamado, string> = {
 /** Como o admin lê. */
 export const ROTULO_STATUS_ADMIN: Record<StatusChamado, string> = { ...ROTULO_STATUS, aguardando: 'Esperando a pessoa' };
 
-export const FUNDO_STATUS: Record<StatusChamado, string> = {
+export const fundoDoStatus = (s: StatusChamado): string => FUNDO_STATUS()[s];
+const FUNDO_STATUS = (): Record<StatusChamado, string> => ({
   aberto: cor.pele,
   em_atendimento: cor.azulClaro,
   aguardando: cor.lilas,
   resolvido: cor.regata,
-  encerrado: cor.branco,
+  encerrado: cor.folha,
   spam: cor.bochecha,
-};
+});
 
 export const ROTULO_PRIORIDADE: Record<PrioridadeChamado, string> = { baixa: 'Baixa', normal: 'Normal', alta: 'Alta', urgente: 'Urgente' };
-export const FUNDO_PRIORIDADE: Record<PrioridadeChamado, string> = {
-  baixa: cor.branco,
-  normal: cor.branco,
+export const fundoDaPrioridade = (p: PrioridadeChamado): string => FUNDO_PRIORIDADE()[p];
+const FUNDO_PRIORIDADE = (): Record<PrioridadeChamado, string> => ({
+  baixa: cor.folha,
+  normal: cor.folha,
   alta: cor.pele,
   urgente: cor.bochecha,
-};
+});
 
 export const TEXTO_SINAL: Record<SinalChamado, string> = {
   links: 'Tem vários links',

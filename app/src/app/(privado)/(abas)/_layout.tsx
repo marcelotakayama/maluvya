@@ -1,9 +1,9 @@
 import { Tabs } from 'expo-router/js-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { IconeCoracao, IconePosicao, IconePronta, IconeSequencia } from '@/components/Icones';
+import { IconeCoracao, IconeInicio, IconePosicao, IconeSequencia } from '@/components/Icones';
 import { cor, fonte, tam, traco } from '@/theme/tokens';
 
-/** As partes do app: a biblioteca de posturas, as sequências da pessoa, as prontas, para todos, e os favoritos. */
+/** As partes do app: o que fazer hoje, a biblioteca de posturas, as sequências (as da pessoa e as prontas) e os favoritos. */
 export default function LayoutAbas() {
   const { bottom } = useSafeAreaInsets();
   return (
@@ -11,29 +11,29 @@ export default function LayoutAbas() {
       screenOptions={{
         headerShown: false,
         sceneStyle: { backgroundColor: cor.papel },
-        tabBarActiveTintColor: cor.calca,
+        tabBarActiveTintColor: cor.acao,
         tabBarInactiveTintColor: cor.tinta2,
         tabBarStyle: {
           height: 64 + bottom,
           paddingTop: 4,
-          backgroundColor: cor.branco,
+          backgroundColor: cor.folha,
           borderTopWidth: traco,
-          borderTopColor: cor.contorno,
+          borderTopColor: cor.borda,
         },
         tabBarLabelStyle: { fontFamily: fonte.semi, fontSize: tam.mini, lineHeight: 18 },
       }}
     >
       <Tabs.Screen
         name="index"
+        options={{ title: 'Início', tabBarIcon: ({ color }) => <IconeInicio tamanho={24} corTraco={color as string} /> }}
+      />
+      <Tabs.Screen
+        name="posturas"
         options={{ title: 'Posturas', tabBarIcon: ({ color }) => <IconePosicao tamanho={24} corTraco={color as string} /> }}
       />
       <Tabs.Screen
         name="sequencias"
         options={{ title: 'Sequências', tabBarIcon: ({ color }) => <IconeSequencia tamanho={24} corTraco={color as string} /> }}
-      />
-      <Tabs.Screen
-        name="prontas"
-        options={{ title: 'Prontas', tabBarIcon: ({ color }) => <IconePronta tamanho={24} corTraco={color as string} /> }}
       />
       <Tabs.Screen
         name="favoritos"

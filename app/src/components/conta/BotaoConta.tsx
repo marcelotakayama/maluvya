@@ -1,16 +1,19 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { useConta } from '@/lib/conta/ContaProvider';
+import { useComConta } from '@/lib/conta/useComConta';
 import { toqueSelecao } from '@/lib/haptics';
 import { useNovidades } from '@/lib/NovidadesProvider';
-import { alvo, cor, fonte, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, tam, traco, criarEstilos } from '@/theme/tokens';
 
 /** Botão da conta no topo da lista, com o primeiro nome de quem está logado. */
 export function BotaoConta() {
   const { estado } = useConta();
 
+  const comConta = useComConta();
+  const anonimo = estado.status === 'anonimo';
   const primeiroNome = estado.status === 'logado' ? estado.perfil?.nome.split(/\s+/)[0] : undefined;
-  const rotulo = primeiroNome ?? 'Conta';
+  const rotulo = primeiroNome ?? (anonimo ? 'Entrar' : 'Conta');
   const { respostas, painel } = useNovidades();
   const temNovidade = respostas + painel > 0;
 
@@ -19,11 +22,11 @@ export function BotaoConta() {
       testID="botao-conta"
       onPress={() => {
         toqueSelecao();
-        router.push('/conta');
+        comConta('/', () => router.push('/conta'));
       }}
       style={styles.botao}
       accessibilityRole="button"
-      accessibilityLabel={`Sua conta${primeiroNome ? `, ${primeiroNome}` : ''}${temNovidade ? ', com novidades' : ''}`}
+      accessibilityLabel={anonimo ? 'Entrar' : `Sua conta${primeiroNome ? `, ${primeiroNome}` : ''}${temNovidade ? ', com novidades' : ''}`}
     >
       <Text style={styles.txt} numberOfLines={1}>
         {rotulo}
@@ -33,15 +36,15 @@ export function BotaoConta() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   botao: {
     minHeight: alvo,
     maxWidth: 160,
     paddingHorizontal: 18,
     borderRadius: 999,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -53,8 +56,8 @@ const styles = StyleSheet.create({
     height: 16,
     borderRadius: 8,
     borderWidth: traco,
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
     backgroundColor: cor.bochecha,
   },
   txt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
-});
+}));

@@ -5,6 +5,7 @@ import type {
   ErroAuth,
   NovoFator,
   Perfil,
+  Preferencias,
   ResultadoExclusao,
   Sessao,
   Usuario,
@@ -44,6 +45,8 @@ export type PortaAuth = {
 export type RepoPerfis = {
   ler(usuarioId: string): Promise<Perfil | null>;
   atualizarNome(usuarioId: string, nome: string): Promise<void>;
+  /** Muda só as preferências que vieram. */
+  mudarPreferencias(usuarioId: string, novas: Preferencias): Promise<void>;
   /** Versões de Termos e Privacidade que a pessoa já aceitou. */
   consentimentos(usuarioId: string): Promise<Consentimento[]>;
   registrarAceite(usuarioId: string, documentos: Consentimento[]): Promise<void>;

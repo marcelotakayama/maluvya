@@ -1,13 +1,13 @@
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
-import { Aviso, Botao, Link, TelaConta } from '@/components/conta/Formulario';
+import { EscolherTema } from '@/components/conta/EscolherTema';
+import { Aviso, Botao, TelaConta } from '@/components/conta/Formulario';
+import { Grupo, LinhaDeAjuste } from '@/components/conta/Grupo';
 import { entregarArquivo } from '@/lib/arquivo';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO, ROTULO_PAPEL } from '@/lib/conta/mensagens';
 import { useNovidades } from '@/lib/NovidadesProvider';
-import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
 
 export default function MinhaConta() {
   const { estado, sair, exportarDados } = useConta();
@@ -38,27 +38,7 @@ export default function MinhaConta() {
 
       {estado.status === 'logado' ? (
         <TelaConta pagina="Conta" titulo={`Olá, ${estado.perfil?.nome ?? 'você'}`}>
-          <View style={styles.cartao}>
-            <Text style={styles.rotulo}>E-mail</Text>
-            <Text style={styles.valor} testID="conta-email">
-              {estado.email}
-            </Text>
-            {estado.perfil?.papel ? (
-              <>
-                <Text style={[styles.rotulo, styles.separado]}>Tipo de conta</Text>
-                <Text style={styles.valor} testID="conta-papel">
-                  {ROTULO_PAPEL[estado.perfil.papel]}
-                </Text>
-              </>
-            ) : null}
-          </View>
-          <Botao
-            testID="ir-suporte"
-            rotulo={
-              respostas ? `Ajuda e suporte · ${respostas === 1 ? '1 resposta nova' : `${respostas} respostas novas`}` : 'Ajuda e suporte'
-            }
-            onPress={() => router.push('/suporte')}
-          />
+          {erro ? <Aviso texto={erro} tipo="erro" /> : null}
           {estado.perfil?.papel === 'admin' ? (
             <Botao
               testID="ir-painel"
@@ -66,19 +46,65 @@ export default function MinhaConta() {
               onPress={() => router.push('/admin')}
             />
           ) : null}
-          <Botao testID="ir-nome" secundario rotulo="Mudar o nome" onPress={() => router.push('/conta/nome')} />
-          <Botao testID="ir-email" secundario rotulo="Trocar o e-mail" onPress={() => router.push('/conta/email')} />
-          <Botao testID="ir-senha" secundario rotulo="Trocar a senha" onPress={() => router.push('/conta/senha')} />
-          {estado.perfil?.papel === 'admin' || estado.duasEtapas !== 'nenhum' ? (
-            <Botao
-              testID="ir-duas-etapas"
-              secundario
-              rotulo={estado.duasEtapas === 'nenhum' ? 'Ativar a verificação em duas etapas' : 'Verificação em duas etapas'}
-              onPress={() => router.push('/conta/duas-etapas')}
+
+          <Grupo titulo="Perfil">
+            <LinhaDeAjuste testID="ir-nome" rotulo="Nome" valor={estado.perfil?.nome} onPress={() => router.push('/conta/nome')} />
+            <LinhaDeAjuste
+              testID="ir-email"
+              testIDValor="conta-email"
+              rotulo="E-mail"
+              valor={estado.email}
+              onPress={() => router.push('/conta/email')}
             />
-          ) : null}
-          <Botao testID="baixar-dados" secundario rotulo="Baixar meus dados" ocupado={baixando} onPress={baixar} />
-          {erro ? <Aviso texto={erro} tipo="erro" /> : null}
+            <LinhaDeAjuste
+              testID="ir-perfil"
+              testIDValor="conta-papel"
+              rotulo="Perfil público"
+              valor={estado.perfil ? `Seu papel: ${ROTULO_PAPEL[estado.perfil.papel]}` : undefined}
+              onPress={() => router.push('/conta/perfil')}
+            />
+          </Grupo>
+
+          <Grupo titulo="Segurança">
+            <LinhaDeAjuste testID="ir-senha" rotulo="Trocar a senha" onPress={() => router.push('/conta/senha')} />
+            {estado.perfil?.papel === 'admin' || estado.duasEtapas !== 'nenhum' ? (
+              <LinhaDeAjuste
+                testID="ir-duas-etapas"
+                rotulo="Verificação em duas etapas"
+                valor={estado.duasEtapas === 'nenhum' ? 'Desligada' : 'Ligada'}
+                onPress={() => router.push('/conta/duas-etapas')}
+              />
+            ) : null}
+          </Grupo>
+
+          <Grupo titulo="Preferências">
+            <LinhaDeAjuste testID="ir-preferencias" rotulo="O que você procura" onPress={() => router.push('/conta/preferencias')} />
+            <LinhaDeAjuste
+              testID="ir-praticas"
+              rotulo="Histórico de práticas"
+              valor={estado.perfil?.preferencias.historico === false ? 'Desligado' : 'Só você vê'}
+              onPress={() => router.push('/historico')}
+            />
+            <EscolherTema />
+          </Grupo>
+
+          <Grupo titulo="Ajuda">
+            <LinhaDeAjuste
+              testID="ir-suporte"
+              rotulo="Ajuda e suporte"
+              valor={respostas ? (respostas === 1 ? '1 resposta nova' : `${respostas} respostas novas`) : undefined}
+              destaque
+              onPress={() => router.push('/suporte')}
+            />
+            <LinhaDeAjuste rotulo="Termos de Uso" onPress={() => router.push('/termos')} />
+          </Grupo>
+
+          <Grupo titulo="Privacidade">
+            <LinhaDeAjuste rotulo="Política de Privacidade" onPress={() => router.push('/privacidade')} />
+            <LinhaDeAjuste testID="baixar-dados" rotulo="Baixar meus dados" ocupado={baixando} onPress={baixar} />
+            <LinhaDeAjuste testID="ir-excluir" rotulo="Excluir minha conta" onPress={() => router.push('/conta/excluir')} />
+          </Grupo>
+
           <Botao
             testID="sair"
             secundario
@@ -92,18 +118,8 @@ export default function MinhaConta() {
               if (!r.ok) setErro(`Não foi possível sair da conta. ${MENSAGEM_ERRO[r.erro]}`);
             }}
           />
-          <Link rotulo="Termos de Uso" onPress={() => router.push('/termos')} />
-          <Link rotulo="Política de Privacidade" onPress={() => router.push('/privacidade')} />
-          <Link testID="ir-excluir" rotulo="Excluir minha conta" onPress={() => router.push('/conta/excluir')} />
         </TelaConta>
       ) : null}
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  cartao: { padding: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, gap: 4 },
-  rotulo: { fontFamily: fonte.semi, fontSize: tam.mini, color: cor.tinta2 },
-  valor: { fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.contorno },
-  separado: { marginTop: 8 },
-});

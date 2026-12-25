@@ -7,12 +7,15 @@ import { ok } from '../../src/dominio/compartilhado/resultado.ts';
 import { DOCUMENTOS_VIGENTES } from '../../src/dominio/contas/regras.ts';
 import type { DepsPapeis, Papel, RepoPapeis } from '../../src/aplicacao/papeis/index.ts';
 import type { Favoritos, RepoFavoritos } from '../../src/aplicacao/favoritos/index.ts';
+import type { RepoPerfisPublicos } from '../../src/aplicacao/perfis/index.ts';
+import type { Pratica, RepoPraticas } from '../../src/aplicacao/praticas/index.ts';
 import type { RepoSequencias, Sequencia } from '../../src/aplicacao/sequencias/index.ts';
 import type { RepoPublicacoes } from '../../src/aplicacao/publicacoes/index.ts';
 import type { Armazem, RepoSuporte } from '../../src/aplicacao/suporte/index.ts';
 import {
   chamado,
   chamadoAdmin,
+  meuPerfil,
   novoFator,
   perfil,
   PNG,
@@ -68,6 +71,7 @@ export function perfisFalsos(sobre: Partial<RepoPerfis> = {}): RepoPerfis & { ch
   const padrao: RepoPerfis = {
     ler: async () => perfil(),
     atualizarNome: async () => {},
+    mudarPreferencias: async () => {},
     consentimentos: async () => DOCUMENTOS_VIGENTES,
     registrarAceite: async () => {},
     exportar: async () => ({ conta: { email: 'ana@example.com' } }),
@@ -122,8 +126,41 @@ export function sequenciasFalsas(
     criar: guardar,
     quantas: async () => lista.size,
     excluir: async (_u, id) => void lista.delete(id),
+    ligarLink: async () => '00000000-0000-4000-8000-0000000000a1',
+    desligarLink: async () => {},
+    peloLink: async () => null,
   };
   return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
+/** Histórico em memória, já ligado. */
+export function praticasFalsas(iniciais: Pratica[] = [], sobre: Partial<RepoPraticas> = {}): RepoPraticas & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const lista = [...iniciais];
+  const repo = {} as RepoPraticas & { chamadas: Chamada[] };
+  const padrao: RepoPraticas = {
+    emFila: (_u, fn) => fn(repo),
+    ligado: async () => true,
+    dias: async () => [...new Set(lista.map((p) => p.dia))],
+    recentes: async (_u, n) => lista.slice(0, n),
+    noDia: async (_u, dia) => lista.filter((p) => p.dia === dia).length,
+    guardar: async (_u, p) => void lista.unshift(p),
+    excluir: async () => {},
+    limpar: async () => void lista.splice(0),
+  };
+  return Object.assign(repo, gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
+}
+
+/** Perfis públicos: por padrão, existe e está à vista. */
+export function perfisPublicosFalsos(sobre: Partial<RepoPerfisPublicos> = {}): RepoPerfisPublicos & { chamadas: Chamada[] } {
+  const chamadas: Chamada[] = [];
+  const padrao: RepoPerfisPublicos = {
+    meu: async () => meuPerfil(),
+    salvar: async (_u, d) => meuPerfil(d),
+    ler: async (id) => ({ id, nome: 'Paula', apresentacao: '', papel: 'professor', oculto: false }),
+    ocultar: async () => true,
+  };
+  return Object.assign(gravando({ ...padrao, ...sobre }, chamadas), { chamadas });
 }
 
 /** Favoritos de uma pessoa só; por padrão, nenhum, e toda sequência pronta está no ar. */
@@ -237,6 +274,8 @@ export type DepsFalsas = DepsContas & {
   cabeNoLimiteGeral: (ip: string) => boolean;
   sequencias: ReturnType<typeof sequenciasFalsas>;
   favoritos: ReturnType<typeof favoritosFalsos>;
+  praticas: ReturnType<typeof praticasFalsas>;
+  perfisPublicos: ReturnType<typeof perfisPublicosFalsos>;
   publicacoes: ReturnType<typeof publicacoesFalsas>;
   suporte: ReturnType<typeof suporteFalso>;
   armazem: ReturnType<typeof armazemFalso>;
@@ -253,6 +292,8 @@ export function depsFalsas(sobre: Partial<DepsPedido> = {}): DepsFalsas {
     papeis: papeisFalsos(),
     sequencias: sequenciasFalsas(),
     favoritos: favoritosFalsos(),
+    praticas: praticasFalsas(),
+    perfisPublicos: perfisPublicosFalsos(),
     publicacoes: publicacoesFalsas(),
     suporte: suporteFalso(),
     armazem: armazemFalso(),

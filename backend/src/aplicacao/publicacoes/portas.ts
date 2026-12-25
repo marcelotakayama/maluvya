@@ -4,7 +4,12 @@ import type { DadosSequencia } from '../../dominio/sequencias/regras.ts';
 export type DadosPublicacao = DadosSequencia & { descricao: string };
 
 /** Sequência no ar. `autor`: nome do professor na versão aprovada; null = oficial do Maluvya. */
-export type Pronta = DadosPublicacao & { autor: string | null; publicadaEm: string };
+export type Pronta = DadosPublicacao & {
+  autor: string | null;
+  /** Perfil público do professor, se ele tem um. */
+  autorPerfil: string | null;
+  publicadaEm: string;
+};
 
 export type Publicacao = DadosPublicacao & {
   autor: string | null;

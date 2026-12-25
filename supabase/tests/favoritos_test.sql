@@ -36,7 +36,7 @@ select is_empty($$delete from public.favoritos returning id$$, 'outra pessoa nã
 reset role;
 
 update public.publicacoes set status = 'retirada', publicada = null, publicada_em = null where id = 'f1111111-1111-1111-1111-111111111111';
-select is((select count(*)::int from public.favoritos where pronta_id is not null), 1, 'sequência fora do ar continua favorita');
+select is((select count(*)::int from public.favoritos where pronta_id = 'f1111111-1111-1111-1111-111111111111'), 1, 'sequência fora do ar continua favorita');
 set local role authenticated;
 set local request.jwt.claims = '{"sub": "e1111111-1111-1111-1111-111111111111", "role": "authenticated"}';
 select is(public.exportar_dados() #>> '{favoritos,1,sequencia_pronta_id}', 'f1111111-1111-1111-1111-111111111111', 'e a cópia dos dados ainda diz qual é');

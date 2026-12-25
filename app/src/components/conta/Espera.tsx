@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 import { Botao, TelaConta } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
-import { cor } from '@/theme/tokens';
+import { cor, criarEstilos } from '@/theme/tokens';
 
 export function Carregando() {
   return (
@@ -35,6 +35,6 @@ export function SemServidor() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   centro: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: cor.papel },
-});
+}));

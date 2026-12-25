@@ -5,6 +5,8 @@ import type { DadosSequencia, Sequencia } from '../../src/aplicacao/sequencias/i
 import type { DadosPublicacao, Publicacao } from '../../src/aplicacao/publicacoes/index.ts';
 import type { AnexoGuardado, ChamadoAberto, ChamadoAdminAberto } from '../../src/aplicacao/suporte/index.ts';
 import type { Situacao } from '../../src/dominio/suporte/regras.ts';
+import type { MeuPerfil } from '../../src/aplicacao/perfis/index.ts';
+import type { Pratica } from '../../src/aplicacao/praticas/index.ts';
 import type { UsuarioListado } from '../../src/aplicacao/papeis/index.ts';
 import { VERSAO_PRIVACIDADE, VERSAO_TERMOS } from '../../src/dominio/contas/regras.ts';
 
@@ -180,5 +182,27 @@ export const PNG = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0
 export const sequencia = (attrs: Partial<Sequencia> = {}): Sequencia => ({
   ...dadosSequencia(),
   atualizadaEm: '2026-12-24T00:00:00.000Z',
+  link: null,
+  ...attrs,
+});
+
+/** Prática de hoje, com id novo a cada chamada. */
+export const pratica = (attrs: Partial<Pratica> = {}): Pratica => ({
+  id: crypto.randomUUID(),
+  tipo: 'postura',
+  alvo: 'gato',
+  nome: 'Gato',
+  dia: new Date().toISOString().slice(0, 10),
+  segundos: 60,
+  posturas: 1,
+  ...attrs,
+});
+
+export const meuPerfil = (attrs: Partial<MeuPerfil> = {}): MeuPerfil => ({
+  id: '00000000-0000-4000-8000-0000000000c1',
+  nome: 'Paula',
+  apresentacao: 'Dou aulas de yoga.',
+  visivel: true,
+  oculto: false,
   ...attrs,
 });

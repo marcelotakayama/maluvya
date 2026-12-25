@@ -4,7 +4,7 @@
  */
 function problemasDeProducao(env) {
   const erros = [];
-  for (const nome of ['EXPO_PUBLIC_CONTA_API', 'EXPO_PUBLIC_CONTA_API_WEB']) {
+  for (const nome of ['EXPO_PUBLIC_CONTA_API', 'EXPO_PUBLIC_CONTA_API_WEB', 'EXPO_PUBLIC_SITE_URL']) {
     const v = env[nome] ?? '';
     if (!v.startsWith('https://') || !URL.canParse(v)) erros.push(`${nome} precisa ser um endereço https://`);
   }

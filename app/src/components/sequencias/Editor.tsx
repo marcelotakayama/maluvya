@@ -3,10 +3,10 @@ import type { ItemSequencia } from '@maluvya/contrato';
 import { router, usePreventRemove } from 'expo-router';
 import Head from 'expo-router/head';
 import { useEffect, useEffectEvent, useMemo, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, Text, View } from 'react-native';
 import Animated, { useAnimatedRef } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Aviso, Botao, Campo, CampoTexto } from '@/components/conta/Formulario';
+import { Aviso, Botao, Caixa, Campo, CampoTexto } from '@/components/conta/Formulario';
 import { IconeSeguir, IconeTempo, IconeVoltar } from '@/components/Icones';
 import { Dialogo } from '@/components/sequencias/Dialogo';
 import { FolhaTempo } from '@/components/sequencias/FolhaTempo';
@@ -14,10 +14,11 @@ import { ListaArrastavel } from '@/components/sequencias/ListaArrastavel';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
 import { SeletorPosturas } from '@/components/sequencias/SeletorPosturas';
 import { poseDoSlug } from '@/lib/catalogo';
+import { itemDaPose, rotuloDoTempo } from '@/lib/sequencias/rotulos';
 import type { Resultado } from '@/lib/conta/tipos';
 import { useEnvio } from '@/lib/conta/useEnvio';
 import { novoId } from '@/lib/novoId';
-import { alvo, cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 type ItemEditado = ItemSequencia & { chave: string };
 type Folha = { tipo: 'todas' } | { tipo: 'descanso' } | { tipo: 'item'; chave: string };
@@ -25,14 +26,17 @@ type Folha = { tipo: 'todas' } | { tipo: 'descanso' } | { tipo: 'item'; chave: s
 const TEMPOS_POSTURA = [15, 30, 45, 60, 90, 120];
 const TEMPOS_DESCANSO = [5, 10, 15, 20, 30, 60];
 
-const comChave = (i: ItemSequencia): ItemEditado => ({ pose: i.pose, duracao: i.duracao, chave: novoId() });
-const semChave = (i: ItemEditado): ItemSequencia => ({ pose: i.pose, duracao: i.duracao });
+const comChave = (i: ItemSequencia): ItemEditado => ({ ...i, chave: novoId() });
+const semChave = ({ pose, duracao, lados }: ItemEditado): ItemSequencia => ({ pose, duracao, ...(lados && { lados }) });
+const itemNovo = (slug: string, duracao: number | null): ItemEditado => comChave(itemDaPose(slug, duracao));
 
 export type Rascunho = { nome: string; descricao: string; itens: ItemSequencia[]; descanso: number | null };
 
 interface Props {
   titulo: string;
   original?: Omit<Rascunho, 'descricao'> & { descricao?: string };
+  /** Sequência nova que já começa com estas posturas. */
+  comecarCom?: ItemSequencia[];
   /** Pede a descrição (sequência que vai para todos). */
   comDescricao?: boolean;
   /** Aviso acima do nome. */
@@ -45,14 +49,14 @@ interface Props {
 }
 
 /** Monta uma sequência: a pessoal e a publicada para todos usam o mesmo editor. */
-export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, salvar, aoSalvar, semVolta }: Props) {
+export function Editor({ titulo, original, comecarCom = [], comDescricao, nota, rotuloSalvar, salvar, aoSalvar, semVolta }: Props) {
   const insets = useSafeAreaInsets();
   const rolagem = useAnimatedRef<Animated.ScrollView>();
   const { erros, aviso, ocupado, enviar, limparErro } = useEnvio();
 
   const [nome, setNome] = useState(original?.nome ?? '');
   const [descricao, setDescricao] = useState(original?.descricao ?? '');
-  const [itens, setItens] = useState<ItemEditado[]>(() => (original?.itens ?? []).map(comChave));
+  const [itens, setItens] = useState<ItemEditado[]>(() => (original?.itens ?? comecarCom).map(comChave));
   const [descanso, setDescanso] = useState<number | null>(original?.descanso ?? null);
   /** Tempo das próximas posturas adicionadas. */
   const [padrao, setPadrao] = useState<number | null>(() => {
@@ -95,7 +99,8 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
         para,
       ),
     );
-  const mudarItem = (chave: string, duracao: number | null) => setItens((l) => l.map((i) => (i.chave === chave ? { ...i, duracao } : i)));
+  const mudarItem = (chave: string, novo: Partial<ItemSequencia>) =>
+    setItens((l) => l.map((i) => (i.chave === chave ? { ...i, ...novo } : i)));
   const naSequencia = useMemo(() => new Set(itens.map((i) => i.pose)), [itens]);
 
   return (
@@ -168,7 +173,7 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
                   style={styles.itemToque}
                   onPress={() => setFolha({ tipo: 'item', chave: item.chave })}
                   accessibilityRole="button"
-                  accessibilityLabel={`${n + 1}. ${nomeDa(item.pose)}, ${item.duracao === null ? 'sem tempo' : formatarDuracao(item.duracao)}`}
+                  accessibilityLabel={`${n + 1}. ${nomeDa(item.pose)}, ${rotuloDoTempo(item)}`}
                   accessibilityHint="Ajusta o tempo, a ordem ou remove"
                 >
                   <MiniaturaPose slug={item.pose} tamanho={56} />
@@ -176,7 +181,7 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
                     {nomeDa(item.pose)}
                   </Text>
                   <View style={[styles.tempo, item.duracao !== null && styles.tempoDefinido]}>
-                    <Text style={styles.tempoTxt}>{item.duracao === null ? 'Sem tempo' : formatarDuracao(item.duracao)}</Text>
+                    <Text style={styles.tempoTxt}>{rotuloDoTempo(item)}</Text>
                   </View>
                 </Pressable>
               </View>
@@ -228,7 +233,7 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
           jaNaSequencia={naSequencia}
           onFechar={() => setEscolhendo(false)}
           onAdicionar={(slugs) => {
-            setItens((l) => [...l, ...slugs.map((pose) => comChave({ pose, duracao: padrao }))]);
+            setItens((l) => [...l, ...slugs.map((slug) => itemNovo(slug, padrao))]);
             limparErro('itens');
             setEscolhendo(false);
           }}
@@ -263,7 +268,7 @@ export function Editor({ titulo, original, comDescricao, nota, rotuloSalvar, sal
         <FolhaItem
           itens={itens}
           chave={folha.chave}
-          onTempo={(t) => mudarItem(folha.chave, t)}
+          onMudar={(novo) => mudarItem(folha.chave, novo)}
           onMover={(para) => mover(folha.chave, para)}
           onRepetir={() => {
             setItens((l) => l.flatMap((i) => (i.chave === folha.chave ? [i, comChave(i)] : [i])));
@@ -316,7 +321,7 @@ function LinhaTempo({ rotulo, valor, onPress, testID }: { rotulo: string; valor:
 interface FolhaItemProps {
   itens: ItemEditado[];
   chave: string;
-  onTempo: (t: number | null) => void;
+  onMudar: (novo: Partial<ItemSequencia>) => void;
   onMover: (para: number) => void;
   onRepetir: () => void;
   onRemover: () => void;
@@ -324,7 +329,7 @@ interface FolhaItemProps {
 }
 
 /** Tudo sobre uma postura da sequência, inclusive mover sem arrastar. */
-function FolhaItem({ itens, chave, onTempo, onMover, onRepetir, onRemover, onFechar }: FolhaItemProps) {
+function FolhaItem({ itens, chave, onMudar, onMover, onRepetir, onRemover, onFechar }: FolhaItemProps) {
   const n = itens.findIndex((i) => i.chave === chave);
   const item = itens[n];
   if (!item) return null;
@@ -335,9 +340,12 @@ function FolhaItem({ itens, chave, onTempo, onMover, onRepetir, onRemover, onFec
       tempo={item.duracao}
       rotuloVazio="Sem tempo"
       opcoes={TEMPOS_POSTURA}
-      onMudar={onTempo}
+      onMudar={(duracao) => onMudar({ duracao })}
       onFechar={onFechar}
     >
+      <Caixa testID="item-lados" marcada={Boolean(item.lados)} onAlternar={() => onMudar({ lados: !item.lados })}>
+        Fazer dos dois lados, com esse tempo em cada um
+      </Caixa>
       <View style={styles.acoes}>
         <Acao testID="item-subir" rotulo="Mover para cima" desativada={n === 0} onPress={() => onMover(n - 1)} />
         <Acao testID="item-descer" rotulo="Mover para baixo" desativada={n === itens.length - 1} onPress={() => onMover(n + 1)} />
@@ -363,7 +371,7 @@ function Acao({ rotulo, onPress, desativada, testID }: { rotulo: string; onPress
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   tela: { flex: 1, backgroundColor: cor.papel },
   coluna: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20 },
   voltar: { width: alvo, height: alvo, marginLeft: -12, alignItems: 'center', justifyContent: 'center' },
@@ -378,8 +386,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   itemToque: { flex: 1, height: '100%', flexDirection: 'row', alignItems: 'center', gap: 12, paddingRight: 12 },
   nome: { flex: 1, fontFamily: fonte.semi, fontSize: tam.corpo, lineHeight: 22, color: cor.contorno },
@@ -388,7 +396,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     borderRadius: 999,
     borderWidth: 1.5,
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
     borderStyle: 'dashed',
   },
   tempoDefinido: { borderStyle: 'solid', backgroundColor: cor.regata },
@@ -401,12 +409,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   linhaRotulo: { flex: 1, fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.contorno },
   linhaValor: { fontFamily: fonte.semi, fontSize: tam.corpo, color: cor.contorno },
-  rodape: { paddingTop: 10, borderTopWidth: traco, borderTopColor: cor.contorno, backgroundColor: cor.branco },
+  rodape: { paddingTop: 10, borderTopWidth: traco, borderTopColor: cor.borda, backgroundColor: cor.folha },
   rodapeColuna: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20, gap: 6 },
   resumo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center' },
   acoes: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
@@ -417,10 +425,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     alignItems: 'center',
     justifyContent: 'center',
   },
   acaoTxt: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno, textAlign: 'center' },
-});
+}));

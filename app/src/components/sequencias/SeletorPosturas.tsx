@@ -1,7 +1,7 @@
 import { buscarPoses, filtrosVazios, REGIAO_KEYS, REGIOES, type Pose, type Regiao } from '@maluvya/content';
 import { Image } from 'expo-image';
 import { useMemo, useState } from 'react';
-import { FlatList, Modal, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { FlatList, Modal, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Botao } from '@/components/conta/Formulario';
 import { Chip } from '@/components/Chip';
@@ -10,7 +10,7 @@ import { catalogo } from '@/lib/catalogo';
 import { toqueSelecao } from '@/lib/haptics';
 import { fonteImagem } from '@/lib/imagens';
 import { useLargura } from '@/lib/useLargura';
-import { alvo, cor, fonte, raio, tam, tomDoTipo, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, tomDoTipo, traco, criarEstilos } from '@/theme/tokens';
 
 interface Props {
   /** Posturas que já estão na sequência (podem entrar de novo). */
@@ -173,7 +173,7 @@ function Opcao({
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   tela: { flex: 1, backgroundColor: cor.papel },
   coluna: { width: '100%', maxWidth: LARGURA, alignSelf: 'center', paddingHorizontal: 20 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -188,17 +188,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     borderRadius: 999,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   input: { flex: 1, minHeight: 48, fontFamily: fonte.texto, fontSize: tam.corpo, color: cor.contorno },
   faixa: { width: '100%', maxWidth: LARGURA, alignSelf: 'center' },
   regioes: { gap: 8, paddingHorizontal: 20, paddingVertical: 12 },
   lista: { flex: 1, width: '100%', maxWidth: LARGURA, alignSelf: 'center' },
   grade: { paddingHorizontal: 14, paddingBottom: 20 },
-  opcao: { borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, overflow: 'hidden' },
+  opcao: { borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.borda, backgroundColor: cor.folha, overflow: 'hidden' },
   opcaoMarcada: { backgroundColor: cor.regata },
-  arte: { aspectRatio: 1.15, padding: 4, borderBottomWidth: traco, borderBottomColor: cor.contorno },
+  arte: { aspectRatio: 1.15, padding: 4, borderBottomWidth: traco, borderBottomColor: cor.borda },
   img: { flex: 1 },
   ordem: {
     position: 'absolute',
@@ -212,7 +212,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  ordemTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
+  ordemTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.inverso },
   nome: {
     fontFamily: fonte.semi,
     fontSize: tam.peq,
@@ -229,8 +229,8 @@ const styles = StyleSheet.create({
     minHeight: 82,
     justifyContent: 'center',
     borderTopWidth: traco,
-    borderTopColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderTopColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   dica: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center' },
-});
+}));

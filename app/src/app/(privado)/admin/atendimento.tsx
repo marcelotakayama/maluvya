@@ -1,7 +1,7 @@
 import type { ChamadoAdmin, FiltrosChamados, FiltroSalvo, RespostaAtendimento, RespostaFiltros } from '@maluvya/contrato';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { Adesivo } from '@/components/Adesivo';
 import { Chip } from '@/components/Chip';
 import { ComRecurso } from '@/components/ComRecurso';
@@ -11,15 +11,15 @@ import { TelaAdmin } from '@/components/TelaAdmin';
 import { novoId } from '@/lib/novoId';
 import {
   chavesDe,
-  FUNDO_PRIORIDADE,
-  FUNDO_STATUS,
+  fundoDaPrioridade,
+  fundoDoStatus,
   quando,
   ROTULO_CATEGORIA,
   ROTULO_PRIORIDADE,
   ROTULO_STATUS_ADMIN,
 } from '@/lib/suporte/rotulos';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
-import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 const TODOS: FiltrosChamados = {
   status: [],
@@ -80,7 +80,7 @@ function Central() {
             key={s}
             testID={`contagem-${s}`}
             onPress={() => aplicar({ ...TODOS, status: [s] })}
-            style={[styles.numero, { backgroundColor: FUNDO_STATUS[s] }]}
+            style={[styles.numero, { backgroundColor: fundoDoStatus(s) }]}
             accessibilityRole="button"
             accessibilityLabel={`${ROTULO_STATUS_ADMIN[s]}: ${recurso.dados?.contagem[s] ?? 'carregando'}. Ver só esses`}
           >
@@ -271,8 +271,8 @@ function Cartao({ chamado: c }: { chamado: ChamadoAdmin }) {
       accessibilityLabel={`Chamado ${c.numero}, ${c.assunto}, de ${c.nome}. ${ROTULO_STATUS_ADMIN[c.status]}. Prioridade ${ROTULO_PRIORIDADE[c.prioridade]}.${c.suspeito ? ' Suspeito.' : ''}`}
     >
       <View style={styles.selos}>
-        <Selo rotulo={ROTULO_STATUS_ADMIN[c.status]} fundo={FUNDO_STATUS[c.status]} />
-        {c.prioridade !== 'normal' && <Selo rotulo={ROTULO_PRIORIDADE[c.prioridade]} fundo={FUNDO_PRIORIDADE[c.prioridade]} />}
+        <Selo rotulo={ROTULO_STATUS_ADMIN[c.status]} fundo={fundoDoStatus(c.status)} />
+        {c.prioridade !== 'normal' && <Selo rotulo={ROTULO_PRIORIDADE[c.prioridade]} fundo={fundoDaPrioridade(c.prioridade)} />}
         {c.suspeito && <Selo rotulo="Suspeito" fundo={cor.bochecha} />}
       </View>
       <Text style={styles.assunto} numberOfLines={2}>
@@ -286,13 +286,13 @@ function Cartao({ chamado: c }: { chamado: ChamadoAdmin }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   numeros: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
-  numero: { flexGrow: 1, flexBasis: 100, padding: 12, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno },
+  numero: { flexGrow: 1, flexBasis: 100, padding: 12, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.borda },
   numeroValor: { fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno },
   numeroRotulo: { fontFamily: fonte.semi, fontSize: tam.mini, color: cor.contorno },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  painel: { gap: 18, padding: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.papel },
+  painel: { gap: 18, padding: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.borda, backgroundColor: cor.papel },
   grupo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   lista: { gap: 14 },
   cartao: { padding: 14, gap: 6 },
@@ -301,4 +301,4 @@ const styles = StyleSheet.create({
   detalhe: { fontFamily: fonte.texto, fontSize: tam.mini, lineHeight: 19, color: cor.tinta2 },
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
   paginas: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 20 },
-});
+}));

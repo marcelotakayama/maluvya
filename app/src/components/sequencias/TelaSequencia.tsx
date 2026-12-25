@@ -6,7 +6,7 @@ import { Carregando } from '@/components/conta/Espera';
 import { useSequencia, useSequencias } from '@/lib/sequencias/SequenciasProvider';
 
 export function irParaSequencias() {
-  router.dismissTo('/sequencias');
+  router.dismissTo({ pathname: '/sequencias', params: { ver: undefined } });
 }
 
 /** Espera a sequência carregar e trata o link de uma que não existe (ou que é de outra conta). */

@@ -1,9 +1,9 @@
 import type { Anexo, MensagemChamado } from '@maluvya/contrato';
 import { Image } from 'expo-image';
-import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Linking, Pressable, Text, View } from 'react-native';
 import { IconeAnexo } from '@/components/Icones';
 import { quando, tamanhoLegivel } from '@/lib/suporte/rotulos';
-import { alvo, cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 type Mensagem = MensagemChamado & { interna?: boolean; autor?: string | null };
 
@@ -73,7 +73,7 @@ function AnexoDaMensagem({ anexo: a }: { anexo: Anexo }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   lista: { gap: 12 },
   balao: {
     maxWidth: '92%',
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
     gap: 8,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   minha: { alignSelf: 'flex-end', backgroundColor: cor.azulClaro },
   outra: { alignSelf: 'flex-start' },
@@ -99,8 +99,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
     backgroundColor: cor.papel,
   },
-  arquivoNome: { flexShrink: 1, fontFamily: fonte.semi, fontSize: tam.peq, color: cor.calca, textDecorationLine: 'underline' },
-});
+  arquivoNome: { flexShrink: 1, fontFamily: fonte.semi, fontSize: tam.peq, color: cor.acao, textDecorationLine: 'underline' },
+}));

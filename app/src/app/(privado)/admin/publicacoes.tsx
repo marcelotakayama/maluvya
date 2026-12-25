@@ -1,7 +1,7 @@
 import type { RespostaPublicacoes, StatusPublicacao } from '@maluvya/contrato';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Chip } from '@/components/Chip';
 import { ComRecurso } from '@/components/ComRecurso';
 import { CartaoSequencia } from '@/components/sequencias/CartaoSequencia';
@@ -9,7 +9,7 @@ import { ROTULO_PUBLICACAO, SelosPublicacao } from '@/components/sequencias/Stat
 import { TelaAdmin } from '@/components/TelaAdmin';
 import { chavesDe, quando } from '@/lib/suporte/rotulos';
 import { useRecurso } from '@/lib/useRecurso';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 export default function RevisarPublicacoes() {
   return (
@@ -52,8 +52,8 @@ function Lista() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   lista: { gap: 18 },
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
-});
+}));

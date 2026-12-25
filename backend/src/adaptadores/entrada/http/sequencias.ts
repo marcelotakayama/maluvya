@@ -1,4 +1,4 @@
-import type { RespostaOk, RespostaSequencia, RespostaSequencias } from '@maluvya/contrato';
+import type { RespostaCompartilhada, RespostaLink, RespostaOk, RespostaSequencia, RespostaSequencias } from '@maluvya/contrato';
 import * as sequencias from '../../../aplicacao/sequencias/index.ts';
 import { ok } from '../../../dominio/compartilhado/resultado.ts';
 import { comConsulta, comEnvio } from './rota.ts';
@@ -12,3 +12,6 @@ export const listar = comConsulta(
 );
 export const salvar = comEnvio(sequencias.salvarSequencia, (sequencia) => ({ sequencia }) satisfies RespostaSequencia, MAX_CORPO);
 export const excluir = comEnvio(sequencias.excluirSequencia, () => ({ ok: true }) satisfies RespostaOk);
+export const link = comEnvio(sequencias.mudarLink, (codigo) => ({ link: codigo }) satisfies RespostaLink);
+/** GET /sequencias/compartilhada?codigo= */
+export const compartilhada = comConsulta(sequencias.abrirLink, (sequencia) => ({ sequencia }) satisfies RespostaCompartilhada);

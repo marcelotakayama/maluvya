@@ -7,7 +7,6 @@ import {
   Platform,
   Pressable,
   ScrollView,
-  StyleSheet,
   Text,
   TextInput,
   View,
@@ -15,7 +14,7 @@ import {
 } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { IconeCheck, IconeVoltar } from '@/components/Icones';
-import { alvo, cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 const LARGURA_FORM = 480;
 
@@ -175,7 +174,7 @@ export function Botao({
       aria-disabled={Boolean(ocupado)}
     >
       {ocupado ? (
-        <ActivityIndicator color={secundario ? cor.contorno : cor.branco} />
+        <ActivityIndicator color={secundario ? cor.contorno : cor.inverso} />
       ) : (
         <Text style={[styles.botaoTxt, secundario && styles.botaoSecTxt]}>{rotulo}</Text>
       )}
@@ -183,9 +182,25 @@ export function Botao({
   );
 }
 
-export function Link({ rotulo, onPress, testID }: { rotulo: string; onPress: () => void; testID?: string }) {
+export function Link({
+  rotulo,
+  onPress,
+  alinhado,
+  testID,
+}: {
+  rotulo: string;
+  onPress: () => void;
+  /** Encostado à esquerda, no meio de um texto. */ alinhado?: boolean;
+  testID?: string;
+}) {
   return (
-    <Pressable testID={testID} onPress={onPress} hitSlop={12} accessibilityRole="link" style={styles.linkArea}>
+    <Pressable
+      testID={testID}
+      onPress={onPress}
+      hitSlop={12}
+      accessibilityRole="link"
+      style={[styles.linkArea, alinhado && { alignSelf: 'flex-start' }]}
+    >
       <Text style={styles.link}>{rotulo}</Text>
     </Pressable>
   );
@@ -200,7 +215,7 @@ export function Aviso({ texto, tipo = 'erro' }: { texto: string; tipo?: 'erro' |
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   tela: { flex: 1, backgroundColor: cor.papel },
   coluna: { width: '100%', maxWidth: LARGURA_FORM, alignSelf: 'center', paddingHorizontal: 20 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
@@ -215,8 +230,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     fontFamily: fonte.texto,
     fontSize: tam.corpo,
     color: cor.contorno,
@@ -231,8 +246,8 @@ const styles = StyleSheet.create({
     marginTop: 1,
     borderRadius: 8,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -242,17 +257,17 @@ const styles = StyleSheet.create({
     minHeight: 54,
     paddingHorizontal: 24,
     borderRadius: 999,
-    backgroundColor: cor.calca,
+    backgroundColor: cor.acao,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 4,
   },
-  botaoSec: { backgroundColor: cor.branco, borderWidth: traco, borderColor: cor.contorno },
-  botaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
+  botaoSec: { backgroundColor: cor.folha, borderWidth: traco, borderColor: cor.borda },
+  botaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.inverso },
   botaoSecTxt: { color: cor.contorno },
   linkArea: { alignSelf: 'center', paddingVertical: 6 },
-  link: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.calca, textDecorationLine: 'underline', textAlign: 'center' },
-  aviso: { padding: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.fundoErro },
+  link: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.acao, textDecorationLine: 'underline', textAlign: 'center' },
+  aviso: { padding: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.borda, backgroundColor: cor.fundoErro },
   avisoInfo: { backgroundColor: cor.pele },
   avisoTxt: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.contorno },
-});
+}));

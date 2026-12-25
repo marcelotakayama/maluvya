@@ -1,7 +1,7 @@
 import type { PedidoAlterarChamado, RespostaChamadoAdmin, StatusChamado } from '@maluvya/contrato';
 import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Chip } from '@/components/Chip';
 import { ComRecurso } from '@/components/ComRecurso';
 import { Aviso, Botao, CampoTexto } from '@/components/conta/Formulario';
@@ -14,7 +14,7 @@ import { ROTULO_PAPEL } from '@/lib/conta/mensagens';
 import { novoId } from '@/lib/novoId';
 import {
   chavesDe,
-  FUNDO_STATUS,
+  fundoDoStatus,
   quando,
   ROTULO_CATEGORIA,
   ROTULO_PRIORIDADE,
@@ -23,7 +23,7 @@ import {
 } from '@/lib/suporte/rotulos';
 import { useAnexos } from '@/lib/suporte/useAnexos';
 import { useAcao, useRecurso } from '@/lib/useRecurso';
-import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 type Chamado = RespostaChamadoAdmin['chamado'];
 type Definir = (r: RespostaChamadoAdmin) => void;
@@ -60,7 +60,7 @@ function Carregar({ id }: { id: string }) {
 function Cabecalho({ chamado: c }: { chamado: Chamado }) {
   return (
     <View style={{ gap: 6 }}>
-      <Selo testID="status" rotulo={ROTULO_STATUS_ADMIN[c.status]} fundo={FUNDO_STATUS[c.status]} />
+      <Selo testID="status" rotulo={ROTULO_STATUS_ADMIN[c.status]} fundo={fundoDoStatus(c.status)} />
       <Text testID="assunto" style={styles.assunto} accessibilityRole="header">
         {c.assunto}
       </Text>
@@ -250,12 +250,12 @@ function Grupo({ titulo, children }: { titulo: string; children: React.ReactNode
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   assunto: { fontFamily: fonte.nome, fontSize: tam.titulo, lineHeight: 34, color: cor.contorno },
   detalhe: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 22, color: cor.tinta2 },
   grupo: { fontFamily: fonte.semi, fontSize: tam.peq, lineHeight: 22, color: cor.contorno },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  alerta: { gap: 8, padding: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.fundoErro },
-  escrever: { gap: 14, padding: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.papel },
+  alerta: { gap: 8, padding: 14, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.borda, backgroundColor: cor.fundoErro },
+  escrever: { gap: 14, padding: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.borda, backgroundColor: cor.papel },
   escreverInterna: { backgroundColor: cor.pele, borderStyle: 'dashed' },
-});
+}));

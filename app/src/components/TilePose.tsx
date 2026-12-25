@@ -2,10 +2,10 @@ import { TIPOS, type Pose } from '@maluvya/content';
 import { fonteImagem } from '@/lib/imagens';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
-import { StyleSheet, Text, View, type DimensionValue } from 'react-native';
+import { Text, View, type DimensionValue } from 'react-native';
 import { Adesivo } from '@/components/Adesivo';
 import { BotaoFavorito } from '@/components/BotaoFavorito';
-import { cor, fonte, raio, sombra, tam, tomDoTipo, traco } from '@/theme/tokens';
+import { cor, fonte, raio, sombra, tam, tomDoTipo, traco, criarEstilos } from '@/theme/tokens';
 
 interface Props {
   pose: Pose;
@@ -49,8 +49,8 @@ export function TilePose({ pose, largura, compacto }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
-  arte: { aspectRatio: 1, padding: 6, borderBottomWidth: traco, borderBottomColor: cor.contorno },
+const styles = criarEstilos(() => ({
+  arte: { aspectRatio: 1, padding: 6, borderBottomWidth: traco, borderBottomColor: cor.borda },
   img: { flex: 1 },
   favorito: { position: 'absolute', top: 8, right: 8 + sombra },
   legenda: { paddingHorizontal: 12, paddingTop: 10, paddingBottom: 12, gap: 2 },
@@ -59,4 +59,4 @@ const styles = StyleSheet.create({
   nome: { fontFamily: fonte.nome, fontSize: tam.corpo, lineHeight: 22, minHeight: 22 * 2, color: cor.contorno },
   nomeCompacto: { fontSize: tam.peq, lineHeight: 19, minHeight: 19 * 2 },
   sanscrito: { fontFamily: fonte.italico, fontSize: tam.mini, color: cor.tinta2 },
-});
+}));

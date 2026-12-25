@@ -11,6 +11,8 @@ export type Pronta = {
   itens: ItemSequencia[];
   descanso: number | null;
   autor: string | null;
+  /** Perfil público do professor, se ele tem um. */
+  autorPerfil: string | null;
   publicadaEm: string;
 };
 

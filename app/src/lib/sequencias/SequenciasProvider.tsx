@@ -1,7 +1,16 @@
-import type { PedidoSequencia, RespostaOk, RespostaSequencia, RespostaSequencias, Sequencia } from '@maluvya/contrato';
+import type {
+  PedidoLink,
+  PedidoSequencia,
+  RespostaLink,
+  RespostaOk,
+  RespostaSequencia,
+  RespostaSequencias,
+  Sequencia,
+} from '@maluvya/contrato';
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useConta } from '@/lib/conta/ContaProvider';
 import type { Resultado } from '@/lib/conta/tipos';
+import { apagarLembrete } from '@/lib/lembretes';
 import { gravarCopia, lerCopia } from '@/lib/copiaLocal';
 
 type Estado = { status: 'carregando' } | { status: 'erro' } | { status: 'pronto'; lista: Sequencia[] };
@@ -11,6 +20,8 @@ type Sequencias = {
   recarregar: () => Promise<void>;
   salvar: (p: PedidoSequencia) => Promise<Resultado>;
   excluir: (id: string) => Promise<Resultado>;
+  /** Liga ou desliga o link de quem ensina. */
+  mudarLink: (id: string, ativo: boolean) => Promise<Resultado>;
 };
 
 const Contexto = createContext<Sequencias | null>(null);
@@ -31,7 +42,7 @@ export function useSequencia(id: string | undefined): Sequencia | null | undefin
  * Sequências de quem está logado. A API é a dona; no celular, uma cópia no aparelho abre a lista
  * na hora e deixa praticar sem internet. Criar, alterar e excluir precisam da API.
  */
-export function SequenciasProvider({ email, children }: { email: string; children: ReactNode }) {
+export function SequenciasProvider({ email, children }: { email: string | null; children: ReactNode }) {
   const { chamar } = useConta();
   const [estado, setEstado] = useState<Estado>({ status: 'carregando' });
   /** Muda a cada gravação: uma lista pedida antes dela chega velha e é ignorada. */
@@ -51,6 +62,7 @@ export function SequenciasProvider({ email, children }: { email: string; childre
   }, [chamar]);
 
   useEffect(() => {
+    if (!email) return;
     let vivo = true;
     void (async () => {
       const copia = await lerCopia('sequencias', email);
@@ -64,7 +76,7 @@ export function SequenciasProvider({ email, children }: { email: string; childre
   }, [email, recarregar]);
 
   useEffect(() => {
-    if (estado.status === 'pronto') void gravarCopia('sequencias', email, estado.lista);
+    if (email && estado.status === 'pronto') void gravarCopia('sequencias', email, estado.lista);
   }, [email, estado]);
 
   const salvar = useCallback(
@@ -82,12 +94,23 @@ export function SequenciasProvider({ email, children }: { email: string; childre
     async (id: string): Promise<Resultado> => {
       const r = await chamar<RespostaOk>('/sequencias/excluir', { id });
       if (!r.ok) return r;
+      void apagarLembrete({ tipo: 'sequencia', id });
       guardar((lista) => lista.filter((s) => s.id !== id));
       return { ok: true };
     },
     [chamar, guardar],
   );
 
-  const valor = useMemo(() => ({ estado, recarregar, salvar, excluir }), [estado, recarregar, salvar, excluir]);
+  const mudarLink = useCallback(
+    async (id: string, ativo: boolean): Promise<Resultado> => {
+      const r = await chamar<RespostaLink>('/sequencias/link', { id, ativo } satisfies PedidoLink);
+      if (!r.ok) return r;
+      guardar((lista) => lista.map((s) => (s.id === id ? { ...s, link: r.dados.link } : s)));
+      return { ok: true };
+    },
+    [chamar, guardar],
+  );
+
+  const valor = useMemo(() => ({ estado, recarregar, salvar, excluir, mudarLink }), [estado, recarregar, salvar, excluir, mudarLink]);
   return <Contexto.Provider value={valor}>{children}</Contexto.Provider>;
 }

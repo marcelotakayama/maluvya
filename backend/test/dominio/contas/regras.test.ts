@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
+import { LUGARES as APP_LUGARES, OBJETIVOS as APP_OBJETIVOS, TEMPOS_DE_PRATICA as APP_TEMPOS } from '../../../../content/src/inicio.ts';
 import { PRIVACIDADE, TERMOS } from '../../../../content/src/legal.ts';
 import {
   authIndisponivel,
@@ -8,9 +9,12 @@ import {
   eraAMesmaSenha,
   esquemas,
   faltaAceite,
+  LUGARES,
   metadadosDoCadastro,
+  OBJETIVOS,
   situacaoDoFator,
   sufixoNaLista,
+  TEMPOS,
   traduzirErroAuth,
   validar,
   VERSAO_PRIVACIDADE,
@@ -223,5 +227,37 @@ describe('situacaoDoFator/1', () => {
     assert.equal(situacaoDoFator({ ...u, fatorId: null, forte: true }), 'nenhum', 'autenticador removido, token antigo');
     assert.equal(situacaoDoFator({ ...u, fatorId: 'f', forte: false }), 'pendente');
     assert.equal(situacaoDoFator({ ...u, fatorId: 'f', forte: true }), 'confirmado');
+  });
+});
+
+describe('esquemas.preferencias', () => {
+  const ler = (d: unknown) => validar(esquemas.preferencias, d);
+  it('aceita só o que veio, sem repetir objetivos', () => {
+    assert.deepEqual(ler({}), { ok: true, valor: {} });
+    const tudo = { objetivos: ['costas', 'costas', 'quadril'], lugar: 'casa', tempo: 10, historico: true, perguntas: true, outra: 1 };
+    assert.deepEqual(ler(tudo), {
+      ok: true,
+      valor: { objetivos: ['costas', 'quadril'], lugar: 'casa', tempo: 10, historico: true, perguntas: true },
+    });
+    assert.deepEqual(ler({ lugar: null, tempo: null, objetivos: [] }), { ok: true, valor: { lugar: null, tempo: null, objetivos: [] } });
+  });
+  it('recusa opção que não existe', () => {
+    for (const d of [
+      { objetivos: ['emagrecer'] },
+      { objetivos: 'costas' },
+      { lugar: 'praia' },
+      { tempo: 7 },
+      { historico: 'sim' },
+      { perguntas: false },
+    ]) {
+      const r = ler(d);
+      assert.deepEqual(!r.ok && Object.values(r.erro.campos ?? {}), ['Escolha uma das opções.'], JSON.stringify(d));
+    }
+  });
+  it('as opções são as mesmas que o app mostra', () => {
+    assert.deepEqual(
+      [OBJETIVOS, LUGARES, TEMPOS].map((l) => [...l]),
+      [Object.keys(APP_OBJETIVOS), Object.keys(APP_LUGARES), [...APP_TEMPOS]],
+    );
   });
 });

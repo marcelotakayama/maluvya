@@ -10,10 +10,11 @@ import { router, Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { ContaProvider } from '@/lib/conta/ContaProvider';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { useTemaAtual } from '@/theme/tema';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
@@ -30,6 +31,7 @@ export default function RootLayout() {
     AtkinsonHyperlegibleNext_700Bold,
   });
 
+  const tema = useTemaAtual();
   useEffect(() => {
     if (carregadas || erro) SplashScreen.hideAsync().catch(() => {});
   }, [carregadas, erro]);
@@ -40,8 +42,8 @@ export default function RootLayout() {
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <ContaProvider>
-        <StatusBar style="dark" />
-        <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
+        <StatusBar style={tema === 'escuro' ? 'light' : 'dark'} />
+        <Stack key={tema} screenOptions={{ headerShown: false, contentStyle: { backgroundColor: cor.papel } }} />
       </ContaProvider>
     </GestureHandlerRootView>
   );
@@ -52,9 +54,10 @@ export default function RootLayout() {
  * mostra uma saída em vez de derrubar o app inteiro. Detalhes do erro não aparecem.
  */
 export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
+  const tema = useTemaAtual();
   return (
     <View style={styles.erro}>
-      <StatusBar style="dark" />
+      <StatusBar style={tema === 'escuro' ? 'light' : 'dark'} />
       <Text style={styles.erroTitulo}>Algo deu errado nesta tela</Text>
       <Text style={styles.erroTexto}>Volte para o início: todas as posturas continuam lá.</Text>
       <Pressable
@@ -72,7 +75,7 @@ export function ErrorBoundary({ retry }: ErrorBoundaryProps) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   erro: { flex: 1, backgroundColor: cor.papel, alignItems: 'center', justifyContent: 'center', padding: 24, gap: 12 },
   erroTitulo: { fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno, textAlign: 'center' },
   erroTexto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 26, color: cor.tinta2, textAlign: 'center' },
@@ -81,9 +84,9 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 24,
     borderRadius: 999,
-    backgroundColor: cor.calca,
+    backgroundColor: cor.acao,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  erroBotaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.branco },
-});
+  erroBotaoTxt: { fontFamily: fonte.negrito, fontSize: tam.corpo, color: cor.inverso },
+}));

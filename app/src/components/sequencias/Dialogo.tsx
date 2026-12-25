@@ -1,6 +1,6 @@
-import { Modal, StyleSheet, Text, View } from 'react-native';
+import { Modal, Text, View } from 'react-native';
 import { Aviso, Botao } from '@/components/conta/Formulario';
-import { cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 interface Props {
   titulo: string;
@@ -34,8 +34,8 @@ export function Dialogo({ titulo, texto, ficar, onFicar, seguir, onSeguir, ocupa
   );
 }
 
-const styles = StyleSheet.create({
-  fundo: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: 'rgba(42,26,34,0.45)' },
+const styles = criarEstilos(() => ({
+  fundo: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 24, backgroundColor: cor.veu },
   caixa: {
     width: '100%',
     maxWidth: 400,
@@ -43,9 +43,9 @@ const styles = StyleSheet.create({
     gap: 12,
     borderRadius: raio.tile,
     borderWidth: traco,
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
     backgroundColor: cor.papel,
   },
   titulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno },
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
-});
+}));

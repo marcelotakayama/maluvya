@@ -62,8 +62,13 @@ export async function ligar() {
 }
 
 /** Uma pessoa num celular, com o próprio navegador. */
-export async function pessoa(navegador, { largura = 390 } = {}) {
-  const contexto = await navegador.newContext({ viewport: { width: largura, height: 844 }, locale: 'pt-BR', baseURL: SITE });
+export async function pessoa(navegador, { largura = 390, tema = 'light' } = {}) {
+  const contexto = await navegador.newContext({
+    viewport: { width: largura, height: 844 },
+    locale: 'pt-BR',
+    baseURL: SITE,
+    colorScheme: tema,
+  });
   // Script do teste, e não da página: a CSP não o alcança.
   await contexto.addInitScript(axe.source);
   const pagina = await contexto.newPage();

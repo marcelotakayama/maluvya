@@ -1,27 +1,60 @@
-import { formatarDuracao, formatarRelogio, REGIOES, resumir, type Pose, type Pratica } from '@maluvya/content';
-import type { Sequencia } from '@maluvya/contrato';
+import {
+  contaComoPratica,
+  diaDe,
+  formatarDuracao,
+  formatarRelogio,
+  REGIOES,
+  resumir,
+  trocaDeLado,
+  type Etapa,
+  type Pose,
+  type Pratica,
+} from '@maluvya/content';
+import type { Pratica as PraticaFeita, Sequencia } from '@maluvya/contrato';
 import { useKeepAwake } from 'expo-keep-awake';
 import { router, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import Head from 'expo-router/head';
-import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { useEffect, useEffectEvent, useMemo, useState } from 'react';
+import { Pressable, ScrollView, Text, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Botao, TelaConta } from '@/components/conta/Formulario';
-import { IconeFechar, IconePausar, IconeSeguir, IconeTocar, IconeVoltar } from '@/components/Icones';
+import { IconeFechar, IconePausar, IconeSeguir, IconeSom, IconeTocar, IconeVoltar } from '@/components/Icones';
 import { ImagemPose } from '@/components/ImagemPose';
+import { AntesDeComecar } from '@/components/sequencias/AntesDeComecar';
 import { Dialogo } from '@/components/sequencias/Dialogo';
 import { MiniaturaPose } from '@/components/sequencias/MiniaturaPose';
+import { Semana } from '@/components/historico/Semana';
+import { ComCompartilhada } from '@/components/sequencias/ComCompartilhada';
+import { useHistorico } from '@/lib/HistoricoProvider';
+import { novoId } from '@/lib/novoId';
 import { ComPronta } from '@/components/sequencias/ComPronta';
 import { ComSequencia, irParaSequencias } from '@/components/sequencias/TelaSequencia';
 import { poseDoSlug } from '@/lib/catalogo';
 import { toqueAviso, toqueSelecao } from '@/lib/haptics';
+import { prepararSons, tocar } from '@/lib/sons';
+import { useSom } from '@/lib/useSom';
+import { useSegurarTema } from '@/theme/tema';
 import { usePratica } from '@/lib/sequencias/usePratica';
-import { alvo, cor, fonte, raio, tam, tomDoTipo, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, tomDoTipo, traco, criarEstilos } from '@/theme/tokens';
 
 export default function Praticar() {
-  const { id, pronta } = useLocalSearchParams<{ id?: string; pronta?: string }>();
-  if (pronta) return <ComPronta id={pronta}>{(s) => <Sessao sequencia={s} />}</ComPronta>;
-  return <ComSequencia id={id}>{(s) => <Sessao sequencia={s} />}</ComSequencia>;
+  const { id, pronta, pose, codigo } = useLocalSearchParams<{ id?: string; pronta?: string; pose?: string; codigo?: string }>();
+  if (pose) return <UmaPostura slug={pose} />;
+  if (pronta) return <ComPronta id={pronta}>{(s) => <Sessao sequencia={s} origem={{ tipo: 'pronta', alvo: pronta }} />}</ComPronta>;
+  if (codigo)
+    return (
+      <ComCompartilhada codigo={codigo}>
+        {(s) => <Sessao sequencia={s} origem={{ tipo: 'compartilhada', alvo: codigo }} />}
+      </ComCompartilhada>
+    );
+  return <ComSequencia id={id}>{(s) => <Sessao sequencia={s} origem={{ tipo: 'sequencia', alvo: s.id }} />}</ComSequencia>;
+}
+
+/** Uma postura só, sem precisar montar uma sequência. */
+function UmaPostura({ slug }: { slug: string }) {
+  const pose = poseDoSlug(slug);
+  const itens = pose ? [{ pose: slug, duracao: 30, lados: trocaDeLado(pose) }] : [];
+  return <Sessao sequencia={{ nome: pose?.nome ?? '', itens, descanso: null }} origem={{ tipo: 'postura', alvo: slug }} />;
 }
 
 function sair() {
@@ -29,9 +62,14 @@ function sair() {
   else irParaSequencias();
 }
 
-function Sessao({ sequencia }: { sequencia: Pick<Sequencia, 'nome' | 'itens' | 'descanso'> }) {
+/** De onde veio o que se pratica: vai para o histórico, para praticar de novo. */
+type Origem = Pick<PraticaFeita, 'tipo' | 'alvo'>;
+type Praticavel = Pick<Sequencia, 'nome' | 'itens' | 'descanso'>;
+
+function Sessao({ sequencia, origem }: { sequencia: Praticavel; origem: Origem }) {
   // Fica com a sequência do começo: a lista pode ser atualizada pela API no meio da prática.
-  const [inicial] = useState(sequencia);
+  const [inicial, setInicial] = useState(sequencia);
+  const [comecou, setComecou] = useState(false);
   // Postura que esta versão do app não tem fica de fora.
   const itens = useMemo(() => inicial.itens.filter((i) => poseDoSlug(i.pose)), [inicial]);
   if (itens.length === 0) {
@@ -42,16 +80,35 @@ function Sessao({ sequencia }: { sequencia: Pick<Sequencia, 'nome' | 'itens' | '
       />
     );
   }
-  return <Guia nome={inicial.nome} itens={itens} descanso={inicial.descanso} />;
+  if (!comecou) {
+    return (
+      <AntesDeComecar
+        nome={inicial.nome}
+        itens={itens}
+        descanso={inicial.descanso}
+        onItem={origem.tipo === 'postura' ? (item) => setInicial({ ...inicial, itens: [item] }) : undefined}
+        onComecar={() => {
+          prepararSons();
+          setComecou(true);
+        }}
+      />
+    );
+  }
+  return <Guia nome={inicial.nome} itens={itens} descanso={inicial.descanso} origem={origem} />;
 }
 
-function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'descanso'>) {
+function Guia({ nome, itens, descanso, origem }: Praticavel & { origem: Origem }) {
   useKeepAwake();
+  useSegurarTema();
   const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const g = usePratica(itens, descanso);
   const { pratica, etapa, restantes, andando } = g;
   const [saindo, setSaindo] = useState(false);
+  const [som, alternarSom] = useSom();
+  const soar = useEffectEvent((qual: Parameters<typeof tocar>[0]) => {
+    if (som) tocar(qual);
+  });
 
   // Voltar do Android ou do navegador no meio da prática pergunta antes.
   usePreventRemove(!pratica.fim, () => {
@@ -59,20 +116,25 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
     setSaindo(true);
   });
 
-  // Vibra na troca de etapa e nos 3 segundos finais: dá para seguir sem olhar para a tela.
+  // Vibra e soa na troca de etapa e em cada um dos 3 segundos finais: dá para seguir sem olhar para a tela.
   useEffect(() => {
-    if (pratica.etapa > 0 || pratica.fim) toqueAviso();
+    if (pratica.etapa === 0 && !pratica.fim) return;
+    toqueAviso();
+    soar('troca');
   }, [pratica.etapa, pratica.fim]);
   const contagemFinal = andando && restantes !== null && restantes > 0 && restantes <= 3 ? restantes : null;
   useEffect(() => {
-    if (contagemFinal !== null) toqueSelecao();
+    if (contagemFinal === null) return;
+    toqueSelecao();
+    soar('bip');
   }, [contagemFinal]);
 
-  if (pratica.fim) return <Resumo nome={nome} itens={itens} pratica={pratica} onDeNovo={g.recomecar} />;
+  if (pratica.fim) return <Resumo nome={nome} itens={itens} pratica={pratica} origem={origem} onDeNovo={g.recomecar} />;
 
   const pose = poseDoSlug(itens[etapa.indice]!.pose)!;
   const naPostura = etapa.tipo === 'postura';
-  const ultima = naPostura && etapa.indice === itens.length - 1;
+  const primeiroLado = etapa.lado === 1;
+  const ultima = naPostura && !primeiroLado && etapa.indice === itens.length - 1;
   const seguinte = itens[etapa.indice + 1];
   const lado = Math.min(360, height * 0.38);
 
@@ -104,12 +166,22 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
         >
           <View style={[styles.progressoCheio, { width: `${((etapa.indice + (naPostura ? 0.5 : 0)) / itens.length) * 100}%` }]} />
         </View>
+        <Pressable
+          testID="som"
+          onPress={alternarSom}
+          style={styles.fechar}
+          accessibilityRole="switch"
+          aria-checked={som}
+          accessibilityLabel="Sons da prática"
+        >
+          <IconeSom ligado={som} />
+        </Pressable>
         <Text testID="posicao" style={styles.posicao}>{`${etapa.indice + 1} de ${itens.length}`}</Text>
       </View>
 
       <ScrollView key={etapa.indice} tabIndex={0} contentContainerStyle={styles.centro}>
         <Text testID="fase" style={styles.fase}>
-          {etapa.tipo === 'preparo' ? 'Prepare-se' : etapa.tipo === 'descanso' ? 'Descanso' : andando ? 'Agora' : 'Pausado'}
+          {FASE[etapa.tipo] ?? (!andando ? 'Pausado' : etapa.lado ? `${etapa.lado}º lado` : 'Agora')}
         </Text>
         <View style={{ width: lado, height: lado }}>
           <ImagemPose
@@ -123,7 +195,7 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
           />
         </View>
         <Text testID="nome-pratica" style={styles.nome} accessibilityRole="header" accessibilityLiveRegion="polite">
-          {naPostura ? pose.nome : `A seguir: ${pose.nome}`}
+          {naPostura ? pose.nome : etapa.tipo === 'troca' ? `Outro lado: ${pose.nome}` : `A seguir: ${pose.nome}`}
         </Text>
         {restantes !== null ? (
           <Text testID="relogio" style={styles.relogio} accessibilityRole="timer">
@@ -142,18 +214,18 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
             onPress={g.anterior}
             style={styles.redondo}
             accessibilityRole="button"
-            accessibilityLabel={etapa.indice === 0 ? 'Recomeçar a postura' : 'Postura anterior'}
+            accessibilityLabel={pratica.etapa <= 1 ? 'Recomeçar a postura' : etapa.lado === 2 ? 'Voltar ao 1º lado' : 'Postura anterior'}
           >
             <IconeVoltar />
           </Pressable>
           {etapa.duracao === null ? (
             <Pressable testID="proxima" onPress={g.proxima} style={styles.principal} accessibilityRole="button">
-              <Text style={styles.principalTxt}>{ultima ? 'Concluir' : 'Próxima'}</Text>
+              <Text style={styles.principalTxt}>{primeiroLado ? 'Trocar de lado' : ultima ? 'Concluir' : 'Próxima'}</Text>
             </Pressable>
           ) : (
             <>
               <Pressable testID="pausar" onPress={andando ? g.pausar : g.continuar} style={styles.principal} accessibilityRole="button">
-                {andando ? <IconePausar corTraco={cor.branco} /> : <IconeTocar corTraco={cor.branco} />}
+                {andando ? <IconePausar corTraco={cor.inverso} /> : <IconeTocar corTraco={cor.inverso} />}
                 <Text style={styles.principalTxt}>{andando ? 'Pausar' : 'Continuar'}</Text>
               </Pressable>
               <Pressable
@@ -161,7 +233,7 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
                 onPress={g.proxima}
                 style={styles.redondo}
                 accessibilityRole="button"
-                accessibilityLabel={etapa.tipo === 'postura' ? (ultima ? 'Concluir' : 'Próxima postura') : 'Começar já'}
+                accessibilityLabel={!naPostura ? 'Começar já' : primeiroLado ? 'Trocar de lado' : ultima ? 'Concluir' : 'Próxima postura'}
               >
                 <IconeSeguir tamanho={26} />
               </Pressable>
@@ -169,7 +241,13 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
           )}
         </View>
         <Text style={styles.seguinte} numberOfLines={1}>
-          {!naPostura ? 'Toque na seta para começar já' : seguinte ? `Depois: ${poseDoSlug(seguinte.pose)?.nome}` : 'Última postura'}
+          {!naPostura
+            ? 'Toque na seta para começar já'
+            : primeiroLado
+              ? 'Depois: troque de lado'
+              : seguinte
+                ? `Depois: ${poseDoSlug(seguinte.pose)?.nome}`
+                : 'Última postura'}
         </Text>
       </View>
 
@@ -193,6 +271,8 @@ function Guia({ nome, itens, descanso }: Pick<Sequencia, 'nome' | 'itens' | 'des
   );
 }
 
+const FASE: Partial<Record<Etapa['tipo'], string>> = { preparo: 'Prepare-se', descanso: 'Descanso', troca: 'Troque de lado' };
+
 function ComoFazer({ pose }: { pose: Pose }) {
   return (
     <View style={styles.comoFazer}>
@@ -207,13 +287,43 @@ function ComoFazer({ pose }: { pose: Pose }) {
   );
 }
 
-function Resumo({ nome, itens, pratica, onDeNovo }: { nome: string; itens: Sequencia['itens']; pratica: Pratica; onDeNovo: () => void }) {
+/** Guarda a prática que acabou, a não ser que a pessoa tenha desligado o histórico. */
+function useGuardar(pratica: Omit<PraticaFeita, 'id' | 'dia'>, valeu: boolean) {
+  const { ligado, registrar } = useHistorico();
+  // Os de quando a prática acabou: redesenhar o resumo não conta outra.
+  const [{ id, dia }] = useState(() => ({ id: novoId(), dia: diaDe(new Date()) }));
+  const guardar = useEffectEvent(() => registrar({ ...pratica, id, dia }));
+  useEffect(() => {
+    if (ligado && valeu) guardar();
+  }, [ligado, valeu]);
+  return ligado;
+}
+
+interface PropsResumo {
+  nome: string;
+  itens: Sequencia['itens'];
+  pratica: Pratica;
+  origem: Origem;
+  onDeNovo: () => void;
+}
+
+function Resumo({ nome, itens, pratica, origem, onDeNovo }: PropsResumo) {
   const r = resumir(pratica, itens.length);
+  const valeu = contaComoPratica(r.posturasMs);
+  const historico = useGuardar(
+    { ...origem, nome, segundos: Math.max(1, Math.round(r.totalMs / 1000)), posturas: r.feitas },
+    valeu && r.feitas > 0,
+  );
+  const { recurso } = useHistorico();
   const feitas = pratica.feitas.map((i) => itens[i]!.pose);
   const regioes = [...new Set(feitas.flatMap((s) => poseDoSlug(s)?.regiao ?? []))];
   const completa = r.feitas === r.total;
   return (
-    <TelaConta semVoltar titulo={completa ? 'Sequência concluída!' : 'Prática encerrada'} apoio={nome}>
+    <TelaConta
+      semVoltar
+      titulo={completa ? (r.total === 1 ? 'Prática concluída!' : 'Sequência concluída!') : 'Prática encerrada'}
+      apoio={nome}
+    >
       <View style={styles.numeros}>
         <Numero testID="resumo-tempo" valor={formatarDuracao(r.totalMs / 1000)} rotulo="de prática" />
         <Numero
@@ -225,7 +335,7 @@ function Resumo({ nome, itens, pratica, onDeNovo }: { nome: string; itens: Seque
       {r.descansoMs >= 1000 && (
         <Text
           style={styles.detalhe}
-        >{`${formatarDuracao(r.posturasMs / 1000)} nas posturas e ${formatarDuracao(r.descansoMs / 1000)} de descanso.`}</Text>
+        >{`${formatarDuracao(r.posturasMs / 1000)} nas posturas e ${formatarDuracao(r.descansoMs / 1000)} entre elas.`}</Text>
       )}
       {feitas.length > 0 && (
         <>
@@ -239,6 +349,11 @@ function Resumo({ nome, itens, pratica, onDeNovo }: { nome: string; itens: Seque
             style={styles.detalhe}
           >{`Você trabalhou: ${regioes.map((x) => REGIOES[x].toLowerCase()).join(', ')}.`}</Text>
         </>
+      )}
+      {historico && (
+        <View style={styles.semana}>
+          <Semana dias={recurso.dados?.dias ?? []} hoje={diaDe(new Date())} />
+        </View>
       )}
       <Botao testID="concluir" rotulo="Fechar" onPress={sair} />
       <Botao testID="de-novo" secundario rotulo="Fazer de novo" onPress={onDeNovo} />
@@ -257,7 +372,7 @@ function Numero({ valor, rotulo, testID }: { valor: string; rotulo: string; test
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   tela: { flex: 1 },
   topo: { width: '100%', maxWidth: 720, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 12 },
   fechar: { width: alvo, height: alvo, alignItems: 'center', justifyContent: 'center' },
@@ -266,8 +381,8 @@ const styles = StyleSheet.create({
     height: 14,
     borderRadius: 7,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     overflow: 'hidden',
   },
   progressoCheio: { height: '100%', backgroundColor: cor.regata },
@@ -285,13 +400,13 @@ const styles = StyleSheet.create({
     gap: 10,
     borderRadius: raio.bloco,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   comoTitulo: { fontFamily: fonte.nome, fontSize: tam.sub, color: cor.contorno },
   passo: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 26, color: cor.contorno },
   cuidados: { fontFamily: fonte.texto, fontSize: tam.peq, lineHeight: 23, color: cor.tinta2 },
-  controles: { paddingTop: 12, gap: 6, borderTopWidth: traco, borderTopColor: cor.contorno, backgroundColor: cor.branco },
+  controles: { paddingTop: 12, gap: 6, borderTopWidth: traco, borderTopColor: cor.borda, backgroundColor: cor.folha },
   controlesLinha: {
     width: '100%',
     maxWidth: 560,
@@ -306,8 +421,8 @@ const styles = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -317,11 +432,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
     borderRadius: 999,
-    backgroundColor: cor.calca,
+    backgroundColor: cor.acao,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  principalTxt: { fontFamily: fonte.negrito, fontSize: tam.sub, color: cor.branco },
+  principalTxt: { fontFamily: fonte.negrito, fontSize: tam.sub, color: cor.inverso },
   seguinte: { fontFamily: fonte.texto, fontSize: tam.peq, color: cor.tinta2, textAlign: 'center', paddingHorizontal: 20 },
   numeros: { flexDirection: 'row', gap: 12 },
   numero: {
@@ -331,11 +446,12 @@ const styles = StyleSheet.create({
     gap: 2,
     borderRadius: raio.tile,
     borderWidth: traco,
-    borderColor: cor.contorno,
+    borderColor: cor.borda,
     backgroundColor: cor.regata,
   },
   numeroValor: { fontFamily: fonte.nome, fontSize: tam.titulo, color: cor.contorno, textAlign: 'center' },
   numeroRotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   detalhe: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
+  semana: { padding: 16, borderRadius: raio.bloco, borderWidth: traco, borderColor: cor.borda, backgroundColor: cor.folha },
   miniaturas: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-});
+}));

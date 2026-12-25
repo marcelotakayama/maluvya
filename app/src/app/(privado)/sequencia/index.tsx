@@ -3,17 +3,19 @@ import type { Sequencia } from '@maluvya/contrato';
 import { router, useLocalSearchParams } from 'expo-router';
 import Head from 'expo-router/head';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Botao, Link } from '@/components/conta/Formulario';
 import { IconeVoltar } from '@/components/Icones';
 import { Dialogo } from '@/components/sequencias/Dialogo';
 import { ListaItens } from '@/components/sequencias/ListaItens';
 import { ComSequencia, irParaSequencias } from '@/components/sequencias/TelaSequencia';
-import { useConta } from '@/lib/conta/ContaProvider';
+import { LinkDaSequencia } from '@/components/sequencias/LinkDaSequencia';
+import { VerLembrete } from '@/components/sequencias/VerLembrete';
+import { usePapel } from '@/lib/conta/usePapel';
 import { useSequencias } from '@/lib/sequencias/SequenciasProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
-import { alvo, cor, fonte, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, tam, traco, criarEstilos } from '@/theme/tokens';
 
 export default function VerSequencia() {
   const { id } = useLocalSearchParams<{ id?: string }>();
@@ -23,8 +25,7 @@ export default function VerSequencia() {
 function Detalhe({ sequencia: s }: { sequencia: Sequencia }) {
   const insets = useSafeAreaInsets();
   const { excluir } = useSequencias();
-  const { estado } = useConta();
-  const professor = estado.status === 'logado' && (estado.perfil?.papel ?? 'aluno') !== 'aluno';
+  const { ensina } = usePapel();
   const { aviso, ocupado, enviar } = useEnvio();
   const [confirmar, setConfirmar] = useState(false);
 
@@ -58,7 +59,9 @@ function Detalhe({ sequencia: s }: { sequencia: Sequencia }) {
           {s.descanso !== null && s.itens.length > 1 ? ` · descanso de ${formatarDuracao(s.descanso)}` : ''}
         </Text>
         <ListaItens itens={s.itens} />
-        {professor && (
+        <LinkDaSequencia sequencia={s} />
+        <VerLembrete alvo={{ tipo: 'sequencia', id: s.id }} />
+        {ensina && (
           <Link
             testID="publicar"
             rotulo="Publicar para todos"
@@ -88,13 +91,13 @@ function Detalhe({ sequencia: s }: { sequencia: Sequencia }) {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   tela: { flex: 1, backgroundColor: cor.papel },
   coluna: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20 },
   topo: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   voltar: { width: alvo, height: alvo, marginLeft: -12, alignItems: 'center', justifyContent: 'center' },
   titulo: { fontFamily: fonte.nome, fontSize: tam.display, lineHeight: 42, color: cor.contorno, marginTop: 8 },
   resumo: { fontFamily: fonte.semi, fontSize: tam.corpo, color: cor.tinta2, marginTop: 4 },
-  rodape: { paddingTop: 8, borderTopWidth: traco, borderTopColor: cor.contorno, backgroundColor: cor.branco },
+  rodape: { paddingTop: 8, borderTopWidth: traco, borderTopColor: cor.borda, backgroundColor: cor.folha },
   rodapeColuna: { width: '100%', maxWidth: 640, alignSelf: 'center', paddingHorizontal: 20 },
-});
+}));

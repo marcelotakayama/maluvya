@@ -4,6 +4,7 @@ import { chamarApi, type RespostaApi } from './api';
 import { armazenamentoSeguro } from './armazenamento';
 import type { RespostaRenovar } from '@maluvya/contrato';
 import { apagarCopias } from '@/lib/copiaLocal';
+import { apagarLembretes } from '@/lib/lembretes';
 import { criarSessaoGuardada } from './sessaoGuardada';
 import type { Perfil, SituacaoDuasEtapas, Tokens } from './tipos';
 
@@ -16,6 +17,7 @@ export type SessaoGuardada = Tokens & { email: string; perfil: Perfil | null; ac
 
 const guardada = criarSessaoGuardada<SessaoGuardada>(armazenamentoSeguro, 'maluvya.sessao', () => {
   apagarCopias();
+  void apagarLembretes();
   // As imagens do atendimento ficam só na memória.
   if (Platform.OS !== 'web') void Image.clearMemoryCache();
 });

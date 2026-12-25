@@ -18,6 +18,7 @@
  *   POST /contas/email            PedidoTrocarEmail    -> RespostaOk     (manda um código para cada endereço)
  *   POST /contas/email/confirmar  PedidoConfirmarEmail -> RespostaSessao (sessão nova; as outras caem)
  *   POST /contas/perfil           PedidoPerfil         -> RespostaSessao
+ *   POST /contas/preferencias     PedidoPreferencias   -> RespostaSessao (só o que muda)
  *   POST /contas/aceite           PedidoAceite         -> RespostaSessao (versão vigente dos documentos)
  *   GET  /contas/dados                                 -> RespostaDados  (cópia de tudo o que guardamos)
  *   POST /contas/excluir          PedidoExcluir        -> RespostaOk     (apaga a conta, sem volta)
@@ -29,6 +30,19 @@
  *   GET  /sequencias                            -> RespostaSequencias
  *   POST /sequencias/salvar   PedidoSequencia   -> RespostaSequencia  (cria ou altera, conforme o id)
  *   POST /sequencias/excluir  PedidoExcluirSequencia -> RespostaOk
+ *   POST /sequencias/link     PedidoLink        -> RespostaLink       (ligar: só professor e admin)
+ *   GET  /sequencias/compartilhada?codigo=      -> RespostaCompartilhada (a de outra pessoa, pelo link)
+ *
+ * Histórico de quem está logado (não grava com a preferência `historico: false`):
+ *   GET  /praticas                              -> RespostaPraticas
+ *   POST /praticas/registrar  Pratica           -> RespostaPratica
+ *   POST /praticas/excluir    PedidoId          -> RespostaOk
+ *   POST /praticas/limpar     {}                -> RespostaOk         (apaga todas)
+ *
+ * Perfil público (cada um cria o seu, se quiser):
+ *   GET  /perfis?id=                            -> RespostaPerfilPublico
+ *   GET  /perfis/meu                            -> RespostaMeuPerfil
+ *   POST /perfis/salvar       PedidoPerfilPublico -> RespostaMeuPerfil
  *
  * Favoritos de quem está logado (posturas e sequências prontas):
  *   GET  /favoritos                             -> RespostaFavoritos
@@ -67,6 +81,7 @@
  *   GET  /admin/resumo                           -> RespostaResumo
  *   GET  /admin/usuarios?busca=&pagina=          -> RespostaUsuarios
  *   POST /admin/usuarios/papel  PedidoTrocarPapel -> RespostaPapelTrocado
+ *   POST /admin/perfis/ocultar  PedidoOcultarPerfil -> RespostaOk
  *
  * Web (pedido com Origin permitida): sessão em cookie HttpOnly, nunca token no corpo.
  * Nativo (sem Origin): tokens em `sessao` no corpo; de volta em `Authorization: Bearer`.
@@ -80,3 +95,5 @@ export type * from './sequencias.ts';
 export type * from './favoritos.ts';
 export type * from './publicacoes.ts';
 export type * from './suporte.ts';
+export type * from './praticas.ts';
+export type * from './perfis.ts';

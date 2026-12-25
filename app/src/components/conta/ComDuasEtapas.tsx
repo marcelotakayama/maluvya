@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { Text, View } from 'react-native';
 import { Aviso, Botao, CampoCodigo } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { useEnvio } from '@/lib/conta/useEnvio';
-import { cor, fonte, tam } from '@/theme/tokens';
+import { cor, fonte, tam, criarEstilos } from '@/theme/tokens';
 
 /**
  * Telas com poder de admin: pede a segunda etapa antes de mostrar. Para os outros papéis, passa
@@ -53,7 +53,7 @@ function InformarCodigo() {
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   bloco: { gap: 18, maxWidth: 480 },
   texto: { fontFamily: fonte.texto, fontSize: tam.corpo, lineHeight: 25, color: cor.tinta2 },
-});
+}));

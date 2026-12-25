@@ -1,6 +1,13 @@
-import type { Favoritos, Pronta, Sequencia } from '@maluvya/contrato';
+import type { Favoritos, Pratica, Pronta, RespostaPraticas, Sequencia } from '@maluvya/contrato';
 
-export type Copias = { sequencias: Sequencia[]; favoritos: Favoritos; prontas: Pronta[] };
+export type Copias = {
+  sequencias: Sequencia[];
+  favoritos: Favoritos;
+  prontas: Pronta[];
+  praticas: RespostaPraticas;
+  /** Práticas que a API ainda não recebeu. */
+  praticasPendentes: Pratica[];
+};
 
 /** Web: sem cópia no aparelho (sem servidor não há nem sessão). A do celular está em copiaLocal.native.ts. */
 export const lerCopia = async <N extends keyof Copias>(_nome: N, _email: string): Promise<Copias[N] | null> => null;

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, View, type AccessibilityRole, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
-import { cor, sombra, traco } from '@/theme/tokens';
+import { cor, sombra, traco, criarEstilos } from '@/theme/tokens';
 
 interface Props {
   children: ReactNode;
@@ -55,8 +55,8 @@ export function Adesivo({ children, raio, onPress, style, face, testID, ...a11y 
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   externo: { paddingRight: sombra, paddingBottom: sombra },
-  sombra: { top: sombra, left: sombra, backgroundColor: cor.contorno },
-  face: { borderWidth: traco, borderColor: cor.contorno, backgroundColor: cor.branco, overflow: 'hidden' },
-});
+  sombra: { top: sombra, left: sombra, backgroundColor: cor.sombra },
+  face: { borderWidth: traco, borderColor: cor.borda, backgroundColor: cor.folha, overflow: 'hidden' },
+}));

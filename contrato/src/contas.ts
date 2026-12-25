@@ -18,6 +18,7 @@ export type RotaContas =
   | '/contas/duas-etapas/confirmar'
   | '/contas/duas-etapas/desativar'
   | '/contas/perfil'
+  | '/contas/preferencias'
   | '/contas/aceite'
   | '/contas/dados'
   | '/contas/excluir';
@@ -46,6 +47,26 @@ export type PedidoConfirmarEmail = { novoEmail: string; codigoAtual: string; cod
 
 export type PedidoPerfil = { nome: string };
 
+export type Objetivo = 'costas' | 'quadril' | 'pernas' | 'pescoco-e-ombros' | 'depois-do-treino' | 'na-cadeira';
+export type Lugar = 'casa' | 'trabalho' | 'academia';
+
+/** Tudo opcional: o que falta ainda não foi respondido. */
+export type Preferencias = {
+  /** Marca do formato, posta pelo banco. */
+  versao?: number;
+  objetivos?: Objetivo[];
+  lugar?: Lugar | null;
+  /** Minutos por prática. */
+  tempo?: 5 | 10 | 20 | null;
+  /** `false` para de guardar o histórico de práticas. Sem resposta, ele é guardado. */
+  historico?: boolean;
+  /** Já viu (ou pulou) as perguntas do primeiro acesso. */
+  perguntas?: true;
+};
+
+/** Só o que muda; o resto fica como está. */
+export type PedidoPreferencias = Omit<Preferencias, 'versao'>;
+
 export type PedidoAceite = { aceite: boolean };
 
 export type PedidoComSenha = { senha: string; codigoFator?: string };
@@ -71,7 +92,7 @@ export type SituacaoDuasEtapas = 'nenhum' | 'pendente' | 'confirmado';
 export type Papel = 'aluno' | 'professor' | 'admin';
 
 /** `papel` serve para o app decidir o que mostrar; quem decide o que é permitido é a API. */
-export type Perfil = { nome: string; preferencias: Record<string, unknown>; papel: Papel };
+export type Perfil = { nome: string; preferencias: Preferencias; papel: Papel };
 
 /** Tokens do app nativo. `expiraEm`: validade do token de acesso, em segundos. */
 export type Tokens = { acesso: string; renovacao: string; expiraEm: number };

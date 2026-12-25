@@ -167,11 +167,11 @@ export function IconePausar({ tamanho = 24, corTraco = cor.contorno }: Props) {
   );
 }
 
-/** Estrela: sequências prontas. */
-export function IconePronta({ tamanho = 22, corTraco = cor.contorno }: Props) {
+/** Casa: início. */
+export function IconeInicio({ tamanho = 22, corTraco = cor.contorno }: Props) {
   return (
     <Svg {...base(tamanho)}>
-      <Path d="m12 3.8 2.5 5.2 5.7.8-4.1 4 1 5.7-5.1-2.7-5.1 2.7 1-5.7-4.1-4 5.7-.8Z" {...trc(corTraco)} />
+      <Path d="M4 11.5 12 4.5l8 7M6 10v9.5h12V10M10 19.5v-5h4v5" {...trc(corTraco)} />
     </Svg>
   );
 }
@@ -185,6 +185,16 @@ export function IconeCoracao({ tamanho = 24, corTraco = cor.contorno, cheio }: P
         {...trc(corTraco)}
         fill={cheio ? cor.bochecha : 'none'}
       />
+    </Svg>
+  );
+}
+
+/** Alto-falante: sons da prática. */
+export function IconeSom({ tamanho = 24, corTraco = cor.contorno, ligado }: Props & { ligado: boolean }) {
+  return (
+    <Svg {...base(tamanho)}>
+      <Path d="M4 9.5v5h3.5l4.5 4v-13l-4.5 4Z" {...trc(corTraco)} />
+      <Path d={ligado ? 'M15.5 9.5a4 4 0 0 1 0 5M18 7a7.5 7.5 0 0 1 0 10' : 'm16 9.5 5 5M21 9.5l-5 5'} {...trc(corTraco)} />
     </Svg>
   );
 }

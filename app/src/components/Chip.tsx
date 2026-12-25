@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import Animated, {
   useAnimatedStyle,
   useReducedMotion,
@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { IconeCheck, IconeFechar } from '@/components/Icones';
 import { toqueSelecao } from '@/lib/haptics';
-import { alvo, cor, fonte, raio, tam, traco } from '@/theme/tokens';
+import { alvo, cor, fonte, raio, tam, traco, criarEstilos } from '@/theme/tokens';
 
 interface Props {
   rotulo: string;
@@ -78,7 +78,7 @@ export function Chip({ rotulo, onPress, selecionado, contagem, desativado, suger
   );
 }
 
-const styles = StyleSheet.create({
+const styles = criarEstilos(() => ({
   chip: {
     minHeight: 40,
     paddingHorizontal: 14,
@@ -87,8 +87,8 @@ const styles = StyleSheet.create({
     gap: 6,
     borderRadius: raio.chip,
     borderWidth: traco,
-    borderColor: cor.contorno,
-    backgroundColor: cor.branco,
+    borderColor: cor.borda,
+    backgroundColor: cor.folha,
   },
   selecionado: { backgroundColor: cor.regata },
   sugerido: { borderStyle: 'dashed', backgroundColor: cor.papel },
@@ -96,4 +96,4 @@ const styles = StyleSheet.create({
   rotulo: { fontFamily: fonte.semi, fontSize: tam.peq, color: cor.contorno },
   contagem: { minWidth: 22, paddingHorizontal: 5, borderRadius: 11, backgroundColor: cor.papel, alignItems: 'center' },
   contagemTxt: { fontFamily: fonte.semi, fontSize: tam.mini, color: cor.contorno },
-});
+}));

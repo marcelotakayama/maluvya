@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import Head from 'expo-router/head';
 import { useRef, useState } from 'react';
+import { Platform } from 'react-native';
 import { Aviso, Botao, Campo, Link, TelaConta, type CampoRef } from '@/components/conta/Formulario';
 import { useConta } from '@/lib/conta/ContaProvider';
 import { MENSAGEM_ERRO } from '@/lib/conta/mensagens';
@@ -69,6 +70,9 @@ export default function Entrar() {
         <Botao testID="entrar" rotulo="Entrar" onPress={enviar} ocupado={ocupado} />
         <Link testID="esqueci" rotulo="Esqueci minha senha" onPress={() => router.push('/conta/recuperar')} />
         <Botao testID="ir-cadastro" secundario rotulo="Criar conta grátis" onPress={() => router.push('/conta/cadastro')} />
+        {Platform.OS === 'web' ? (
+          <Link testID="ver-posturas" rotulo="Ver as posturas sem conta" onPress={() => router.push('/posturas')} />
+        ) : null}
       </TelaConta>
     </>
   );

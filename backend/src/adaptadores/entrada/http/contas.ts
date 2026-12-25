@@ -86,6 +86,7 @@ export const trocarSenha = comSessao(daConta(contas.trocarSenha), comSessaoNova)
 export const trocarEmail = comSessao(daConta(contas.trocarEmail), comOk);
 export const confirmarEmail = comSessao(daConta(contas.confirmarEmail), comSessaoNova);
 export const atualizarPerfil = comSessao(daConta(contas.atualizarPerfil), comDados);
+export const mudarPreferencias = comSessao(daConta(contas.mudarPreferencias), comDados);
 export const aceitarDocumentos = comSessao(daConta(contas.aceitarDocumentos), comDados);
 export const excluirConta = comSessao(daConta(contas.excluirConta), (c) =>
   c.responder(200, OK, c.modo === 'web' ? cookiesApagados(c.cookies) : []),
