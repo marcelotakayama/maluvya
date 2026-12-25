@@ -12,11 +12,12 @@ export function RodapeAberto({ caminho }: { caminho: string }) {
     <View style={styles.rodape} role="contentinfo" testID="rodape">
       <View style={styles.idiomas} role="navigation" aria-label={t('Idioma')}>
         {IDIOMAS.map((i) => (
+          // `lang` chega ao HTML, mas falta nos tipos do Link: por isso vai espalhado.
           <Link
             key={i}
             testID={`pagina-${i}`}
             href={caminhoNoIdioma(caminho, i) as Href}
-            lang={ETIQUETA_DO_IDIOMA[i]}
+            {...{ lang: ETIQUETA_DO_IDIOMA[i] }}
             aria-current={idiomaAtual() === i ? 'true' : undefined}
             onPress={() => escolherIdioma(i)}
             style={[styles.idioma, idiomaAtual() === i && styles.atual]}
