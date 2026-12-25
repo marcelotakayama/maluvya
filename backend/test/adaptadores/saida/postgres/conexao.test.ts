@@ -1,6 +1,19 @@
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
-import { ignorarAviso, opcoesDoBanco } from '../../../../src/adaptadores/saida/postgres/conexao.ts';
+import { exigirCertificado, ignorarAviso, opcoesDoBanco } from '../../../../src/adaptadores/saida/postgres/conexao.ts';
+
+describe('exigirCertificado/2', () => {
+  it('banco fora desta máquina sem certificado é recusado, sem mostrar o endereço', () => {
+    assert.throws(
+      () => exigirCertificado('postgresql://u:segredo@db.example:5432/x', undefined),
+      (e: Error) => /MALUVYA_DB_CA/.test(e.message) && !/segredo|db\.example/.test(e.message),
+    );
+  });
+  it('com certificado, ou nesta máquina, passa', () => {
+    exigirCertificado('postgresql://u:s@db.example:5432/x', 'PEM');
+    for (const h of ['localhost', '127.0.0.1', '[::1]']) exigirCertificado(`postgresql://u:s@${h}:54322/x`, undefined);
+  });
+});
 
 describe('opcoesDoBanco/3', () => {
   it('com certificado, exige conexão cifrada e conferida', () => {
